@@ -140,6 +140,47 @@ describe('FSRS Card Scheduler', () => {
     assert(res.stability > reviewCard.stability, 'Stability should increase on Good review');
     assert(res.scheduled_days > reviewCard.scheduled_days, 'Interval should expand');
   });
+
+  it('handles Hard (2) rating on existing review card with bounded difficulty increase', () => {
+    const reviewCard = {
+      stability: 5.0,
+      difficulty: 5.0,
+      elapsed_days: 5,
+      scheduled_days: 5,
+      reps: 2,
+      lapses: 0,
+      state: FSRS_STATES.REVIEW,
+      last_review: '2026-10-12T12:00:00Z',
+    };
+
+    const res = scheduleFsrsCard(reviewCard, FSRS_RATINGS.HARD, baseDate);
+    assertStrictEqual(res.state, FSRS_STATES.REVIEW);
+    assert(res.difficulty > reviewCard.difficulty, 'Difficulty should increase on Hard');
+    assertStrictEqual(res.lapses, 0);
+    assert(res.stability >= reviewCard.stability, 'Stability should remain bounded');
+  });
+
+  it('demonstrates expanding spaced intervals across multiple successful reviews', () => {
+    let card = createInitialFsrsCard();
+    const intervals: number[] = [];
+
+    // Review 1 (Good)
+    let res = scheduleFsrsCard(card, FSRS_RATINGS.GOOD, new Date('2026-10-01T10:00:00Z'));
+    intervals.push(res.scheduled_days);
+    card = { ...card, ...res };
+
+    // Review 2 (Good) 2 days later
+    res = scheduleFsrsCard(card, FSRS_RATINGS.GOOD, new Date('2026-10-03T10:00:00Z'));
+    intervals.push(res.scheduled_days);
+    card = { ...card, ...res };
+
+    // Review 3 (Good) after scheduled days
+    res = scheduleFsrsCard(card, FSRS_RATINGS.GOOD, new Date('2026-10-10T10:00:00Z'));
+    intervals.push(res.scheduled_days);
+
+    assert(intervals[1] >= intervals[0], 'Interval 2 should be >= Interval 1');
+    assert(intervals[2] > intervals[1], 'Interval 3 should expand past Interval 2');
+  });
 });
 
 describe('deriveFsrsRatingFromAttempt Helper', () => {

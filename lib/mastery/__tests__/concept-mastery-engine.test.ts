@@ -193,6 +193,36 @@ describe('Concept Mastery Engine - State Transitions', () => {
     assertStrictEqual(res.status_changed, true);
   });
 
+  it('retains provisional_mastery without upgrading when tested within the retention delay window (< 3 days)', () => {
+    const provisionalDate = new Date('2026-10-10T10:00:00Z');
+    const tooEarlyDate = new Date('2026-10-11T10:00:00Z'); // 1 day later (< 3 days)
+
+    const record = {
+      ...createInitialConceptMastery('concept-cell-cycle'),
+      status: 'provisional_mastery' as const,
+      total_attempts: 4,
+      accuracy_score: 90,
+      higher_order_passed: true,
+      last_assessed_at: provisionalDate.toISOString(),
+    };
+
+    const res = evaluateConceptMasteryTransition(
+      record,
+      {
+        type: 'QUESTION_ATTEMPTED',
+        isCorrect: true,
+        usedHint: false,
+        cognitiveLevel: 3,
+        timestamp: tooEarlyDate,
+      },
+      DEFAULT_MASTERY_CONFIG
+    );
+
+    // Should NOT upgrade to retained_mastery yet because < 3 days elapsed
+    assertStrictEqual(res.status, 'provisional_mastery');
+    assertStrictEqual(res.status_changed, false);
+  });
+
   it('downgrades to needs_reinforcement if delayed recall test fails', () => {
     const provisionalDate = new Date('2026-10-10T10:00:00Z');
     const delayedDate = new Date('2026-10-14T10:00:00Z'); // 4 days later
@@ -354,6 +384,33 @@ describe('Strict Cumulative Integration (1..N) Quiz Filter', () => {
     assertStrictEqual(result.validQuestions.length, 3);
     assertStrictEqual(result.rejectedQuestions.length, 1);
     assertStrictEqual(result.rejectedQuestions[0].question.id, 'q-3-4');
+  });
+
+  it('filters questions where concepts are specified via question_concepts relation objects', () => {
+    const candidateQuestions = [
+      {
+        id: 'q-relation-valid',
+        question_concepts: [{ concept_id: 'c-1' }, { concept_id: 'c-2' }],
+      },
+      {
+        id: 'q-relation-invalid-single',
+        question_concepts: [{ concept_id: 'c-1' }],
+      },
+      {
+        id: 'q-relation-invalid-future',
+        question_concepts: [{ concept_id: 'c-1' }, { concept_id: 'c-4' }],
+      },
+    ];
+
+    const result = validateAndFilterCumulativeQuizQuestions(
+      candidateQuestions,
+      chapterConcepts,
+      2 // Target Lesson N = 2
+    );
+
+    assertStrictEqual(result.validQuestions.length, 1);
+    assertStrictEqual(result.validQuestions[0].id, 'q-relation-valid');
+    assertStrictEqual(result.rejectedQuestions.length, 2);
   });
 });
 

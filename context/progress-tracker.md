@@ -2,8 +2,8 @@
 
 ## Current Build State
 - **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 Steps Planned)
-- **In Progress Spec:** Ready for Redesign Step 2
-- **Last Completed Spec:** `05_pipe_import_parser_v1_v2.md` (with Auto-Routing Concept Resolution)
+- **In Progress Spec:** Ready for Redesign Step 4
+- **Last Completed Spec:** `06_deterministic_evaluators_and_fsrs.md` & `07_concept_mastery_engine.md` (Verified with Expanded Suites)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -58,5 +58,6 @@
   2. **Curriculum Tab vs Decks Tab Split:** Curriculum Tab (`Subject -> Chapter`) is the direct authoring and management hub for Curriculum Lesson practice and cumulative quizzes. Decks Tab is the **"Practice Packs & Question Bank"** hub for creating, curating, and assigning custom homework/revision packs (`deck_type = 'assigned_deck'`) to students.
   3. **Dual-Tab Question Authoring:** Unified modal with **Visual Step-by-Step Question Studio** as primary tab and **Bulk Paste (V1/V2 Pipe Format)** with live validation preview as secondary tab.
 - **2026-10-17:** Spec 05 COMPLETE & Auto-Router Added: Implemented `resolveQuestionDestinationFromConcepts` in `lib/parsers/pipe-parser.ts` to execute the Auto-Routing Concept Checkbox Rule (routing 1 concept -> `concept_practice`, 2+ concepts -> `integration_quiz` with $N = \max(\text{sequence\_order})$, and chapter exam -> `chapter_exam`), supported by 23 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` (71 total tests across 5 suites) and clean `npx tsc --noEmit`.
+- **2026-10-17:** Specs 06 & 07 COMPLETE & Hardened: Validated pure TypeScript deterministic evaluators, FSRS v4/v5 scheduling math, 3-consecutive-correct Review Queue exit rule, 5-state Concept Mastery state machine, and 1..N cumulative quiz filter with 75 automated unit tests passing across all 5 suites and clean `npx tsc --noEmit`.
 
 
