@@ -527,3 +527,75 @@ export function parsePipeSeparatedQuestions(
     isValid,
   };
 }
+
+export interface ConceptDestinationItem {
+  id: string;
+  title: string;
+  sequence_order: number;
+}
+
+export interface QuestionDestinationResolution {
+  targetDeckType: 'concept_practice' | 'integration_quiz' | 'chapter_exam' | 'assigned_deck';
+  conceptId: string | null;
+  upToConceptOrder: number | null;
+  label: string;
+}
+
+/**
+ * Auto-Routing Concept Checkbox Rule helper.
+ * Resolves the target deck destination based on selected concepts inside a chapter.
+ *
+ * Rules:
+ * 1. If isChapterExam === true:
+ *    targetDeckType = 'chapter_exam', conceptId = null, upToConceptOrder = null, label = 'Chapter Exam'
+ * 2. If selectedConcepts.length === 1:
+ *    targetDeckType = 'concept_practice', conceptId = selectedConcepts[0].id, upToConceptOrder = selectedConcepts[0].sequence_order,
+ *    label = 'Lesson ' + selectedConcepts[0].sequence_order + ' Practice (' + selectedConcepts[0].title + ')'
+ * 3. If selectedConcepts.length >= 2:
+ *    maxOrder = Math.max(...selectedConcepts.map(c => c.sequence_order))
+ *    targetDeckType = 'integration_quiz', conceptId = null, upToConceptOrder = maxOrder,
+ *    label = 'Cumulative Integration Quiz (Lessons 1..' + maxOrder + ')'
+ * 4. Fallback (0 concepts, not chapter exam):
+ *    targetDeckType = 'assigned_deck', conceptId = null, upToConceptOrder = null, label = 'Custom Practice Pack'
+ */
+export function resolveQuestionDestinationFromConcepts(
+  selectedConcepts: Array<{ id: string; title: string; sequence_order: number }>,
+  isChapterExam?: boolean
+): QuestionDestinationResolution {
+  if (isChapterExam) {
+    return {
+      targetDeckType: 'chapter_exam',
+      conceptId: null,
+      upToConceptOrder: null,
+      label: 'Chapter Exam',
+    };
+  }
+
+  if (selectedConcepts.length === 1) {
+    const single = selectedConcepts[0];
+    return {
+      targetDeckType: 'concept_practice',
+      conceptId: single.id,
+      upToConceptOrder: single.sequence_order,
+      label: 'Lesson ' + single.sequence_order + ' Practice (' + single.title + ')',
+    };
+  }
+
+  if (selectedConcepts.length >= 2) {
+    const maxOrder = Math.max(...selectedConcepts.map((c) => c.sequence_order));
+    return {
+      targetDeckType: 'integration_quiz',
+      conceptId: null,
+      upToConceptOrder: maxOrder,
+      label: 'Cumulative Integration Quiz (Lessons 1..' + maxOrder + ')',
+    };
+  }
+
+  return {
+    targetDeckType: 'assigned_deck',
+    conceptId: null,
+    upToConceptOrder: null,
+    label: 'Custom Practice Pack',
+  };
+}
+

@@ -35,17 +35,25 @@ The number of concept tags does NOT automatically determine the Thinking Level. 
      - Concept-level rubric breakdown (or `"insufficient_evidence"`—never guessing certainty when working is too brief, prompting one short targeted clarification instead)
      - Direct deep-link buttons (`Open Lesson`, `Open Notes`, `Start Focused Practice`) to the weak concept.
 
-### D. Strict Separation: Topics (Individual Mind Map) vs. Curriculum (Shared Path)
+### D. Strict Separation: Topics (Individual Mind Map) vs. Curriculum (Shared Path) vs. Decks (Practice Packs)
 - **Topics Tab (Individualized Student Mind Map):** An expandable, hierarchical tree/node list (`Root -> Topic -> Nested Subtopics` with flexible depth) customized per student by their teacher. Displays evidence-based Mastery Badges (`Needs Reinforcement`, `Provisional Mastery`, `Retained Mastery`). Editing a student's Mind Map NEVER modifies the shared Curriculum.
-- **Curriculum Tab (Shared Learning Path):** Standardized 3-level hierarchy (`Subject -> Chapter -> Subtopic/Concept Lesson`) containing shared notes, videos, diagrams, cumulative quizzes, and teacher-controlled per-student unlocks (`locked`, `current`, `completed`).
+- **Curriculum Tab (Shared Learning Path & Curriculum Question Hub):** Standardized 3-level hierarchy (`Subject -> Chapter -> Subtopic/Concept Lesson`) containing shared notes, videos, diagrams, and teacher-controlled per-student unlocks (`locked`, `current`, `completed`). **All Lesson Practice questions and Chapter Cumulative Integration Quizzes are authored and managed directly here** inside `Subject -> Chapter`.
+- **Decks Tab ("Practice Packs & Question Bank"):** Dedicated hub for teachers to curate, assemble, and assign custom homework, revision, and targeted practice packs (`deck_type = 'assigned_deck'`) to students from the question bank.
 
-### E. Backward-Compatible Pipe-Separated Import (`V1` & `V2`)
-Teachers can bulk-import questions with an explicit format version selector/header and row-by-row validation preview:
-- **V1 Legacy Format (6 fields):**
-  `TYPE|Question|Answer|Options(;separated)|Explanation|Hints(;separated)`
-  *(Defaults applied automatically: `ThinkingLevel = 1`, `ConceptTags = []`, `RubricCriteria = []`)*
-- **V2 Extended Format (9 fields):**
-  `TYPE|Question|Answer|Options(;separated)|Explanation|Hints(;separated)|ThinkingLevel|ConceptTags(;separated)|RubricCriteria(;separated)`
+### E. Auto-Routing Concept Checkbox Rule (Zero Teacher Confusion)
+Teachers are never asked to manually choose between `concept_practice` vs `integration_quiz`, or calculate `up_to_concept_order`:
+- **1 Concept Selected:** When a teacher selects exactly 1 Concept checkbox within a Chapter, the question auto-routes to that Concept Lesson's Stage A Practice (`deck_type = 'concept_practice'`, `concept_id`).
+- **2 or More Concepts Selected:** When a teacher selects 2 or more Concepts within a Chapter, the system automatically computes $N = \max(\text{sequence\_order})$ among the selected concepts and auto-routes the question into that Chapter's Post-Lesson $N$ Cumulative Integration Quiz (`deck_type = 'integration_quiz'`, `up_to_concept_order = N`).
+
+### F. Question Creation Studio & Bulk Import
+Every question creation workflow (in both Curriculum and Decks) exposes a unified modal with two tabs:
+1. **Visual Step-by-Step Question Studio (Primary):** Interactive form for prompt, options, cognitive level (L1–L5), distractor misconception notes, hints, explanation, concept checkboxes, and rubric criteria.
+2. **Bulk Paste V1/V2 Pipe Format (Secondary):** Rapid bulk question entry supporting character-aware escaping (`\|`, `\;`, `\n`) with instant row-by-row validation preview:
+   - **V1 Legacy Format (6 fields):**
+     `TYPE|Question|Answer|Options(;separated)|Explanation|Hints(;separated)`
+     *(Defaults applied automatically: `ThinkingLevel = 1`, `ConceptTags = []`, `RubricCriteria = []`)*
+   - **V2 Extended Format (9 fields):**
+     `TYPE|Question|Answer|Options(;separated)|Explanation|Hints(;separated)|ThinkingLevel|ConceptTags(;separated)|RubricCriteria(;separated)`
 
 ## 3. Version 1 Scope Lock
 - **In Scope:** Auth & RLS, Teacher Student Management, Individual Expandable Tree Mind Map, Shared 3-Level Curriculum + Unlocks, V1/V2 Pipe Importer with Preview, Deterministic MCQ & Fuzzy One-Word Evaluator, Protected Gemini Flash Edge Function for Long Answers & "Help me understand my mistake" Step-by-Step Reasoning Diagnosis, FSRS Spaced Repetition, Review Deck (3-consecutive-correct exit rule), Teacher Analytics, and `.txt` Parent Progress Report.

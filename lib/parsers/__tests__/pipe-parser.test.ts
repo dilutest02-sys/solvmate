@@ -10,6 +10,7 @@ import {
   splitSemicolons,
   unescapeString,
   parseRubricCriterion,
+  resolveQuestionDestinationFromConcepts,
 } from '../pipe-parser';
 
 // Lightweight, zero-dependency test runner
@@ -398,6 +399,77 @@ describe('Validation Error Reporting & Line Numbering', () => {
       { formatVersion: 'V2' }
     );
     assertStrictEqual(nonInteger.isValid, false);
+  });
+});
+
+describe('Auto-Routing Concept Checkbox Resolution (resolveQuestionDestinationFromConcepts)', () => {
+  it('returns chapter_exam when isChapterExam is true regardless of concepts', () => {
+    const resNoConcepts = resolveQuestionDestinationFromConcepts([], true);
+    assertDeepEqual(resNoConcepts, {
+      targetDeckType: 'chapter_exam',
+      conceptId: null,
+      upToConceptOrder: null,
+      label: 'Chapter Exam',
+    });
+
+    const resWithConcepts = resolveQuestionDestinationFromConcepts(
+      [{ id: 'c1', title: 'Cell Cycle', sequence_order: 1 }],
+      true
+    );
+    assertDeepEqual(resWithConcepts, {
+      targetDeckType: 'chapter_exam',
+      conceptId: null,
+      upToConceptOrder: null,
+      label: 'Chapter Exam',
+    });
+  });
+
+  it('auto-routes to concept_practice when exactly 1 concept is selected', () => {
+    const res = resolveQuestionDestinationFromConcepts([
+      { id: 'concept-mitosis', title: 'Mitosis Phases', sequence_order: 2 },
+    ]);
+    assertDeepEqual(res, {
+      targetDeckType: 'concept_practice',
+      conceptId: 'concept-mitosis',
+      upToConceptOrder: 2,
+      label: 'Lesson 2 Practice (Mitosis Phases)',
+    });
+  });
+
+  it('auto-routes to integration_quiz with max sequence_order when 2 or more concepts are selected', () => {
+    const twoConcepts = resolveQuestionDestinationFromConcepts([
+      { id: 'c1', title: '1D Kinematics', sequence_order: 1 },
+      { id: 'c3', title: 'Friction and Inclined Planes', sequence_order: 3 },
+    ]);
+    assertDeepEqual(twoConcepts, {
+      targetDeckType: 'integration_quiz',
+      conceptId: null,
+      upToConceptOrder: 3,
+      label: 'Cumulative Integration Quiz (Lessons 1..3)',
+    });
+
+    const fourConcepts = resolveQuestionDestinationFromConcepts([
+      { id: 'c1', title: '1D Kinematics', sequence_order: 1 },
+      { id: 'c2', title: 'Newton Laws', sequence_order: 2 },
+      { id: 'c5', title: 'Circular Motion', sequence_order: 5 },
+      { id: 'c4', title: 'Work-Energy Theorem', sequence_order: 4 },
+    ]);
+    assertDeepEqual(fourConcepts, {
+      targetDeckType: 'integration_quiz',
+      conceptId: null,
+      upToConceptOrder: 5,
+      label: 'Cumulative Integration Quiz (Lessons 1..5)',
+    });
+  });
+
+  it('falls back to assigned_deck when 0 concepts are selected and not a chapter exam', () => {
+    const res = resolveQuestionDestinationFromConcepts([]);
+    assertDeepEqual(res, {
+      targetDeckType: 'assigned_deck',
+      conceptId: null,
+      upToConceptOrder: null,
+      label: 'Custom Practice Pack',
+    });
   });
 });
 

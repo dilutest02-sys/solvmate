@@ -2,8 +2,8 @@
 
 ## Current Build State
 - **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 Steps Planned)
-- **In Progress Spec:** Ready for Redesign Step 1
-- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md` (Baseline Functional)
+- **In Progress Spec:** Ready for Redesign Step 2
+- **Last Completed Spec:** `05_pipe_import_parser_v1_v2.md` (with Auto-Routing Concept Resolution)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -53,5 +53,10 @@
 - **2026-10-17:** Spec 12 COMPLETE: Implemented `lib/api/decks.ts` (`fetchTeacherDecks`, `createDeck`, `saveParsedQuestionsToDeck`, `assignDeckToStudents` with Supabase + AsyncStorage fallback), `app/(teacher)/decks/_layout.tsx`, `app/(teacher)/decks/index.tsx` (decks list, type badges, question counts, + Create Deck modal, student assignment modal), and `app/(teacher)/decks/import.tsx` (V1/V2 format selector, sample loader, live row validation preview with `CognitiveLevelBadge`, concept tags, rubric counts, and bulk save); verified with 61/61 automated tests, `npx tsc --noEmit`, and clean Expo web export across 28 routes.
 - **2026-10-17:** Spec 15 & Checkpoint v0.2 COMPLETE: Implemented `lib/api/study.ts` (assigned decks retriever, FSRS card persistence, review queue enqueuing on miss, and automated Concept Mastery Engine transitions), `lib/storage.ts` (universal storage adapter safe across Native, Web, and Node tests), `app/(student)/study/index.tsx` (due FSRS review banner, assigned decks list with `ConceptMasteryPill`, and practice launcher), and `app/(student)/study/session.tsx` (dynamic deck loading, `CognitiveLevelBadge` L1–L5, linked concept tags, distractor misconception display, 4-button FSRS Rating Bar with auto-recommended highlighting and preview intervals, and summary screen showing Concept Mastery updates & FSRS stats); verified with 67/67 automated tests passing across 5 suites, clean `npx tsc --noEmit`, and clean Expo web export across 28 routes.
 - **2026-10-17:** Milestone v0.2 Deck Redesign Initiative: User requested a 5-step architectural redesign of the deck section (creation, taxonomy, importer workflow, student assignment, and review integration) starting in a fresh session.
+- **2026-10-17:** Locked Teacher Question & Deck Architecture Refinement:
+  1. **Auto-Routing Concept Checkbox Rule:** Teachers never manually select `concept_practice` vs `integration_quiz` or compute `up_to_concept_order`. Selecting 1 concept checkbox auto-routes to that Concept Lesson's Stage A Practice (`deck_type = 'concept_practice'`, `concept_id`). Selecting 2+ concepts in a Chapter calculates $N = \max(\text{sequence\_order})$ and auto-routes to that Chapter's Post-Lesson $N$ Cumulative Integration Quiz (`deck_type = 'integration_quiz'`, `up_to_concept_order = N`).
+  2. **Curriculum Tab vs Decks Tab Split:** Curriculum Tab (`Subject -> Chapter`) is the direct authoring and management hub for Curriculum Lesson practice and cumulative quizzes. Decks Tab is the **"Practice Packs & Question Bank"** hub for creating, curating, and assigning custom homework/revision packs (`deck_type = 'assigned_deck'`) to students.
+  3. **Dual-Tab Question Authoring:** Unified modal with **Visual Step-by-Step Question Studio** as primary tab and **Bulk Paste (V1/V2 Pipe Format)** with live validation preview as secondary tab.
+- **2026-10-17:** Spec 05 COMPLETE & Auto-Router Added: Implemented `resolveQuestionDestinationFromConcepts` in `lib/parsers/pipe-parser.ts` to execute the Auto-Routing Concept Checkbox Rule (routing 1 concept -> `concept_practice`, 2+ concepts -> `integration_quiz` with $N = \max(\text{sequence\_order})$, and chapter exam -> `chapter_exam`), supported by 23 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` (71 total tests across 5 suites) and clean `npx tsc --noEmit`.
 
 

@@ -24,6 +24,13 @@
    - `questions`: `id`, `deck_id`, `question_type` (`'mcq' | 'one_word' | 'long_answer'`), `cognitive_level` (`1..5`), `prompt_text`, `correct_answer`, `options_json` (array of `{ id, text, linked_concept_id?, misconception_note? }`), `accepted_variations` (text[]), `explanation`, `hints` (text[]), `diagnostic_followup_json` (optional `{ prompt, options: [{ text, target_concept_id, is_correct }] }`).
    - `question_concepts` (Many-to-Many): `question_id`, `concept_id`, `tag_label`.
    - `question_rubric_criteria`: `id`, `question_id`, `concept_id`, `criterion_text`, `weight_percentage`.
+   - **Auto-Routing Concept Checkbox Rule:** Inside a Chapter, teachers never manually choose `concept_practice` vs `integration_quiz` or calculate `up_to_concept_order`:
+     - **1 Concept Selected:** Auto-routes to that Concept Lesson's Stage A Practice (`deck_type = 'concept_practice'`, `concept_id`).
+     - **2 or More Concepts Selected:** System computes $N = \max(\text{sequence\_order})$ among selected concepts and auto-routes to that Chapter's Post-Lesson $N$ Cumulative Integration Quiz (`deck_type = 'integration_quiz'`, `up_to_concept_order = N`).
+   - **Curriculum Tab vs Decks Tab Split:**
+     - **Curriculum Tab (`Subject -> Chapter`):** Direct authoring and management hub for Curriculum Lesson Practice and Cumulative Integration Quizzes.
+     - **Decks Tab ("Practice Packs & Question Bank"):** Dedicated hub for curating, assembling, and assigning custom homework/revision practice packs (`deck_type = 'assigned_deck'`) to students from the question bank.
+   - **Unified Question Authoring Modal:** Exposes a **Visual Step-by-Step Question Studio** as the primary tab and **Bulk Paste (V1/V2 Pipe Format)** as the secondary tab.
 5. **Mastery, FSRS, Review Queue & Reasoning Diagnosis Logs:**
    - `student_concept_mastery`: `student_id`, `concept_id`, `status`, `accuracy_score`, `higher_order_attempts`, `higher_order_passed`, `last_assessed_at`, `next_review_at`.
    - `student_card_fsrs`: `student_id`, `question_id`, `stability`, `difficulty`, `elapsed_days`, `scheduled_days`, `reps`, `lapses`, `state`, `due_date`, `last_review`.
