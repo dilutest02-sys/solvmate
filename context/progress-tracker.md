@@ -1,16 +1,16 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Phase 1 — Foundation, Design System & Database Schema
-- **In Progress Spec:** None (Ready for `04_auth_and_role_navigation.md`)
-- **Last Completed Spec:** `03_supabase_questions_mastery_and_fsrs_schema.md`
+- **Current Phase:** Phase 1 Complete (Phase 2: Pure TypeScript Core Engines Ready)
+- **In Progress Spec:** None (Ready for `05_pipe_import_parser_v1_v2.md`)
+- **Last Completed Spec:** `04_auth_and_role_navigation.md`
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
 - [x] `01_project_foundation_and_theme.md` — Expo Router shell, `constants/theme.ts` tokens, and core UI primitives (`ThemedText`, `Card`, `Button`, `MasteryPill`, `CognitiveBadge`).
 - [x] `02_supabase_core_schema_and_rls.md` — SQL migration for `profiles`, `teacher_students`, `subjects`, `chapters`, `concepts`, `concept_content_blocks`, `student_curriculum_unlocks`, and `student_mind_map_nodes` + strict RLS policies.
 - [x] `03_supabase_questions_mastery_and_fsrs_schema.md` — SQL migration for `decks`, `questions`, `question_concepts`, `question_rubric_criteria`, `student_concept_mastery`, `student_card_fsrs`, `student_review_queue`, and `diagnostic_evaluations` + RLS policies.
-- [ ] `04_auth_and_role_navigation.md` — Supabase Auth sign-in/sign-up, session restoration, teacher provisioning guard, and `(student)` vs `(teacher)` tab layouts.
+- [x] `04_auth_and_role_navigation.md` — Supabase Auth sign-in/sign-up, session restoration, teacher provisioning guard, and `(student)` vs `(teacher)` tab layouts.
 
 ### Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
 - [ ] `05_pipe_import_parser_v1_v2.md` — Backward-compatible V1 (6-field) and V2 (9-field) pipe parser with escaping rules, validation, and unit tests.
@@ -44,3 +44,4 @@
 - **2026-10-17:** Spec 01 COMPLETE: Implemented `constants/theme.ts` (Colors, Spacing, Radii, Typography, Shadows), UI primitives (`ThemedText`, `Card`, `Button`, `ConfirmDialog`), domain badges (`ConceptMasteryPill` with accessible icon+label for all 5 states, `CognitiveLevelBadge`), zero hardcoded hex values in `components/`, and clean compilation with `npx tsc --noEmit`.
 - **2026-10-17:** Spec 02 COMPLETE: Implemented `supabase/migrations/0001_core_identity_mindmap_curriculum.sql` (8 tables, enums, triggers protecting student role escalation, helper functions `is_teacher`/`is_teacher_of`, and strict RLS), `types/database.ts` (complete TypeScript schema & model aliases), `lib/supabase.ts` (typed client with AsyncStorage session persistence), and `.env.example`.
 - **2026-10-17:** Spec 03 COMPLETE: Implemented `supabase/migrations/0002_questions_mastery_fsrs_diagnostics.sql` (10 tables for decks, questions, multi-concept tags, rubrics, mastery, FSRS, review queue, quiz sessions, and diagnostics with check constraints and RLS) and updated `types/database.ts` with complete interfaces and type aliases; verified with `npx tsc --noEmit`.
+- **2026-10-17:** Spec 04 COMPLETE: Implemented `lib/auth-context.tsx` (session restoration, profile auto-provisioning, safe demo mode toggle), `app/_layout.tsx` (NavigationGuard redirecting unauthenticated to `/(auth)`, students to `/(student)/study`, teachers to `/(teacher)/students`), `(auth)` sign-in and sign-up screens with demo toggles, `(student)` 4-tab bar (`study`, `topics`, `curriculum`, `profile` with working sign-out confirm dialog), and `(teacher)` 4-tab bar (`students`, `curriculum`, `decks`, `settings` with working sign-out confirm dialog). Phase 1 is now 100% complete!
