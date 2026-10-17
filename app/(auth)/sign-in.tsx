@@ -41,7 +41,20 @@ export default function SignInScreen() {
       });
 
       if (error) {
-        setErrorMessage(error.message);
+        if (
+          error.message.toLowerCase().includes('email not confirmed') ||
+          error.message.toLowerCase().includes('email not verified')
+        ) {
+          setErrorMessage(
+            'Email not verified. Please check your inbox, confirm your user in the Supabase Dashboard, or disable "Confirm email" under Supabase Auth -> Providers -> Email.'
+          );
+        } else if (error.message.toLowerCase().includes('invalid login credentials')) {
+          setErrorMessage(
+            'Invalid login credentials. If you just registered, your email may still be unconfirmed in Supabase, or check your password.'
+          );
+        } else {
+          setErrorMessage(error.message);
+        }
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
