@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ThemedText } from '@/components/ui/ThemedText';
 
 export default function TeacherSettingsScreen() {
-  const { user, profile, isDemoMode, signOut } = useAuth();
+  const { user, profile, isDemoMode, signOut, signInWithDemoRole } = useAuth();
   const [showSignOutDialog, setShowSignOutDialog] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -67,6 +67,21 @@ export default function TeacherSettingsScreen() {
           <ThemedText variant="body" color={Colors.light.textSecondary}>
             You have full authorization to manage curricula, student mind maps, and pipe question imports.
           </ThemedText>
+        </Card>
+
+        {/* Quick Role Switch Card */}
+        <Card style={styles.card}>
+          <ThemedText variant="sectionHeader">Switch View Mode</ThemedText>
+          <ThemedText variant="caption" color={Colors.light.textSecondary}>
+            Test student study sessions, FSRS grading, and concept mastery updates directly:
+          </ThemedText>
+          <Button
+            title="Switch to Student View"
+            variant="secondary"
+            iconName="school-outline"
+            onPress={() => signInWithDemoRole('student')}
+            style={styles.switchRoleBtn}
+          />
         </Card>
 
         {/* Account Controls */}
@@ -139,6 +154,9 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   actionsCard: {
+    marginTop: Spacing.sm,
+  },
+  switchRoleBtn: {
     marginTop: Spacing.sm,
   },
 });

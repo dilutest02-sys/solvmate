@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ThemedText } from '@/components/ui/ThemedText';
 
 export default function StudentProfileScreen() {
-  const { user, profile, isDemoMode, signOut } = useAuth();
+  const { user, profile, isDemoMode, signOut, signInWithDemoRole } = useAuth();
   const [showSignOutDialog, setShowSignOutDialog] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -84,6 +84,21 @@ export default function StudentProfileScreen() {
           </View>
         </Card>
 
+        {/* Quick Role Switch Card */}
+        <Card style={styles.card}>
+          <ThemedText variant="sectionHeader">Switch View Mode</ThemedText>
+          <ThemedText variant="caption" color={Colors.light.textSecondary}>
+            Switch to the Teacher Portal to manage decks, create assessments, and import questions:
+          </ThemedText>
+          <Button
+            title="Switch to Teacher View"
+            variant="secondary"
+            iconName="briefcase-outline"
+            onPress={() => signInWithDemoRole('teacher')}
+            style={styles.switchRoleBtn}
+          />
+        </Card>
+
         {/* Account Controls */}
         <Card style={styles.actionsCard}>
           <Button
@@ -150,6 +165,9 @@ const styles = StyleSheet.create({
     borderRadius: Radii.sm,
     marginTop: Spacing.xs,
   },
+  card: {
+    gap: Spacing.sm,
+  },
   statsCard: {
     gap: Spacing.md,
   },
@@ -166,6 +184,9 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   actionsCard: {
+    marginTop: Spacing.sm,
+  },
+  switchRoleBtn: {
     marginTop: Spacing.sm,
   },
 });
