@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
-- **In Progress Spec:** None (Ready for `08_edge_function_ai_reasoning_evaluator.md`)
-- **Last Completed Spec:** `07_concept_mastery_engine.md`
+- **Current Phase:** Phase 2/3 Feature Bridge (Teacher Deck Builder & Pipe Importer Complete)
+- **In Progress Spec:** None
+- **Last Completed Spec:** `12_teacher_deck_builder_and_pipe_importer.md`
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -22,7 +22,7 @@
 - [ ] `09_teacher_student_management.md` — Teacher Students tab, student roster, student linking, and student detail overview.
 - [ ] `10_teacher_individual_mind_map_builder.md` — Expandable hierarchical tree builder for a student's Topics Mind Map (add, rename, nest, reorder, delete nodes, view mastery).
 - [ ] `11_teacher_shared_curriculum_builder.md` — Shared `Subject -> Chapter -> Concept Lesson` builder with Markdown notes, image/diagram uploads (Supabase Storage), video links, and per-student curriculum unlock controls.
-- [ ] `12_teacher_deck_builder_and_pipe_importer.md` — Deck creation (`assigned_deck`, `concept_practice`, `integration_quiz`, `chapter_exam`), V1/V2 pipe import screen with row-by-row validation preview, and student deck assignment.
+- [x] `12_teacher_deck_builder_and_pipe_importer.md` — Deck creation (`assigned_deck`, `concept_practice`, `integration_quiz`, `chapter_exam`), V1/V2 pipe import screen with row-by-row validation preview, and student deck assignment.
 
 ### Phase 4: Student Learning, Cumulative Quizzes & Exam Diagnosis
 - [ ] `13_student_topics_mind_map_viewer.md` — Student Topics tab displaying their personalized expandable Mind Map tree with accessible Mastery Pills and node details.
@@ -50,4 +50,5 @@
 - **2026-10-17:** Spec 05 COMPLETE: Implemented `lib/parsers/pipe-parser.ts` supporting character-aware escaping (`\|`, `\;`, `\n`, `\\`), V1 (6-field) defaults (`thinkingLevel = 1`, `conceptTags = []`, `rubricCriteria = []`), V2 (9-field) `ThinkingLevel` (`1..5`) validation, activity-specific `ConceptTag` constraints (`concept_practice` <= 1, `integration_quiz` >= 2), `RubricCriteria` parsing, and exact 1-based row error reporting; verified with 19/19 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 06 COMPLETE: Implemented `lib/evaluation/deterministic-evaluator.ts` (distractor misconception extraction, linked_concept_id, requiresDiagnosticFollowup flag, fuzzy One-Word with bounded Levenshtein typo tolerance excluding numeric/formulas), `lib/fsrs/fsrs-scheduler.ts` (deterministic FSRS v4/v5 scheduling math for New/Learning/Review/Relearning, deriveFsrsRatingFromAttempt), and `lib/fsrs/review-queue-logic.ts` (3-consecutive-unassisted-correct exit rule, miss/hint reset); verified with 48/48 automated tests passing across 3 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 07 COMPLETE: Implemented `lib/mastery/concept-mastery-engine.ts` (evidence-based mastery state transitions across all 5 states with anti-gaming guards, delayed recall retention window, and calculateConceptScoresFromRubric with insufficient_evidence flagging) and `lib/mastery/cumulative-quiz-filter.ts` (strict 1..N cumulative quiz filtering requiring >= 2 integrated concepts from 1..N and rejecting concepts beyond N); verified with 61/61 automated tests passing across 4 suites and clean `npx tsc --noEmit`.
+- **2026-10-17:** Spec 12 COMPLETE: Implemented `lib/api/decks.ts` (`fetchTeacherDecks`, `createDeck`, `saveParsedQuestionsToDeck`, `assignDeckToStudents` with Supabase + AsyncStorage fallback), `app/(teacher)/decks/_layout.tsx`, `app/(teacher)/decks/index.tsx` (decks list, type badges, question counts, + Create Deck modal, student assignment modal), and `app/(teacher)/decks/import.tsx` (V1/V2 format selector, sample loader, live row validation preview with `CognitiveLevelBadge`, concept tags, rubric counts, and bulk save); verified with 61/61 automated tests, `npx tsc --noEmit`, and clean Expo web export across 28 routes.
 

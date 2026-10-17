@@ -537,21 +537,21 @@ export interface Database {
         Row: {
           id: string;
           question_id: string;
-          concept_id: string;
+          concept_id: string | null;
           tag_label: string;
           created_at: string;
         };
         Insert: {
           id?: string;
           question_id: string;
-          concept_id: string;
+          concept_id?: string | null;
           tag_label: string;
           created_at?: string;
         };
         Update: {
           id?: string;
           question_id?: string;
-          concept_id?: string;
+          concept_id?: string | null;
           tag_label?: string;
           created_at?: string;
         };
