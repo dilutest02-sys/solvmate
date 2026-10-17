@@ -2,8 +2,8 @@
 
 ## Current Build State
 - **Current Phase:** Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
-- **In Progress Spec:** None (Ready for `07_concept_mastery_engine.md`)
-- **Last Completed Spec:** `06_deterministic_evaluators_and_fsrs.md`
+- **In Progress Spec:** None (Ready for `08_edge_function_ai_reasoning_evaluator.md`)
+- **Last Completed Spec:** `07_concept_mastery_engine.md`
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -15,7 +15,7 @@
 ### Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
 - [x] `05_pipe_import_parser_v1_v2.md` — Backward-compatible V1 (6-field) and V2 (9-field) pipe parser with escaping rules, validation, and unit tests.
 - [x] `06_deterministic_evaluators_and_fsrs.md` — Deterministic MCQ checker (with distractor mapping), fuzzy One-Word evaluator, and pure TypeScript FSRS scheduler + 3-consecutive-correct Review Queue logic.
-- [ ] `07_concept_mastery_engine.md` — Evidence-based Concept Mastery state machine (`not_assessed` -> `retained_mastery`) and cumulative `1..N` concept query filter.
+- [x] `07_concept_mastery_engine.md` — Evidence-based Concept Mastery state machine (`not_assessed` -> `retained_mastery`) and cumulative `1..N` concept query filter.
 - [ ] `08_edge_function_ai_reasoning_evaluator.md` — Supabase Edge Function (`evaluate-answer`) calling Gemini Flash for Long Answers and "Help me understand my mistake" step-by-step reasoning diagnosis with timeouts and `needs_clarification` fallback.
 
 ### Phase 3: Teacher Workflows
@@ -49,4 +49,5 @@
 - **2026-10-17:** Web SSR / Node Prerender Fix: Resolved `ReferenceError: window is not defined` in `lib/supabase.ts` with an SSR-safe storage adapter checking `typeof window === 'undefined'`. Verified `npx expo export -p web` succeeds with 0 errors across 26 static routes, and started Expo dev server in web mode on `http://localhost:8081`.
 - **2026-10-17:** Spec 05 COMPLETE: Implemented `lib/parsers/pipe-parser.ts` supporting character-aware escaping (`\|`, `\;`, `\n`, `\\`), V1 (6-field) defaults (`thinkingLevel = 1`, `conceptTags = []`, `rubricCriteria = []`), V2 (9-field) `ThinkingLevel` (`1..5`) validation, activity-specific `ConceptTag` constraints (`concept_practice` <= 1, `integration_quiz` >= 2), `RubricCriteria` parsing, and exact 1-based row error reporting; verified with 19/19 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 06 COMPLETE: Implemented `lib/evaluation/deterministic-evaluator.ts` (distractor misconception extraction, linked_concept_id, requiresDiagnosticFollowup flag, fuzzy One-Word with bounded Levenshtein typo tolerance excluding numeric/formulas), `lib/fsrs/fsrs-scheduler.ts` (deterministic FSRS v4/v5 scheduling math for New/Learning/Review/Relearning, deriveFsrsRatingFromAttempt), and `lib/fsrs/review-queue-logic.ts` (3-consecutive-unassisted-correct exit rule, miss/hint reset); verified with 48/48 automated tests passing across 3 suites and clean `npx tsc --noEmit`.
+- **2026-10-17:** Spec 07 COMPLETE: Implemented `lib/mastery/concept-mastery-engine.ts` (evidence-based mastery state transitions across all 5 states with anti-gaming guards, delayed recall retention window, and calculateConceptScoresFromRubric with insufficient_evidence flagging) and `lib/mastery/cumulative-quiz-filter.ts` (strict 1..N cumulative quiz filtering requiring >= 2 integrated concepts from 1..N and rejecting concepts beyond N); verified with 61/61 automated tests passing across 4 suites and clean `npx tsc --noEmit`.
 
