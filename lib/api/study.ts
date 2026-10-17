@@ -26,12 +26,12 @@ import {
   evaluateConceptMasteryTransition,
   MasteryTransitionResult,
 } from '@/lib/mastery/concept-mastery-engine';
-import { fetchTeacherDecks } from '@/lib/api/decks';
+import { fetchTeacherDecks, PRESEEDED_CHAPTER_LAWS_OF_MOTION } from '@/lib/api/decks';
 
 export interface SessionQuestion {
   id: string;
   deck_id?: string;
-  question_type: 'mcq' | 'one_word';
+  question_type: 'mcq' | 'one_word' | 'long_answer';
   cognitive_level: 1 | 2 | 3 | 4 | 5;
   subject: string;
   topic: string;
@@ -188,6 +188,356 @@ const DEMO_2_QUESTIONS: SessionQuestion[] = [
   },
 ];
 
+// Seeded practice questions for Lesson 1: Newton's Second Law
+const LESSON_1_QUESTIONS: SessionQuestion[] = [
+  {
+    id: 'l1-q1',
+    deck_id: 'deck-pool-lesson-1',
+    question_type: 'mcq',
+    cognitive_level: 1,
+    subject: 'Physics',
+    topic: "Newton's Second Law",
+    prompt_text: "According to Newton's Second Law of Motion, which relationship correctly expresses net external force in terms of mass and linear acceleration?",
+    options_json: [
+      { id: 'A', text: 'F_net = m · a' },
+      { id: 'B', text: 'F_net = m / a', misconception_note: 'Acceleration is inversely proportional to mass, but directly proportional to net force: a = F/m, which means F = ma.' },
+      { id: 'C', text: 'F_net = m · v', misconception_note: 'm · v represents linear momentum (p), not net force.' },
+      { id: 'D', text: 'F_net = 1/2 · m · a²', misconception_note: 'Do not confuse net force with kinematic displacement or kinetic energy formulas.' },
+    ],
+    correct_answer: 'A',
+    explanation: "Newton's Second Law defines net force as the rate of change of linear momentum: F_net = dp/dt = m(dv/dt) = ma (for constant mass).",
+    hints: ['Recall the fundamental SI formula relating force, mass, and acceleration.', 'Units: 1 Newton = 1 kg·m/s².'],
+    concept_tags: ['concept-newton-2', 'newton-second-law'],
+  },
+  {
+    id: 'l1-q2',
+    deck_id: 'deck-pool-lesson-1',
+    question_type: 'one_word',
+    cognitive_level: 2,
+    subject: 'Physics',
+    topic: "Newton's Second Law",
+    prompt_text: 'A constant horizontal force of 40 N acts on a crate of mass 8 kg resting on a frictionless surface. What is the acceleration of the crate in m/s²?',
+    correct_answer: '5',
+    accepted_variations: ['5 m/s^2', '5 m/s²', '5m/s2'],
+    explanation: 'Using Newton\'s second law: a = F / m = 40 N / 8 kg = 5 m/s².',
+    hints: ['Rearrange F = ma to solve for acceleration a: a = F / m.', 'Divide 40 by 8.'],
+    concept_tags: ['concept-newton-2', 'linear-acceleration'],
+  },
+  {
+    id: 'l1-q3',
+    deck_id: 'deck-pool-lesson-1',
+    question_type: 'mcq',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: "Newton's Second Law",
+    prompt_text: 'A 60 kg student stands inside an elevator accelerating upward at 2 m/s² (take g = 10 m/s²). What apparent weight (normal force) does the floor scale read?',
+    options_json: [
+      { id: 'A', text: '600 N', misconception_note: '600 N is the static gravitational weight (mg). When accelerating upward, normal force must exceed gravity to provide net upward acceleration.' },
+      { id: 'B', text: '720 N' },
+      { id: 'C', text: '480 N', misconception_note: '480 N would occur if the elevator were accelerating downward: N = m(g - a).' },
+      { id: 'D', text: '120 N', misconception_note: '120 N is only the net upward accelerating force (ma), not the total contact normal force.' },
+    ],
+    correct_answer: 'B',
+    explanation: 'From the vertical free-body diagram: N - mg = ma => N = m(g + a) = 60 * (10 + 2) = 720 N.',
+    hints: ['Draw the free-body diagram: upward normal force N, downward gravitational force mg.', 'Apply Newton\'s second law: N - mg = ma.'],
+    concept_tags: ['concept-newton-2', 'apparent-weight'],
+  },
+  {
+    id: 'l1-q4',
+    deck_id: 'deck-pool-lesson-1',
+    question_type: 'long_answer',
+    cognitive_level: 4,
+    subject: 'Physics',
+    topic: "Newton's Second Law",
+    prompt_text: "Two masses m₁ = 3 kg and m₂ = 2 kg are connected by a light inextensible cord over a frictionless, massless pulley (Atwood's machine). Taking g = 10 m/s², calculate the acceleration of the system and the tension in the cord. Show your step-by-step working.",
+    correct_answer: 'Acceleration a = 2 m/s², Tension T = 24 N.',
+    explanation: 'Step 1: Write equation for descending mass m₁: m₁g - T = m₁a => 30 - T = 3a.\nStep 2: Write equation for ascending mass m₂: T - m₂g = m₂a => T - 20 = 2a.\nStep 3: Add both equations to eliminate T: (30 - T) + (T - 20) = (3 + 2)a => 10 = 5a => a = 2 m/s².\nStep 4: Substitute a back into equation 2: T = 20 + 2(2) = 24 N.',
+    hints: ['Set up Newton\'s 2nd law for each mass along its direction of motion.', 'Add the two equations to eliminate tension T and solve for acceleration a.'],
+    concept_tags: ['concept-newton-2', 'connected-bodies'],
+    rubric_criteria: [
+      { criterionText: 'Correct free-body diagram equations for both masses', maxPoints: 2, conceptTag: 'concept-newton-2' },
+      { criterionText: 'Elimination of tension to solve for acceleration a = 2 m/s²', maxPoints: 2, conceptTag: 'concept-newton-2' },
+      { criterionText: 'Correct tension calculation T = 24 N with proper units', maxPoints: 2, conceptTag: 'concept-newton-2' },
+    ],
+  },
+];
+
+// Seeded practice questions for Lesson 2: Resolving Force Components
+const LESSON_2_QUESTIONS: SessionQuestion[] = [
+  {
+    id: 'l2-q1',
+    deck_id: 'deck-pool-lesson-2',
+    question_type: 'mcq',
+    cognitive_level: 2,
+    subject: 'Physics',
+    topic: 'Resolving Force Components',
+    prompt_text: 'A block of mass m rests on a smooth plane inclined at angle θ to the horizontal. What is the component of gravitational force acting parallel down the incline?',
+    options_json: [
+      { id: 'A', text: 'mg · cos θ', misconception_note: 'mg · cos θ is the component perpendicular to the inclined plane, balanced by normal force.' },
+      { id: 'B', text: 'mg · sin θ' },
+      { id: 'C', text: 'mg · tan θ', misconception_note: 'tan θ arises in banking of curves or angle of repose, not direct resolution of gravity.' },
+      { id: 'D', text: 'mg / sin θ', misconception_note: 'A vector component cannot have a magnitude greater than the hypotenuse mg.' },
+    ],
+    correct_answer: 'B',
+    explanation: 'Resolving the vertical gravity vector mg into components: along the incline is mg · sin θ, and perpendicular into the surface is mg · cos θ.',
+    hints: ['At θ = 0 (horizontal floor), the downhill force is 0; note sin(0) = 0.', 'Downhill is opposite to the incline angle relative to normal.'],
+    concept_tags: ['concept-force-components', 'vector-resolution'],
+  },
+  {
+    id: 'l2-q2',
+    deck_id: 'deck-pool-lesson-2',
+    question_type: 'one_word',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Resolving Force Components',
+    prompt_text: 'A crate of weight 100 N is pulled along a flat horizontal floor by a cord exerting 50 N at an angle of 30° above the horizontal (sin 30° = 0.5, cos 30° = 0.866). What is the normal force N exerted by the floor in Newtons?',
+    correct_answer: '75',
+    accepted_variations: ['75 N', '75N'],
+    explanation: 'In vertical equilibrium: N + F_pull · sin(30°) = W => N + 50(0.5) = 100 => N + 25 = 100 => N = 75 N.',
+    hints: ['The upward vertical component of the pull reduces the normal force.', 'Vertical equilibrium: N + F_pull · sin θ = W.'],
+    concept_tags: ['concept-force-components', 'equilibrium'],
+  },
+  {
+    id: 'l2-q3',
+    deck_id: 'deck-pool-lesson-2',
+    question_type: 'long_answer',
+    cognitive_level: 4,
+    subject: 'Physics',
+    topic: 'Resolving Force Components',
+    prompt_text: 'A traffic light of mass 15 kg is suspended symmetrically by two cables, each making an angle of 45° with the horizontal ceiling. Determine the tension in each cable. (Take g = 10 m/s², sin 45° = cos 45° = 1/√2). Show your equations and calculations.',
+    correct_answer: 'Tension T = (150 / √2) N ≈ 106.1 N in each cable.',
+    explanation: 'Step 1: Identify forces at the central knot: weight mg = 15 kg * 10 m/s² = 150 N acting downward.\nStep 2: Each cable exerts upward component T · sin 45°.\nStep 3: Vertical equilibrium gives 2T · sin 45° = mg => 2T(1/√2) = 150 => √2 T = 150.\nStep 4: T = 150 / √2 = 75√2 N ≈ 106.1 N. Horizontal components cancel by symmetry (T · cos 45° = T · cos 45°).',
+    hints: ['Due to symmetry, tension T in both cables is equal.', 'Equate the sum of upward vertical components to downward weight mg.'],
+    concept_tags: ['concept-force-components', 'tension-vectors'],
+    rubric_criteria: [
+      { criterionText: 'State vertical equilibrium equation: 2T · sin 45° = mg', maxPoints: 2, conceptTag: 'concept-force-components' },
+      { criterionText: 'Substitute weight mg = 150 N and sin 45° = 1/√2', maxPoints: 2, conceptTag: 'concept-force-components' },
+      { criterionText: 'Calculate final tension T = 75√2 N (≈ 106.1 N) with units', maxPoints: 2, conceptTag: 'concept-force-components' },
+    ],
+  },
+];
+
+// Seeded practice questions for Lesson 3: Friction on Inclined Planes
+const LESSON_3_QUESTIONS: SessionQuestion[] = [
+  {
+    id: 'l3-q1',
+    deck_id: 'deck-pool-lesson-3',
+    question_type: 'mcq',
+    cognitive_level: 2,
+    subject: 'Physics',
+    topic: 'Friction on Inclined Planes',
+    prompt_text: 'A block on a rough horizontal surface remains at rest when pushed with a horizontal force of 12 N. If the maximum limiting static friction is 20 N, what is the magnitude of the frictional force acting on the block?',
+    options_json: [
+      { id: 'A', text: '20 N', misconception_note: '20 N is the MAXIMUM limiting friction. Static friction is self-adjusting and matches the applied force until motion commences.' },
+      { id: 'B', text: '12 N' },
+      { id: 'C', text: '8 N', misconception_note: 'Friction does not subtract from the limiting value; it exactly balances the applied force.' },
+      { id: 'D', text: '0 N', misconception_note: 'If friction were zero, the block would accelerate under the 12 N force.' },
+    ],
+    correct_answer: 'B',
+    explanation: 'Static friction is self-adjusting. As long as the applied force does not exceed the limiting friction f_s(max), f_s exactly equals the applied force to maintain equilibrium (12 N).',
+    hints: ['Static friction self-adjusts to balance applied force.', 'The block remains at rest, so net horizontal force must be zero.'],
+    concept_tags: ['concept-friction-inclined', 'static-friction'],
+  },
+  {
+    id: 'l3-q2',
+    deck_id: 'deck-pool-lesson-3',
+    question_type: 'one_word',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Friction on Inclined Planes',
+    prompt_text: 'A block on an incline begins to slide when the angle of inclination reaches 45°. What is the coefficient of static friction μ_s between the block and the incline?',
+    correct_answer: '1',
+    accepted_variations: ['1.0', '1.00'],
+    explanation: 'At the angle of repose θ, mg · sin θ = μ_s · mg · cos θ => μ_s = tan θ. Here θ = 45°, so μ_s = tan 45° = 1.0.',
+    hints: ['At the angle of repose, μ_s = tan θ.', 'Calculate tan(45°).'],
+    concept_tags: ['concept-friction-inclined', 'angle-of-repose'],
+  },
+  {
+    id: 'l3-q3',
+    deck_id: 'deck-pool-lesson-3',
+    question_type: 'mcq',
+    cognitive_level: 4,
+    subject: 'Physics',
+    topic: 'Friction on Inclined Planes',
+    prompt_text: 'A block slides down an incline of angle 30° at CONSTANT velocity. What is the coefficient of kinetic friction μ_k?',
+    options_json: [
+      { id: 'A', text: '1 / √3' },
+      { id: 'B', text: '√3', misconception_note: '√3 is tan 60°, not tan 30°.' },
+      { id: 'C', text: '0.5', misconception_note: '0.5 is sin 30°, but kinetic friction coefficient equals tan θ for constant velocity.' },
+      { id: 'D', text: '0', misconception_note: 'Zero friction would result in continuous downward acceleration (g sin 30°).' },
+    ],
+    correct_answer: 'A',
+    explanation: 'Constant velocity means acceleration a = 0. Forces along the incline balance: mg · sin θ = μ_k · mg · cos θ => μ_k = tan θ = tan 30° = 1/√3 ≈ 0.577.',
+    hints: ['Constant velocity implies net force along the incline is 0.', 'Balance component of gravity mg sin θ against kinetic friction f_k = μ_k mg cos θ.'],
+    concept_tags: ['concept-friction-inclined', 'kinetic-friction'],
+  },
+];
+
+// Seeded questions for Cumulative Quiz (Lessons 1..2)
+const CUMUL_2_QUESTIONS: SessionQuestion[] = [
+  {
+    id: 'c2-q1',
+    deck_id: 'deck-pool-cumul-2',
+    question_type: 'mcq',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Mechanics Integration',
+    prompt_text: 'A 10 kg block is pulled up a smooth 30° incline by a constant force F = 80 N parallel to the incline (take g = 10 m/s², sin 30° = 0.5). What is the acceleration of the block up the plane?',
+    options_json: [
+      { id: 'A', text: '3 m/s²' },
+      { id: 'B', text: '8 m/s²', misconception_note: '8 m/s² ignores the opposing component of gravity: F_net = F - mg sin θ, not just F.' },
+      { id: 'C', text: '5 m/s²', misconception_note: '5 m/s² is the gravitational downhill acceleration (g sin 30°), not the net acceleration.' },
+      { id: 'D', text: '13 m/s²', misconception_note: 'Gravity opposes upward motion and must be subtracted, not added.' },
+    ],
+    correct_answer: 'A',
+    explanation: 'Downhill gravity component is mg · sin 30° = 10 * 10 * 0.5 = 50 N. Net force parallel to incline is F_net = 80 - 50 = 30 N. Acceleration a = F_net / m = 30 / 10 = 3 m/s².',
+    hints: ['Calculate the downhill component of gravity mg sin θ first.', 'Find net force F_net = F_pull - mg sin θ, then apply a = F_net / m.'],
+    concept_tags: ['concept-newton-2', 'concept-force-components'],
+  },
+  {
+    id: 'c2-q2',
+    deck_id: 'deck-pool-cumul-2',
+    question_type: 'one_word',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Mechanics Integration',
+    prompt_text: 'A force of 100 N acts at 60° to the horizontal on a 5 kg mass resting on a frictionless table (cos 60° = 0.5, sin 60° = 0.866). What is the horizontal acceleration of the mass in m/s²?',
+    correct_answer: '10',
+    accepted_variations: ['10 m/s^2', '10 m/s²', '10m/s2'],
+    explanation: 'Horizontal component of force is F_x = 100 · cos 60° = 100 * 0.5 = 50 N. Acceleration a_x = F_x / m = 50 / 5 = 10 m/s².',
+    hints: ['Only the horizontal component F cos θ causes horizontal acceleration.', 'Divide F cos 60° by mass (5 kg).'],
+    concept_tags: ['concept-newton-2', 'concept-force-components'],
+  },
+  {
+    id: 'c2-q3',
+    deck_id: 'deck-pool-cumul-2',
+    question_type: 'long_answer',
+    cognitive_level: 4,
+    subject: 'Physics',
+    topic: 'Mechanics Integration',
+    prompt_text: 'A mass m₁ = 4 kg rests on a frictionless plane inclined at 30° to the horizontal. It is connected by a light cord over a frictionless pulley at the peak of the incline to a hanging mass m₂ = 6 kg. Taking g = 10 m/s², determine the acceleration of the system and the tension in the cord. Show complete working.',
+    correct_answer: 'Acceleration a = 4 m/s², Tension T = 36 N.',
+    explanation: 'Step 1: Downhill gravity component on m₁ is m₁g sin 30° = 4 * 10 * 0.5 = 20 N.\nStep 2: Downward gravity on m₂ is m₂g = 6 * 10 = 60 N.\nStep 3: Equation for m₂ (descending): 60 - T = 6a.\nStep 4: Equation for m₁ (ascending incline): T - 20 = 4a.\nStep 5: Add equations: 60 - 20 = (6 + 4)a => 40 = 10a => a = 4 m/s².\nStep 6: Tension T = 20 + 4(4) = 36 N.',
+    hints: ['Determine which mass drives the motion by comparing m₂g with m₁g sin 30°.', 'Set up coupled equations for both bodies.'],
+    concept_tags: ['concept-newton-2', 'concept-force-components'],
+    rubric_criteria: [
+      { criterionText: 'Resolve incline component m₁g sin 30° = 20 N', maxPoints: 2, conceptTag: 'concept-force-components' },
+      { criterionText: 'Formulate coupled Newton equations and solve a = 4 m/s²', maxPoints: 2, conceptTag: 'concept-newton-2' },
+      { criterionText: 'Calculate cord tension T = 36 N with units', maxPoints: 2, conceptTag: 'concept-newton-2' },
+    ],
+  },
+];
+
+// Seeded questions for Cumulative Quiz (Lessons 1..3)
+const CUMUL_3_QUESTIONS: SessionQuestion[] = [
+  {
+    id: 'c3-q1',
+    deck_id: 'deck-pool-cumul-3',
+    question_type: 'mcq',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Mechanics Comprehensive Integration',
+    prompt_text: 'A 4 kg block rests on a rough incline of angle 37° (sin 37° = 0.6, cos 37° = 0.8, g = 10 m/s²). If μ_s = 0.5, what minimum force F applied PARALLEL UP the incline is required to prevent the block from slipping downward?',
+    options_json: [
+      { id: 'A', text: '8 N' },
+      { id: 'B', text: '24 N', misconception_note: '24 N is the gravitational downhill component (mg sin θ = 24 N). Friction helps prevent downward slip and reduces the required force.' },
+      { id: 'C', text: '16 N', misconception_note: '16 N is the maximum static friction force (μ_s mg cos θ = 0.5 * 32 = 16 N). The minimum required force is 24 - 16 = 8 N.' },
+      { id: 'D', text: '40 N', misconception_note: '40 N is the total weight of the block (mg).' },
+    ],
+    correct_answer: 'A',
+    explanation: 'Downhill gravity component: mg sin 37° = 4 * 10 * 0.6 = 24 N. Normal force N = mg cos 37° = 4 * 10 * 0.8 = 32 N. Maximum static friction opposing downward slip: f_s(max) = μ_s N = 0.5 * 32 = 16 N up the incline. For impending downward slip: F_min + f_s(max) = mg sin θ => F_min + 16 = 24 => F_min = 8 N.',
+    hints: ['Static friction acts UP the incline to prevent the block from sliding down.', 'Equate uphill forces (F + f_s) to downhill gravity component mg sin θ.'],
+    concept_tags: ['concept-newton-2', 'concept-force-components', 'concept-friction-inclined'],
+  },
+  {
+    id: 'c3-q2',
+    deck_id: 'deck-pool-cumul-3',
+    question_type: 'one_word',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Mechanics Comprehensive Integration',
+    prompt_text: 'A horizontal force of 60 N pushes a 5 kg block against a rough horizontal floor with μ_k = 0.4 (take g = 10 m/s²). What is the resulting acceleration in m/s²?',
+    correct_answer: '8',
+    accepted_variations: ['8 m/s^2', '8 m/s²', '8m/s2'],
+    explanation: 'Normal force N = mg = 50 N. Kinetic friction f_k = μ_k N = 0.4 * 50 = 20 N. Net horizontal force F_net = 60 - 20 = 40 N. Acceleration a = F_net / m = 40 / 5 = 8 m/s².',
+    hints: ['Compute normal force and kinetic friction.', 'F_net = F_push - f_k, then divide by mass.'],
+    concept_tags: ['concept-newton-2', 'concept-friction-inclined'],
+  },
+  {
+    id: 'c3-q3',
+    deck_id: 'deck-pool-cumul-3',
+    question_type: 'long_answer',
+    cognitive_level: 4,
+    subject: 'Physics',
+    topic: 'Mechanics Comprehensive Integration',
+    prompt_text: 'A block of mass M = 10 kg is placed on a rough horizontal surface with coefficient of kinetic friction μ_k = 0.2. It is connected by a light cord over a frictionless pulley to a hanging mass m = 5 kg. Taking g = 10 m/s², calculate the acceleration of the system and the tension in the cord. Show your complete step-by-step working.',
+    correct_answer: 'Acceleration a = 2 m/s², Tension T = 40 N.',
+    explanation: 'Step 1: Normal force on mass M on the table: N = Mg = 10 * 10 = 100 N.\nStep 2: Kinetic friction opposing motion of M: f_k = μ_k N = 0.2 * 100 = 20 N.\nStep 3: Equation of motion for M: T - f_k = Ma => T - 20 = 10a.\nStep 4: Equation of motion for hanging mass m: mg - T = ma => 50 - T = 5a.\nStep 5: Add both equations: 50 - 20 = (10 + 5)a => 30 = 15a => a = 2 m/s².\nStep 6: Substitute a into equation 3: T = 20 + 10(2) = 40 N.',
+    hints: ['Calculate kinetic friction on the table first: f_k = μ_k Mg.', 'Set up Newton\'s 2nd law for the horizontal block and the vertical hanging mass.'],
+    concept_tags: ['concept-newton-2', 'concept-force-components', 'concept-friction-inclined'],
+    rubric_criteria: [
+      { criterionText: 'Calculate friction on the table: f_k = 20 N', maxPoints: 2, conceptTag: 'concept-friction-inclined' },
+      { criterionText: 'Set up coupled equations and solve acceleration a = 2 m/s²', maxPoints: 2, conceptTag: 'concept-newton-2' },
+      { criterionText: 'Solve tension T = 40 N with units', maxPoints: 2, conceptTag: 'concept-force-components' },
+    ],
+  },
+];
+
+// Seeded questions for Custom Practice Pack: Weekend Friction & Inclines Mastery Pack
+const FRICTION_BOOSTER_QUESTIONS: SessionQuestion[] = [
+  {
+    id: 'fb-q1',
+    deck_id: 'deck-pack-friction-booster',
+    question_type: 'mcq',
+    cognitive_level: 2,
+    subject: 'Physics',
+    topic: 'Friction Mastery',
+    prompt_text: 'A 2 kg book is pressed horizontally against a vertical wall with a force of 50 N. If μ_s = 0.5 (take g = 10 m/s²), does the book slip, and what is the frictional force?',
+    options_json: [
+      { id: 'A', text: 'Does not slip; friction = 20 N' },
+      { id: 'B', text: 'Does not slip; friction = 25 N', misconception_note: '25 N is the LIMITING static friction (μ_s · N = 0.5 · 50 = 25 N). Since the book\'s weight is 20 N, static friction only needs to be 20 N to maintain equilibrium.' },
+      { id: 'C', text: 'Slips downward; friction = 10 N', misconception_note: 'The limiting friction 25 N exceeds the weight 20 N, so the book does not slip.' },
+      { id: 'D', text: 'Slips upward; friction = 25 N', misconception_note: 'Friction opposes impending relative motion, which is downward due to gravity.' },
+    ],
+    correct_answer: 'A',
+    explanation: 'Normal force N = 50 N. Maximum static friction is f_s(max) = μ_s · N = 0.5 * 50 = 25 N. The downward gravitational force is W = mg = 2 * 10 = 20 N. Since W (20 N) <= f_s(max) (25 N), the book remains in equilibrium and friction equals exactly 20 N upward.',
+    hints: ['Identify the normal force (the horizontal press against the wall).', 'Compare weight mg with maximum static friction μ_s N.'],
+    concept_tags: ['concept-friction-inclined', 'concept-force-components'],
+  },
+  {
+    id: 'fb-q2',
+    deck_id: 'deck-pack-friction-booster',
+    question_type: 'one_word',
+    cognitive_level: 3,
+    subject: 'Physics',
+    topic: 'Friction Mastery',
+    prompt_text: 'A block of mass 10 kg rests on a rough horizontal floor with μ_k = 0.3. A horizontal force of 50 N pulls the block (take g = 10 m/s²). What is the acceleration of the block in m/s²?',
+    correct_answer: '2',
+    accepted_variations: ['2 m/s^2', '2 m/s²', '2m/s2'],
+    explanation: 'Normal force N = mg = 100 N. Kinetic friction f_k = μ_k · N = 0.3 * 100 = 30 N. Net force F_net = F - f_k = 50 - 30 = 20 N. Acceleration a = F_net / m = 20 / 10 = 2 m/s².',
+    hints: ['Compute kinetic friction f_k = μ_k mg.', 'F_net = F_applied - f_k, then a = F_net / m.'],
+    concept_tags: ['concept-friction-inclined', 'concept-newton-2'],
+  },
+  {
+    id: 'fb-q3',
+    deck_id: 'deck-pack-friction-booster',
+    question_type: 'long_answer',
+    cognitive_level: 4,
+    subject: 'Physics',
+    topic: 'Friction Mastery',
+    prompt_text: 'A 5 kg block is projected UP a rough 37° inclined plane with an initial speed of 10 m/s. The coefficient of kinetic friction is μ_k = 0.25 (take g = 10 m/s², sin 37° = 0.6, cos 37° = 0.8). Calculate the deceleration of the block as it slides up, and the distance it travels before momentarily stopping. Show your complete working.',
+    correct_answer: 'Deceleration a = 8 m/s², Distance d = 6.25 m.',
+    explanation: 'Step 1: As block moves up, both gravity component and kinetic friction act DOWN the plane.\nStep 2: Downward gravity component: mg sin 37° = 5 * 10 * 0.6 = 30 N.\nStep 3: Normal force: N = mg cos 37° = 5 * 10 * 0.8 = 40 N.\nStep 4: Kinetic friction: f_k = μ_k N = 0.25 * 40 = 10 N.\nStep 5: Total retarding force = 30 + 10 = 40 N. Deceleration a = 40 / 5 = 8 m/s².\nStep 6: Using v² = u² - 2as with final speed v = 0: 0 = 10² - 2(8)s => 16s = 100 => s = 6.25 m.',
+    hints: ['Both gravity and friction oppose upward motion during the ascent.', 'Use v² = u² - 2as to find the stopping distance.'],
+    concept_tags: ['concept-friction-inclined', 'concept-force-components'],
+    rubric_criteria: [
+      { criterionText: 'Calculate retarding forces: mg sin θ = 30 N and f_k = 10 N', maxPoints: 2, conceptTag: 'concept-friction-inclined' },
+      { criterionText: 'Determine upward deceleration a = 8 m/s²', maxPoints: 2, conceptTag: 'concept-newton-2' },
+      { criterionText: 'Apply kinematic relation to obtain distance s = 6.25 m', maxPoints: 2, conceptTag: 'concept-force-components' },
+    ],
+  },
+];
+
 /**
  * Loads student concept mastery map from AsyncStorage.
  */
@@ -288,11 +638,20 @@ export async function fetchStudentAssignedDecks(
   );
 
   return relevantDecks.map((d) => {
-    const tag = d.title.toLowerCase().includes('cell')
-      ? 'cell-division'
-      : d.title.toLowerCase().includes('kinematics')
-      ? 'mechanics'
-      : 'general';
+    let tag = 'general';
+    if (d.concept_id) {
+      tag = d.concept_id;
+    } else if (d.title.toLowerCase().includes('cell')) {
+      tag = 'cell-division';
+    } else if (d.title.toLowerCase().includes('kinematics')) {
+      tag = 'mechanics';
+    } else if (d.title.toLowerCase().includes('newton')) {
+      tag = 'concept-newton-2';
+    } else if (d.title.toLowerCase().includes('resolving') || d.title.toLowerCase().includes('component')) {
+      tag = 'concept-force-components';
+    } else if (d.title.toLowerCase().includes('friction')) {
+      tag = 'concept-friction-inclined';
+    }
 
     const mastery = masteryMap[tag]?.status || 'not_assessed';
 
@@ -311,6 +670,46 @@ export async function fetchStudentAssignedDecks(
       mastery_status: mastery,
       due_cards_count: dueCount,
       assigned_at: d.created_at,
+    };
+  });
+}
+
+export interface ChapterConceptMasteryItem {
+  id: string;
+  chapter_id: string;
+  title: string;
+  sequence_order: number;
+  summary: string;
+  status: MasteryStatus;
+  accuracy_score: number;
+  total_attempts: number;
+}
+
+/**
+ * Fetches all concepts for a chapter along with the student's live mastery status.
+ */
+export async function fetchChapterConceptsWithMastery(
+  studentId: string,
+  chapterId: string = 'chapter-laws-of-motion'
+): Promise<ChapterConceptMasteryItem[]> {
+  const chapter = PRESEEDED_CHAPTER_LAWS_OF_MOTION;
+  const masteryMap = await getStoredMasteryMap();
+
+  return chapter.concepts.map((concept) => {
+    const rec =
+      masteryMap[concept.id] ||
+      masteryMap[concept.title.toLowerCase().replace(/\s+/g, '-')] ||
+      null;
+
+    return {
+      id: concept.id,
+      chapter_id: concept.chapter_id,
+      title: concept.title,
+      sequence_order: concept.sequence_order,
+      summary: concept.summary || '',
+      status: rec?.status || 'not_assessed',
+      accuracy_score: rec?.accuracy_score || 0,
+      total_attempts: rec?.total_attempts || 0,
     };
   });
 }
@@ -367,6 +766,26 @@ export async function fetchDeckQuestions(deckId: string): Promise<SessionQuestio
   // 3. Pre-seeded Demo Deck 2 (Kinematics & Newton Laws Integration)
   if (deckId === 'deck-demo-2') {
     return DEMO_2_QUESTIONS;
+  }
+
+  // 4. Pre-seeded Laws of Motion Lesson Pools & Quizzes
+  if (deckId === 'deck-pool-lesson-1') {
+    return LESSON_1_QUESTIONS;
+  }
+  if (deckId === 'deck-pool-lesson-2') {
+    return LESSON_2_QUESTIONS;
+  }
+  if (deckId === 'deck-pool-lesson-3') {
+    return LESSON_3_QUESTIONS;
+  }
+  if (deckId === 'deck-pool-cumul-2') {
+    return CUMUL_2_QUESTIONS;
+  }
+  if (deckId === 'deck-pool-cumul-3') {
+    return CUMUL_3_QUESTIONS;
+  }
+  if (deckId === 'deck-pack-friction-booster') {
+    return FRICTION_BOOSTER_QUESTIONS;
   }
 
   // 4. Try Supabase questions table

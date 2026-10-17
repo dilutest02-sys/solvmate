@@ -51,6 +51,16 @@ interface AnswerRecord {
   scheduledDays: number;
 }
 
+function getConceptDisplayName(conceptId: string): string {
+  if (conceptId === 'concept-newton-2') return "Newton's Second Law (F = ma)";
+  if (conceptId === 'concept-force-components') return 'Resolving Force Components';
+  if (conceptId === 'concept-friction-inclined') return 'Friction on Inclined Planes';
+  return conceptId
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
 export default function StudySessionRunner() {
   const router = useRouter();
   const { user } = useAuth();
@@ -65,6 +75,7 @@ export default function StudySessionRunner() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [oneWordInput, setOneWordInput] = useState('');
+  const [longAnswerInput, setLongAnswerInput] = useState('');
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
@@ -123,12 +134,17 @@ export default function StudySessionRunner() {
       return { recommendedRating: FSRS_RATINGS.GOOD, ratingOptions: [] };
     }
 
-    const rec = deriveFsrsRatingFromAttempt({
-      isCorrect: evaluation.isCorrect,
-      usedHint,
-      responseTimeMs,
-      cognitiveLevel: currentQ.cognitive_level,
-    });
+    let rec: FsrsRating;
+    if (currentQ.question_type === 'long_answer') {
+      rec = usedHint ? FSRS_RATINGS.HARD : FSRS_RATINGS.GOOD;
+    } else {
+      rec = deriveFsrsRatingFromAttempt({
+        isCorrect: evaluation.isCorrect,
+        usedHint,
+        responseTimeMs,
+        cognitiveLevel: currentQ.cognitive_level,
+      });
+    }
 
     const baseCard = existingFsrsCard || createInitialFsrsCard();
     const againSched = scheduleFsrsCard(baseCard, FSRS_RATINGS.AGAIN);
@@ -185,9 +201,22 @@ export default function StudySessionRunner() {
     if (currentQ.question_type === 'mcq') {
       if (!selectedOption) return;
       evalResult = evaluateMcqAnswer(currentQ, selectedOption);
-    } else {
+    } else if (currentQ.question_type === 'one_word') {
       if (!oneWordInput.trim()) return;
       evalResult = evaluateOneWordAnswer(currentQ, oneWordInput);
+    } else {
+      // Long answer / working submission
+      if (!longAnswerInput.trim()) return;
+      evalResult = {
+        isCorrect: true,
+        feedback:
+          'Step-by-step solution working recorded! Compare your derivation with the model explanation and rubric criteria below, then select your recall difficulty on the FSRS rating bar.',
+        userAnswer: longAnswerInput.trim(),
+        correctAnswer: currentQ.correct_answer,
+        requiresDiagnosticFollowup: false,
+        matchType: 'exact',
+        isTypoMatch: false,
+      };
     }
 
     setEvaluation(evalResult);
@@ -198,12 +227,17 @@ export default function StudySessionRunner() {
 
     setIsPersisting(true);
 
+    const isCorrectForRecord =
+      currentQ.question_type === 'long_answer'
+        ? rating >= FSRS_RATINGS.GOOD
+        : evaluation.isCorrect;
+
     try {
       const { scheduleResult, masteryTransitions } = await recordAttemptAndFsrsRating({
         studentId,
         question: currentQ,
         rating,
-        isCorrect: evaluation.isCorrect,
+        isCorrect: isCorrectForRecord,
         usedHint,
         responseTimeMs,
       });
@@ -212,7 +246,7 @@ export default function StudySessionRunner() {
         ...prev,
         {
           questionId: currentQ.id,
-          isCorrect: evaluation.isCorrect,
+          isCorrect: isCorrectForRecord,
           userAnswer: evaluation.userAnswer,
           correctAnswer: evaluation.correctAnswer,
           ratingChosen: rating,
@@ -236,6 +270,7 @@ export default function StudySessionRunner() {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOption(null);
       setOneWordInput('');
+      setLongAnswerInput('');
       setEvaluation(null);
       setShowHint(false);
       setHintIndex(0);
@@ -292,7 +327,7 @@ export default function StudySessionRunner() {
               {accuracyPct}%
             </ThemedText>
             <ThemedText variant="bodySemiBold" color={Colors.light.primary}>
-              {scoreCount} of {total} Questions Correct
+              {scoreCount} of {total} Questions Passed
             </ThemedText>
           </Card>
 
@@ -314,7 +349,7 @@ export default function StudySessionRunner() {
                   <View key={item.concept_id} style={styles.masteryItemRow}>
                     <View style={styles.masteryConceptCol}>
                       <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
-                        {item.concept_id}
+                        {getConceptDisplayName(item.concept_id)}
                       </ThemedText>
                       <ThemedText variant="caption" color={Colors.light.textSubdued}>
                         Accuracy: {item.accuracy_score}% · {item.total_attempts} attempts
@@ -332,7 +367,7 @@ export default function StudySessionRunner() {
             <View style={styles.fsrsStatsHeader}>
               <Ionicons name="calendar-outline" size={20} color={Colors.light.secondary} />
               <ThemedText variant="sectionHeader" color={Colors.light.secondary}>
-                FSRS Spaced Repetition
+                FSRS Spaced Repetition Retention
               </ThemedText>
             </View>
             <ThemedText variant="body" color={Colors.light.textPrimary}>
@@ -342,7 +377,7 @@ export default function StudySessionRunner() {
 
           {/* Question Review Breakdown */}
           <ThemedText variant="sectionHeader" style={styles.breakdownHeader}>
-            Question Review
+            Question Review Breakdown
           </ThemedText>
 
           {questions.map((q, idx) => {
@@ -368,7 +403,7 @@ export default function StudySessionRunner() {
                       variant="caption"
                       color={isCorrect ? Colors.light.success : Colors.light.error}
                     >
-                      {isCorrect ? 'Correct' : 'Needs Review'}
+                      {isCorrect ? 'Correct / Reviewed' : 'Needs Reinforcement'}
                     </ThemedText>
                   </View>
                 </View>
@@ -391,10 +426,11 @@ export default function StudySessionRunner() {
 
                 <View style={styles.answersRow}>
                   <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                    Your Answer:{' '}
+                    Your Submission:{' '}
                     <ThemedText
                       variant="caption"
                       color={isCorrect ? Colors.light.success : Colors.light.error}
+                      numberOfLines={2}
                     >
                       {res?.userAnswer || '(none)'}
                     </ThemedText>
@@ -408,7 +444,7 @@ export default function StudySessionRunner() {
 
                 {res && (
                   <View style={styles.scheduledIntervalRow}>
-                    <ThemedText variant="caption" color={Colors.light.textSecondary}>
+                    <ThemedText variant="caption" color={Colors.light.secondary}>
                       FSRS Next Review Interval: {res.scheduledDays}d
                     </ThemedText>
                   </View>
@@ -455,7 +491,11 @@ export default function StudySessionRunner() {
 
           <View style={styles.deckBadge}>
             <ThemedText variant="caption" color={Colors.light.primary}>
-              Stage A
+              {currentQ.question_type === 'mcq'
+                ? 'MCQ'
+                : currentQ.question_type === 'one_word'
+                ? 'One-Word'
+                : 'Long Answer'}
             </ThemedText>
           </View>
         </View>
@@ -604,7 +644,7 @@ export default function StudySessionRunner() {
                 );
               })}
             </View>
-          ) : (
+          ) : currentQ.question_type === 'one_word' ? (
             <Card style={styles.oneWordCard}>
               <ThemedText variant="sectionHeader">One-Word Answer</ThemedText>
               <TextInput
@@ -624,6 +664,30 @@ export default function StudySessionRunner() {
                 ]}
               />
             </Card>
+          ) : (
+            <Card style={styles.longAnswerCard}>
+              <View style={styles.longAnswerHeader}>
+                <Ionicons name="create-outline" size={20} color={Colors.light.primary} />
+                <ThemedText variant="sectionHeader">Step-by-Step Working & Solution</ThemedText>
+              </View>
+              <ThemedText variant="caption" color={Colors.light.textSecondary}>
+                Type your derivation, equations, or reasoning steps below:
+              </ThemedText>
+              <TextInput
+                value={longAnswerInput}
+                onChangeText={setLongAnswerInput}
+                editable={!evaluation}
+                placeholder="Type your step-by-step working, equations, and final answer here..."
+                placeholderTextColor={Colors.light.textSubdued}
+                multiline
+                numberOfLines={6}
+                textAlignVertical="top"
+                style={[
+                  styles.longAnswerInput,
+                  evaluation ? styles.inputSubmitted : null,
+                ]}
+              />
+            </Card>
           )}
 
           {/* Feedback Section */}
@@ -632,32 +696,91 @@ export default function StudySessionRunner() {
               style={[
                 styles.feedbackCard,
                 {
-                  backgroundColor: evaluation.isCorrect
-                    ? Colors.light.successBg
-                    : Colors.light.errorBg,
-                  borderColor: evaluation.isCorrect
-                    ? Colors.light.success
-                    : Colors.light.error,
+                  backgroundColor:
+                    currentQ.question_type === 'long_answer'
+                      ? Colors.light.primaryLight
+                      : evaluation.isCorrect
+                      ? Colors.light.successBg
+                      : Colors.light.errorBg,
+                  borderColor:
+                    currentQ.question_type === 'long_answer'
+                      ? Colors.light.primary
+                      : evaluation.isCorrect
+                      ? Colors.light.success
+                      : Colors.light.error,
                 },
               ]}
             >
               <View style={styles.feedbackHeaderRow}>
                 <Ionicons
-                  name={evaluation.isCorrect ? 'checkmark-circle' : 'alert-circle'}
+                  name={
+                    currentQ.question_type === 'long_answer'
+                      ? 'document-text-outline'
+                      : evaluation.isCorrect
+                      ? 'checkmark-circle'
+                      : 'alert-circle'
+                  }
                   size={24}
-                  color={evaluation.isCorrect ? Colors.light.success : Colors.light.error}
+                  color={
+                    currentQ.question_type === 'long_answer'
+                      ? Colors.light.primary
+                      : evaluation.isCorrect
+                      ? Colors.light.success
+                      : Colors.light.error
+                  }
                 />
                 <ThemedText
                   variant="sectionHeader"
-                  color={evaluation.isCorrect ? Colors.light.success : Colors.light.error}
+                  color={
+                    currentQ.question_type === 'long_answer'
+                      ? Colors.light.primary
+                      : evaluation.isCorrect
+                      ? Colors.light.success
+                      : Colors.light.error
+                  }
                 >
-                  {evaluation.isCorrect ? 'Correct!' : 'Incorrect'}
+                  {currentQ.question_type === 'long_answer'
+                    ? 'Working Submitted for Review'
+                    : evaluation.isCorrect
+                    ? 'Correct!'
+                    : 'Incorrect'}
                 </ThemedText>
               </View>
 
               <ThemedText variant="body" color={Colors.light.textPrimary} style={styles.feedbackText}>
                 {evaluation.feedback}
               </ThemedText>
+
+              {/* Rubric Criteria if present on question */}
+              {currentQ.rubric_criteria && currentQ.rubric_criteria.length > 0 && (
+                <View style={styles.rubricBox}>
+                  <View style={styles.rubricHeaderRow}>
+                    <Ionicons name="checkbox-outline" size={18} color={Colors.light.primary} />
+                    <ThemedText variant="bodySemiBold" color={Colors.light.primary}>
+                      Rubric & Solution Criteria:
+                    </ThemedText>
+                  </View>
+                  <View style={styles.rubricList}>
+                    {currentQ.rubric_criteria.map((crit, cIdx) => (
+                      <View key={cIdx} style={styles.rubricItemRow}>
+                        <View style={styles.rubricBullet}>
+                          <ThemedText variant="caption" color={Colors.light.primary}>
+                            •
+                          </ThemedText>
+                        </View>
+                        <ThemedText variant="body" color={Colors.light.textPrimary} style={styles.rubricItemText}>
+                          {crit.criterionText}
+                        </ThemedText>
+                        <View style={styles.rubricPointsBadge}>
+                          <ThemedText variant="caption" color={Colors.light.secondary} style={styles.rubricPointsText}>
+                            {crit.maxPoints} pts
+                          </ThemedText>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
 
               {/* Distractor Misconception Note if present */}
               {evaluation.misconceptionNote && (
@@ -671,10 +794,10 @@ export default function StudySessionRunner() {
                 </View>
               )}
 
-              {/* Explanation */}
+              {/* Model Explanation */}
               <View style={styles.explanationBox}>
                 <ThemedText variant="caption" color={Colors.light.textSecondary} style={styles.explTitle}>
-                  Explanation:
+                  Model Explanation & Solution:
                 </ThemedText>
                 <ThemedText variant="body" color={Colors.light.textPrimary} style={styles.explText}>
                   {currentQ.explanation}
@@ -693,7 +816,7 @@ export default function StudySessionRunner() {
                 </ThemedText>
               </View>
               <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                Select how easily you recalled this concept to schedule your next review:
+                Select how easily you recalled or solved this concept to schedule your next spaced review:
               </ThemedText>
 
               <View style={styles.fsrsButtonsGrid}>
@@ -741,12 +864,18 @@ export default function StudySessionRunner() {
           {/* Submit Button (if not yet evaluated) */}
           {!evaluation && (
             <Button
-              title="Submit Answer"
+              title={
+                currentQ.question_type === 'long_answer'
+                  ? 'Submit Working & Solution'
+                  : 'Submit Answer'
+              }
               variant="primary"
               disabled={
                 currentQ.question_type === 'mcq'
                   ? !selectedOption
-                  : !oneWordInput.trim()
+                  : currentQ.question_type === 'one_word'
+                  ? !oneWordInput.trim()
+                  : !longAnswerInput.trim()
               }
               onPress={handleSubmitAnswer}
               style={styles.submitBtn}
@@ -860,10 +989,11 @@ const styles = StyleSheet.create({
     borderRadius: Radii.sm,
     padding: Spacing.sm,
     marginTop: Spacing.xs,
+    gap: Spacing.xs,
   },
   nextHintBtn: {
     alignSelf: 'flex-end',
-    marginTop: Spacing.xs,
+    paddingVertical: 2,
   },
   optionsList: {
     gap: Spacing.sm,
@@ -874,12 +1004,13 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radii.md,
     borderWidth: 1.5,
-    gap: Spacing.sm,
+    backgroundColor: Colors.light.card,
+    gap: Spacing.md,
   },
   optionLetterBox: {
-    width: 28,
-    height: 28,
-    borderRadius: Radii.pill,
+    width: 32,
+    height: 32,
+    borderRadius: Radii.sm,
     backgroundColor: Colors.light.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -889,13 +1020,12 @@ const styles = StyleSheet.create({
     color: Colors.light.textPrimary,
   },
   optionIcon: {
-    marginLeft: Spacing.xs,
+    marginLeft: 'auto',
   },
   oneWordCard: {
     gap: Spacing.sm,
   },
   oneWordInput: {
-    backgroundColor: Colors.light.card,
     borderWidth: 1,
     borderColor: Colors.light.border,
     borderRadius: Radii.md,
@@ -903,6 +1033,28 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 4,
     ...Typography.body,
     color: Colors.light.textPrimary,
+  },
+  longAnswerCard: {
+    gap: Spacing.sm,
+  },
+  longAnswerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  longAnswerInput: {
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    borderRadius: Radii.md,
+    padding: Spacing.md,
+    minHeight: 120,
+    ...Typography.body,
+    color: Colors.light.textPrimary,
+    backgroundColor: Colors.light.card,
+  },
+  inputSubmitted: {
+    backgroundColor: Colors.light.surfaceMuted,
+    borderColor: Colors.light.primary,
   },
   inputSuccess: {
     borderColor: Colors.light.success,
@@ -927,6 +1079,45 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     lineHeight: 22,
+  },
+  rubricBox: {
+    backgroundColor: Colors.light.card,
+    borderColor: `${Colors.light.primary}33`,
+    borderWidth: 1,
+    borderRadius: Radii.sm,
+    padding: Spacing.sm,
+    gap: Spacing.xs,
+  },
+  rubricHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  rubricList: {
+    gap: Spacing.xs,
+    paddingLeft: Spacing.xs,
+  },
+  rubricItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  rubricBullet: {
+    width: 12,
+  },
+  rubricItemText: {
+    flex: 1,
+    fontSize: 13,
+  },
+  rubricPointsBadge: {
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.xs + 2,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+  },
+  rubricPointsText: {
+    fontWeight: '700',
+    fontSize: 11,
   },
   misconceptionBox: {
     backgroundColor: Colors.light.errorBg,

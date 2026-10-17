@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 Steps Planned)
-- **In Progress Spec:** Ready for Redesign Step 5
-- **Last Completed Spec:** `12_teacher_deck_builder_and_pipe_importer.md` (Practice Packs, Visual Studio & Auto-Routing Hub)
+- **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 of 5 Steps Complete - Checkpoint v0.2 Reached)
+- **In Progress Spec:** Ready for Milestone v0.3 / Next Spec
+- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md` (Step 5: Student Study Experience with FSRS & Concept Mastery)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -60,5 +60,6 @@
 - **2026-10-17:** Spec 05 COMPLETE & Auto-Router Added: Implemented `resolveQuestionDestinationFromConcepts` in `lib/parsers/pipe-parser.ts` to execute the Auto-Routing Concept Checkbox Rule (routing 1 concept -> `concept_practice`, 2+ concepts -> `integration_quiz` with $N = \max(\text{sequence\_order})$, and chapter exam -> `chapter_exam`), supported by 23 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` (71 total tests across 5 suites) and clean `npx tsc --noEmit`.
 - **2026-10-17:** Specs 06 & 07 COMPLETE & Hardened: Validated pure TypeScript deterministic evaluators, FSRS v4/v5 scheduling math, 3-consecutive-correct Review Queue exit rule, 5-state Concept Mastery state machine, and 1..N cumulative quiz filter with 75 automated unit tests passing across all 5 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 12 COMPLETE & Redesigned: Built `components/learning/QuestionStudioModal.tsx` featuring a dual-tab architecture (Visual Builder with live auto-routing concept checkboxes, CognitiveLevelBadge L1–L5, radio-selected MCQ with distractor misconception notes, and Bulk Paste V1/V2 with live row preview). Transformed `app/(teacher)/decks/index.tsx` into the Practice Packs & Question Bank hub with pre-seeded Laws of Motion chapter pools (Stage A Lesson Practice 1..3, Stage B Cumulative Quizzes 1..2 & 1..3) and Custom Student Practice Packs (`deck_type = 'assigned_deck'`) with 1-click cohort assignment; verified with 75 automated tests passing across 5 suites and clean `npx tsc --noEmit`.
+- **2026-10-17:** Spec 15 COMPLETE & Checkpoint v0.2 Reached: Upgraded Student Study Experience (`app/(student)/study/index.tsx`, `app/(student)/study/session.tsx`, and `lib/api/study.ts`). Displayed Chapter Concept Mastery Status Card rendering `ConceptMasteryPill` for all 3 sequenced concepts in "Physics -> Laws of Motion", Stage A Single-Concept Practice Pools, Stage B Cumulative Integration Quizzes, and Teacher Assigned Practice Packs. Upgraded runner with Long Answer step-by-step working submission, Rubric Criteria points breakdown, distractor misconception display, 4-button FSRS Rating Bar (`Again`, `Hard`, `Good`, `Easy`) with recommended rating highlighting and next review interval preview, and end-of-session Concept Mastery Engine transitions card. Verified with 79/79 automated tests passing across 5 suites, clean `npx tsc --noEmit`, and clean Expo web export across 28 routes.
 
 

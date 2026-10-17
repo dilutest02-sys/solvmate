@@ -163,6 +163,56 @@ async function runTests() {
 
       assertEqual(result2.masteryTransitions[0].status, 'needs_reinforcement', 'status transitions to needs_reinforcement');
     });
+
+    await it('loads Laws of Motion single-concept pool (deck-pool-lesson-1) with MCQ, One-Word, and Long Answer questions', async () => {
+      const questions = await fetchDeckQuestions('deck-pool-lesson-1');
+      assertEqual(questions.length, 4, 'lesson 1 questions count');
+      assertEqual(questions[0].question_type, 'mcq', 'q1 is mcq');
+      assertEqual(questions[1].question_type, 'one_word', 'q2 is one-word');
+      assertEqual(questions[3].question_type, 'long_answer', 'q4 is long_answer');
+      assertEqual(questions[3].cognitive_level, 4, 'q4 cognitive level 4');
+      assertTrue(Boolean(questions[3].rubric_criteria), 'q4 has rubric criteria');
+      assertTrue((questions[3].rubric_criteria?.length ?? 0) >= 3, 'has at least 3 rubric criteria');
+      assertTrue(questions[0].concept_tags.includes('concept-newton-2'), 'includes concept-newton-2');
+    });
+
+    await it('loads Cumulative Integration Quiz (deck-pool-cumul-2) integrating Concepts 1..2', async () => {
+      const questions = await fetchDeckQuestions('deck-pool-cumul-2');
+      assertEqual(questions.length, 3, 'cumul 2 questions count');
+      assertTrue(questions[0].concept_tags.includes('concept-newton-2'), 'integrates concept 1');
+      assertTrue(questions[0].concept_tags.includes('concept-force-components'), 'integrates concept 2');
+    });
+
+    await it('fetches chapter concepts with live mastery statuses via fetchChapterConceptsWithMastery', async () => {
+      const concepts = await (await import('../study')).fetchChapterConceptsWithMastery('test-student-1');
+      assertEqual(concepts.length, 3, '3 concepts in Laws of Motion');
+      assertEqual(concepts[0].id, 'concept-newton-2', 'concept 1 id');
+      assertEqual(concepts[0].sequence_order, 1, 'concept 1 order');
+      assertEqual(concepts[1].id, 'concept-force-components', 'concept 2 id');
+      assertEqual(concepts[2].id, 'concept-friction-inclined', 'concept 3 id');
+      assertTrue(typeof concepts[0].status === 'string', 'has valid mastery status');
+    });
+
+    await it('records attempt on Long Answer question with rubric criteria and Good rating', async () => {
+      const questions = await fetchDeckQuestions('deck-pool-lesson-1');
+      const longAnsQ = questions.find((q) => q.question_type === 'long_answer');
+      assertTrue(Boolean(longAnsQ), 'found long answer question');
+
+      if (longAnsQ) {
+        const result = await recordAttemptAndFsrsRating({
+          studentId: 'test-student-long-ans',
+          question: longAnsQ,
+          rating: FSRS_RATINGS.GOOD,
+          isCorrect: true,
+          usedHint: false,
+          responseTimeMs: 25000,
+        });
+
+        assertTrue(result.scheduleResult.scheduled_days >= 1, 'scheduled days >= 1');
+        assertTrue(result.masteryTransitions.length > 0, 'concept mastery transitioned');
+        assertTrue(result.masteryTransitions.some((m) => m.concept_id === 'concept-newton-2'), 'updated concept-newton-2');
+      }
+    });
   });
 
   console.log('\n========================================');
