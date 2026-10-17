@@ -4,6 +4,7 @@ import {
   Alert,
   Modal,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -16,46 +17,19 @@ import { Colors, Radii, Shadows, Spacing, Typography } from '@/constants/theme';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { QuestionStudioModal } from '@/components/learning/QuestionStudioModal';
 import { useAuth } from '@/lib/auth-context';
 import {
+  ChapterPoolSummary,
+  createPracticePack,
   DeckWithStats,
-  TeacherStudentItem,
-  assignDeckToStudents,
-  createDeck,
+  fetchChapterPoolSummary,
   fetchTeacherDecks,
   fetchTeacherStudents,
+  PRESEEDED_CHAPTER_LAWS_OF_MOTION,
+  TeacherStudentItem,
+  assignDeckToStudents,
 } from '@/lib/api/decks';
-import { DeckType } from '@/types/database';
-
-const DECK_TYPE_CONFIG: Record<
-  DeckType,
-  { label: string; icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }
-> = {
-  assigned_deck: {
-    label: 'Assigned Deck',
-    icon: 'folder-outline',
-    color: Colors.light.primary,
-    bg: Colors.light.primaryLight,
-  },
-  concept_practice: {
-    label: 'Concept Practice',
-    icon: 'bulb-outline',
-    color: Colors.light.secondary,
-    bg: Colors.light.secondaryLight,
-  },
-  integration_quiz: {
-    label: 'Cumulative Quiz',
-    icon: 'git-merge-outline',
-    color: Colors.light.info,
-    bg: Colors.light.infoBg,
-  },
-  chapter_exam: {
-    label: 'Chapter Exam',
-    icon: 'school-outline',
-    color: Colors.light.warning,
-    bg: Colors.light.warningBg,
-  },
-};
 
 export default function TeacherDecksScreen() {
   const router = useRouter();
@@ -63,87 +37,119 @@ export default function TeacherDecksScreen() {
 
   const [decks, setDecks] = useState<DeckWithStats[]>([]);
   const [students, setStudents] = useState<TeacherStudentItem[]>([]);
+  const [poolSummary, setPoolSummary] = useState<ChapterPoolSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  const [refreshing, setRefreshing] = useState<boolean>(false);
 
-  // Create Deck Modal State
-  const [isCreateModalVisible, setIsCreateModalVisible] = useState<boolean>(false);
-  const [newTitle, setNewTitle] = useState<string>('');
-  const [newDescription, setNewDescription] = useState<string>('');
-  const [newDeckType, setNewDeckType] = useState<DeckType>('concept_practice');
-  const [newUpToOrder, setNewUpToOrder] = useState<string>('2');
-  const [isCreating, setIsCreating] = useState<boolean>(false);
+  // Question Studio Modal State
+  const [isStudioVisible, setIsStudioVisible] = useState<boolean>(false);
+  const [studioTargetDeckId, setStudioTargetDeckId] = useState<string | null>(null);
+  const [studioTargetDeckTitle, setStudioTargetDeckTitle] = useState<string | null>(null);
+
+  // Create Custom Pack Modal State
+  const [isCreatePackModalVisible, setIsCreatePackModalVisible] = useState<boolean>(false);
+  const [newPackTitle, setNewPackTitle] = useState<string>('');
+  const [newPackDescription, setNewPackDescription] = useState<string>('');
+  const [isCreatingPack, setIsCreatingPack] = useState<boolean>(false);
 
   // Assign Deck Modal State
   const [isAssignModalVisible, setIsAssignModalVisible] = useState<boolean>(false);
   const [activeDeckToAssign, setActiveDeckToAssign] = useState<DeckWithStats | null>(null);
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
+  const [studentSearchQuery, setStudentSearchQuery] = useState<string>('');
   const [isAssigning, setIsAssigning] = useState<boolean>(false);
 
+  const activeChapter = PRESEEDED_CHAPTER_LAWS_OF_MOTION;
+
   const loadData = useCallback(async () => {
-    setIsLoading(true);
     try {
-      const [deckList, studentList] = await Promise.all([
+      const [allDecks, studentList, pools] = await Promise.all([
         fetchTeacherDecks(user?.id),
         fetchTeacherStudents(user?.id),
+        fetchChapterPoolSummary(activeChapter.id),
       ]);
-      setDecks(deckList);
+      setDecks(allDecks);
       setStudents(studentList);
+      setPoolSummary(pools);
     } catch (err) {
       console.warn('[TeacherDecksScreen] Error loading data:', err);
     } finally {
       setIsLoading(false);
+      setRefreshing(false);
     }
-  }, [user?.id]);
+  }, [user?.id, activeChapter.id]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  const handleCreateDeck = async () => {
-    if (!newTitle.trim()) {
-      Alert.alert('Required Field', 'Please enter a title for the deck.');
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadData();
+  };
+
+  // Open Studio for Auto-Routing into Chapter Pools
+  const handleOpenChapterStudio = () => {
+    setStudioTargetDeckId(null);
+    setStudioTargetDeckTitle(null);
+    setIsStudioVisible(true);
+  };
+
+  // Open Studio for adding questions to a Custom Practice Pack
+  const handleOpenPackStudio = (deck: DeckWithStats) => {
+    setStudioTargetDeckId(deck.id);
+    setStudioTargetDeckTitle(deck.title);
+    setIsStudioVisible(true);
+  };
+
+  // Create a Custom Practice Pack
+  const handleCreatePracticePack = async () => {
+    if (!newPackTitle.trim()) {
+      Alert.alert('Required Field', 'Please provide a title for the practice pack.');
       return;
     }
 
-    setIsCreating(true);
+    setIsCreatingPack(true);
     try {
-      const orderNum = parseInt(newUpToOrder, 10);
-      const created = await createDeck({
+      const created = await createPracticePack({
         teacherId: user?.id,
-        title: newTitle.trim(),
-        description: newDescription.trim() || null,
-        deckType: newDeckType,
-        upToConceptOrder:
-          newDeckType === 'integration_quiz' && !isNaN(orderNum) ? orderNum : null,
+        title: newPackTitle.trim(),
+        description: newPackDescription.trim() || null,
+        chapterId: activeChapter.id,
       });
 
       setDecks((prev) => [created, ...prev]);
-      setIsCreateModalVisible(false);
-      setNewTitle('');
-      setNewDescription('');
-      setNewDeckType('concept_practice');
-      setNewUpToOrder('2');
-      Alert.alert('Deck Created', `"${created.title}" has been created. You can now import questions.`);
+      setIsCreatePackModalVisible(false);
+      setNewPackTitle('');
+      setNewPackDescription('');
+      Alert.alert('Pack Created', `"${created.title}" is ready. You can now add questions or assign it.`);
     } catch (err) {
-      Alert.alert('Error', 'Failed to create deck. Please try again.');
+      Alert.alert('Error', 'Failed to create practice pack.');
     } finally {
-      setIsCreating(false);
+      setIsCreatingPack(false);
     }
   };
 
+  // Student Assignment
   const openAssignModal = (deck: DeckWithStats) => {
     setActiveDeckToAssign(deck);
     setSelectedStudentIds(deck.assigned_student_ids || []);
+    setStudentSearchQuery('');
     setIsAssignModalVisible(true);
   };
 
   const toggleStudentSelection = (studentId: string) => {
     setSelectedStudentIds((prev) =>
-      prev.includes(studentId)
-        ? prev.filter((id) => id !== studentId)
-        : [...prev, studentId]
+      prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId]
     );
+  };
+
+  const toggleSelectAllStudents = () => {
+    if (selectedStudentIds.length === students.length) {
+      setSelectedStudentIds([]);
+    } else {
+      setSelectedStudentIds(students.map((s) => s.id));
+    }
   };
 
   const handleSaveAssignments = async () => {
@@ -160,7 +166,12 @@ export default function TeacherDecksScreen() {
         )
       );
       setIsAssignModalVisible(false);
-      Alert.alert('Assignments Updated', `Deck assigned to ${selectedStudentIds.length} student(s).`);
+      Alert.alert(
+        'Assignments Saved',
+        `Pack assigned to ${selectedStudentIds.length} student${
+          selectedStudentIds.length === 1 ? '' : 's'
+        }.`
+      );
     } catch (err) {
       Alert.alert('Error', 'Failed to update student assignments.');
     } finally {
@@ -168,141 +179,211 @@ export default function TeacherDecksScreen() {
     }
   };
 
-  const filteredDecks = decks.filter((deck) => {
-    if (selectedFilter === 'all') return true;
-    return deck.deck_type === selectedFilter;
-  });
+  // Filter custom packs
+  const customPacks = decks.filter((d) => d.deck_type === 'assigned_deck');
+
+  const filteredStudents = students.filter((s) =>
+    s.full_name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
+    (s.email && s.email.toLowerCase().includes(studentSearchQuery.toLowerCase()))
+  );
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.light.primary}
+          />
+        }
+      >
         {/* Top Header */}
         <View style={styles.header}>
           <View style={styles.headerTextGroup}>
             <ThemedText variant="screenTitle" style={styles.title}>
-              Question Decks
+              Practice Packs & Question Bank
             </ThemedText>
             <ThemedText variant="body" color={Colors.light.textSecondary}>
-              Create assessment decks and bulk-import questions via the V1/V2 pipe parser.
+              Create questions using the Auto-Routing Concept Checkbox Rule or curate custom homework packs for students.
             </ThemedText>
-          </View>
-
-          {/* Quick Action Buttons */}
-          <View style={styles.actionRow}>
-            <Button
-              title="Import Questions"
-              iconName="cloud-upload-outline"
-              variant="outline"
-              size="sm"
-              style={styles.actionButton}
-              onPress={() => router.push('/(teacher)/decks/import' as any)}
-            />
-
-            <Button
-              title="Create Deck"
-              iconName="add"
-              variant="primary"
-              size="sm"
-              style={styles.actionButton}
-              onPress={() => setIsCreateModalVisible(true)}
-            />
           </View>
         </View>
 
-        {/* Deck Type Filter Tabs */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-          {[
-            { id: 'all', label: 'All Decks' },
-            { id: 'assigned_deck', label: 'Assigned' },
-            { id: 'concept_practice', label: 'Concept Practice' },
-            { id: 'integration_quiz', label: 'Cumulative Quiz' },
-            { id: 'chapter_exam', label: 'Chapter Exam' },
-          ].map((tab) => {
-            const isSelected = selectedFilter === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => setSelectedFilter(tab.id)}
-                style={[styles.filterChip, isSelected && styles.filterChipActive]}
-              >
-                <ThemedText
-                  variant="caption"
-                  color={isSelected ? Colors.light.primary : Colors.light.textSecondary}
-                  style={isSelected ? styles.filterChipTextActive : styles.filterChipText}
-                >
-                  {tab.label}
-                </ThemedText>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        {/* Decks List */}
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.light.primary} />
-            <ThemedText variant="body" color={Colors.light.textSecondary}>
-              Loading decks...
+        {/* SECTION 1: CHAPTER QUESTION BANK & AUTO-ROUTED POOLS */}
+        <View style={styles.sectionHeaderRow}>
+          <View>
+            <ThemedText variant="sectionHeader">Chapter Question Bank & Auto-Routed Pools</ThemedText>
+            <ThemedText variant="caption" color={Colors.light.textSecondary}>
+              {activeChapter.subject_title} · {activeChapter.title}
             </ThemedText>
           </View>
-        ) : filteredDecks.length === 0 ? (
+
+          <Button
+            title="+ Add Question"
+            variant="primary"
+            size="sm"
+            iconName="add-circle-outline"
+            onPress={handleOpenChapterStudio}
+          />
+        </View>
+
+        {/* Auto-Routing Explanation Card */}
+        <Card style={styles.ruleCard}>
+          <View style={styles.ruleHeader}>
+            <Ionicons name="sparkles" size={18} color={Colors.light.secondary} />
+            <ThemedText variant="caption" color={Colors.light.secondary} style={styles.boldText}>
+              LOCKED AUTO-ROUTING RULE ACTIVE
+            </ThemedText>
+          </View>
+          <ThemedText variant="body" color={Colors.light.textPrimary} style={styles.ruleDescription}>
+            Check <ThemedText variant="bodySemiBold">1 Concept</ThemedText> on a question to auto-route into that Lesson's Stage A Practice. Check <ThemedText variant="bodySemiBold">2 or more Concepts</ThemedText> to auto-route into the Post-Lesson N Cumulative Integration Quiz!
+          </ThemedText>
+        </Card>
+
+        {isLoading ? (
+          <ActivityIndicator size="large" color={Colors.light.primary} style={styles.loader} />
+        ) : (
+          <View style={styles.poolsGrid}>
+            {/* Stage A: Single Concept Lesson Practice Pools */}
+            <View style={styles.poolSubGroup}>
+              <View style={styles.subGroupHeader}>
+                <ThemedText variant="bodySemiBold" color={Colors.light.textSecondary}>
+                  STAGE A · LESSON PRACTICE POOLS (1 CONCEPT)
+                </ThemedText>
+              </View>
+
+              {poolSummary?.lessonPractices.map((pool) => (
+                <Card key={pool.conceptId} style={styles.poolCard}>
+                  <View style={styles.poolCardRow}>
+                    <View style={styles.poolIconBadge}>
+                      <ThemedText variant="caption" color={Colors.light.secondary} style={styles.boldText}>
+                        L{pool.sequenceOrder}
+                      </ThemedText>
+                    </View>
+                    <View style={styles.poolInfoCol}>
+                      <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
+                        {pool.title}
+                      </ThemedText>
+                      <ThemedText variant="caption" color={Colors.light.textSecondary}>
+                        Stage A Single-Concept Practice · Lesson {pool.sequenceOrder}
+                      </ThemedText>
+                    </View>
+                    <View style={styles.countPill}>
+                      <Ionicons name="document-text-outline" size={13} color={Colors.light.textSecondary} />
+                      <ThemedText variant="caption" color={Colors.light.textSecondary} style={styles.boldText}>
+                        {pool.questionCount} Qs
+                      </ThemedText>
+                    </View>
+                  </View>
+                </Card>
+              ))}
+            </View>
+
+            {/* Stage B: Cumulative Integration Quiz Pools */}
+            <View style={styles.poolSubGroup}>
+              <View style={styles.subGroupHeader}>
+                <ThemedText variant="bodySemiBold" color={Colors.light.textSecondary}>
+                  STAGE B · CUMULATIVE QUIZ POOLS (2+ CONCEPTS)
+                </ThemedText>
+              </View>
+
+              {poolSummary?.cumulativeQuizzes.map((quiz) => (
+                <Card key={`cumul-${quiz.upToOrder}`} style={[styles.poolCard, styles.cumulCard]}>
+                  <View style={styles.poolCardRow}>
+                    <View style={[styles.poolIconBadge, styles.cumulBadge]}>
+                      <Ionicons name="git-merge" size={14} color={Colors.light.info} />
+                    </View>
+                    <View style={styles.poolInfoCol}>
+                      <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
+                        {quiz.title}
+                      </ThemedText>
+                      <ThemedText variant="caption" color={Colors.light.textSecondary}>
+                        Strictly integrates Concepts 1 through {quiz.upToOrder}
+                      </ThemedText>
+                    </View>
+                    <View style={styles.countPill}>
+                      <Ionicons name="document-text-outline" size={13} color={Colors.light.textSecondary} />
+                      <ThemedText variant="caption" color={Colors.light.textSecondary} style={styles.boldText}>
+                        {quiz.questionCount} Qs
+                      </ThemedText>
+                    </View>
+                  </View>
+                </Card>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* SECTION 2: CUSTOM STUDENT PRACTICE PACKS */}
+        <View style={[styles.sectionHeaderRow, { marginTop: Spacing.md }]}>
+          <View>
+            <ThemedText variant="sectionHeader">Custom Student Practice Packs</ThemedText>
+            <ThemedText variant="caption" color={Colors.light.textSecondary}>
+              Assign targeted homework, weekend revision, or exam drills directly to student cohorts.
+            </ThemedText>
+          </View>
+
+          <Button
+            title="+ New Pack"
+            variant="outline"
+            size="sm"
+            iconName="add"
+            onPress={() => setIsCreatePackModalVisible(true)}
+          />
+        </View>
+
+        {/* Practice Packs List */}
+        {customPacks.length === 0 ? (
           <Card style={styles.emptyCard}>
-            <Ionicons name="layers-outline" size={44} color={Colors.light.textSubdued} />
+            <Ionicons name="folder-open-outline" size={40} color={Colors.light.textSubdued} />
             <ThemedText variant="sectionHeader" style={styles.emptyTitle}>
-              No Decks Found
+              No Practice Packs Yet
             </ThemedText>
             <ThemedText variant="body" color={Colors.light.textSecondary} style={styles.emptySubtitle}>
-              Create your first question deck or import questions via the V1/V2 pipe parser.
+              Create a custom homework pack to assign questions to students.
             </ThemedText>
             <Button
-              title="Create First Deck"
+              title="Create First Practice Pack"
               variant="primary"
               size="md"
-              style={styles.emptyButton}
-              onPress={() => setIsCreateModalVisible(true)}
+              style={styles.emptyBtn}
+              onPress={() => setIsCreatePackModalVisible(true)}
             />
           </Card>
         ) : (
-          <View style={styles.deckList}>
-            {filteredDecks.map((deck) => {
-              const typeCfg = DECK_TYPE_CONFIG[deck.deck_type] || DECK_TYPE_CONFIG.assigned_deck;
-              const assignedCount = deck.assigned_student_ids?.length || 0;
-
+          <View style={styles.packList}>
+            {customPacks.map((pack) => {
+              const assignedCount = pack.assigned_student_ids?.length || 0;
               return (
-                <Card key={deck.id} style={styles.deckCard}>
-                  {/* Card Top Row: Badges */}
-                  <View style={styles.cardHeaderRow}>
-                    <View style={[styles.deckTypeBadge, { backgroundColor: typeCfg.bg }]}>
-                      <Ionicons name={typeCfg.icon} size={14} color={typeCfg.color} style={styles.badgeIcon} />
-                      <ThemedText variant="caption" color={typeCfg.color} style={styles.badgeText}>
-                        {typeCfg.label}
+                <Card key={pack.id} style={styles.packCard}>
+                  {/* Card Header */}
+                  <View style={styles.packHeaderRow}>
+                    <View style={styles.packBadge}>
+                      <Ionicons name="layers-outline" size={13} color={Colors.light.primary} />
+                      <ThemedText variant="caption" color={Colors.light.primary} style={styles.boldText}>
+                        Practice Pack
                       </ThemedText>
                     </View>
 
-                    <View style={styles.statsGroup}>
-                      {deck.up_to_concept_order && (
-                        <View style={styles.statPill}>
-                          <ThemedText variant="caption" color={Colors.light.info}>
-                            Concepts 1..{deck.up_to_concept_order}
-                          </ThemedText>
-                        </View>
-                      )}
-                      <View style={styles.statPill}>
-                        <Ionicons name="document-text-outline" size={13} color={Colors.light.textSecondary} />
-                        <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                          {deck.question_count} Qs
+                    <View style={styles.packStatsGroup}>
+                      <View style={styles.countPill}>
+                        <Ionicons name="document-text-outline" size={12} color={Colors.light.textSecondary} />
+                        <ThemedText variant="caption" color={Colors.light.textSecondary} style={styles.boldText}>
+                          {pack.question_count} Qs
                         </ThemedText>
                       </View>
                     </View>
                   </View>
 
                   {/* Title & Description */}
-                  <ThemedText variant="sectionHeader" style={styles.deckTitle}>
-                    {deck.title}
+                  <ThemedText variant="sectionHeader" style={styles.packTitle}>
+                    {pack.title}
                   </ThemedText>
-                  {deck.description && (
+                  {pack.description && (
                     <ThemedText variant="body" color={Colors.light.textSecondary} numberOfLines={2}>
-                      {deck.description}
+                      {pack.description}
                     </ThemedText>
                   )}
 
@@ -316,24 +397,24 @@ export default function TeacherDecksScreen() {
                     </ThemedText>
                   </View>
 
-                  {/* Card Actions */}
-                  <View style={styles.cardActionRow}>
+                  {/* Pack Actions */}
+                  <View style={styles.packActionRow}>
                     <Button
-                      title="Import Qs"
-                      iconName="cloud-upload-outline"
+                      title="Add / Import Qs"
                       variant="outline"
                       size="sm"
-                      style={styles.cardBtn}
-                      onPress={() => router.push(`/(teacher)/decks/import?deckId=${deck.id}` as any)}
+                      iconName="add-circle-outline"
+                      style={styles.packBtn}
+                      onPress={() => handleOpenPackStudio(pack)}
                     />
 
                     <Button
                       title={`Assign (${assignedCount})`}
-                      iconName="person-add-outline"
                       variant="secondary"
                       size="sm"
-                      style={styles.cardBtn}
-                      onPress={() => openAssignModal(deck)}
+                      iconName="person-add-outline"
+                      style={styles.packBtn}
+                      onPress={() => openAssignModal(pack)}
                     />
                   </View>
                 </Card>
@@ -343,111 +424,54 @@ export default function TeacherDecksScreen() {
         )}
       </ScrollView>
 
-      {/* CREATE DECK MODAL */}
-      <Modal visible={isCreateModalVisible} animationType="slide" transparent>
+      {/* QUESTION STUDIO MODAL (VISUAL + BULK) */}
+      <QuestionStudioModal
+        visible={isStudioVisible}
+        onClose={() => setIsStudioVisible(false)}
+        chapter={activeChapter}
+        targetDeckId={studioTargetDeckId}
+        targetDeckTitle={studioTargetDeckTitle}
+        onQuestionSaved={() => loadData()}
+      />
+
+      {/* CREATE PRACTICE PACK MODAL */}
+      <Modal visible={isCreatePackModalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <Card style={styles.modalContent}>
+          <Card style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <ThemedText variant="sectionHeader">Create Assessment Deck</ThemedText>
-              <Pressable onPress={() => setIsCreateModalVisible(false)} hitSlop={12}>
+              <ThemedText variant="sectionHeader">Create Practice Pack</ThemedText>
+              <Pressable onPress={() => setIsCreatePackModalVisible(false)} hitSlop={12}>
                 <Ionicons name="close" size={22} color={Colors.light.textSubdued} />
               </Pressable>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalScroll}>
-              {/* Title Input */}
-              <View style={styles.inputGroup}>
-                <ThemedText variant="caption" style={styles.inputLabel}>
-                  Deck Title *
-                </ThemedText>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="e.g. Newton Laws Single-Concept Practice"
-                  placeholderTextColor={Colors.light.textSubdued}
-                  value={newTitle}
-                  onChangeText={setNewTitle}
-                />
-              </View>
+            <View style={styles.inputGroup}>
+              <ThemedText variant="caption" style={styles.inputLabel}>
+                Pack Title *
+              </ThemedText>
+              <TextInput
+                style={styles.textInput}
+                placeholder="e.g. Weekend Friction & Inclines Booster"
+                placeholderTextColor={Colors.light.textSubdued}
+                value={newPackTitle}
+                onChangeText={setNewPackTitle}
+              />
+            </View>
 
-              {/* Description Input */}
-              <View style={styles.inputGroup}>
-                <ThemedText variant="caption" style={styles.inputLabel}>
-                  Description (Optional)
-                </ThemedText>
-                <TextInput
-                  style={[styles.textInput, styles.textArea]}
-                  placeholder="Describe the target learning outcome or chapter scope..."
-                  placeholderTextColor={Colors.light.textSubdued}
-                  value={newDescription}
-                  onChangeText={setNewDescription}
-                  multiline
-                  numberOfLines={3}
-                />
-              </View>
-
-              {/* Deck Type Selector */}
-              <View style={styles.inputGroup}>
-                <ThemedText variant="caption" style={styles.inputLabel}>
-                  Assessment Type *
-                </ThemedText>
-                <View style={styles.typeSelectorGrid}>
-                  {(
-                    [
-                      'concept_practice',
-                      'integration_quiz',
-                      'chapter_exam',
-                      'assigned_deck',
-                    ] as DeckType[]
-                  ).map((type) => {
-                    const cfg = DECK_TYPE_CONFIG[type];
-                    const isSelected = newDeckType === type;
-                    return (
-                      <Pressable
-                        key={type}
-                        onPress={() => setNewDeckType(type)}
-                        style={[
-                          styles.typeChoiceCard,
-                          isSelected && { borderColor: cfg.color, backgroundColor: cfg.bg },
-                        ]}
-                      >
-                        <Ionicons
-                          name={cfg.icon}
-                          size={18}
-                          color={isSelected ? cfg.color : Colors.light.textSecondary}
-                        />
-                        <ThemedText
-                          variant="caption"
-                          color={isSelected ? cfg.color : Colors.light.textPrimary}
-                          style={styles.typeChoiceText}
-                        >
-                          {cfg.label}
-                        </ThemedText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
-              {/* Integration Quiz Concept Order */}
-              {newDeckType === 'integration_quiz' && (
-                <View style={styles.inputGroup}>
-                  <ThemedText variant="caption" style={styles.inputLabel}>
-                    Up To Concept Order (N) *
-                  </ThemedText>
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="e.g. 3 (Integrates concepts 1..3)"
-                    placeholderTextColor={Colors.light.textSubdued}
-                    value={newUpToOrder}
-                    onChangeText={setNewUpToOrder}
-                    keyboardType="number-pad"
-                  />
-                  <ThemedText variant="caption" color={Colors.light.textSubdued} style={styles.helperText}>
-                    Cumulative quizzes strictly require questions that integrate $\ge 2$ concepts from $1..N$.
-                  </ThemedText>
-                </View>
-              )}
-            </ScrollView>
+            <View style={styles.inputGroup}>
+              <ThemedText variant="caption" style={styles.inputLabel}>
+                Description (Optional)
+              </ThemedText>
+              <TextInput
+                style={[styles.textInput, styles.textArea]}
+                placeholder="Target goals, focus concepts, or cohort instructions..."
+                placeholderTextColor={Colors.light.textSubdued}
+                value={newPackDescription}
+                onChangeText={setNewPackDescription}
+                multiline
+                numberOfLines={3}
+              />
+            </View>
 
             <View style={styles.modalActionRow}>
               <Button
@@ -455,15 +479,15 @@ export default function TeacherDecksScreen() {
                 variant="outline"
                 size="md"
                 style={styles.modalBtn}
-                onPress={() => setIsCreateModalVisible(false)}
+                onPress={() => setIsCreatePackModalVisible(false)}
               />
               <Button
-                title="Create Deck"
+                title="Create Pack"
                 variant="primary"
                 size="md"
                 style={styles.modalBtn}
-                loading={isCreating}
-                onPress={handleCreateDeck}
+                loading={isCreatingPack}
+                onPress={handleCreatePracticePack}
               />
             </View>
           </Card>
@@ -473,11 +497,11 @@ export default function TeacherDecksScreen() {
       {/* ASSIGN TO STUDENTS MODAL */}
       <Modal visible={isAssignModalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <Card style={styles.modalContent}>
+          <Card style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <View>
-                <ThemedText variant="sectionHeader">Assign Deck</ThemedText>
-                <ThemedText variant="caption" color={Colors.light.textSecondary}>
+              <View style={styles.modalTitleCol}>
+                <ThemedText variant="sectionHeader">Assign Practice Pack</ThemedText>
+                <ThemedText variant="caption" color={Colors.light.textSecondary} numberOfLines={1}>
                   {activeDeckToAssign?.title}
                 </ThemedText>
               </View>
@@ -486,12 +510,26 @@ export default function TeacherDecksScreen() {
               </Pressable>
             </View>
 
-            <ThemedText variant="body" color={Colors.light.textSecondary} style={styles.assignSubtitle}>
-              Select the students who should receive this deck in their active Study queue:
-            </ThemedText>
+            {/* Quick Actions & Search */}
+            <View style={styles.assignHeaderActions}>
+              <TextInput
+                style={[styles.textInput, styles.searchInput]}
+                placeholder="Search students..."
+                placeholderTextColor={Colors.light.textSubdued}
+                value={studentSearchQuery}
+                onChangeText={setStudentSearchQuery}
+              />
+              <Button
+                title={selectedStudentIds.length === students.length ? 'Deselect All' : 'Select All'}
+                variant="outline"
+                size="sm"
+                onPress={toggleSelectAllStudents}
+              />
+            </View>
 
+            {/* Student List */}
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.studentList}>
-              {students.map((student) => {
+              {filteredStudents.map((student) => {
                 const isSelected = selectedStudentIds.includes(student.id);
                 return (
                   <Pressable
@@ -519,6 +557,7 @@ export default function TeacherDecksScreen() {
               })}
             </ScrollView>
 
+            {/* Assign Save Footer */}
             <View style={styles.modalActionRow}>
               <Button
                 title="Cancel"
@@ -528,7 +567,7 @@ export default function TeacherDecksScreen() {
                 onPress={() => setIsAssignModalVisible(false)}
               />
               <Button
-                title={`Save Assignments (${selectedStudentIds.length})`}
+                title={`Assign (${selectedStudentIds.length})`}
                 variant="secondary"
                 size="md"
                 style={styles.modalBtn}
@@ -551,9 +590,10 @@ const styles = StyleSheet.create({
   container: {
     padding: Spacing.lg,
     gap: Spacing.lg,
+    paddingBottom: Spacing.xxl * 2,
   },
   header: {
-    gap: Spacing.md,
+    gap: Spacing.xs,
   },
   headerTextGroup: {
     gap: Spacing.xs,
@@ -561,49 +601,75 @@ const styles = StyleSheet.create({
   title: {
     color: Colors.light.primary,
   },
-  actionRow: {
+  sectionHeaderRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     gap: Spacing.sm,
   },
-  actionButton: {
-    flex: 1,
+  ruleCard: {
+    backgroundColor: Colors.light.secondaryLight,
+    borderColor: `${Colors.light.secondary}44`,
+    borderWidth: 1,
+    gap: Spacing.xs,
+  },
+  ruleHeader: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  ruleDescription: {
+    lineHeight: 20,
+    fontSize: 13,
+  },
+  loader: {
+    marginVertical: Spacing.xl,
+  },
+  poolsGrid: {
+    gap: Spacing.md,
+  },
+  poolSubGroup: {
+    gap: Spacing.sm,
+  },
+  subGroupHeader: {
+    paddingHorizontal: Spacing.xs,
+  },
+  poolCard: {
+    backgroundColor: Colors.light.card,
+    padding: Spacing.md,
+    ...Shadows.sm,
+  },
+  cumulCard: {
+    borderColor: `${Colors.light.info}33`,
+  },
+  poolCardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  poolIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.light.secondaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnIcon: {
-    marginRight: Spacing.xs,
+  cumulBadge: {
+    backgroundColor: Colors.light.infoBg,
   },
-  btnText: {
-    fontWeight: '600',
+  poolInfoCol: {
+    flex: 1,
+    gap: 2,
   },
-  filterRow: {
+  countPill: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    paddingVertical: Spacing.xs,
-  },
-  filterChip: {
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.light.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-  },
-  filterChipActive: {
-    backgroundColor: Colors.light.primaryLight,
-    borderColor: Colors.light.primary,
-  },
-  filterChipText: {
-    fontWeight: '500',
-  },
-  filterChipTextActive: {
-    fontWeight: '700',
-  },
-  loadingContainer: {
-    padding: Spacing.xxl,
     alignItems: 'center',
-    gap: Spacing.md,
+    gap: 4,
+    backgroundColor: Colors.light.surfaceMuted,
+    paddingVertical: 3,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radii.pill,
   },
   emptyCard: {
     alignItems: 'center',
@@ -617,51 +683,38 @@ const styles = StyleSheet.create({
   },
   emptySubtitle: {
     textAlign: 'center',
-    maxWidth: 300,
+    maxWidth: 280,
   },
-  emptyButton: {
+  emptyBtn: {
     marginTop: Spacing.md,
   },
-  deckList: {
+  packList: {
     gap: Spacing.md,
   },
-  deckCard: {
-    gap: Spacing.md,
+  packCard: {
+    gap: Spacing.sm,
     backgroundColor: Colors.light.card,
     ...Shadows.sm,
   },
-  cardHeaderRow: {
+  packHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  deckTypeBadge: {
+  packBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.xs,
+    gap: 4,
+    backgroundColor: Colors.light.primaryLight,
+    paddingVertical: 3,
     paddingHorizontal: Spacing.sm,
     borderRadius: Radii.sm,
   },
-  badgeIcon: {
-    marginRight: Spacing.xs,
-  },
-  badgeText: {
-    fontWeight: '600',
-  },
-  statsGroup: {
+  packStatsGroup: {
     flexDirection: 'row',
     gap: Spacing.xs,
   },
-  statPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    backgroundColor: Colors.light.surfaceMuted,
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: Radii.sm,
-  },
-  deckTitle: {
+  packTitle: {
     color: Colors.light.textPrimary,
   },
   assignedRow: {
@@ -669,28 +722,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.xs,
   },
-  cardActionRow: {
+  packActionRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.light.border,
     paddingTop: Spacing.md,
+    marginTop: Spacing.xs,
   },
-  cardBtn: {
+  packBtn: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
   },
-  modalContent: {
+  modalCard: {
     width: '100%',
     maxHeight: '85%',
     backgroundColor: Colors.light.card,
@@ -704,9 +754,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  modalScroll: {
-    gap: Spacing.md,
-    paddingVertical: Spacing.xs,
+  modalTitleCol: {
+    flex: 1,
   },
   inputGroup: {
     gap: Spacing.xs,
@@ -714,6 +763,8 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontWeight: '700',
     color: Colors.light.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   textInput: {
     backgroundColor: Colors.light.background,
@@ -729,38 +780,13 @@ const styles = StyleSheet.create({
     minHeight: 70,
     textAlignVertical: 'top',
   },
-  typeSelectorGrid: {
+  assignHeaderActions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: Spacing.sm,
-  },
-  typeChoiceCard: {
-    flexBasis: '48%',
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
-    padding: Spacing.sm,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.light.background,
   },
-  typeChoiceText: {
-    fontWeight: '600',
-  },
-  helperText: {
-    marginTop: Spacing.xs,
-  },
-  modalActionRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
-  },
-  modalBtn: {
+  searchInput: {
     flex: 1,
-  },
-  assignSubtitle: {
-    marginBottom: Spacing.xs,
   },
   studentList: {
     gap: Spacing.sm,
@@ -782,5 +808,16 @@ const styles = StyleSheet.create({
   },
   studentInfo: {
     flex: 1,
+  },
+  modalActionRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
+  },
+  modalBtn: {
+    flex: 1,
+  },
+  boldText: {
+    fontWeight: '700',
   },
 });

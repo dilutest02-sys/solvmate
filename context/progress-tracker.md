@@ -2,8 +2,8 @@
 
 ## Current Build State
 - **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 Steps Planned)
-- **In Progress Spec:** Ready for Redesign Step 4
-- **Last Completed Spec:** `06_deterministic_evaluators_and_fsrs.md` & `07_concept_mastery_engine.md` (Verified with Expanded Suites)
+- **In Progress Spec:** Ready for Redesign Step 5
+- **Last Completed Spec:** `12_teacher_deck_builder_and_pipe_importer.md` (Practice Packs, Visual Studio & Auto-Routing Hub)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -59,5 +59,6 @@
   3. **Dual-Tab Question Authoring:** Unified modal with **Visual Step-by-Step Question Studio** as primary tab and **Bulk Paste (V1/V2 Pipe Format)** with live validation preview as secondary tab.
 - **2026-10-17:** Spec 05 COMPLETE & Auto-Router Added: Implemented `resolveQuestionDestinationFromConcepts` in `lib/parsers/pipe-parser.ts` to execute the Auto-Routing Concept Checkbox Rule (routing 1 concept -> `concept_practice`, 2+ concepts -> `integration_quiz` with $N = \max(\text{sequence\_order})$, and chapter exam -> `chapter_exam`), supported by 23 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` (71 total tests across 5 suites) and clean `npx tsc --noEmit`.
 - **2026-10-17:** Specs 06 & 07 COMPLETE & Hardened: Validated pure TypeScript deterministic evaluators, FSRS v4/v5 scheduling math, 3-consecutive-correct Review Queue exit rule, 5-state Concept Mastery state machine, and 1..N cumulative quiz filter with 75 automated unit tests passing across all 5 suites and clean `npx tsc --noEmit`.
+- **2026-10-17:** Spec 12 COMPLETE & Redesigned: Built `components/learning/QuestionStudioModal.tsx` featuring a dual-tab architecture (Visual Builder with live auto-routing concept checkboxes, CognitiveLevelBadge L1–L5, radio-selected MCQ with distractor misconception notes, and Bulk Paste V1/V2 with live row preview). Transformed `app/(teacher)/decks/index.tsx` into the Practice Packs & Question Bank hub with pre-seeded Laws of Motion chapter pools (Stage A Lesson Practice 1..3, Stage B Cumulative Quizzes 1..2 & 1..3) and Custom Student Practice Packs (`deck_type = 'assigned_deck'`) with 1-click cohort assignment; verified with 75 automated tests passing across 5 suites and clean `npx tsc --noEmit`.
 
 
