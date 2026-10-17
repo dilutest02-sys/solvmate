@@ -1,0 +1,32 @@
+# SOLVMATE — CODE STANDARDS & ENGINEERING CONVENTIONS
+
+## 1. TypeScript & Expo Conventions
+- **Strict TypeScript:** `strict: true` must remain enabled in `tsconfig.json`. Never use `any`[cite: 2]. Use explicit interfaces or `unknown` with type guards[cite: 1].
+- **Design Tokens Only:** Never hardcode hex values (`#1E3A8A`, `#FFFFFF`, etc.) inside screen or component files[cite: 2]. Always import tokens from `@/constants/theme` (`Colors`, `Spacing`, `Typography`, `Radii`, `Shadows`)[cite: 1, 2].
+- **Safe Area & Screen Wrappers:** Every top-level tab and stack screen must use `SafeAreaView` from `react-native-safe-area-context` with explicit `edges={['top', 'left', 'right']}`[cite: 1] and `Colors.light.background`[cite: 1].
+- **Separation of Concerns:**
+  - Pure domain logic (`lib/fsrs`, `lib/mastery`, `lib/parsers`, `lib/evaluation`, `lib/reports`) must have ZERO React Native UI imports so they can be unit-tested in isolation.
+  - Database queries and mutations belong in typed service modules (`lib/api/*.ts`), not inline inside JSX buttons.
+
+## 2. Pipe-Separated (`|`) Parser Standards (`lib/parsers/pipe-parser.ts`)
+- **Explicit Version Selection:** Support `V1` (6 fields) and `V2` (9 fields) via explicit import mode or `#SOLVMATE_IMPORT_V2` header. Do not silently guess when a row has malformed unescaped pipes.
+- **Escaping Rules:**
+  - `\|` -> literal pipe `|`
+  - `\;` -> literal semicolon `;`
+  - `\n` -> line break within question/explanation text
+  - `\\` -> literal backslash `\`
+- **Empty Optional Fields:** Consecutive pipes `||` represent an empty string/array for that column without shifting subsequent columns.
+- **Validation Output:** Return `{ validRows: ParsedQuestionRow[], errors: { rowNumber: number, rawLine: string, message: string }[] }`. Never write to Supabase if the teacher hasn't confirmed the preview.
+
+## 3. Deterministic vs. AI Evaluation Standards (`lib/evaluation/` & `supabase/functions/`)
+- **MCQs:** Checked 100% deterministically on client/database. If incorrect and the chosen option has a `linked_concept_id` or `diagnostic_followup_json`, trigger the structured diagnostic flow without calling AI.
+- **One-Word Questions:** Checked via deterministic normalization (trim, lowercase, strip punctuation regex[cite: 1], compare against `correct_answer` and `accepted_variations`, plus bounded Levenshtein distance <= 1 for words >= 6 chars).
+- **Protected Edge Function (`evaluate-answer`):**
+  - Verify caller's Supabase JWT via `Authorization` header (`401 Unauthorized` if missing/invalid)[cite: 1].
+  - Enforce a 25-second `AbortController` timeout and maximum input length (`student_reasoning_text <= 2000` chars).
+  - Prompt Gemini Flash to return strict JSON matching `DiagnosticEvaluationResponse`:
+    - `confidence_state`: `'sufficient_evidence' | 'needs_clarification'`
+    - `earliest_error_step`: `string | null`
+    - `misconception_summary`: `string`
+    - `clarification_question`: `string | null` (populated when `confidence_state === 'needs_clarification'`)
+    - `concept_breakdown`: `Array<{ concept_id: string, score_pct: number | null, evidence: string }>`

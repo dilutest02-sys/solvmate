@@ -1,0 +1,45 @@
+# SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
+
+## Current Build State
+- **Current Phase:** Phase 1 — Foundation, Design System & Database Schema
+- **In Progress Spec:** None (Ready for `03_supabase_questions_mastery_and_fsrs_schema.md`)
+- **Last Completed Spec:** `02_supabase_core_schema_and_rls.md`
+
+## Spec Execution Checklist
+### Phase 1: Foundation, Design System & Database Schema
+- [x] `01_project_foundation_and_theme.md` — Expo Router shell, `constants/theme.ts` tokens, and core UI primitives (`ThemedText`, `Card`, `Button`, `MasteryPill`, `CognitiveBadge`).
+- [x] `02_supabase_core_schema_and_rls.md` — SQL migration for `profiles`, `teacher_students`, `subjects`, `chapters`, `concepts`, `concept_content_blocks`, `student_curriculum_unlocks`, and `student_mind_map_nodes` + strict RLS policies.
+- [ ] `03_supabase_questions_mastery_and_fsrs_schema.md` — SQL migration for `decks`, `questions`, `question_concepts`, `question_rubric_criteria`, `student_concept_mastery`, `student_card_fsrs`, `student_review_queue`, and `diagnostic_evaluations` + RLS policies.
+- [ ] `04_auth_and_role_navigation.md` — Supabase Auth sign-in/sign-up, session restoration, teacher provisioning guard, and `(student)` vs `(teacher)` tab layouts.
+
+### Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
+- [ ] `05_pipe_import_parser_v1_v2.md` — Backward-compatible V1 (6-field) and V2 (9-field) pipe parser with escaping rules, validation, and unit tests.
+- [ ] `06_deterministic_evaluators_and_fsrs.md` — Deterministic MCQ checker (with distractor mapping), fuzzy One-Word evaluator, and pure TypeScript FSRS scheduler + 3-consecutive-correct Review Queue logic.
+- [ ] `07_concept_mastery_engine.md` — Evidence-based Concept Mastery state machine (`not_assessed` -> `retained_mastery`) and cumulative `1..N` concept query filter.
+- [ ] `08_edge_function_ai_reasoning_evaluator.md` — Supabase Edge Function (`evaluate-answer`) calling Gemini Flash for Long Answers and "Help me understand my mistake" step-by-step reasoning diagnosis with timeouts and `needs_clarification` fallback.
+
+### Phase 3: Teacher Workflows
+- [ ] `09_teacher_student_management.md` — Teacher Students tab, student roster, student linking, and student detail overview.
+- [ ] `10_teacher_individual_mind_map_builder.md` — Expandable hierarchical tree builder for a student's Topics Mind Map (add, rename, nest, reorder, delete nodes, view mastery).
+- [ ] `11_teacher_shared_curriculum_builder.md` — Shared `Subject -> Chapter -> Concept Lesson` builder with Markdown notes, image/diagram uploads (Supabase Storage), video links, and per-student curriculum unlock controls.
+- [ ] `12_teacher_deck_builder_and_pipe_importer.md` — Deck creation (`assigned_deck`, `concept_practice`, `integration_quiz`, `chapter_exam`), V1/V2 pipe import screen with row-by-row validation preview, and student deck assignment.
+
+### Phase 4: Student Learning, Cumulative Quizzes & Exam Diagnosis
+- [ ] `13_student_topics_mind_map_viewer.md` — Student Topics tab displaying their personalized expandable Mind Map tree with accessible Mastery Pills and node details.
+- [ ] `14_student_curriculum_roadmap_and_lesson_viewer.md` — Gamified shared Curriculum path (`locked`, `current`, `completed`), Concept Lesson viewer (notes, diagrams, videos), and active recall warm-up.
+- [ ] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
+- [ ] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
+- [ ] `17_exam_and_mistake_reasoning_diagnosis_flow.md` — Multi-concept Exam & "Help me understand my mistake" step-by-step reasoning input, structured MCQ diagnostic follow-ups, Concept Rubric Breakdown UI, and 1-click Concept Remediation Page (`app/(student)/concept/[id].tsx`).
+- [ ] `18_student_review_deck_and_three_strike_exit.md` — Review Deck session pulling from `student_review_queue` and due FSRS cards, enforcing the 3-consecutive-correct removal rule.
+
+### Phase 5: Analytics, Parent Reports & Release Hardening
+- [ ] `19_teacher_analytics_and_txt_parent_report.md` — Teacher concept-mastery & misconception analytics per student + plain-text (`.txt`) parent progress report generator & share sheet.
+- [ ] `20_student_profile_and_v1_verification_gate.md` — Student profile, streak tracker, end-to-end RLS security audit, and Android/iOS V1 release gate verification.
+
+## Architectural Decisions Log
+- **2026-10-17:** Locked Option C (staged cost-effective diagnosis): deterministic MCQ + distractor/follow-up diagnostics first; Gemini Flash Edge Function reserved for Long Answers and opt-in "Help me understand my mistake" typed reasoning diagnosis.
+- **2026-10-17:** Locked V1 (6-field) + V2 (9-field) pipe-separated question importer with explicit format selector and row validation preview.
+- **2026-10-17:** Locked expandable hierarchical tree for Student Topics Mind Map, strictly separated from Shared 3-Level Curriculum.
+- **2026-10-17:** Locked Light Mode First (`#1E3A8A` Deep Blue, `#0D9488` Fresh Teal, `#F8FAFC` Warm Off-White) in `constants/theme.ts`.
+- **2026-10-17:** Spec 01 COMPLETE: Implemented `constants/theme.ts` (Colors, Spacing, Radii, Typography, Shadows), UI primitives (`ThemedText`, `Card`, `Button`, `ConfirmDialog`), domain badges (`ConceptMasteryPill` with accessible icon+label for all 5 states, `CognitiveLevelBadge`), zero hardcoded hex values in `components/`, and clean compilation with `npx tsc --noEmit`.
+- **2026-10-17:** Spec 02 COMPLETE: Implemented `supabase/migrations/0001_core_identity_mindmap_curriculum.sql` (8 tables, enums, triggers protecting student role escalation, helper functions `is_teacher`/`is_teacher_of`, and strict RLS), `types/database.ts` (complete TypeScript schema & model aliases), `lib/supabase.ts` (typed client with AsyncStorage session persistence), and `.env.example`.
