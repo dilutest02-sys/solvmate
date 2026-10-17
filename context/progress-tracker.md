@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Phase 1 Complete (Phase 2: Pure TypeScript Core Engines Ready)
-- **In Progress Spec:** None (Ready for `05_pipe_import_parser_v1_v2.md`)
-- **Last Completed Spec:** `04_auth_and_role_navigation.md`
+- **Current Phase:** Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
+- **In Progress Spec:** None (Ready for `06_deterministic_evaluators_and_fsrs.md`)
+- **Last Completed Spec:** `05_pipe_import_parser_v1_v2.md`
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -13,7 +13,7 @@
 - [x] `04_auth_and_role_navigation.md` — Supabase Auth sign-in/sign-up, session restoration, teacher provisioning guard, and `(student)` vs `(teacher)` tab layouts.
 
 ### Phase 2: Pure TypeScript Core Engines (Zero UI Coupling)
-- [ ] `05_pipe_import_parser_v1_v2.md` — Backward-compatible V1 (6-field) and V2 (9-field) pipe parser with escaping rules, validation, and unit tests.
+- [x] `05_pipe_import_parser_v1_v2.md` — Backward-compatible V1 (6-field) and V2 (9-field) pipe parser with escaping rules, validation, and unit tests.
 - [ ] `06_deterministic_evaluators_and_fsrs.md` — Deterministic MCQ checker (with distractor mapping), fuzzy One-Word evaluator, and pure TypeScript FSRS scheduler + 3-consecutive-correct Review Queue logic.
 - [ ] `07_concept_mastery_engine.md` — Evidence-based Concept Mastery state machine (`not_assessed` -> `retained_mastery`) and cumulative `1..N` concept query filter.
 - [ ] `08_edge_function_ai_reasoning_evaluator.md` — Supabase Edge Function (`evaluate-answer`) calling Gemini Flash for Long Answers and "Help me understand my mistake" step-by-step reasoning diagnosis with timeouts and `needs_clarification` fallback.
@@ -47,4 +47,5 @@
 - **2026-10-17:** Spec 04 COMPLETE: Implemented `lib/auth-context.tsx` (session restoration, profile auto-provisioning, safe demo mode toggle), `app/_layout.tsx` (NavigationGuard redirecting unauthenticated to `/(auth)`, students to `/(student)/study`, teachers to `/(teacher)/students`), `(auth)` sign-in and sign-up screens with demo toggles, `(student)` 4-tab bar (`study`, `topics`, `curriculum`, `profile` with working sign-out confirm dialog), and `(teacher)` 4-tab bar (`students`, `curriculum`, `decks`, `settings` with working sign-out confirm dialog). Phase 1 is now 100% complete!
 - **2026-10-17:** Checkpoint v0.1 Playable Slice Complete: Built `lib/evaluation/deterministic-evaluator.ts` (MCQ checking with distractor notes + one-word typo tolerance), `constants/starter-v01-deck.ts` (4 NEET/JEE L1-L3 questions), `app/(student)/study/index.tsx` (dashboard with assigned and starter decks), and `app/(student)/study/session.tsx` (end-to-end playable question runner with hints, progress bar, instant feedback, exit confirmation dialog, and session accuracy summary).
 - **2026-10-17:** Web SSR / Node Prerender Fix: Resolved `ReferenceError: window is not defined` in `lib/supabase.ts` with an SSR-safe storage adapter checking `typeof window === 'undefined'`. Verified `npx expo export -p web` succeeds with 0 errors across 26 static routes, and started Expo dev server in web mode on `http://localhost:8081`.
+- **2026-10-17:** Spec 05 COMPLETE: Implemented `lib/parsers/pipe-parser.ts` supporting character-aware escaping (`\|`, `\;`, `\n`, `\\`), V1 (6-field) defaults (`thinkingLevel = 1`, `conceptTags = []`, `rubricCriteria = []`), V2 (9-field) `ThinkingLevel` (`1..5`) validation, activity-specific `ConceptTag` constraints (`concept_practice` <= 1, `integration_quiz` >= 2), `RubricCriteria` parsing, and exact 1-based row error reporting; verified with 19/19 passing tests in `lib/parsers/__tests__/pipe-parser.test.ts` and clean `npx tsc --noEmit`.
 
