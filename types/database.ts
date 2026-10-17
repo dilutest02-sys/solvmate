@@ -17,6 +17,41 @@ export type MasteryStatus =
 
 export type ContentBlockType = 'note' | 'video' | 'image' | 'diagram';
 
+export type DeckType =
+  | 'assigned_deck'
+  | 'concept_practice'
+  | 'integration_quiz'
+  | 'chapter_exam';
+
+export type QuestionType = 'mcq' | 'one_word' | 'long_answer';
+
+export type EvaluationConfidence = 'sufficient_evidence' | 'needs_clarification';
+
+export interface QuestionOption {
+  id: string;
+  text: string;
+  linked_concept_id?: string;
+  misconception_note?: string;
+}
+
+export interface DiagnosticFollowupOption {
+  text: string;
+  target_concept_id?: string;
+  is_correct: boolean;
+}
+
+export interface DiagnosticFollowup {
+  prompt: string;
+  options: DiagnosticFollowupOption[];
+}
+
+export interface ConceptBreakdownItem {
+  concept_id: string;
+  score_pct: number | null;
+  evidence: string;
+  status?: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -345,6 +380,517 @@ export interface Database {
           }
         ];
       };
+      decks: {
+        Row: {
+          id: string;
+          teacher_id: string | null;
+          title: string;
+          description: string | null;
+          deck_type: DeckType;
+          chapter_id: string | null;
+          concept_id: string | null;
+          up_to_concept_order: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          teacher_id?: string | null;
+          title: string;
+          description?: string | null;
+          deck_type: DeckType;
+          chapter_id?: string | null;
+          concept_id?: string | null;
+          up_to_concept_order?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          teacher_id?: string | null;
+          title?: string;
+          description?: string | null;
+          deck_type?: DeckType;
+          chapter_id?: string | null;
+          concept_id?: string | null;
+          up_to_concept_order?: number | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'decks_teacher_id_fkey';
+            columns: ['teacher_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'decks_chapter_id_fkey';
+            columns: ['chapter_id'];
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'decks_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_assigned_decks: {
+        Row: {
+          id: string;
+          student_id: string;
+          deck_id: string;
+          assigned_by: string | null;
+          assigned_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          deck_id: string;
+          assigned_by?: string | null;
+          assigned_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          deck_id?: string;
+          assigned_by?: string | null;
+          assigned_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_assigned_decks_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_assigned_decks_deck_id_fkey';
+            columns: ['deck_id'];
+            referencedRelation: 'decks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_assigned_decks_assigned_by_fkey';
+            columns: ['assigned_by'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      questions: {
+        Row: {
+          id: string;
+          deck_id: string;
+          question_type: QuestionType;
+          cognitive_level: number;
+          prompt_text: string;
+          correct_answer: string;
+          options_json: Json;
+          accepted_variations: string[];
+          explanation: string;
+          hints: string[];
+          diagnostic_followup_json: Json | null;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          deck_id: string;
+          question_type: QuestionType;
+          cognitive_level: number;
+          prompt_text: string;
+          correct_answer: string;
+          options_json?: Json;
+          accepted_variations?: string[];
+          explanation?: string;
+          hints?: string[];
+          diagnostic_followup_json?: Json | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          deck_id?: string;
+          question_type?: QuestionType;
+          cognitive_level?: number;
+          prompt_text?: string;
+          correct_answer?: string;
+          options_json?: Json;
+          accepted_variations?: string[];
+          explanation?: string;
+          hints?: string[];
+          diagnostic_followup_json?: Json | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'questions_deck_id_fkey';
+            columns: ['deck_id'];
+            referencedRelation: 'decks';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      question_concepts: {
+        Row: {
+          id: string;
+          question_id: string;
+          concept_id: string;
+          tag_label: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          question_id: string;
+          concept_id: string;
+          tag_label: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          question_id?: string;
+          concept_id?: string;
+          tag_label?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'question_concepts_question_id_fkey';
+            columns: ['question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'question_concepts_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      question_rubric_criteria: {
+        Row: {
+          id: string;
+          question_id: string;
+          concept_id: string | null;
+          concept_tag: string;
+          criterion_text: string;
+          max_points: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          question_id: string;
+          concept_id?: string | null;
+          concept_tag: string;
+          criterion_text: string;
+          max_points?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          question_id?: string;
+          concept_id?: string | null;
+          concept_tag?: string;
+          criterion_text?: string;
+          max_points?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'question_rubric_criteria_question_id_fkey';
+            columns: ['question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'question_rubric_criteria_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_concept_mastery: {
+        Row: {
+          id: string;
+          student_id: string;
+          concept_id: string;
+          status: MasteryStatus;
+          accuracy_score: number;
+          total_attempts: number;
+          higher_order_passed: boolean;
+          used_hints_recently: boolean;
+          last_assessed_at: string | null;
+          next_reassessment_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          concept_id: string;
+          status?: MasteryStatus;
+          accuracy_score?: number;
+          total_attempts?: number;
+          higher_order_passed?: boolean;
+          used_hints_recently?: boolean;
+          last_assessed_at?: string | null;
+          next_reassessment_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          concept_id?: string;
+          status?: MasteryStatus;
+          accuracy_score?: number;
+          total_attempts?: number;
+          higher_order_passed?: boolean;
+          used_hints_recently?: boolean;
+          last_assessed_at?: string | null;
+          next_reassessment_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_concept_mastery_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_concept_mastery_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_card_fsrs: {
+        Row: {
+          id: string;
+          student_id: string;
+          question_id: string;
+          stability: number;
+          difficulty: number;
+          elapsed_days: number;
+          scheduled_days: number;
+          reps: number;
+          lapses: number;
+          state: number;
+          due_date: string;
+          last_review: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          question_id: string;
+          stability?: number;
+          difficulty?: number;
+          elapsed_days?: number;
+          scheduled_days?: number;
+          reps?: number;
+          lapses?: number;
+          state?: number;
+          due_date?: string;
+          last_review?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          question_id?: string;
+          stability?: number;
+          difficulty?: number;
+          elapsed_days?: number;
+          scheduled_days?: number;
+          reps?: number;
+          lapses?: number;
+          state?: number;
+          due_date?: string;
+          last_review?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_card_fsrs_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_card_fsrs_question_id_fkey';
+            columns: ['question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_review_queue: {
+        Row: {
+          id: string;
+          student_id: string;
+          question_id: string;
+          concept_id: string | null;
+          consecutive_correct_count: number;
+          is_active: boolean;
+          added_reason: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          question_id: string;
+          concept_id?: string | null;
+          consecutive_correct_count?: number;
+          is_active?: boolean;
+          added_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          question_id?: string;
+          concept_id?: string | null;
+          consecutive_correct_count?: number;
+          is_active?: boolean;
+          added_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_review_queue_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_review_queue_question_id_fkey';
+            columns: ['question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_review_queue_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      quiz_sessions: {
+        Row: {
+          id: string;
+          student_id: string;
+          deck_id: string;
+          current_question_index: number;
+          answers_state_json: Json;
+          is_completed: boolean;
+          score_pct: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          deck_id: string;
+          current_question_index?: number;
+          answers_state_json?: Json;
+          is_completed?: boolean;
+          score_pct?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          deck_id?: string;
+          current_question_index?: number;
+          answers_state_json?: Json;
+          is_completed?: boolean;
+          score_pct?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_sessions_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_sessions_deck_id_fkey';
+            columns: ['deck_id'];
+            referencedRelation: 'decks';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      diagnostic_evaluations: {
+        Row: {
+          id: string;
+          student_id: string;
+          question_id: string;
+          evaluation_mode: string;
+          student_reasoning_text: string | null;
+          earliest_error_step: string | null;
+          misconception_summary: string | null;
+          confidence_state: EvaluationConfidence;
+          clarification_question: string | null;
+          concept_breakdown_json: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          question_id: string;
+          evaluation_mode: string;
+          student_reasoning_text?: string | null;
+          earliest_error_step?: string | null;
+          misconception_summary?: string | null;
+          confidence_state?: EvaluationConfidence;
+          clarification_question?: string | null;
+          concept_breakdown_json?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          question_id?: string;
+          evaluation_mode?: string;
+          student_reasoning_text?: string | null;
+          earliest_error_step?: string | null;
+          misconception_summary?: string | null;
+          confidence_state?: EvaluationConfidence;
+          clarification_question?: string | null;
+          concept_breakdown_json?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'diagnostic_evaluations_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'diagnostic_evaluations_question_id_fkey';
+            columns: ['question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -363,6 +909,9 @@ export interface Database {
       user_role: UserRole;
       mastery_status: MasteryStatus;
       content_block_type: ContentBlockType;
+      deck_type: DeckType;
+      question_type: QuestionType;
+      evaluation_confidence: EvaluationConfidence;
     };
     CompositeTypes: Record<string, never>;
   };
@@ -400,3 +949,43 @@ export type StudentCurriculumUnlockUpdate = Database['public']['Tables']['studen
 export type StudentMindMapNode = Database['public']['Tables']['student_mind_map_nodes']['Row'];
 export type StudentMindMapNodeInsert = Database['public']['Tables']['student_mind_map_nodes']['Insert'];
 export type StudentMindMapNodeUpdate = Database['public']['Tables']['student_mind_map_nodes']['Update'];
+
+export type Deck = Database['public']['Tables']['decks']['Row'];
+export type DeckInsert = Database['public']['Tables']['decks']['Insert'];
+export type DeckUpdate = Database['public']['Tables']['decks']['Update'];
+
+export type StudentAssignedDeck = Database['public']['Tables']['student_assigned_decks']['Row'];
+export type StudentAssignedDeckInsert = Database['public']['Tables']['student_assigned_decks']['Insert'];
+export type StudentAssignedDeckUpdate = Database['public']['Tables']['student_assigned_decks']['Update'];
+
+export type Question = Database['public']['Tables']['questions']['Row'];
+export type QuestionInsert = Database['public']['Tables']['questions']['Insert'];
+export type QuestionUpdate = Database['public']['Tables']['questions']['Update'];
+
+export type QuestionConcept = Database['public']['Tables']['question_concepts']['Row'];
+export type QuestionConceptInsert = Database['public']['Tables']['question_concepts']['Insert'];
+export type QuestionConceptUpdate = Database['public']['Tables']['question_concepts']['Update'];
+
+export type QuestionRubricCriterion = Database['public']['Tables']['question_rubric_criteria']['Row'];
+export type QuestionRubricCriterionInsert = Database['public']['Tables']['question_rubric_criteria']['Insert'];
+export type QuestionRubricCriterionUpdate = Database['public']['Tables']['question_rubric_criteria']['Update'];
+
+export type StudentConceptMastery = Database['public']['Tables']['student_concept_mastery']['Row'];
+export type StudentConceptMasteryInsert = Database['public']['Tables']['student_concept_mastery']['Insert'];
+export type StudentConceptMasteryUpdate = Database['public']['Tables']['student_concept_mastery']['Update'];
+
+export type StudentCardFsrs = Database['public']['Tables']['student_card_fsrs']['Row'];
+export type StudentCardFsrsInsert = Database['public']['Tables']['student_card_fsrs']['Insert'];
+export type StudentCardFsrsUpdate = Database['public']['Tables']['student_card_fsrs']['Update'];
+
+export type StudentReviewQueue = Database['public']['Tables']['student_review_queue']['Row'];
+export type StudentReviewQueueInsert = Database['public']['Tables']['student_review_queue']['Insert'];
+export type StudentReviewQueueUpdate = Database['public']['Tables']['student_review_queue']['Update'];
+
+export type QuizSession = Database['public']['Tables']['quiz_sessions']['Row'];
+export type QuizSessionInsert = Database['public']['Tables']['quiz_sessions']['Insert'];
+export type QuizSessionUpdate = Database['public']['Tables']['quiz_sessions']['Update'];
+
+export type DiagnosticEvaluation = Database['public']['Tables']['diagnostic_evaluations']['Row'];
+export type DiagnosticEvaluationInsert = Database['public']['Tables']['diagnostic_evaluations']['Insert'];
+export type DiagnosticEvaluationUpdate = Database['public']['Tables']['diagnostic_evaluations']['Update'];
