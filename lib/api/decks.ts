@@ -5,8 +5,8 @@
  * Supports Supabase with automatic AsyncStorage / in-memory fallback for Demo Mode.
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { supabase } from '@/lib/supabase';
+import { appStorage } from '@/lib/storage';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { Deck, DeckType, Question } from '@/types/database';
 import { ParsedQuestionRow } from '@/lib/parsers/pipe-parser';
 
@@ -90,9 +90,9 @@ export const DEMO_STUDENTS: TeacherStudentItem[] = [
  */
 async function getStoredDecks(): Promise<DeckWithStats[]> {
   try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY_DECKS);
+    const raw = await appStorage.getItem(STORAGE_KEY_DECKS);
     if (!raw) {
-      await AsyncStorage.setItem(STORAGE_KEY_DECKS, JSON.stringify(DEFAULT_DEMO_DECKS));
+      await appStorage.setItem(STORAGE_KEY_DECKS, JSON.stringify(DEFAULT_DEMO_DECKS));
       return DEFAULT_DEMO_DECKS;
     }
     return JSON.parse(raw);
@@ -106,7 +106,7 @@ async function getStoredDecks(): Promise<DeckWithStats[]> {
  */
 async function saveStoredDecks(decks: DeckWithStats[]): Promise<void> {
   try {
-    await AsyncStorage.setItem(STORAGE_KEY_DECKS, JSON.stringify(decks));
+    await appStorage.setItem(STORAGE_KEY_DECKS, JSON.stringify(decks));
   } catch (e) {
     console.warn('[DeckAPI] Failed to persist decks to storage:', e);
   }
@@ -116,35 +116,37 @@ async function saveStoredDecks(decks: DeckWithStats[]): Promise<void> {
  * Fetches all decks for a teacher, including question counts.
  */
 export async function fetchTeacherDecks(teacherId?: string | null): Promise<DeckWithStats[]> {
-  try {
-    const { data, error } = await supabase
-      .from('decks')
-      .select('*, questions(count), student_assigned_decks(student_id)')
-      .order('created_at', { ascending: false });
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('decks')
+        .select('*, questions(count), student_assigned_decks(student_id)')
+        .order('created_at', { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data.map((d) => {
-        const qCount = Array.isArray(d.questions) && d.questions[0] ? (d.questions[0] as { count: number }).count : 0;
-        const assigned = Array.isArray(d.student_assigned_decks)
-          ? d.student_assigned_decks.map((a: { student_id: string }) => a.student_id)
-          : [];
-        return {
-          id: d.id,
-          teacher_id: d.teacher_id,
-          title: d.title,
-          description: d.description,
-          deck_type: d.deck_type,
-          chapter_id: d.chapter_id,
-          concept_id: d.concept_id,
-          up_to_concept_order: d.up_to_concept_order,
-          created_at: d.created_at,
-          question_count: qCount,
-          assigned_student_ids: assigned,
-        };
-      });
+      if (!error && data && data.length > 0) {
+        return data.map((d) => {
+          const qCount = Array.isArray(d.questions) && d.questions[0] ? (d.questions[0] as { count: number }).count : 0;
+          const assigned = Array.isArray(d.student_assigned_decks)
+            ? d.student_assigned_decks.map((a: { student_id: string }) => a.student_id)
+            : [];
+          return {
+            id: d.id,
+            teacher_id: d.teacher_id,
+            title: d.title,
+            description: d.description,
+            deck_type: d.deck_type,
+            chapter_id: d.chapter_id,
+            concept_id: d.concept_id,
+            up_to_concept_order: d.up_to_concept_order,
+            created_at: d.created_at,
+            question_count: qCount,
+            assigned_student_ids: assigned,
+          };
+        });
+      }
+    } catch (err) {
+      console.warn('[DeckAPI] Supabase fetchTeacherDecks error, using demo fallback:', err);
     }
-  } catch (err) {
-    console.warn('[DeckAPI] Supabase fetchTeacherDecks error, using demo fallback:', err);
   }
 
   // Fallback to local store
@@ -292,10 +294,10 @@ export async function saveParsedQuestionsToDeck(
 
   // Also persist parsed questions in local questions cache
   try {
-    const rawQ = await AsyncStorage.getItem(STORAGE_KEY_QUESTIONS);
+    const rawQ = await appStorage.getItem(STORAGE_KEY_QUESTIONS);
     const existingQ = rawQ ? JSON.parse(rawQ) : {};
     existingQ[deckId] = [...(existingQ[deckId] || []), ...validRows];
-    await AsyncStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(existingQ));
+    await appStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(existingQ));
   } catch (e) {
     console.warn('[DeckAPI] Failed to cache questions locally:', e);
   }

@@ -1,51 +1,24 @@
-import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { Database } from '@/types/database';
+import { appStorage } from '@/lib/storage';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://mock.supabase.co';
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'mock-anon-key';
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn(
-    '[Solvmate Supabase] Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY environment variables. Check your .env file.'
-  );
-}
+export const isSupabaseConfigured = Boolean(
+  process.env.EXPO_PUBLIC_SUPABASE_URL &&
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY &&
+    !process.env.EXPO_PUBLIC_SUPABASE_URL.includes('mock.supabase.co')
+);
 
 const isServer = typeof window === 'undefined';
 
-// SSR-safe storage adapter: prevents "ReferenceError: window is not defined"
-// during Expo Router web static site generation / SSR.
+// Universal SSR & test safe storage adapter: prevents "ReferenceError: window is not defined"
+// and eliminates react-native flow parsing crashes in test environments.
 const ssrSafeStorage = {
-  getItem: async (key: string): Promise<string | null> => {
-    if (Platform.OS === 'web') {
-      if (typeof window === 'undefined') {
-        return null;
-      }
-      return window.localStorage.getItem(key);
-    }
-    return AsyncStorage.getItem(key);
-  },
-  setItem: async (key: string, value: string): Promise<void> => {
-    if (Platform.OS === 'web') {
-      if (typeof window === 'undefined') {
-        return;
-      }
-      window.localStorage.setItem(key, value);
-      return;
-    }
-    return AsyncStorage.setItem(key, value);
-  },
-  removeItem: async (key: string): Promise<void> => {
-    if (Platform.OS === 'web') {
-      if (typeof window === 'undefined') {
-        return;
-      }
-      window.localStorage.removeItem(key);
-      return;
-    }
-    return AsyncStorage.removeItem(key);
-  },
+  getItem: (key: string): Promise<string | null> => appStorage.getItem(key),
+  setItem: (key: string, value: string): Promise<void> => appStorage.setItem(key, value),
+  removeItem: (key: string): Promise<void> => appStorage.removeItem(key),
 };
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
@@ -56,4 +29,3 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: false,
   },
 });
-

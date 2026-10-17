@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Phase 2/3 Feature Bridge (Teacher Deck Builder & Pipe Importer Complete)
+- **Current Phase:** Phase 4: Checkpoint v0.2 Complete (FSRS, Concept Mastery & Study Decks Verified)
 - **In Progress Spec:** None
-- **Last Completed Spec:** `12_teacher_deck_builder_and_pipe_importer.md`
+- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md`
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -27,7 +27,7 @@
 ### Phase 4: Student Learning, Cumulative Quizzes & Exam Diagnosis
 - [ ] `13_student_topics_mind_map_viewer.md` — Student Topics tab displaying their personalized expandable Mind Map tree with accessible Mastery Pills and node details.
 - [ ] `14_student_curriculum_roadmap_and_lesson_viewer.md` — Gamified shared Curriculum path (`locked`, `current`, `completed`), Concept Lesson viewer (notes, diagrams, videos), and active recall warm-up.
-- [ ] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
+- [x] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
 - [ ] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
 - [ ] `17_exam_and_mistake_reasoning_diagnosis_flow.md` — Multi-concept Exam & "Help me understand my mistake" step-by-step reasoning input, structured MCQ diagnostic follow-ups, Concept Rubric Breakdown UI, and 1-click Concept Remediation Page (`app/(student)/concept/[id].tsx`).
 - [ ] `18_student_review_deck_and_three_strike_exit.md` — Review Deck session pulling from `student_review_queue` and due FSRS cards, enforcing the 3-consecutive-correct removal rule.
@@ -51,4 +51,6 @@
 - **2026-10-17:** Spec 06 COMPLETE: Implemented `lib/evaluation/deterministic-evaluator.ts` (distractor misconception extraction, linked_concept_id, requiresDiagnosticFollowup flag, fuzzy One-Word with bounded Levenshtein typo tolerance excluding numeric/formulas), `lib/fsrs/fsrs-scheduler.ts` (deterministic FSRS v4/v5 scheduling math for New/Learning/Review/Relearning, deriveFsrsRatingFromAttempt), and `lib/fsrs/review-queue-logic.ts` (3-consecutive-unassisted-correct exit rule, miss/hint reset); verified with 48/48 automated tests passing across 3 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 07 COMPLETE: Implemented `lib/mastery/concept-mastery-engine.ts` (evidence-based mastery state transitions across all 5 states with anti-gaming guards, delayed recall retention window, and calculateConceptScoresFromRubric with insufficient_evidence flagging) and `lib/mastery/cumulative-quiz-filter.ts` (strict 1..N cumulative quiz filtering requiring >= 2 integrated concepts from 1..N and rejecting concepts beyond N); verified with 61/61 automated tests passing across 4 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 12 COMPLETE: Implemented `lib/api/decks.ts` (`fetchTeacherDecks`, `createDeck`, `saveParsedQuestionsToDeck`, `assignDeckToStudents` with Supabase + AsyncStorage fallback), `app/(teacher)/decks/_layout.tsx`, `app/(teacher)/decks/index.tsx` (decks list, type badges, question counts, + Create Deck modal, student assignment modal), and `app/(teacher)/decks/import.tsx` (V1/V2 format selector, sample loader, live row validation preview with `CognitiveLevelBadge`, concept tags, rubric counts, and bulk save); verified with 61/61 automated tests, `npx tsc --noEmit`, and clean Expo web export across 28 routes.
+- **2026-10-17:** Spec 15 & Checkpoint v0.2 COMPLETE: Implemented `lib/api/study.ts` (assigned decks retriever, FSRS card persistence, review queue enqueuing on miss, and automated Concept Mastery Engine transitions), `lib/storage.ts` (universal storage adapter safe across Native, Web, and Node tests), `app/(student)/study/index.tsx` (due FSRS review banner, assigned decks list with `ConceptMasteryPill`, and practice launcher), and `app/(student)/study/session.tsx` (dynamic deck loading, `CognitiveLevelBadge` L1–L5, linked concept tags, distractor misconception display, 4-button FSRS Rating Bar with auto-recommended highlighting and preview intervals, and summary screen showing Concept Mastery updates & FSRS stats); verified with 67/67 automated tests passing across 5 suites, clean `npx tsc --noEmit`, and clean Expo web export across 28 routes.
+
 

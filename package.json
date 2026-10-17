@@ -7,7 +7,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "tsx lib/parsers/__tests__/pipe-parser.test.ts && tsx lib/evaluation/__tests__/deterministic-evaluator.test.ts && tsx lib/fsrs/__tests__/fsrs.test.ts && tsx lib/mastery/__tests__/concept-mastery-engine.test.ts"
+    "test": "tsx lib/parsers/__tests__/pipe-parser.test.ts && tsx lib/evaluation/__tests__/deterministic-evaluator.test.ts && tsx lib/fsrs/__tests__/fsrs.test.ts && tsx lib/mastery/__tests__/concept-mastery-engine.test.ts && tsx lib/api/__tests__/study.test.ts"
   },
   "dependencies": {
     "@expo/ui": "~58.0.20",
