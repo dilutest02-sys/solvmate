@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Phase 4: Checkpoint v0.2 Complete (FSRS, Concept Mastery & Study Decks Verified)
-- **In Progress Spec:** None
-- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md`
+- **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 Steps Planned)
+- **In Progress Spec:** Ready for Redesign Step 1
+- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md` (Baseline Functional)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -52,5 +52,6 @@
 - **2026-10-17:** Spec 07 COMPLETE: Implemented `lib/mastery/concept-mastery-engine.ts` (evidence-based mastery state transitions across all 5 states with anti-gaming guards, delayed recall retention window, and calculateConceptScoresFromRubric with insufficient_evidence flagging) and `lib/mastery/cumulative-quiz-filter.ts` (strict 1..N cumulative quiz filtering requiring >= 2 integrated concepts from 1..N and rejecting concepts beyond N); verified with 61/61 automated tests passing across 4 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 12 COMPLETE: Implemented `lib/api/decks.ts` (`fetchTeacherDecks`, `createDeck`, `saveParsedQuestionsToDeck`, `assignDeckToStudents` with Supabase + AsyncStorage fallback), `app/(teacher)/decks/_layout.tsx`, `app/(teacher)/decks/index.tsx` (decks list, type badges, question counts, + Create Deck modal, student assignment modal), and `app/(teacher)/decks/import.tsx` (V1/V2 format selector, sample loader, live row validation preview with `CognitiveLevelBadge`, concept tags, rubric counts, and bulk save); verified with 61/61 automated tests, `npx tsc --noEmit`, and clean Expo web export across 28 routes.
 - **2026-10-17:** Spec 15 & Checkpoint v0.2 COMPLETE: Implemented `lib/api/study.ts` (assigned decks retriever, FSRS card persistence, review queue enqueuing on miss, and automated Concept Mastery Engine transitions), `lib/storage.ts` (universal storage adapter safe across Native, Web, and Node tests), `app/(student)/study/index.tsx` (due FSRS review banner, assigned decks list with `ConceptMasteryPill`, and practice launcher), and `app/(student)/study/session.tsx` (dynamic deck loading, `CognitiveLevelBadge` L1–L5, linked concept tags, distractor misconception display, 4-button FSRS Rating Bar with auto-recommended highlighting and preview intervals, and summary screen showing Concept Mastery updates & FSRS stats); verified with 67/67 automated tests passing across 5 suites, clean `npx tsc --noEmit`, and clean Expo web export across 28 routes.
+- **2026-10-17:** Milestone v0.2 Deck Redesign Initiative: User requested a 5-step architectural redesign of the deck section (creation, taxonomy, importer workflow, student assignment, and review integration) starting in a fresh session.
 
 
