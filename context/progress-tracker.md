@@ -80,6 +80,12 @@
   - Altered `public.concepts` with `stage_type`, `video_url`, `visual_notes_json`, `higher_order_prompt`, `higher_order_expected_answer`, and `higher_order_anchors_json`.
   - Added strict RLS policies for students and teachers across all new tables.
   - Added TypeScript interfaces, row/insert/update types, and model aliases in `types/database.ts`; verified with `npx tsc --noEmit` (0 errors) and 79/79 automated tests passing.
+- **2026-10-19:** Built Zero-AI Higher-Order Thinking Matcher:
+  - Implemented `lib/evaluation/higher-order-matcher.ts` with 80% word-level fuzzy tolerance (Damerau-Levenshtein distance, speech-to-text dictation slip tolerance, scientific morphological stem matching, and multi-word phrase parsing).
+  - Implemented 3-Zone Core-Idea Anchor Grader: `pass_and_polish` (>= 65%), `partial_lock_in` (40%..64%) with targeted `nudgeQuestion`, and `guided_hint` (< 40%).
+  - Implemented multi-turn anchor lock-in persistence (`previouslyLockedAnchorIds`) allowing students to complete explanations incrementally without repeating previously demonstrated concepts.
+  - Implemented 16 automated unit tests in `lib/evaluation/__tests__/higher-order-matcher.test.ts`; verified with 95/95 automated tests passing across 6 suites and clean `npx tsc --noEmit`.
+
 
 
 
