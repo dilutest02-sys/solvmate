@@ -2,8 +2,8 @@
 
 ## Current Build State
 - **Current Phase:** Milestone v0.3 Shared Curriculum & Stepping-Stone Progression (Flow A - 5 Stages)
-- **In Progress Spec:** Ready to begin Step 1 (Spec 11: Teacher Subject & Chapter Hierarchy)
-- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md` (Step 5: Student Study Experience with FSRS & Concept Mastery - Checkpoint v0.2)
+- **In Progress Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` (Step 5 of v0.3)
+- **Last Completed Spec:** `11_teacher_shared_curriculum_builder.md` (Spec 11: Teacher 5-Stage Curriculum Builder & Pre-Seeded NEET/JEE Chapter)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -21,7 +21,7 @@
 ### Phase 3: Teacher Workflows
 - [ ] `09_teacher_student_management.md` — Teacher Students tab, student roster, student linking, and student detail overview.
 - [ ] `10_teacher_individual_mind_map_builder.md` — Expandable hierarchical tree builder for a student's Topics Mind Map (add, rename, nest, reorder, delete nodes, view mastery).
-- [ ] `11_teacher_shared_curriculum_builder.md` — Shared `Subject -> Chapter -> Concept Lesson` builder with Markdown notes, image/diagram uploads (Supabase Storage), video links, and per-student curriculum unlock controls.
+- [x] `11_teacher_shared_curriculum_builder.md` — Shared `Subject -> Chapter -> Concept Lesson` builder with Markdown notes, image/diagram uploads (Supabase Storage), video links, and per-student curriculum unlock controls.
 - [x] `12_teacher_deck_builder_and_pipe_importer.md` — Deck creation (`assigned_deck`, `concept_practice`, `integration_quiz`, `chapter_exam`), V1/V2 pipe import screen with row-by-row validation preview, and student deck assignment.
 
 ### Phase 4: Student Learning, Cumulative Quizzes & Exam Diagnosis
@@ -85,6 +85,10 @@
   - Implemented 3-Zone Core-Idea Anchor Grader: `pass_and_polish` (>= 65%), `partial_lock_in` (40%..64%) with targeted `nudgeQuestion`, and `guided_hint` (< 40%).
   - Implemented multi-turn anchor lock-in persistence (`previouslyLockedAnchorIds`) allowing students to complete explanations incrementally without repeating previously demonstrated concepts.
   - Implemented 16 automated unit tests in `lib/evaluation/__tests__/higher-order-matcher.test.ts`; verified with 95/95 automated tests passing across 6 suites and clean `npx tsc --noEmit`.
+- **2026-10-19:** Spec 11 COMPLETE — Teacher 5-Stage Curriculum Builder & Pre-Seeded NEET/JEE Chapter:
+  - Implemented `lib/api/curriculum.ts`: full 5-stage chapter curriculum schema service, pre-seeded NEET/JEE master chapters ("Physics -> Laws of Motion" across Stages 1–5 and "Biology -> Body Fluids & Circulation"), full CRUD operations for Prerequisites, Scoping, Concepts, Procedures, Analogies, and Evidence/Reference items, plus student chapter unlock toggle.
+  - Implemented `app/(teacher)/curriculum/index.tsx`: comprehensive 5-Stage Curriculum Builder screen with Subject & Chapter horizontal selectors, Duolingo-style 5-stage tabs, Interactive Prerequisite cards with 2-min Micro-Page modal and deletion/addition, Chapter Scoping editor with YouTube embed link and big-picture roadmap, Concept Units list with 4-stepping-stone status indicators and embedded QuestionStudioModal launcher, Procedure Units list with step-by-step recipes, Analogy Units with cross-chapter pathway connections, Evidence/Reference 100% drill list, and Student Unlock Controls modal with instant live toggle.
+  - Verification: 95/95 automated unit tests passing across all 6 test suites, clean `npx tsc --noEmit` (0 errors), and strict TypeScript adherence.
 
 
 
