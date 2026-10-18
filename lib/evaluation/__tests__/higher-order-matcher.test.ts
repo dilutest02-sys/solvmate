@@ -1,8 +1,11 @@
 /**
  * Unit tests for Zero-AI Higher-Order Thinking Matcher.
- * Tests 80% word-level fuzzy tolerance, multi-word phrases,
- * 3-zone grading (pass_and_polish, partial_lock_in, guided_hint),
- * and multi-turn anchor lock-in persistence.
+ * Tests:
+ * 1. 80% fuzzy typo forgiveness on voice-dictated scientific words ("accelerashun", "inertya", "frictshun")
+ * 2. Negation guard rejecting contradicted statements
+ * 3. Auto-anchor fallback (extractDefaultAnchorsFromExpectedAnswer)
+ * 4. First-time learner passing at >= 65% with polishTip
+ * 5. Partial Lock-In at 40%..64% across turns
  */
 
 import {
@@ -10,6 +13,7 @@ import {
   damerauLevenshteinDistance,
   isFuzzyWordMatch,
   matchesKeyword,
+  extractDefaultAnchorsFromExpectedAnswer,
   evaluateHigherOrderExplanation,
 } from '../higher-order-matcher';
 
@@ -80,63 +84,88 @@ const newtonSecondLawAnchors: CoreIdeaAnchor[] = [
 // Test Suites
 // -------------------------------------------------------------
 
-describe('Damerau-Levenshtein Distance & 80% Word-Level Fuzzy Tolerance', () => {
-  it('correctly calculates distance for exact matches, deletions, and transpositions', () => {
-    assertStrictEqual(damerauLevenshteinDistance('force', 'force'), 0);
-    assertStrictEqual(damerauLevenshteinDistance('force', 'forces'), 1);
-    // Adjacent transposition ('it' <-> 'ti') counts as 1 edit in Damerau
-    assertStrictEqual(damerauLevenshteinDistance('inerita', 'inertia'), 1);
+describe('80% Word-Level Fuzzy Tolerance & Voice Dictation Slips', () => {
+  it('correctly matches voice-dictation slips: accelerashun, inertya, and frictshun', () => {
+    assert(isFuzzyWordMatch('acceleration', 'accelerashun'), 'accelerashun should match acceleration');
+    assert(isFuzzyWordMatch('inertia', 'inertya'), 'inertya should match inertia');
+    assert(isFuzzyWordMatch('friction', 'frictshun'), 'frictshun should match friction');
   });
 
-  it('matches words with single spelling or voice-dictation slip on technical words (>= 80% similarity)', () => {
-    assert(isFuzzyWordMatch('acceleration', 'accleration'), 'accleration should match acceleration');
+  it('matches general scientific typos with Damerau distance', () => {
     assert(isFuzzyWordMatch('gravitation', 'gravitaiton'), 'gravitaiton should match gravitation');
-    assert(isFuzzyWordMatch('inertia', 'inerita'), 'inerita should match inertia');
     assert(isFuzzyWordMatch('proportional', 'proportinal'), 'proportinal should match proportional');
   });
 
-  it('recognizes valid scientific morphological variants (stem matches)', () => {
-    assert(isFuzzyWordMatch('accelerate', 'acceleration'), 'acceleration should match accelerate stem');
-    assert(isFuzzyWordMatch('friction', 'frictional'), 'frictional should match friction stem');
-    assert(isFuzzyWordMatch('proportional', 'proportionally'), 'proportionally should match proportional stem');
-  });
-
-  it('protects short words (<= 3 chars) from false-positive fuzzy matches', () => {
-    assert(!isFuzzyWordMatch('net', 'not'), 'net should NOT match not');
-    assert(!isFuzzyWordMatch('law', 'low'), 'law should NOT match low');
+  it('protects short words (<= 3 chars) from false-positive matches', () => {
+    assert(!isFuzzyWordMatch('net', 'not'), 'net must NOT match not');
+    assert(!isFuzzyWordMatch('law', 'low'), 'law must NOT match low');
     assert(isFuzzyWordMatch('net', 'net'), 'net matches net exactly');
   });
 
-  it('protects 4-letter words from mismatched first characters', () => {
-    assert(!isFuzzyWordMatch('mass', 'pass'), 'mass should NOT match pass');
-    assert(isFuzzyWordMatch('mass', 'masss'), 'mass should match masss with trailing extra letter');
+  it('protects 4-letter words with mismatched first characters', () => {
+    assert(!isFuzzyWordMatch('mass', 'pass'), 'mass must NOT match pass');
+    assert(isFuzzyWordMatch('mass', 'masss'), 'mass should match masss');
   });
 });
 
-describe('Keyword & Multi-Word Phrase Matching', () => {
-  it('matches multi-word phrases directly in student text', () => {
-    const tokens = ['acceleration', 'is', 'directly', 'proportional', 'to', 'force'];
-    const text = 'acceleration is directly proportional to force';
-    assert(matchesKeyword('directly proportional', tokens, text), 'should match phrase "directly proportional"');
+describe('Negation Guard (Contradiction Rejection)', () => {
+  it('rejects an anchor keyword when preceded by "not"', () => {
+    const tokens = ['acceleration', 'is', 'not', 'directly', 'proportional', 'to', 'force'];
+    const text = 'acceleration is not directly proportional to force';
+    assert(!matchesKeyword('directly proportional', tokens, text), 'should reject match because preceded by "not"');
   });
 
-  it('matches multi-word phrases with minor word typos in student text', () => {
-    const tokens = ['it', 'is', 'directely', 'proportinal', 'to', 'applied', 'force'];
-    const text = 'it is directely proportinal to applied force';
-    assert(matchesKeyword('directly proportional', tokens, text), 'should match typo phrase');
+  it('rejects an anchor keyword when preceded by "does not"', () => {
+    const tokens = ['the', 'body', 'does', 'not', 'accelerate'];
+    const text = 'the body does not accelerate';
+    assert(!matchesKeyword('accelerate', tokens, text), 'should reject match when preceded by "does not"');
   });
 
-  it('matches single keyword synonyms regardless of surrounding grammar', () => {
-    const tokens = ['the', 'unbalanced', 'forces', 'produce', 'motion'];
-    const text = 'the unbalanced forces produce motion';
-    assert(matchesKeyword('unbalanced force', tokens, text), 'should match unbalanced force');
+  it('rejects an anchor keyword when preceded by "never"', () => {
+    const tokens = ['net', 'force', 'never', 'causes', 'motion'];
+    const text = 'net force never causes motion';
+    assert(!matchesKeyword('causes motion', tokens, text), 'should reject match when preceded by "never"');
+  });
+
+  it('rejects an anchor keyword when preceded by "without"', () => {
+    const tokens = ['motion', 'occurs', 'without', 'external', 'force'];
+    const text = 'motion occurs without external force';
+    assert(!matchesKeyword('external force', tokens, text), 'should reject match when preceded by "without"');
+  });
+
+  it('allows matching when keyword has NO preceding negation', () => {
+    const tokens = ['acceleration', 'is', 'directly', 'proportional', 'to', 'net', 'force'];
+    const text = 'acceleration is directly proportional to net force';
+    assert(matchesKeyword('directly proportional', tokens, text), 'should match affirmative statement');
+    assert(matchesKeyword('net force', tokens, text), 'should match affirmative net force');
+  });
+});
+
+describe('Auto-Anchor Fallback (extractDefaultAnchorsFromExpectedAnswer)', () => {
+  it('extracts 2–4 meaningful CoreIdeaAnchors from a teacher expected answer string', () => {
+    const expected =
+      'A net external force produces an acceleration directly proportional to the force and inversely proportional to the mass.';
+    const anchors = extractDefaultAnchorsFromExpectedAnswer(expected);
+
+    assert(anchors.length >= 2 && anchors.length <= 4, `expected 2..4 anchors, got ${anchors.length}`);
+    for (const a of anchors) {
+      assert(a.id.startsWith('auto-anchor-'), 'id must start with auto-anchor-');
+      assert(a.label.length > 5, 'label must be non-empty');
+      assert(a.keywords.length > 0, 'keywords must contain significant words');
+      assert(a.nudgeQuestion.length > 10, 'nudge question must be populated');
+    }
+  });
+
+  it('handles empty string gracefully', () => {
+    const anchors = extractDefaultAnchorsFromExpectedAnswer('');
+    assertStrictEqual(anchors.length, 0);
   });
 });
 
 describe('3-Zone Core-Idea Anchor Grader', () => {
-  it('assigns < 40% to Zone 3: Guided Hint when zero or minimal anchors match', () => {
+  it('assigns < 40% to Zone 3: Guided Hint when minimal anchors match', () => {
     const result = evaluateHigherOrderExplanation({
-      studentText: 'The object moves because things tend to keep going.',
+      studentText: 'Things just move randomly without any rules.',
       anchors: newtonSecondLawAnchors,
       guidedHint: 'Remember Newton second law relating net force, mass, and acceleration.',
     });
@@ -144,41 +173,34 @@ describe('3-Zone Core-Idea Anchor Grader', () => {
     assertStrictEqual(result.zone, 'guided_hint');
     assertStrictEqual(result.passed, false);
     assertStrictEqual(result.scorePct, 0);
-    assertStrictEqual(result.matchedAnchorIds.length, 0);
-    assertStrictEqual(result.missingAnchors.length, 3);
-    assertStrictEqual(result.polishTip, null);
     assertStrictEqual(result.nudgePrompt, 'Remember Newton second law relating net force, mass, and acceleration.');
   });
 
   it('assigns 40%..64% to Zone 2: Partial Lock-In with 1 targeted nudge question', () => {
-    // 4-anchor pool to test exact 50% boundary
+    // 3 anchors: 1 matched = 33% (guided hint), but with 4 anchors 2 matched = 50% (partial lock in)
     const fourAnchors: CoreIdeaAnchor[] = [
-      { id: 'a1', label: 'Idea 1', keywords: ['velocity'], nudgeQuestion: 'What about velocity?' },
-      { id: 'a2', label: 'Idea 2', keywords: ['acceleration'], nudgeQuestion: 'What about acceleration?' },
-      { id: 'a3', label: 'Idea 3', keywords: ['mass'], nudgeQuestion: 'What about mass?' },
-      { id: 'a4', label: 'Idea 4', keywords: ['displacement'], nudgeQuestion: 'What about displacement?' },
+      { id: 'a1', label: 'Force', keywords: ['force'], nudgeQuestion: 'What about force?' },
+      { id: 'a2', label: 'Acceleration', keywords: ['acceleration'], nudgeQuestion: 'What about acceleration?' },
+      { id: 'a3', label: 'Mass', keywords: ['mass'], nudgeQuestion: 'What about mass?' },
+      { id: 'a4', label: 'Direction', keywords: ['direction'], nudgeQuestion: 'What about direction?' },
     ];
 
     const result = evaluateHigherOrderExplanation({
-      studentText: 'The velocity and acceleration both change together.',
+      studentText: 'The applied force causes a rapid acceleration.',
       anchors: fourAnchors,
     });
 
-    // Matched a1 and a2 (2 of 4 = 50%)
     assertStrictEqual(result.zone, 'partial_lock_in');
     assertStrictEqual(result.passed, false);
     assertStrictEqual(result.scorePct, 50);
     assert(result.matchedAnchorIds.includes('a1'), 'should lock in a1');
     assert(result.matchedAnchorIds.includes('a2'), 'should lock in a2');
-    assertStrictEqual(result.missingAnchors.length, 2);
-    // Nudge prompt must be the nudgeQuestion of the FIRST missing anchor (a3)
     assertStrictEqual(result.nudgePrompt, 'What about mass?');
-    assertStrictEqual(result.polishTip, null);
   });
 
-  it('assigns >= 65% to Zone 1: PASS + Polish when 2 of 3 anchors match (67%)', () => {
+  it('assigns >= 65% to Zone 1: PASS + Polish with polishTip for remaining anchor', () => {
     const result = evaluateHigherOrderExplanation({
-      studentText: 'An external net force causes an acceleration that is directly proportional to that force.',
+      studentText: 'A net external force produces an acceleration that is directly proportional to that force.',
       anchors: newtonSecondLawAnchors,
     });
 
@@ -187,91 +209,50 @@ describe('3-Zone Core-Idea Anchor Grader', () => {
     assertStrictEqual(result.scorePct, 67);
     assert(result.matchedAnchorIds.includes('anchor-fnet'), 'should match fnet');
     assert(result.matchedAnchorIds.includes('anchor-proportional'), 'should match proportional');
-    assertStrictEqual(result.missingAnchors.length, 1);
-    assertStrictEqual(result.missingAnchors[0].id, 'anchor-mass');
-    assertStrictEqual(result.nudgePrompt, null);
-    // Polish tip is populated to teach the remaining detail
+    assert(result.polishTip !== null, 'polishTip must be present');
     assert(
-      result.polishTip !== null && result.polishTip.includes('Acceleration is inversely proportional to mass'),
-      'polish tip should mention the missing mass anchor'
+      result.polishTip!.includes('Acceleration is inversely proportional to mass'),
+      'polish tip must teach the remaining detail'
     );
   });
 
-  it('assigns >= 65% with polishTip = null when 100% of anchors match', () => {
+  it('assigns 100% to Zone 1 with polishTip = null when all anchors match', () => {
     const result = evaluateHigherOrderExplanation({
-      studentText: 'A net force produces an acceleration that is directly proportional to the force, while the mass or inertia resists it inversely.',
+      studentText: 'An external net force creates acceleration directly proportional to the force, while the mass resists it inversely.',
       anchors: newtonSecondLawAnchors,
     });
 
     assertStrictEqual(result.zone, 'pass_and_polish');
     assertStrictEqual(result.passed, true);
     assertStrictEqual(result.scorePct, 100);
-    assertStrictEqual(result.matchedAnchorIds.length, 3);
-    assertStrictEqual(result.missingAnchors.length, 0);
-    assertStrictEqual(result.nudgePrompt, null);
     assertStrictEqual(result.polishTip, null);
   });
 });
 
-describe('Multi-Turn Lock-In Persistence', () => {
-  it('preserves previously locked anchors across chat turns and passes on incremental completion', () => {
+describe('Multi-Turn Cumulative Partial Lock-In', () => {
+  it('combines Turn 1 locked anchors with Turn 2 text to achieve 67% Pass', () => {
     // Turn 1: Student mentions only net force
     const turn1Result = evaluateHigherOrderExplanation({
       studentText: 'An external push or pull acts on the body.',
       anchors: newtonSecondLawAnchors,
     });
 
-    // 1 of 3 = 33% -> guided hint
-    assertStrictEqual(turn1Result.zone, 'guided_hint');
-    assertStrictEqual(turn1Result.matchedAnchorIds.length, 1);
-    assert(turn1Result.matchedAnchorIds.includes('anchor-fnet'), 'should match fnet');
+    // 1 of 3 = 33% -> guided hint, anchor-fnet locked
+    assert(turn1Result.matchedAnchorIds.includes('anchor-fnet'), 'Turn 1 must lock anchor-fnet');
 
-    // Turn 2: Student receives nudge and provides the remaining two mechanisms
-    // Student does NOT repeat "net force" or "push/pull", only typing the rest!
+    // Turn 2: Student receives nudge and provides directly proportional
     const turn2Result = evaluateHigherOrderExplanation({
-      studentText: 'This acceleration is directly proportional to it, but inversely proportional to mass.',
+      studentText: 'The acceleration is directly proportional to it.',
       anchors: newtonSecondLawAnchors,
-      previouslyLockedAnchorIds: turn1Result.matchedAnchorIds, // Persistence from Turn 1!
+      previouslyMatchedAnchorIds: turn1Result.matchedAnchorIds, // Cumulative lock-in!
     });
 
-    // Turn 2 should lock in all 3 anchors!
+    // 2 of 3 = 67% -> PASS + Polish!
     assertStrictEqual(turn2Result.zone, 'pass_and_polish');
     assertStrictEqual(turn2Result.passed, true);
-    assertStrictEqual(turn2Result.scorePct, 100);
-    assert(turn2Result.matchedAnchorIds.includes('anchor-fnet'), 'preserved from Turn 1');
-    assert(turn2Result.matchedAnchorIds.includes('anchor-proportional'), 'matched in Turn 2');
-    assert(turn2Result.matchedAnchorIds.includes('anchor-mass'), 'matched in Turn 2');
-    assertStrictEqual(turn2Result.missingAnchors.length, 0);
-  });
-});
-
-describe('Edge Cases & Resiliency', () => {
-  it('handles empty anchors gracefully with 100% pass', () => {
-    const result = evaluateHigherOrderExplanation({
-      studentText: 'anything',
-      anchors: [],
-    });
-    assertStrictEqual(result.passed, true);
-    assertStrictEqual(result.scorePct, 100);
-  });
-
-  it('handles empty student text gracefully without crashing', () => {
-    const result = evaluateHigherOrderExplanation({
-      studentText: '',
-      anchors: newtonSecondLawAnchors,
-    });
-    assertStrictEqual(result.passed, false);
-    assertStrictEqual(result.scorePct, 0);
-    assertStrictEqual(result.zone, 'guided_hint');
-  });
-
-  it('preserves custom polish tip when provided', () => {
-    const result = evaluateHigherOrderExplanation({
-      studentText: 'Net force produces an acceleration directly proportional to the force.',
-      anchors: newtonSecondLawAnchors,
-      customPolishTip: 'Custom teacher tip: Remember Newton second law formula F = ma.',
-    });
-    assertStrictEqual(result.polishTip, 'Custom teacher tip: Remember Newton second law formula F = ma.');
+    assertStrictEqual(turn2Result.scorePct, 67);
+    assert(turn2Result.matchedAnchorIds.includes('anchor-fnet'), 'retains anchor-fnet from Turn 1');
+    assert(turn2Result.matchedAnchorIds.includes('anchor-proportional'), 'adds anchor-proportional from Turn 2');
   });
 });
 

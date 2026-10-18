@@ -3,8 +3,11 @@
  * ZERO React Native UI imports — 100% offline-capable, $0 Gemini API cost, 0ms network latency.
  *
  * Evaluates typed or voice-dictated student explanations locally using:
- * 1. 80% Word-Level Fuzzy Tolerance (Damerau-Levenshtein distance + stem/inflection recognition)
- * 2. 3-Zone Core-Idea Anchor Grader:
+ * 1. 80% Word-Level Fuzzy Tolerance (Damerau-Levenshtein distance, phonetic dictation normalization, stem matching)
+ * 2. Negation Guard: Rejects contradicted keywords when preceded within 2 words by a negative token
+ * 3. Auto-Anchor Fallback: Extracts 2–4 CoreIdeaAnchors from higher_order_expected_answer when manual anchors are omitted
+ * 4. Cumulative Partial Lock-In: Persists locked-in anchors across turns
+ * 5. 3-Zone Core-Idea Anchor Grader:
  *    - >= 65%: PASS + Polish
  *    - 40%..64%: Partial Lock-In + 1 Nudge
  *    - < 40%: Guided Hint
@@ -31,10 +34,33 @@ export interface HigherOrderEvaluationResult {
 export interface HigherOrderEvaluationInput {
   studentText: string;
   anchors: CoreIdeaAnchor[];
+  previouslyMatchedAnchorIds?: string[];
   previouslyLockedAnchorIds?: string[];
   guidedHint?: string | null;
   customPolishTip?: string | null;
 }
+
+const NEGATION_WORDS = new Set([
+  'not',
+  'never',
+  'no',
+  'doesnt',
+  "doesn't",
+  'dont',
+  "don't",
+  'cannot',
+  'cant',
+  "can't",
+  'without',
+  'isnt',
+  "isn't",
+  'arent',
+  "aren't",
+  'neither',
+  'nor',
+  'hardly',
+  'fails',
+]);
 
 /**
  * Computes Damerau-Levenshtein distance between two strings,
@@ -79,13 +105,20 @@ export function damerauLevenshteinDistance(a: string, b: string): number {
 }
 
 /**
- * Normalizes a word for comparison: converts to lower case and strips non-alphanumeric edges.
+ * Normalizes a word for comparison: converts to lower case, strips non-alphanumeric edges,
+ * and harmonizes common voice dictation / speech-to-text phonetic endings.
  */
 export function cleanWord(raw: string): string {
-  return raw
+  let w = raw
     .toLowerCase()
     .replace(/^[^a-z0-9_]+|[^a-z0-9_]+$/gi, '')
     .trim();
+
+  // Voice dictation & common scientific phonetics normalization
+  w = w.replace(/shun$/g, 'tion');
+  w = w.replace(/ya$/g, 'ia');
+  w = w.replace(/ph/g, 'f');
+  return w;
 }
 
 /**
@@ -160,21 +193,23 @@ function getCommonPrefixLength(a: string, b: string): number {
 }
 
 /**
- * Checks if a keyword or multi-word phrase matches within the student text.
+ * Checks if a keyword or multi-word phrase matches within the student tokens,
+ * enforcing the Negation Guard: rejects match if preceded within 2 words by a negative token.
  */
-export function matchesKeyword(keyword: string, studentTokens: string[], fullNormalizedText: string): boolean {
+export function matchesKeyword(
+  keyword: string,
+  studentTokens: string[],
+  fullNormalizedText: string
+): boolean {
   const cleanedKeyword = cleanWord(keyword);
-
-  // 1. Direct substring match on normalized text
   const normalizedKeyword = keyword.toLowerCase().trim().replace(/\s+/g, ' ');
-  if (normalizedKeyword.length > 0 && fullNormalizedText.includes(normalizedKeyword)) {
-    return true;
-  }
-
-  // 2. Multi-word phrase matching
   const kwWords = normalizedKeyword.split(/\s+/).map(cleanWord).filter(Boolean);
+
+  // Check if keyword itself intentionally incorporates negation (e.g. "without friction", "not at rest")
+  const keywordHasNegation = kwWords.some((w) => NEGATION_WORDS.has(w));
+
+  // Multi-word phrase matching
   if (kwWords.length > 1) {
-    // Check if consecutive or nearly-consecutive tokens match each word in the phrase
     for (let i = 0; i <= studentTokens.length - kwWords.length; i++) {
       let matchedPhrase = true;
       for (let j = 0; j < kwWords.length; j++) {
@@ -184,16 +219,34 @@ export function matchesKeyword(keyword: string, studentTokens: string[], fullNor
         }
       }
       if (matchedPhrase) {
+        // Negation guard: check 1-2 words preceding the phrase start
+        if (!keywordHasNegation) {
+          const prev1 = i > 0 ? studentTokens[i - 1] : null;
+          const prev2 = i > 1 ? studentTokens[i - 2] : null;
+          if ((prev1 && NEGATION_WORDS.has(prev1)) || (prev2 && NEGATION_WORDS.has(prev2))) {
+            // Contradicted by negation, skip this occurrence
+            continue;
+          }
+        }
         return true;
       }
     }
     return false;
   }
 
-  // 3. Single-word matching against all student tokens
+  // Single-word matching against student tokens
   if (cleanedKeyword) {
-    for (const token of studentTokens) {
-      if (isFuzzyWordMatch(cleanedKeyword, token)) {
+    for (let i = 0; i < studentTokens.length; i++) {
+      if (isFuzzyWordMatch(cleanedKeyword, studentTokens[i])) {
+        // Negation guard: check 1-2 words preceding the matched word
+        if (!keywordHasNegation) {
+          const prev1 = i > 0 ? studentTokens[i - 1] : null;
+          const prev2 = i > 1 ? studentTokens[i - 2] : null;
+          if ((prev1 && NEGATION_WORDS.has(prev1)) || (prev2 && NEGATION_WORDS.has(prev2))) {
+            // Contradicted by negation, skip this token
+            continue;
+          }
+        }
         return true;
       }
     }
@@ -219,8 +272,84 @@ export function isAnchorMatched(
 }
 
 /**
+ * Auto-Anchor Fallback:
+ * If a teacher only provided a higher_order_expected_answer without entering manual anchors,
+ * automatically extracts 2–4 scientific CoreIdeaAnchors.
+ */
+export function extractDefaultAnchorsFromExpectedAnswer(
+  expectedAnswer: string
+): CoreIdeaAnchor[] {
+  if (!expectedAnswer || expectedAnswer.trim().length === 0) {
+    return [];
+  }
+
+  const STOP_WORDS = new Set([
+    'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'have', 'has', 'had', 'do', 'does', 'did', 'to', 'of', 'in', 'for',
+    'on', 'with', 'at', 'by', 'from', 'up', 'about', 'into', 'over', 'after',
+    'that', 'this', 'these', 'those', 'it', 'its', 'they', 'them', 'their',
+    'can', 'could', 'shall', 'should', 'will', 'would', 'may', 'might', 'must',
+    'which', 'who', 'whom', 'whose', 'when', 'where', 'why', 'how', 'all', 'both',
+  ]);
+
+  // Split by sentence terminators, semicolons, and clausal conjunctions
+  let rawClauses = expectedAnswer
+    .split(/(?:[.;!?]|\s+(?:and|while|whereas|because|since|whereby|such\s+that)\s+)/gi)
+    .map((c) => c.trim())
+    .filter((c) => c.length >= 8);
+
+  // If fewer than 2 clauses, try splitting by comma
+  if (rawClauses.length < 2) {
+    rawClauses = expectedAnswer
+      .split(/[,;]/)
+      .map((c) => c.trim())
+      .filter((c) => c.length >= 8);
+  }
+
+  // If still fewer than 2, split content words in halves
+  if (rawClauses.length < 2) {
+    const words = tokenizeWords(expectedAnswer);
+    if (words.length >= 6) {
+      const mid = Math.floor(words.length / 2);
+      rawClauses = [
+        words.slice(0, mid).join(' '),
+        words.slice(mid).join(' '),
+      ];
+    } else {
+      rawClauses = [expectedAnswer.trim()];
+    }
+  }
+
+  // Bound to 2..4 anchors
+  const selectedClauses = rawClauses.slice(0, 4);
+
+  return selectedClauses.map((clause, idx) => {
+    const clauseTokens = tokenizeWords(clause);
+    const contentWords = clauseTokens.filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+    const label = clause.charAt(0).toUpperCase() + clause.slice(1);
+
+    const keywordsSet = new Set<string>();
+    for (const w of contentWords) {
+      keywordsSet.add(w);
+    }
+    if (clause.length < 45) {
+      keywordsSet.add(clause.toLowerCase());
+    }
+
+    const nudgeQuestion = `Can you explain the key principle regarding "${label}"?`;
+
+    return {
+      id: `auto-anchor-${idx + 1}`,
+      label,
+      keywords: Array.from(keywordsSet),
+      nudgeQuestion,
+    };
+  });
+}
+
+/**
  * Main evaluation function for Higher-Order Thinking Chat.
- * Deterministically grades student explanations against teacher-defined Core Idea Anchors
+ * Deterministically grades student explanations against Core Idea Anchors
  * into one of 3 pedagogical zones:
  * - >= 65%: PASS + Polish
  * - 40%..64%: Partial Lock-In + 1 Nudge
@@ -232,7 +361,8 @@ export function evaluateHigherOrderExplanation(
   const {
     studentText,
     anchors,
-    previouslyLockedAnchorIds = [],
+    previouslyMatchedAnchorIds,
+    previouslyLockedAnchorIds,
     guidedHint = null,
     customPolishTip = null,
   } = input;
@@ -262,8 +392,9 @@ export function evaluateHigherOrderExplanation(
   // Track matched anchors
   const matchedSet = new Set<string>();
 
-  // 1. Restore previously locked anchors
-  for (const prevId of previouslyLockedAnchorIds) {
+  // 1. Restore previously locked anchors (supporting both property names)
+  const priorLocked = previouslyMatchedAnchorIds || previouslyLockedAnchorIds || [];
+  for (const prevId of priorLocked) {
     if (anchors.some((a) => a.id === prevId)) {
       matchedSet.add(prevId);
     }
