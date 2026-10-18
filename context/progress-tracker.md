@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.2 Deck Architecture Redesign (5 of 5 Steps Complete - Checkpoint v0.2 Reached)
-- **In Progress Spec:** Ready for Milestone v0.3 / Next Spec
-- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md` (Step 5: Student Study Experience with FSRS & Concept Mastery)
+- **Current Phase:** Milestone v0.3 Shared Curriculum & Stepping-Stone Progression (Flow A - 5 Stages)
+- **In Progress Spec:** Ready to begin Step 1 (Spec 11: Teacher Subject & Chapter Hierarchy)
+- **Last Completed Spec:** `15_student_single_concept_practice_and_study_decks.md` (Step 5: Student Study Experience with FSRS & Concept Mastery - Checkpoint v0.2)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -61,5 +61,25 @@
 - **2026-10-17:** Specs 06 & 07 COMPLETE & Hardened: Validated pure TypeScript deterministic evaluators, FSRS v4/v5 scheduling math, 3-consecutive-correct Review Queue exit rule, 5-state Concept Mastery state machine, and 1..N cumulative quiz filter with 75 automated unit tests passing across all 5 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 12 COMPLETE & Redesigned: Built `components/learning/QuestionStudioModal.tsx` featuring a dual-tab architecture (Visual Builder with live auto-routing concept checkboxes, CognitiveLevelBadge L1–L5, radio-selected MCQ with distractor misconception notes, and Bulk Paste V1/V2 with live row preview). Transformed `app/(teacher)/decks/index.tsx` into the Practice Packs & Question Bank hub with pre-seeded Laws of Motion chapter pools (Stage A Lesson Practice 1..3, Stage B Cumulative Quizzes 1..2 & 1..3) and Custom Student Practice Packs (`deck_type = 'assigned_deck'`) with 1-click cohort assignment; verified with 75 automated tests passing across 5 suites and clean `npx tsc --noEmit`.
 - **2026-10-17:** Spec 15 COMPLETE & Checkpoint v0.2 Reached: Upgraded Student Study Experience (`app/(student)/study/index.tsx`, `app/(student)/study/session.tsx`, and `lib/api/study.ts`). Displayed Chapter Concept Mastery Status Card rendering `ConceptMasteryPill` for all 3 sequenced concepts in "Physics -> Laws of Motion", Stage A Single-Concept Practice Pools, Stage B Cumulative Integration Quizzes, and Teacher Assigned Practice Packs. Upgraded runner with Long Answer step-by-step working submission, Rubric Criteria points breakdown, distractor misconception display, 4-button FSRS Rating Bar (`Again`, `Hard`, `Good`, `Easy`) with recommended rating highlighting and next review interval preview, and end-of-session Concept Mastery Engine transitions card. Verified with 79/79 automated tests passing across 5 suites, clean `npx tsc --noEmit`, and clean Expo web export across 28 routes.
+- **2026-10-19:** Locked **5-Stage Sequential Chapter Path (Flow A)** & **Zero-AI Higher-Order Thinking Evaluator**:
+  1. **5-Stage Chapter Stepping-Stone Progression:**
+     - **Stage 1 (Prerequisites & Chapter Scoping):** Interactive prerequisite pills with `[✓]` checkboxes, tapping opens a Prerequisite Micro-Page with explanation + worked example before ticking off; 7–10m overview video + visual big-picture map.
+     - **Stage 2 (Concepts + Cumulative Integration Quizzes 1..N):** 4 stepping-stone nodes per concept (`1. Watch Video` -> `2. Visual Notes & Examples` -> `3. Higher-Order Thinking Chat` -> `4. Single-Concept Practice Quiz`). Gated by Cumulative Integration Quizzes after `Concept 2` (`1..2`), `Concept 3` (`1..3`), up to `1..N`.
+     - **Stage 3 (Procedures — Problem-Solving Recipes):** 2–10 recipes each with (`1. Video` -> `2. Visual Step-by-Step Recipe & Worked Examples` -> `3. Higher-Order Thinking Chat` -> `4. Procedure Practice Quiz`).
+     - **Stage 4 (Analogies — Cross-Chapter & Pathway Connections):** Visual connection notes & diagrams linking pathways across chapters. Zero quizzes or testing.
+     - **Stage 5 (Evidence & Reference — 100% Drill + Direct Anki/FSRS Enrollment):** High-yield facts, exact values, and constants. 100% completion loop (missed cards repeat until 100% right) + automatic enrollment into `student_card_fsrs` for spaced repetition.
+  2. **Zero-AI Higher-Order Thinking Evaluator ($0 Cost for Concepts & Procedures):**
+     - Pure TypeScript local evaluation engine with 80% word-level fuzzy tolerance on scientific vocabulary.
+     - 3-Zone Core-Idea Anchor Grader (`65%` threshold): `>= 65%` (PASS + Polish), `40% to 64%` (Partial Lock-In + 1 Nudge), `< 40%` (Guided Hint).
+     - Gemini Flash Edge Function strictly reserved for Stage C Multi-Concept Exams.
+  3. **Context Alignment Complete:** Updated `context/project-overview.md`, `context/architecture.md`, and feature specs `11`, `14`, and `16`. Ready for Step 1 implementation.
+- **2026-10-19:** Implemented `supabase/migrations/0003_five_stage_pacer_and_prerequisites.sql` and updated `types/database.ts`:
+  - Created enum `pacer_stage_type` (`'prerequisite' | 'scoping' | 'concept' | 'procedure' | 'analogy' | 'evidence_reference'`).
+  - Created tables `public.chapter_prerequisites` (with micro-page explanation, worked example, quick-check question/answer), `public.student_prerequisite_checks` (per-student checklist state), and `public.student_chapter_stage_progress` (linear completion of Stages 1–5 and completed unit IDs).
+  - Altered `public.chapters` with scoping video URL, notes markdown, and scoping map items JSONB.
+  - Altered `public.concepts` with `stage_type`, `video_url`, `visual_notes_json`, `higher_order_prompt`, `higher_order_expected_answer`, and `higher_order_anchors_json`.
+  - Added strict RLS policies for students and teachers across all new tables.
+  - Added TypeScript interfaces, row/insert/update types, and model aliases in `types/database.ts`; verified with `npx tsc --noEmit` (0 errors) and 79/79 automated tests passing.
+
 
 

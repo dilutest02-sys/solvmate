@@ -27,6 +27,21 @@ export type QuestionType = 'mcq' | 'one_word' | 'long_answer';
 
 export type EvaluationConfidence = 'sufficient_evidence' | 'needs_clarification';
 
+export type PacerStageType =
+  | 'prerequisite'
+  | 'scoping'
+  | 'concept'
+  | 'procedure'
+  | 'analogy'
+  | 'evidence_reference';
+
+export interface CoreIdeaAnchor {
+  id: string;
+  label: string;
+  keywords: string[];
+  nudgeQuestion: string;
+}
+
 export interface QuestionOption {
   id: string;
   text: string;
@@ -160,6 +175,9 @@ export interface Database {
           title: string;
           description: string | null;
           sort_order: number;
+          scoping_video_url: string | null;
+          scoping_notes_markdown: string | null;
+          scoping_map_items: Json;
           created_at: string;
         };
         Insert: {
@@ -168,6 +186,9 @@ export interface Database {
           title: string;
           description?: string | null;
           sort_order?: number;
+          scoping_video_url?: string | null;
+          scoping_notes_markdown?: string | null;
+          scoping_map_items?: Json;
           created_at?: string;
         };
         Update: {
@@ -176,6 +197,9 @@ export interface Database {
           title?: string;
           description?: string | null;
           sort_order?: number;
+          scoping_video_url?: string | null;
+          scoping_notes_markdown?: string | null;
+          scoping_map_items?: Json;
           created_at?: string;
         };
         Relationships: [
@@ -194,6 +218,12 @@ export interface Database {
           title: string;
           summary: string | null;
           sequence_order: number;
+          stage_type: PacerStageType;
+          video_url: string | null;
+          visual_notes_json: Json;
+          higher_order_prompt: string | null;
+          higher_order_expected_answer: string | null;
+          higher_order_anchors_json: Json;
           created_at: string;
         };
         Insert: {
@@ -202,6 +232,12 @@ export interface Database {
           title: string;
           summary?: string | null;
           sequence_order: number;
+          stage_type?: PacerStageType;
+          video_url?: string | null;
+          visual_notes_json?: Json;
+          higher_order_prompt?: string | null;
+          higher_order_expected_answer?: string | null;
+          higher_order_anchors_json?: Json;
           created_at?: string;
         };
         Update: {
@@ -210,6 +246,12 @@ export interface Database {
           title?: string;
           summary?: string | null;
           sequence_order?: number;
+          stage_type?: PacerStageType;
+          video_url?: string | null;
+          visual_notes_json?: Json;
+          higher_order_prompt?: string | null;
+          higher_order_expected_answer?: string | null;
+          higher_order_anchors_json?: Json;
           created_at?: string;
         };
         Relationships: [
@@ -318,6 +360,132 @@ export interface Database {
             foreignKeyName: 'student_curriculum_unlocks_unlocked_by_fkey';
             columns: ['unlocked_by'];
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      chapter_prerequisites: {
+        Row: {
+          id: string;
+          chapter_id: string;
+          title: string;
+          explanation_markdown: string;
+          worked_example: string | null;
+          quick_check_question: string | null;
+          quick_check_answer: string | null;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          chapter_id: string;
+          title: string;
+          explanation_markdown: string;
+          worked_example?: string | null;
+          quick_check_question?: string | null;
+          quick_check_answer?: string | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          chapter_id?: string;
+          title?: string;
+          explanation_markdown?: string;
+          worked_example?: string | null;
+          quick_check_question?: string | null;
+          quick_check_answer?: string | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chapter_prerequisites_chapter_id_fkey';
+            columns: ['chapter_id'];
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_prerequisite_checks: {
+        Row: {
+          student_id: string;
+          prerequisite_id: string;
+          is_known: boolean;
+          checked_at: string;
+        };
+        Insert: {
+          student_id: string;
+          prerequisite_id: string;
+          is_known?: boolean;
+          checked_at?: string;
+        };
+        Update: {
+          student_id?: string;
+          prerequisite_id?: string;
+          is_known?: boolean;
+          checked_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_prerequisite_checks_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_prerequisite_checks_prerequisite_id_fkey';
+            columns: ['prerequisite_id'];
+            referencedRelation: 'chapter_prerequisites';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_chapter_stage_progress: {
+        Row: {
+          student_id: string;
+          chapter_id: string;
+          stage_1_scoping_completed: boolean;
+          stage_2_concepts_completed: boolean;
+          stage_3_procedures_completed: boolean;
+          stage_4_analogies_completed: boolean;
+          stage_5_evidence_completed: boolean;
+          completed_unit_ids: string[];
+          updated_at: string;
+        };
+        Insert: {
+          student_id: string;
+          chapter_id: string;
+          stage_1_scoping_completed?: boolean;
+          stage_2_concepts_completed?: boolean;
+          stage_3_procedures_completed?: boolean;
+          stage_4_analogies_completed?: boolean;
+          stage_5_evidence_completed?: boolean;
+          completed_unit_ids?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          student_id?: string;
+          chapter_id?: string;
+          stage_1_scoping_completed?: boolean;
+          stage_2_concepts_completed?: boolean;
+          stage_3_procedures_completed?: boolean;
+          stage_4_analogies_completed?: boolean;
+          stage_5_evidence_completed?: boolean;
+          completed_unit_ids?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_chapter_stage_progress_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_chapter_stage_progress_chapter_id_fkey';
+            columns: ['chapter_id'];
+            referencedRelation: 'chapters';
             referencedColumns: ['id'];
           }
         ];
@@ -912,6 +1080,7 @@ export interface Database {
       deck_type: DeckType;
       question_type: QuestionType;
       evaluation_confidence: EvaluationConfidence;
+      pacer_stage_type: PacerStageType;
     };
     CompositeTypes: Record<string, never>;
   };
@@ -941,6 +1110,18 @@ export type ConceptUpdate = Database['public']['Tables']['concepts']['Update'];
 export type ConceptContentBlock = Database['public']['Tables']['concept_content_blocks']['Row'];
 export type ConceptContentBlockInsert = Database['public']['Tables']['concept_content_blocks']['Insert'];
 export type ConceptContentBlockUpdate = Database['public']['Tables']['concept_content_blocks']['Update'];
+
+export type ChapterPrerequisite = Database['public']['Tables']['chapter_prerequisites']['Row'];
+export type ChapterPrerequisiteInsert = Database['public']['Tables']['chapter_prerequisites']['Insert'];
+export type ChapterPrerequisiteUpdate = Database['public']['Tables']['chapter_prerequisites']['Update'];
+
+export type StudentPrerequisiteCheck = Database['public']['Tables']['student_prerequisite_checks']['Row'];
+export type StudentPrerequisiteCheckInsert = Database['public']['Tables']['student_prerequisite_checks']['Insert'];
+export type StudentPrerequisiteCheckUpdate = Database['public']['Tables']['student_prerequisite_checks']['Update'];
+
+export type StudentChapterStageProgress = Database['public']['Tables']['student_chapter_stage_progress']['Row'];
+export type StudentChapterStageProgressInsert = Database['public']['Tables']['student_chapter_stage_progress']['Insert'];
+export type StudentChapterStageProgressUpdate = Database['public']['Tables']['student_chapter_stage_progress']['Update'];
 
 export type StudentCurriculumUnlock = Database['public']['Tables']['student_curriculum_unlocks']['Row'];
 export type StudentCurriculumUnlockInsert = Database['public']['Tables']['student_curriculum_unlocks']['Insert'];

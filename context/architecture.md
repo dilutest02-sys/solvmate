@@ -3,10 +3,11 @@
 ## 1. Technology Stack
 - **Mobile App:** Expo + React Native + TypeScript (`strict: true`), Expo Router
 - **Backend Platform:** Supabase (Auth, PostgreSQL with RLS, Storage, Edge Functions)
-- **AI Evaluator:** Supabase Edge Function (`evaluate-answer`) calling Google Gemini Flash (`gemini-2.5-flash`) with bounded 25s timeout, strict JSON schema output, and per-student daily rate limits.
+- **Zero-AI Higher-Order Thinking Evaluator:** Pure TypeScript local evaluation engine (`lib/evaluation/higher-order-evaluator.ts`) operating directly on device for Concepts (Stage 2) and Procedures (Stage 3). Employs 80% word-level fuzzy tolerance and a 3-zone core-idea anchor matcher (>= 65% PASS + Polish, 40%–64% Partial Lock-In + Nudge, < 40% Guided Hint) with zero network latency and $0 Gemini API cost.
+- **AI Evaluator (Stage C Only):** Supabase Edge Function (`evaluate-answer`) calling Google Gemini Flash (`gemini-2.5-flash`) with bounded 25s timeout, strict JSON schema output, and per-student daily rate limits. Strictly reserved for Multi-Concept Exams and opt-in "Help me understand my mistake" written working diagnosis / clarification questions.
 - **Local Storage:** `AsyncStorage` for lightweight UI state & active quiz session drafts; `expo-secure-store` for auth session tokens.
 
-## 2. Updated Core PostgreSQL Schema (`supabase/migrations/`)
+## 2. Updated Core PostgreSQL Schema & Pedagogical Data Architecture (`supabase/migrations/`)
 1. **Users & Roles:**
    - `profiles`: `id` (UUID PK), `role` (`'student' | 'teacher'`), `full_name`, `streak_count`, `last_study_date`, `created_at`.
    - `teacher_students`: `teacher_id`, `student_id` (unique pair).
@@ -18,7 +19,31 @@
    - `concepts` (Subtopics/Lessons): `id`, `chapter_id`, `title`, `sequence_order` (`1..N` within chapter), `summary`.
    - `concept_content_blocks`: `id`, `concept_id`, `block_type` (`'note' | 'video' | 'image' | 'diagram'`), `title`, `content_text`, `media_url`, `sort_order`.
    - `student_curriculum_unlocks`: `id`, `student_id`, `subject_id`, `chapter_id`, `concept_id`, `unlocked_by`, `unlocked_at`.
-4. **Decks, Questions, V1/V2 Pipe Metadata & Multi-Concept Rubrics:**
+4. **The 5-Stage Sequential Chapter Path (Flow A — Linear Unlock Progression):**
+   Every unlocked Chapter in the Curriculum is delivered via a 5-stage stepping-stone progression:
+   - **Stage 1: Prerequisites & Chapter Scoping ("Before Class" Warm-Up):**
+     - *Node 1.1 — Interactive Prerequisites Check:* Interactive prerequisite pills/buttons (e.g., `sin 0° = 0 & sin 30° = 1/2`, `Vector Resolution`). Students tick `[✓]` what they know, or tap any prerequisite button to open a **Prerequisite Micro-Page** explaining that exact basic concept with a concrete example before ticking it off.
+     - *Node 1.2 — Full Chapter Scoping:* 7–10m overview YouTube video + visual big-picture map of the entire chapter. Completing Stage 1 unlocks Stage 2.
+   - **Stage 2: Concepts (`C`) + Cumulative Integration Quizzes (`1..N`):**
+     - Each Concept (`Concept 1`, `Concept 2`, ..., `Concept N`) contains 4 stepping-stone nodes:
+       1. `Watch Video` (short 7–10m YouTube URL)
+       2. `Visual Notes & Examples` (visual cards, diagrams, worked examples)
+       3. `Higher-Order Thinking Chat` (text or keyboard voice dictation evaluated locally by Zero-AI 65% Core-Idea Anchor Matcher)
+       4. `Single-Concept Practice Quiz` (Stage A Concept Isolation)
+     - **Cumulative Integration Gate:** After `Concept 2`, the student must complete `Cumulative Integration Quiz (Concepts 1 + 2)` before advancing to `Concept 3`. After `Concept 3`, complete `Cumulative Integration Quiz (Concepts 1 + 2 + 3)`, continuing through `1..N`. Completing Stage 2 unlocks Stage 3.
+   - **Stage 3: Procedures (`P`) — Step-by-Step Problem-Solving Recipes:**
+     - Contains 2–10 chapter procedures (e.g., Free-Body Diagram Resolution, Balancing Redox Reactions). Each Procedure follows 4 stepping-stone nodes:
+       1. `Short Video`
+       2. `Visual Step-by-Step Recipe & Worked Examples`
+       3. `Higher-Order Thinking Chat` (Zero-AI 65% Core-Idea Matcher)
+       4. `Procedure Practice Quiz`. Completing Stage 3 unlocks Stage 4.
+   - **Stage 4: Analogies (`A`) — Cross-Chapter & Pathway Connections (Zero Quizzes):**
+     - Visual connection notes & diagrams linking pathways in this chapter to previously studied chapters (e.g., fluid dynamics <-> cardiac output). **Zero quizzes or testing in Stage 4**—pure cognitive integration and visual schema building. Completing Stage 4 unlocks Stage 5.
+   - **Stage 5: Evidence & Reference (`E & R`) — 100% Drill + Direct Anki/FSRS Enrollment:**
+     - High-yield facts, exact values, and constants students easily forget (e.g., blood volumes, universal gravitational constant, normal BP).
+     - **100% Completion Loop:** Missed cards repeat in the session until the student answers **100% of them right**.
+     - **Automatic FSRS Spaced Repetition Enrollment:** Every Evidence & Reference item is automatically enrolled into `student_card_fsrs` upon completion to schedule spaced-repetition reviews like Anki.
+5. **Decks, Questions, V1/V2 Pipe Metadata & Multi-Concept Rubrics:**
    - `decks`: `id`, `teacher_id`, `title`, `deck_type` (`'assigned_deck' | 'concept_practice' | 'integration_quiz' | 'chapter_exam'`), `chapter_id`, `up_to_concept_order`.
    - `student_assigned_decks`: `student_id`, `deck_id`, `assigned_by`, `assigned_at`.
    - `questions`: `id`, `deck_id`, `question_type` (`'mcq' | 'one_word' | 'long_answer'`), `cognitive_level` (`1..5`), `prompt_text`, `correct_answer`, `options_json` (array of `{ id, text, linked_concept_id?, misconception_note? }`), `accepted_variations` (text[]), `explanation`, `hints` (text[]), `diagnostic_followup_json` (optional `{ prompt, options: [{ text, target_concept_id, is_correct }] }`).
@@ -28,10 +53,10 @@
      - **1 Concept Selected:** Auto-routes to that Concept Lesson's Stage A Practice (`deck_type = 'concept_practice'`, `concept_id`).
      - **2 or More Concepts Selected:** System computes $N = \max(\text{sequence\_order})$ among selected concepts and auto-routes to that Chapter's Post-Lesson $N$ Cumulative Integration Quiz (`deck_type = 'integration_quiz'`, `up_to_concept_order = N`).
    - **Curriculum Tab vs Decks Tab Split:**
-     - **Curriculum Tab (`Subject -> Chapter`):** Direct authoring and management hub for Curriculum Lesson Practice and Cumulative Integration Quizzes.
+     - **Curriculum Tab (`Subject -> Chapter`):** Direct authoring and management hub for Curriculum Lesson Practice, Procedures, and Cumulative Integration Quizzes.
      - **Decks Tab ("Practice Packs & Question Bank"):** Dedicated hub for curating, assembling, and assigning custom homework/revision practice packs (`deck_type = 'assigned_deck'`) to students from the question bank.
    - **Unified Question Authoring Modal:** Exposes a **Visual Step-by-Step Question Studio** as the primary tab and **Bulk Paste (V1/V2 Pipe Format)** as the secondary tab.
-5. **Mastery, FSRS, Review Queue & Reasoning Diagnosis Logs:**
+6. **Mastery, FSRS, Review Queue & Reasoning Diagnosis Logs:**
    - `student_concept_mastery`: `student_id`, `concept_id`, `status`, `accuracy_score`, `higher_order_attempts`, `higher_order_passed`, `last_assessed_at`, `next_review_at`.
    - `student_card_fsrs`: `student_id`, `question_id`, `stability`, `difficulty`, `elapsed_days`, `scheduled_days`, `reps`, `lapses`, `state`, `due_date`, `last_review`.
    - `student_review_queue`: `id`, `student_id`, `question_id`, `concept_id`, `consecutive_correct_count` (0..3, deleted/archived at 3), `added_reason`, `created_at`.
