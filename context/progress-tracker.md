@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.3 Shared Curriculum & Stepping-Stone Progression (Flow A - 5 Stages)
-- **In Progress Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` (Step 5 of v0.3)
-- **Last Completed Spec:** `11_teacher_shared_curriculum_builder.md` (Spec 11: Teacher 5-Stage Curriculum Builder & Pre-Seeded NEET/JEE Chapter)
+- **Current Phase:** Milestone v0.3 Shared Curriculum & Stepping-Stone Progression (Flow A - 5 Stages) — 100% COMPLETE (Checkpoint v0.3 Reached)
+- **In Progress Spec:** None (Milestone v0.3 Complete; Ready for Milestone v0.4)
+- **Last Completed Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` & `16_cumulative_integration_quiz_engine.md` (Step 5 of v0.3 - Checkpoint v0.3)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -26,9 +26,9 @@
 
 ### Phase 4: Student Learning, Cumulative Quizzes & Exam Diagnosis
 - [ ] `13_student_topics_mind_map_viewer.md` — Student Topics tab displaying their personalized expandable Mind Map tree with accessible Mastery Pills and node details.
-- [ ] `14_student_curriculum_roadmap_and_lesson_viewer.md` — Gamified shared Curriculum path (`locked`, `current`, `completed`), Concept Lesson viewer (notes, diagrams, videos), and active recall warm-up.
+- [x] `14_student_curriculum_roadmap_and_lesson_viewer.md` — Gamified shared Curriculum path (`locked`, `current`, `completed`), Concept Lesson viewer (notes, diagrams, videos), and active recall warm-up.
 - [x] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
-- [ ] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
+- [x] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
 - [ ] `17_exam_and_mistake_reasoning_diagnosis_flow.md` — Multi-concept Exam & "Help me understand my mistake" step-by-step reasoning input, structured MCQ diagnostic follow-ups, Concept Rubric Breakdown UI, and 1-click Concept Remediation Page (`app/(student)/concept/[id].tsx`).
 - [ ] `18_student_review_deck_and_three_strike_exit.md` — Review Deck session pulling from `student_review_queue` and due FSRS cards, enforcing the 3-consecutive-correct removal rule.
 
@@ -88,6 +88,15 @@
 - **2026-10-19:** Spec 11 COMPLETE — Teacher 5-Stage Curriculum Builder & Pre-Seeded NEET/JEE Chapter:
   - Implemented `lib/api/curriculum.ts`: full 5-stage chapter curriculum schema service, pre-seeded NEET/JEE master chapters ("Physics -> Laws of Motion" across Stages 1–5 and "Biology -> Body Fluids & Circulation"), full CRUD operations for Prerequisites, Scoping, Concepts, Procedures, Analogies, and Evidence/Reference items, plus student chapter unlock toggle.
   - Implemented `app/(teacher)/curriculum/index.tsx`: comprehensive 5-Stage Curriculum Builder screen with Subject & Chapter horizontal selectors, Duolingo-style 5-stage tabs, Interactive Prerequisite cards with 2-min Micro-Page modal and deletion/addition, Chapter Scoping editor with YouTube embed link and big-picture roadmap, Concept Units list with 4-stepping-stone status indicators and embedded QuestionStudioModal launcher, Procedure Units list with step-by-step recipes, Analogy Units with cross-chapter pathway connections, Evidence/Reference 100% drill list, and Student Unlock Controls modal with instant live toggle.
+  - Verification: 95/95 automated unit tests passing across all 6 test suites, clean `npx tsc --noEmit` (0 errors), and strict TypeScript adherence.
+- **2026-10-19:** Specs 14 & 16 COMPLETE — Student 5-Stage Stepping-Stone Chapter Path, Prerequisite Micro-Pages, Zero-AI Higher-Order Chat, Resumable Cumulative Quiz & 100% FSRS Drill (Milestone v0.3 Checkpoint Complete):
+  - Implemented `app/(student)/curriculum/_layout.tsx`: Stack navigator for student curriculum navigation (`index`, `prereq-scoping`, `lesson-unit`, `integration-quiz`, `analogies`, `evidence-drill`).
+  - Implemented `app/(student)/curriculum/index.tsx`: 5-Stage Duolingo-style vertical stepping stone path for Laws of Motion, rendering 5 sequential stage banners with `current` (pulsing blue ring), `completed` (green checkmark), and `locked` states, plus a "Dev: Unlock All Stages" toggle in the header.
+  - Implemented `app/(student)/curriculum/prereq-scoping.tsx`: Stage 1 runner with interactive prerequisite checklist, 2-min Prerequisite Micro-Page modal with worked examples and quick-check verification that automatically checks off known prerequisites, and full chapter scoping with YouTube overview and big-picture sequential roadmap cards.
+  - Implemented `app/(student)/curriculum/lesson-unit.tsx`: Stage 2 & 3 4-step concept and procedure runner (Video -> Visual Notes & Worked Examples -> Higher-Order Thinking Chat with Zero-AI 65% Anchor Matcher, cumulative anchor lock-in pills, voice dictation helper, and polish tips -> Single-Concept Practice Quiz).
+  - Implemented `lib/api/quiz-sessions.ts` & `app/(student)/curriculum/integration-quiz.tsx`: Stage 2 Cumulative Integration Quiz Engine (Spec 16) with strict 1..N filtering (`validateAndFilterCumulativeQuizQuestions`), pause/resume draft saving, Review Queue enqueuing on miss, and automated Concept Mastery Engine evaluation.
+  - Implemented `app/(student)/curriculum/analogies.tsx`: Stage 4 visual cross-chapter pathway connections viewer with zero quizzes and "I Connected These Ideas ✓" completion.
+  - Implemented `app/(student)/curriculum/evidence-drill.tsx`: Stage 5 rapid-fire flash drill enforcing the 100% repetition loop for missed cards and automatic enrollment into `student_card_fsrs` spaced repetition.
   - Verification: 95/95 automated unit tests passing across all 6 test suites, clean `npx tsc --noEmit` (0 errors), and strict TypeScript adherence.
 
 

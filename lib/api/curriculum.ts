@@ -21,6 +21,7 @@ import {
   Subject,
 } from '@/types/database';
 import { CoreIdeaAnchor } from '@/lib/evaluation/higher-order-matcher';
+import { createInitialFsrsCard, FsrsCardState } from '@/lib/fsrs/fsrs-scheduler';
 
 export interface CurriculumStagePrerequisite {
   id: string;
@@ -911,3 +912,289 @@ export async function fetchStudentUnlockedChapters(studentId: string): Promise<s
   // By default in demo mode, Laws of Motion is unlocked
   return ['chap-laws-of-motion'];
 }
+
+// -------------------------------------------------------------
+// Student Chapter Stage Progression (Flow A: 5 Stages)
+// -------------------------------------------------------------
+
+const STORAGE_KEY_STAGE_PROGRESS = '@solvmate:student_stage_progress_v03';
+const STORAGE_KEY_PREREQ_CHECKS = '@solvmate:student_prereq_checks_v03';
+const STORAGE_KEY_STUDENT_FSRS = '@solvmate:student_card_fsrs';
+
+export interface StudentChapterStageProgressData {
+  student_id: string;
+  chapter_id: string;
+  stage_1_scoping_completed: boolean;
+  stage_2_concepts_completed: boolean;
+  stage_3_procedures_completed: boolean;
+  stage_4_analogies_completed: boolean;
+  stage_5_evidence_completed: boolean;
+  completed_unit_ids: string[];
+  updated_at: string;
+}
+
+/**
+ * Fetches the student's 5-stage progress record for a specific chapter.
+ */
+export async function fetchStudentChapterStageProgress(
+  studentId: string,
+  chapterId: string
+): Promise<StudentChapterStageProgressData> {
+  const defaultState: StudentChapterStageProgressData = {
+    student_id: studentId,
+    chapter_id: chapterId,
+    stage_1_scoping_completed: false,
+    stage_2_concepts_completed: false,
+    stage_3_procedures_completed: false,
+    stage_4_analogies_completed: false,
+    stage_5_evidence_completed: false,
+    completed_unit_ids: [],
+    updated_at: new Date().toISOString(),
+  };
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('student_chapter_stage_progress')
+        .select('*')
+        .eq('student_id', studentId)
+        .eq('chapter_id', chapterId)
+        .maybeSingle();
+
+      if (!error && data) {
+        return {
+          student_id: data.student_id,
+          chapter_id: data.chapter_id,
+          stage_1_scoping_completed: data.stage_1_scoping_completed,
+          stage_2_concepts_completed: data.stage_2_concepts_completed,
+          stage_3_procedures_completed: data.stage_3_procedures_completed,
+          stage_4_analogies_completed: data.stage_4_analogies_completed,
+          stage_5_evidence_completed: data.stage_5_evidence_completed,
+          completed_unit_ids: Array.isArray(data.completed_unit_ids) ? data.completed_unit_ids : [],
+          updated_at: data.updated_at,
+        };
+      }
+    } catch (err) {
+      console.warn('[CurriculumAPI] Supabase fetch stage progress error:', err);
+    }
+  }
+
+  // AsyncStorage fallback
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_STAGE_PROGRESS);
+    if (raw) {
+      const map: Record<string, StudentChapterStageProgressData> = JSON.parse(raw);
+      const key = `${studentId}:${chapterId}`;
+      if (map[key]) {
+        return map[key];
+      }
+    }
+  } catch (err) {
+    console.warn('[CurriculumAPI] Error reading stage progress from storage:', err);
+  }
+
+  return defaultState;
+}
+
+/**
+ * Updates stage progression data for a student.
+ */
+export async function updateStudentChapterStageProgress(
+  studentId: string,
+  chapterId: string,
+  updates: Partial<StudentChapterStageProgressData>
+): Promise<StudentChapterStageProgressData> {
+  const current = await fetchStudentChapterStageProgress(studentId, chapterId);
+  const next: StudentChapterStageProgressData = {
+    ...current,
+    ...updates,
+    student_id: studentId,
+    chapter_id: chapterId,
+    updated_at: new Date().toISOString(),
+  };
+
+  // 1. Supabase upsert
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('student_chapter_stage_progress').upsert({
+        student_id: studentId,
+        chapter_id: chapterId,
+        stage_1_scoping_completed: next.stage_1_scoping_completed,
+        stage_2_concepts_completed: next.stage_2_concepts_completed,
+        stage_3_procedures_completed: next.stage_3_procedures_completed,
+        stage_4_analogies_completed: next.stage_4_analogies_completed,
+        stage_5_evidence_completed: next.stage_5_evidence_completed,
+        completed_unit_ids: next.completed_unit_ids,
+        updated_at: next.updated_at,
+      });
+    } catch (err) {
+      console.warn('[CurriculumAPI] Supabase save stage progress error:', err);
+    }
+  }
+
+  // 2. Local storage
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_STAGE_PROGRESS);
+    const map: Record<string, StudentChapterStageProgressData> = raw ? JSON.parse(raw) : {};
+    map[`${studentId}:${chapterId}`] = next;
+    await appStorage.setItem(STORAGE_KEY_STAGE_PROGRESS, JSON.stringify(map));
+  } catch (err) {
+    console.warn('[CurriculumAPI] Storage save stage progress error:', err);
+  }
+
+  return next;
+}
+
+/**
+ * Marks a specific unit (or milestone) as completed and optionally unlocks a stage banner.
+ */
+export async function markUnitCompleted(
+  studentId: string,
+  chapterId: string,
+  unitId: string,
+  stageField?: keyof Omit<StudentChapterStageProgressData, 'student_id' | 'chapter_id' | 'completed_unit_ids' | 'updated_at'>
+): Promise<StudentChapterStageProgressData> {
+  const current = await fetchStudentChapterStageProgress(studentId, chapterId);
+  const completedSet = new Set(current.completed_unit_ids);
+  completedSet.add(unitId);
+
+  const updates: Partial<StudentChapterStageProgressData> = {
+    completed_unit_ids: Array.from(completedSet),
+  };
+
+  if (stageField) {
+    updates[stageField] = true as any;
+  }
+
+  return await updateStudentChapterStageProgress(studentId, chapterId, updates);
+}
+
+/**
+ * Loads the list of prerequisite IDs that the student has checked off.
+ */
+export async function fetchStudentPrerequisiteChecks(
+  studentId: string,
+  chapterId: string
+): Promise<string[]> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('student_prerequisite_checks')
+        .select('prerequisite_id')
+        .eq('student_id', studentId)
+        .eq('is_known', true);
+
+      if (!error && data) {
+        return data.map((d: any) => d.prerequisite_id);
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_PREREQ_CHECKS);
+    if (raw) {
+      const map: Record<string, string[]> = JSON.parse(raw);
+      return map[`${studentId}:${chapterId}`] || [];
+    }
+  } catch {
+    // Fallback
+  }
+
+  return [];
+}
+
+/**
+ * Toggles a student prerequisite check state.
+ */
+export async function togglePrerequisiteCheck(
+  studentId: string,
+  chapterId: string,
+  prerequisiteId: string,
+  isKnown: boolean
+): Promise<string[]> {
+  const currentChecked = await fetchStudentPrerequisiteChecks(studentId, chapterId);
+  const set = new Set(currentChecked);
+
+  if (isKnown) {
+    set.add(prerequisiteId);
+  } else {
+    set.delete(prerequisiteId);
+  }
+
+  const updated = Array.from(set);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('student_prerequisite_checks').upsert({
+        student_id: studentId,
+        prerequisite_id: prerequisiteId,
+        is_known: isKnown,
+        checked_at: new Date().toISOString(),
+      });
+    } catch {
+      // Ignore
+    }
+  }
+
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_PREREQ_CHECKS);
+    const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
+    map[`${studentId}:${chapterId}`] = updated;
+    await appStorage.setItem(STORAGE_KEY_PREREQ_CHECKS, JSON.stringify(map));
+  } catch {
+    // Ignore
+  }
+
+  return updated;
+}
+
+/**
+ * Enrolls all Evidence & Reference cards into the FSRS spaced repetition table.
+ */
+export async function enrollEvidenceUnitsInFsrs(
+  studentId: string,
+  items: CurriculumEvidenceUnit[]
+): Promise<void> {
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_STUDENT_FSRS);
+    const map: Record<string, FsrsCardState> = raw ? JSON.parse(raw) : {};
+
+    const now = new Date().toISOString();
+    items.forEach((item) => {
+      const cardKey = `${studentId}:${item.id}`;
+      if (!map[cardKey]) {
+        const initial = createInitialFsrsCard();
+        initial.due_date = now;
+        map[cardKey] = initial;
+      }
+    });
+
+    await appStorage.setItem(STORAGE_KEY_STUDENT_FSRS, JSON.stringify(map));
+
+    if (isSupabaseConfigured && supabase) {
+      const rows = items.map((item) => {
+        const initial = createInitialFsrsCard();
+        return {
+          student_id: studentId,
+          question_id: item.id,
+          stability: initial.stability,
+          difficulty: initial.difficulty,
+          elapsed_days: initial.elapsed_days,
+          scheduled_days: initial.scheduled_days,
+          reps: initial.reps,
+          lapses: initial.lapses,
+          state: initial.state,
+          last_review: null,
+          due_date: now,
+        };
+      });
+
+      await supabase.from('student_card_fsrs').upsert(rows);
+    }
+  } catch (err) {
+    console.warn('[CurriculumAPI] Error enrolling evidence items in FSRS:', err);
+  }
+}
+

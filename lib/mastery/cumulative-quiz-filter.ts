@@ -18,8 +18,8 @@ export interface QuestionWithConcepts {
   id: string;
   prompt_text?: string;
   concept_ids?: string[];
+  concept_tags?: string[];
   question_concepts?: Array<{ concept_id: string }>;
-  [key: string]: unknown;
 }
 
 export interface CumulativeFilterRejection<T> {
@@ -39,11 +39,14 @@ export interface CumulativeQuizFilterResult<T extends QuestionWithConcepts = Que
 
 /**
  * Extracts unique concept IDs from a question supporting either
- * `concept_ids: string[]` or `question_concepts: Array<{ concept_id: string }>`.
+ * `concept_ids: string[]`, `concept_tags: string[]`, or `question_concepts: Array<{ concept_id: string }>`.
  */
 export function extractQuestionConceptIds(question: QuestionWithConcepts): string[] {
   if (Array.isArray(question.concept_ids)) {
     return Array.from(new Set(question.concept_ids.filter(Boolean)));
+  }
+  if (Array.isArray(question.concept_tags)) {
+    return Array.from(new Set(question.concept_tags.filter(Boolean)));
   }
   if (Array.isArray(question.question_concepts)) {
     return Array.from(
