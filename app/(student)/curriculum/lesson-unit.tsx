@@ -60,11 +60,19 @@ interface ChatMessage {
 
 export default function LessonUnitRunner() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ unitId?: string; type?: string }>();
-  const unitId = params.unitId || 'concept-laws-1';
+  const params = useLocalSearchParams<{
+    unitId?: string;
+    conceptId?: string;
+    type?: string;
+    initialPhase?: string;
+  }>();
+  const unitId = params.conceptId || params.unitId || 'concept-laws-1';
   const unitType = params.type || 'concept';
+  const initialPhase = params.initialPhase
+    ? (Math.min(4, Math.max(1, parseInt(params.initialPhase, 10))) as 1 | 2 | 3 | 4)
+    : 1;
 
-  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(initialPhase);
   const [stagesData, setStagesData] = useState<ChapterFullStages | null>(null);
   const [conceptUnit, setConceptUnit] = useState<CurriculumConceptUnit | null>(null);
   const [procedureUnit, setProcedureUnit] = useState<CurriculumProcedureUnit | null>(null);
@@ -93,7 +101,15 @@ export default function LessonUnitRunner() {
 
         if (unitType === 'concept' && full) {
           const c =
-            full.stage2.concepts.find((item) => item.id === unitId) || full.stage2.concepts[0];
+            full.stage2.concepts.find(
+              (item) =>
+                item.id === unitId ||
+                item.id.toLowerCase().includes(unitId.toLowerCase()) ||
+                unitId.toLowerCase().includes(item.id.toLowerCase())
+            ) ||
+            (unitId.includes('2') || unitId.includes('newton') || unitId.includes('component') || unitId.includes('friction')
+              ? full.stage2.concepts[1] || full.stage2.concepts[0]
+              : full.stage2.concepts[0]);
           setConceptUnit(c);
           initChat(c.higher_order_prompt, c.title);
         } else if (unitType === 'procedure' && full) {

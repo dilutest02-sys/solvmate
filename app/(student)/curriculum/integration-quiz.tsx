@@ -16,6 +16,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { CognitiveLevelBadge } from '@/components/learning/CognitiveLevelBadge';
+import { MistakeReasoningSheet } from '@/components/learning/MistakeReasoningSheet';
 import { SessionQuestion } from '@/lib/api/study';
 import {
   completeIntegrationQuizSession,
@@ -46,6 +47,7 @@ export default function CumulativeIntegrationQuizRunner() {
   const [isQuizCompleted, setIsQuizCompleted] = useState<boolean>(false);
   const [quizSummary, setQuizSummary] = useState<CompleteIntegrationQuizSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isMistakeSheetVisible, setIsMistakeSheetVisible] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadQuiz() {
@@ -339,7 +341,7 @@ export default function CumulativeIntegrationQuizRunner() {
                 </View>
               )}
 
-              {/* Revealed Explanation */}
+              {/* Revealed Explanation & Error Diagnosis */}
               {isAnswerRevealed && (
                 <View style={styles.explanationBox}>
                   <View style={styles.resultBannerRow}>
@@ -356,6 +358,54 @@ export default function CumulativeIntegrationQuizRunner() {
                       {answersState[currentQ.id]?.isCorrect ? 'Correct!' : 'Incorrect'}
                     </ThemedText>
                   </View>
+
+                  {/* Path 1: Deterministic Misconception Box ($0 AI Cost) */}
+                  {!answersState[currentQ.id]?.isCorrect && (() => {
+                    const selectedOpt = currentQ.question_type === 'mcq' && currentQ.options_json
+                      ? currentQ.options_json.find((o) => o.id === currentSelectedOption || o.text === currentSelectedOption)
+                      : null;
+                    if (!selectedOpt?.misconception_note && !selectedOpt?.linked_concept_id) return null;
+
+                    return (
+                      <View style={styles.misconceptionBox}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                          <Ionicons name="warning-outline" size={16} color={Colors.light.error} style={{ marginRight: 6 }} />
+                          <ThemedText variant="caption" color={Colors.light.error} style={{ fontWeight: '700' }}>
+                            Pinpointed Gap:
+                          </ThemedText>
+                        </View>
+                        <ThemedText variant="body" color={Colors.light.textPrimary} style={{ lineHeight: 20 }}>
+                          {selectedOpt?.misconception_note || 'Concept gap identified from your selected option.'}
+                        </ThemedText>
+                        {selectedOpt?.linked_concept_id && (
+                          <View style={{ marginTop: Spacing.sm }}>
+                            <Button
+                              title="🎯 Explore Weak Concept"
+                              variant="secondary"
+                              size="sm"
+                              onPress={() => {
+                                router.push(`/(student)/concept/${selectedOpt.linked_concept_id}` as any);
+                              }}
+                            />
+                          </View>
+                        )}
+                      </View>
+                    );
+                  })()}
+
+                  {/* Path 2: Opt-In "Help me understand my mistake" AI Reasoning Diagnosis */}
+                  {!answersState[currentQ.id]?.isCorrect && (
+                    <Pressable
+                      style={styles.helpMeUnderstandBtn}
+                      onPress={() => setIsMistakeSheetVisible(true)}
+                    >
+                      <Ionicons name="sparkles" size={15} color={Colors.light.primary} style={{ marginRight: 6 }} />
+                      <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
+                        🧠 Help me understand my mistake (Step-by-Step Diagnosis)
+                      </ThemedText>
+                    </Pressable>
+                  )}
+
                   <ThemedText variant="body" color={Colors.light.textSecondary} style={{ marginTop: 4, lineHeight: 22 }}>
                     {currentQ.explanation}
                   </ThemedText>
@@ -431,6 +481,31 @@ export default function CumulativeIntegrationQuizRunner() {
           </Card>
         )}
       </ScrollView>
+
+      {/* Mistake Reasoning Diagnosis Sheet */}
+      {currentQ && (
+        <MistakeReasoningSheet
+          visible={isMistakeSheetVisible}
+          onClose={() => setIsMistakeSheetVisible(false)}
+          question={{
+            id: currentQ.id,
+            prompt_text: currentQ.prompt_text,
+            correct_answer: currentQ.correct_answer,
+            explanation: currentQ.explanation,
+            rubric_criteria: (currentQ as any).rubric_criteria,
+            linked_concepts: (currentQ as any).linked_concepts,
+          }}
+          selectedWrongOptionText={
+            (currentQ.question_type === 'mcq' && currentQ.options_json
+              ? currentQ.options_json.find((o) => o.id === currentSelectedOption || o.text === currentSelectedOption)?.text
+              : oneWordInput) || currentSelectedOption || undefined
+          }
+          onNavigateToConcept={(conceptId) => {
+            setIsMistakeSheetVisible(false);
+            router.push(`/(student)/concept/${conceptId}` as any);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -509,11 +584,32 @@ const styles = StyleSheet.create({
   },
   optionItemCorrect: {
     borderColor: Colors.light.success,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.light.successBg,
   },
   optionItemWrong: {
     borderColor: Colors.light.error,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.light.errorBg,
+  },
+  misconceptionBox: {
+    backgroundColor: Colors.light.errorBg,
+    borderColor: Colors.light.error,
+    borderWidth: 1,
+    borderRadius: Radii.sm,
+    padding: Spacing.sm,
+    gap: 2,
+    marginVertical: Spacing.xs,
+  },
+  helpMeUnderstandBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.md,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    marginVertical: Spacing.xs,
   },
   optionLetterBox: {
     width: 26,

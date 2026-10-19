@@ -385,9 +385,9 @@ const CUMUL_2_QUESTIONS: SessionQuestion[] = [
     prompt_text: 'A 10 kg block is pulled up a smooth 30° incline by a constant force F = 80 N parallel to the incline (take g = 10 m/s², sin 30° = 0.5). What is the acceleration of the block up the plane?',
     options_json: [
       { id: 'A', text: '3 m/s²' },
-      { id: 'B', text: '8 m/s²', misconception_note: '8 m/s² ignores the opposing component of gravity: F_net = F - mg sin θ, not just F.' },
-      { id: 'C', text: '5 m/s²', misconception_note: '5 m/s² is the gravitational downhill acceleration (g sin 30°), not the net acceleration.' },
-      { id: 'D', text: '13 m/s²', misconception_note: 'Gravity opposes upward motion and must be subtracted, not added.' },
+      { id: 'B', text: '8 m/s²', misconception_note: '8 m/s² ignores the opposing component of gravity: F_net = F - mg sin θ, not just F.', linked_concept_id: 'concept-force-components' },
+      { id: 'C', text: '5 m/s²', misconception_note: '5 m/s² is the gravitational downhill acceleration (g sin 30°), not the net acceleration.', linked_concept_id: 'concept-force-components' },
+      { id: 'D', text: '13 m/s²', misconception_note: 'Gravity opposes upward motion and must be subtracted, not added.', linked_concept_id: 'concept-newton-2' },
     ],
     correct_answer: 'A',
     explanation: 'Downhill gravity component is mg · sin 30° = 10 * 10 * 0.5 = 50 N. Net force parallel to incline is F_net = 80 - 50 = 30 N. Acceleration a = F_net / m = 30 / 10 = 3 m/s².',
@@ -440,9 +440,9 @@ const CUMUL_3_QUESTIONS: SessionQuestion[] = [
     prompt_text: 'A 4 kg block rests on a rough incline of angle 37° (sin 37° = 0.6, cos 37° = 0.8, g = 10 m/s²). If μ_s = 0.5, what minimum force F applied PARALLEL UP the incline is required to prevent the block from slipping downward?',
     options_json: [
       { id: 'A', text: '8 N' },
-      { id: 'B', text: '24 N', misconception_note: '24 N is the gravitational downhill component (mg sin θ = 24 N). Friction helps prevent downward slip and reduces the required force.' },
-      { id: 'C', text: '16 N', misconception_note: '16 N is the maximum static friction force (μ_s mg cos θ = 0.5 * 32 = 16 N). The minimum required force is 24 - 16 = 8 N.' },
-      { id: 'D', text: '40 N', misconception_note: '40 N is the total weight of the block (mg).' },
+      { id: 'B', text: '24 N', misconception_note: '24 N is the gravitational downhill component (mg sin θ = 24 N). Friction helps prevent downward slip and reduces the required force.', linked_concept_id: 'concept-friction-inclined' },
+      { id: 'C', text: '16 N', misconception_note: '16 N is the maximum static friction force (μ_s mg cos θ = 0.5 * 32 = 16 N). The minimum required force is 24 - 16 = 8 N.', linked_concept_id: 'concept-friction-inclined' },
+      { id: 'D', text: '40 N', misconception_note: '40 N is the total weight of the block (mg).', linked_concept_id: 'concept-force-components' },
     ],
     correct_answer: 'A',
     explanation: 'Downhill gravity component: mg sin 37° = 4 * 10 * 0.6 = 24 N. Normal force N = mg cos 37° = 4 * 10 * 0.8 = 32 N. Maximum static friction opposing downward slip: f_s(max) = μ_s N = 0.5 * 32 = 16 N up the incline. For impending downward slip: F_min + f_s(max) = mg sin θ => F_min + 16 = 24 => F_min = 8 N.',
@@ -1073,4 +1073,97 @@ export async function recordAttemptAndFsrsRating({
     scheduleResult,
     masteryTransitions,
   };
+}
+
+/**
+ * Records an exam/mistake rubric diagnosis for a single concept,
+ * updating concept mastery and enqueuing weak concepts into the review queue.
+ */
+export async function recordConceptRubricDiagnosis(
+  studentId: string,
+  conceptId: string,
+  scorePct: number | null,
+  questionId?: string
+): Promise<MasteryTransitionResult> {
+  const masteryMap = await getStoredMasteryMap();
+  const existingMastery =
+    masteryMap[conceptId] || createInitialConceptMastery(conceptId, studentId);
+
+  const transition = evaluateConceptMasteryTransition(existingMastery, {
+    type: 'EXAM_RUBRIC_DIAGNOSED',
+    scorePct,
+    timestamp: new Date(),
+  });
+
+  masteryMap[conceptId] = {
+    ...existingMastery,
+    status: transition.status,
+    accuracy_score: transition.accuracy_score,
+    total_attempts: transition.total_attempts,
+    higher_order_passed: transition.higher_order_passed,
+    used_hints_recently: transition.used_hints_recently,
+    last_assessed_at: transition.last_assessed_at,
+  };
+
+  await saveStoredMasteryMap(masteryMap);
+
+  // If score is weak (< 70%) or status is needs_reinforcement, enqueue to review queue
+  if ((scorePct !== null && scorePct < 70) || transition.status === 'needs_reinforcement') {
+    if (questionId) {
+      try {
+        const rawQueue = await appStorage.getItem(STORAGE_KEY_REVIEW_QUEUE);
+        const queue: Array<{
+          id?: string;
+          student_id: string;
+          question_id: string;
+          concept_id?: string | null;
+          consecutive_correct_count: number;
+          added_reason?: string;
+          is_active?: boolean;
+          created_at?: string;
+        }> = rawQueue ? JSON.parse(rawQueue) : [];
+        const existingIdx = queue.findIndex(
+          (q) => q.question_id === questionId && q.student_id === studentId
+        );
+        if (existingIdx >= 0) {
+          queue[existingIdx].consecutive_correct_count = 0;
+          queue[existingIdx].is_active = true;
+        } else {
+          queue.push({
+            id: `rq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            student_id: studentId,
+            question_id: questionId,
+            concept_id: conceptId,
+            consecutive_correct_count: 0,
+            added_reason: 'mistake_rubric_diagnosed',
+            is_active: true,
+            created_at: new Date().toISOString(),
+          });
+        }
+        await appStorage.setItem(STORAGE_KEY_REVIEW_QUEUE, JSON.stringify(queue));
+      } catch (err) {
+        console.warn('[StudyAPI] Error enqueuing diagnosed mistake to review queue:', err);
+      }
+    }
+  }
+
+  // Attempt Supabase upsert
+  if (isSupabaseConfigured) {
+    try {
+      await supabase.from('student_concept_mastery').upsert({
+        student_id: studentId,
+        concept_id: conceptId,
+        status: transition.status,
+        accuracy_score: transition.accuracy_score,
+        total_attempts: transition.total_attempts,
+        higher_order_passed: transition.higher_order_passed,
+        used_hints_recently: transition.used_hints_recently,
+        last_assessed_at: transition.last_assessed_at,
+      });
+    } catch {
+      // Ignored for offline/demo mode
+    }
+  }
+
+  return transition;
 }

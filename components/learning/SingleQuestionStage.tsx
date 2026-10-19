@@ -15,12 +15,14 @@ import { Button } from '@/components/ui/Button';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { CognitiveLevelBadge, CognitiveLevel } from '@/components/learning/CognitiveLevelBadge';
 import { Question } from '@/types/database';
+import { useRouter } from 'expo-router';
 import {
   evaluateMcqAnswer,
   evaluateOneWordAnswer,
   EvaluationResult,
   McqOption,
 } from '@/lib/evaluation/deterministic-evaluator';
+import { MistakeReasoningSheet } from '@/components/learning/MistakeReasoningSheet';
 
 export interface SingleQuestionAttempt {
   questionId: string;
@@ -48,6 +50,7 @@ export function SingleQuestionStage({
   onCompleteQuiz,
   showFsrsRatings = false,
 }: SingleQuestionStageProps) {
+  const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [oneWordInput, setOneWordInput] = useState<string>('');
@@ -57,6 +60,7 @@ export function SingleQuestionStage({
   const [attempts, setAttempts] = useState<SingleQuestionAttempt[]>([]);
   const [isQuizComplete, setIsQuizComplete] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
+  const [isMistakeSheetVisible, setIsMistakeSheetVisible] = useState<boolean>(false);
 
   const totalQuestions = questions && questions.length > 0 ? questions.length : 1;
   const currentQuestion: Question | undefined = questions[currentIdx];
@@ -459,14 +463,53 @@ export function SingleQuestionStage({
             </ThemedText>
           </View>
 
-          {/* Distractor Misconception Note if student picked a targeted distractor */}
-          {!evaluationResult.isCorrect && evaluationResult.misconceptionNote && (
-            <View style={styles.misconceptionBox}>
-              <Ionicons name="warning-outline" size={16} color={Colors.light.error} style={{ marginRight: 6 }} />
-              <ThemedText variant="caption" color={Colors.light.error} style={{ flex: 1, fontWeight: '600' }}>
-                Common Pitfall: {evaluationResult.misconceptionNote}
+          {/* Path 1: Deterministic Misconception Box ($0 AI Cost) */}
+          {!evaluationResult.isCorrect &&
+            (evaluationResult.misconceptionNote ||
+              evaluationResult.linkedMisconceptionConceptId ||
+              parsedOptions.find((o) => o.text === selectedOption || o.id === selectedOption)?.linked_concept_id) && (
+              <View style={styles.misconceptionBox}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                  <Ionicons name="warning-outline" size={16} color={Colors.light.error} style={{ marginRight: 6 }} />
+                  <ThemedText variant="caption" color={Colors.light.error} style={{ fontWeight: '700' }}>
+                    Pinpointed Gap:
+                  </ThemedText>
+                </View>
+                <ThemedText variant="body" color={Colors.light.textPrimary} style={{ lineHeight: 20 }}>
+                  {evaluationResult.misconceptionNote || 'Concept gap identified from your selected option.'}
+                </ThemedText>
+                {(evaluationResult.linkedMisconceptionConceptId ||
+                  parsedOptions.find((o) => o.text === selectedOption || o.id === selectedOption)?.linked_concept_id) && (
+                  <View style={{ marginTop: Spacing.sm }}>
+                    <Button
+                      title="🎯 Explore Weak Concept"
+                      variant="secondary"
+                      size="sm"
+                      onPress={() => {
+                        const targetConcept =
+                          evaluationResult.linkedMisconceptionConceptId ||
+                          parsedOptions.find((o) => o.text === selectedOption || o.id === selectedOption)?.linked_concept_id;
+                        if (targetConcept) {
+                          router.push(`/(student)/concept/${targetConcept}` as any);
+                        }
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
+            )}
+
+          {/* Path 2: Opt-In "Help me understand my mistake" AI Reasoning Diagnosis */}
+          {!evaluationResult.isCorrect && (
+            <Pressable
+              style={styles.helpMeUnderstandBtn}
+              onPress={() => setIsMistakeSheetVisible(true)}
+            >
+              <Ionicons name="sparkles" size={15} color={Colors.light.primary} style={{ marginRight: 6 }} />
+              <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
+                🧠 Help me understand my mistake (Step-by-Step Diagnosis)
               </ThemedText>
-            </View>
+            </Pressable>
           )}
 
           {/* Explanation Text */}
@@ -494,6 +537,17 @@ export function SingleQuestionStage({
             style={{ width: '100%', marginTop: Spacing.sm }}
           />
         </View>
+      )}
+
+      {/* Mistake Reasoning Diagnosis Modal Sheet */}
+      {currentQuestion && (
+        <MistakeReasoningSheet
+          visible={isMistakeSheetVisible}
+          onClose={() => setIsMistakeSheetVisible(false)}
+          question={currentQuestion as any}
+          selectedWrongOptionText={selectedOption || undefined}
+          onNavigateToConcept={(conceptId) => router.push(`/(student)/concept/${conceptId}` as any)}
+        />
       )}
     </KeyboardAvoidingView>
   );
@@ -684,11 +738,23 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   misconceptionBox: {
+    backgroundColor: Colors.light.errorBg,
+    borderRadius: Radii.sm,
+    padding: Spacing.sm,
+    marginVertical: Spacing.xs,
+    borderWidth: 1,
+    borderColor: Colors.light.error,
+  },
+  helpMeUnderstandBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(220, 38, 38, 0.1)',
-    borderRadius: Radii.sm,
-    padding: Spacing.xs,
+    justifyContent: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.md,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     marginVertical: Spacing.xs,
   },
   feedbackExplanation: {

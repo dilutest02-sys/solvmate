@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.5 — Step 1 of 3 Complete (`Spec 08`: evaluate-answer Edge Function & Typed Client Evaluator Wrapper)
-- **In Progress Spec:** Ready for Checkpoint v0.5 — Step 2 of 3 (`Spec 17`: Exam & Mistake Reasoning Diagnosis Flow)
-- **Last Completed Spec:** Spec 08 — Supabase Edge Function `evaluate-answer` & Typed Client Evaluator Wrapper
+- **Current Phase:** Milestone v0.5 — Step 2 of 3 (`Spec 17`: Exam & Mistake Reasoning Diagnosis Flow) COMPLETE
+- **In Progress Spec:** Ready for Step 3 of Checkpoint v0.5
+- **Last Completed Spec:** Spec 17 — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -29,7 +29,7 @@
 - [x] `14_student_curriculum_roadmap_and_lesson_viewer.md` — Gamified shared Curriculum path (`locked`, `current`, `completed`), Concept Lesson viewer (notes, diagrams, videos), and active recall warm-up.
 - [x] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
 - [x] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
-- [ ] `17_exam_and_mistake_reasoning_diagnosis_flow.md` — Multi-concept Exam & "Help me understand my mistake" step-by-step reasoning input, structured MCQ diagnostic follow-ups, Concept Rubric Breakdown UI, and 1-click Concept Remediation Page (`app/(student)/concept/[id].tsx`).
+- [x] `17_exam_and_mistake_reasoning_diagnosis_flow.md` — Multi-concept Exam & "Help me understand my mistake" step-by-step reasoning input, structured MCQ diagnostic follow-ups, Concept Rubric Breakdown UI, and 1-click Concept Remediation Page (`app/(student)/concept/[id].tsx`).
 - [ ] `18_student_review_deck_and_three_strike_exit.md` — Review Deck session pulling from `student_review_queue` and due FSRS cards, enforcing the 3-consecutive-correct removal rule.
 
 ### Phase 5: Analytics, Parent Reports & Release Hardening
@@ -130,9 +130,16 @@
     - *Round 2 (Final Speed Verification):* Cards shuffled into Round 2 queue. 15s exam recall timer, direct MCQ test with no study slide. Correct responses within 15s clear permanently. Misses or timer expiration trigger a 10s re-encode study slide and push card back into Round 2 queue (100% accuracy loop enforced).
     - *Auto-FSRS Enrollment & Chapter Stage 5 Completion:* Upon clearing Round 2, all cards automatically enroll into `student_card_fsrs` and local FSRS storage (Rating 4 Easy for unassisted clean passes, Rating 3 Good for looped cards) and updates `stage_5_evidence_completed = true`.
   - **Verification:** `npx tsc --noEmit` passed with 0 errors (`strict: true`), zero hardcoded hex values (strictly `Colors.light.*`), and all 95 automated unit tests passing across 6 test suites.
-- **2026-10-19:** Spec 08 COMPLETE (Checkpoint v0.5 — Step 1 of 3):
-  - **Protected Edge Function (`supabase/functions/evaluate-answer/index.ts`):** Created authenticated edge function verifying caller JWT (`401` on invalid/missing session), checking per-student daily cap of 15 diagnoses/day against `public.diagnostic_evaluations` (`429` with weak concept link advisory), bounding input text to 2000 characters (`400` if < 5), enforcing strict 1-clarification turn cap (`isClarificationFollowup`), calling `gemini-2.5-flash` with a 22s `AbortController` timeout and clean raw URL imports, and persisting diagnostic logs to `public.diagnostic_evaluations`.
-  - **Pure TypeScript Client Wrapper (`lib/evaluation/ai-evaluator-client.ts`):** Created typed client wrapper with 25s client timeout racing edge function invocation, deterministic local rubric fallback (< 6 words triggers `needs_clarification`, >= 6 words or `isClarificationFollowup === true` triggers keyword matching with `wordSimilarity >= 0.8`), diagnostic evaluation persistence in `@solvmate:diagnostic_evaluations`, and `getRemainingDailyAiDiagnoses(studentId)` checking 15/day quota.
-  - **Verification:** 100/100 automated unit tests passing across all 7 test suites (including 5 new tests in `ai-evaluator-client.test.ts`), and clean compilation with `npx tsc --noEmit` (0 errors).
+- **2026-10-19:** Spec 17 COMPLETE (Checkpoint v0.5 — Step 2 of 3):
+  - **Mistake Reasoning Diagnosis Sheet (`components/learning/MistakeReasoningSheet.tsx`):** Built 3-step modal bottom sheet using strictly `@/constants/theme` tokens (`Colors.light.*`). Step 1 captures student's written working/formulas with live daily AI quota pill (`15/15 left today`). Step 2 enforces strict 1-clarification turn cap when confidence is `needs_clarification`. Step 3 renders Earliest Error Step Banner (`Colors.light.errorBg`), misconception summary, brief correction, per-concept rubric breakdown bars with score percentage badges (`100%`, `50%`, `0%`, or `Needs Evidence`), triggers `recordConceptRubricDiagnosis`, and provides `"🎯 Explore this concept →"` deep links to `/(student)/concept/${conceptId}`.
+  - **Two-Method Error Diagnosis Integration:**
+    - *Path 1 ($0 Deterministic MCQ Distractor Diagnosis):* Wired in `SingleQuestionStage.tsx`, `app/(student)/study/session.tsx`, and `app/(student)/curriculum/integration-quiz.tsx`. Immediately highlights `"Pinpointed Gap: [Misconception Note]"` and displays 1-tap `"🎯 Explore Weak Concept"` button at $0 AI cost.
+    - *Path 2 (Opt-In AI Reasoning Diagnosis):* Renders `"🧠 Help me understand my mistake (Step-by-Step Diagnosis)"` button in wrong answer feedback areas, opening `MistakeReasoningSheet`.
+  - **Dedicated 1-Click Concept Remediation Page (`app/(student)/concept/[id].tsx`):** Built concept remediation screen with `Concept #N` badge, title, summary, live `<ConceptMasteryPill />`, active review cards count, and recent diagnosed misconception callout. Provides 3 immediate Journey B remediation actions deep-linking into `app/(student)/curriculum/lesson-unit.tsx`:
+    1. `🎥 1. Open Full Lesson (Video & 4-Phase Wizard)` (`initialPhase=1`)
+    2. `⚡ 2. Open Interactive Visual Notes & Slides` (`initialPhase=2`)
+    3. `🎯 3. Start Focused Concept Practice` (`initialPhase=4`)
+  - **Verification:** 100/100 automated unit tests passing across all 7 test suites, clean compilation with `npx tsc --noEmit` (0 errors), and strict Light Mode design token compliance (zero hardcoded hex values).
+
 
 

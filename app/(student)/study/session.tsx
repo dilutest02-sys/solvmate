@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -14,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii, Shadows, Spacing, Typography } from '@/constants/theme';
 import { STARTER_V01_DECK } from '@/constants/starter-v01-deck';
+import { MistakeReasoningSheet } from '@/components/learning/MistakeReasoningSheet';
 import {
   EvaluationResult,
   evaluateMcqAnswer,
@@ -88,6 +90,7 @@ export default function StudySessionRunner() {
   const [results, setResults] = useState<AnswerRecord[]>([]);
   const [sessionTransitions, setSessionTransitions] = useState<MasteryTransitionResult[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isMistakeSheetVisible, setIsMistakeSheetVisible] = useState(false);
 
   // Load questions for the deck
   useEffect(() => {
@@ -782,16 +785,59 @@ export default function StudySessionRunner() {
                 </View>
               )}
 
-              {/* Distractor Misconception Note if present */}
-              {evaluation.misconceptionNote && (
-                <View style={styles.misconceptionBox}>
-                  <ThemedText variant="caption" color={Colors.light.error} style={styles.misconceptionTitle}>
-                    ⚠️ Misconception Analysis:
+              {/* Path 1: Deterministic Misconception Box ($0 AI Cost) */}
+              {!evaluation.isCorrect &&
+                (evaluation.misconceptionNote ||
+                  evaluation.linkedMisconceptionConceptId ||
+                  currentQ.options_json?.find(
+                    (o) => o.text === selectedOption || o.id === selectedOption
+                  )?.linked_concept_id) && (
+                  <View style={styles.misconceptionBox}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                      <Ionicons name="warning-outline" size={16} color={Colors.light.error} style={{ marginRight: 6 }} />
+                      <ThemedText variant="caption" color={Colors.light.error} style={styles.misconceptionTitle}>
+                        Pinpointed Gap:
+                      </ThemedText>
+                    </View>
+                    <ThemedText variant="body" color={Colors.light.textPrimary} style={{ lineHeight: 20 }}>
+                      {evaluation.misconceptionNote || 'Concept gap identified from your selected option.'}
+                    </ThemedText>
+                    {(evaluation.linkedMisconceptionConceptId ||
+                      currentQ.options_json?.find(
+                        (o) => o.text === selectedOption || o.id === selectedOption
+                      )?.linked_concept_id) && (
+                      <View style={{ marginTop: Spacing.sm }}>
+                        <Button
+                          title="🎯 Explore Weak Concept"
+                          variant="secondary"
+                          size="sm"
+                          onPress={() => {
+                            const targetConcept =
+                              evaluation.linkedMisconceptionConceptId ||
+                              currentQ.options_json?.find(
+                                (o) => o.text === selectedOption || o.id === selectedOption
+                              )?.linked_concept_id;
+                            if (targetConcept) {
+                              router.push(`/(student)/concept/${targetConcept}` as any);
+                            }
+                          }}
+                        />
+                      </View>
+                    )}
+                  </View>
+                )}
+
+              {/* Path 2: Opt-In "Help me understand my mistake" AI Reasoning Diagnosis */}
+              {!evaluation.isCorrect && (
+                <Pressable
+                  style={styles.helpMeUnderstandBtn}
+                  onPress={() => setIsMistakeSheetVisible(true)}
+                >
+                  <Ionicons name="sparkles" size={15} color={Colors.light.primary} style={{ marginRight: 6 }} />
+                  <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
+                    🧠 Help me understand my mistake (Step-by-Step Diagnosis)
                   </ThemedText>
-                  <ThemedText variant="body" color={Colors.light.textPrimary}>
-                    {evaluation.misconceptionNote}
-                  </ThemedText>
-                </View>
+                </Pressable>
               )}
 
               {/* Model Explanation */}
@@ -883,6 +929,27 @@ export default function StudySessionRunner() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Mistake Reasoning Diagnosis Sheet */}
+      {currentQ && (
+        <MistakeReasoningSheet
+          visible={isMistakeSheetVisible}
+          onClose={() => setIsMistakeSheetVisible(false)}
+          question={{
+            id: currentQ.id,
+            prompt_text: currentQ.prompt_text,
+            correct_answer: currentQ.correct_answer,
+            explanation: currentQ.explanation,
+            rubric_criteria: (currentQ as any).rubric_criteria,
+            linked_concepts: (currentQ as any).linked_concepts,
+          }}
+          selectedWrongOptionText={selectedOption ?? undefined}
+          onNavigateToConcept={(conceptId) => {
+            setIsMistakeSheetVisible(false);
+            router.push(`/(student)/concept/${conceptId}` as any);
+          }}
+        />
+      )}
 
       {/* Exit Confirmation Dialog */}
       <ConfirmDialog
@@ -1121,14 +1188,27 @@ const styles = StyleSheet.create({
   },
   misconceptionBox: {
     backgroundColor: Colors.light.errorBg,
-    borderColor: `${Colors.light.error}55`,
+    borderColor: Colors.light.error,
     borderWidth: 1,
     borderRadius: Radii.sm,
     padding: Spacing.sm,
     gap: 2,
+    marginVertical: Spacing.xs,
   },
   misconceptionTitle: {
     fontWeight: '700',
+  },
+  helpMeUnderstandBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.md,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    marginVertical: Spacing.xs,
   },
   explanationBox: {
     backgroundColor: Colors.light.card,

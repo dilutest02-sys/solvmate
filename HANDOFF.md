@@ -86,7 +86,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - [x] **Spec 14:** Student Curriculum Roadmap, 4-Phase Wizard & Brilliant.org Micro-Slides
 - [x] **Spec 15:** Student Study Decks, FSRS Spaced Reviews & Chapter Concept Status
 - [x] **Spec 16:** Cumulative Integration Quiz Engine & Resumable Drafts
-- [ ] **Spec 17:** Exam & Mistake Reasoning Diagnosis Flow (Checkpoint v0.5 — Step 2 of 3)
+- [x] **Spec 17:** COMPLETE — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
 - [ ] **Spec 18:** Student Review Deck & 3-Consecutive-Correct Removal Rule
 - [ ] **Spec 19:** Teacher Analytics & Plain-Text (.txt) Parent Progress Report
 - [ ] **Spec 20:** Student Profile & V1 Release Verification Gate
@@ -104,10 +104,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - No social feeds, public leaderboards, multiplayer, or payment paywalls.
 
 ## 13. Immediate Next Steps
-- **Checkpoint v0.5 — Step 2 of 3 (`Spec 17`):** Implement Exam & Mistake Reasoning Diagnosis Flow:
-  - Multi-concept exam question runner with step-by-step working submission.
-  - "Help me understand my mistake" diagnostic drawer/modal integrating `ai-evaluator-client.ts`.
-  - Concept Rubric Breakdown UI and 1-click remediation linking to weak concepts.
+- **Checkpoint v0.5 — Step 3 of 3:** Comprehensive E2E Verification & Interactive Testing of Two-Method Error Diagnosis, 1-Click Remediation, and Review Deck Integration.
 
 ## 14. Session Log
 - 2026-10-17: Completed Specs 01 to 04 (Foundation, Design System, Database Schema, and Auth).
@@ -115,3 +112,4 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - 2026-10-17: Completed Specs 11, 12, 14, 15, and 16 (Teacher Curriculum & Deck Builder, Student Curriculum 5-Stage Stepping-Stone Path, FSRS Reviews).
 - 2026-10-19: Completed Checkpoint v0.3 UI upgrades (Pattern 2 + 3 Hybrid Full-Screen 4-Phase Wizard, Brilliant.org Micro-Slides, Turn-3 Coach Reveal, and Pattern C Timed Memory Drill).
 - 2026-10-19: Completed Spec 08 (v0.5-step-1: evaluate-answer Edge Function with 15/day rate limit, strict 1-clarification cap, clean URLs, and ai-evaluator-client.ts with offline/demo rubric fallback).
+- 2026-10-19: Completed Spec 17 (v0.5-step-2: MistakeReasoningSheet with 1-clarification cap & per-concept rubric bars, $0 MCQ distractor diagnosis, and 1-click Concept Remediation Page app/(student)/concept/[id].tsx).
