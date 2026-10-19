@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Checkpoint v0.3 Complete & Verified (v0.3-ui Full-Screen 4-Phase Wizard & Stage 5 Pattern C Timed Memory Drill Complete)
-- **In Progress Spec:** Ready for Milestone v0.4
-- **Last Completed Spec:** Stage 5 Pattern C 2-Pass Timed Memory Drill Upgrade (Spec 14 & 16 / Flow A Stage 5)
+- **Current Phase:** Milestone v0.5 — Step 1 of 3 Complete (`Spec 08`: evaluate-answer Edge Function & Typed Client Evaluator Wrapper)
+- **In Progress Spec:** Ready for Checkpoint v0.5 — Step 2 of 3 (`Spec 17`: Exam & Mistake Reasoning Diagnosis Flow)
+- **Last Completed Spec:** Spec 08 — Supabase Edge Function `evaluate-answer` & Typed Client Evaluator Wrapper
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -16,7 +16,7 @@
 - [x] `05_pipe_import_parser_v1_v2.md` — Backward-compatible V1 (6-field) and V2 (9-field) pipe parser with escaping rules, validation, and unit tests.
 - [x] `06_deterministic_evaluators_and_fsrs.md` — Deterministic MCQ checker (with distractor mapping), fuzzy One-Word evaluator, and pure TypeScript FSRS scheduler + 3-consecutive-correct Review Queue logic.
 - [x] `07_concept_mastery_engine.md` — Evidence-based Concept Mastery state machine (`not_assessed` -> `retained_mastery`) and cumulative `1..N` concept query filter.
-- [ ] `08_edge_function_ai_reasoning_evaluator.md` — Supabase Edge Function (`evaluate-answer`) calling Gemini Flash for Long Answers and "Help me understand my mistake" step-by-step reasoning diagnosis with timeouts and `needs_clarification` fallback.
+- [x] `08_edge_function_ai_reasoning_evaluator.md` — Supabase Edge Function (`evaluate-answer`) calling Gemini Flash for Long Answers and "Help me understand my mistake" step-by-step reasoning diagnosis with timeouts and `needs_clarification` fallback.
 
 ### Phase 3: Teacher Workflows
 - [ ] `09_teacher_student_management.md` — Teacher Students tab, student roster, student linking, and student detail overview.
@@ -130,4 +130,9 @@
     - *Round 2 (Final Speed Verification):* Cards shuffled into Round 2 queue. 15s exam recall timer, direct MCQ test with no study slide. Correct responses within 15s clear permanently. Misses or timer expiration trigger a 10s re-encode study slide and push card back into Round 2 queue (100% accuracy loop enforced).
     - *Auto-FSRS Enrollment & Chapter Stage 5 Completion:* Upon clearing Round 2, all cards automatically enroll into `student_card_fsrs` and local FSRS storage (Rating 4 Easy for unassisted clean passes, Rating 3 Good for looped cards) and updates `stage_5_evidence_completed = true`.
   - **Verification:** `npx tsc --noEmit` passed with 0 errors (`strict: true`), zero hardcoded hex values (strictly `Colors.light.*`), and all 95 automated unit tests passing across 6 test suites.
+- **2026-10-19:** Spec 08 COMPLETE (Checkpoint v0.5 — Step 1 of 3):
+  - **Protected Edge Function (`supabase/functions/evaluate-answer/index.ts`):** Created authenticated edge function verifying caller JWT (`401` on invalid/missing session), checking per-student daily cap of 15 diagnoses/day against `public.diagnostic_evaluations` (`429` with weak concept link advisory), bounding input text to 2000 characters (`400` if < 5), enforcing strict 1-clarification turn cap (`isClarificationFollowup`), calling `gemini-2.5-flash` with a 22s `AbortController` timeout and clean raw URL imports, and persisting diagnostic logs to `public.diagnostic_evaluations`.
+  - **Pure TypeScript Client Wrapper (`lib/evaluation/ai-evaluator-client.ts`):** Created typed client wrapper with 25s client timeout racing edge function invocation, deterministic local rubric fallback (< 6 words triggers `needs_clarification`, >= 6 words or `isClarificationFollowup === true` triggers keyword matching with `wordSimilarity >= 0.8`), diagnostic evaluation persistence in `@solvmate:diagnostic_evaluations`, and `getRemainingDailyAiDiagnoses(studentId)` checking 15/day quota.
+  - **Verification:** 100/100 automated unit tests passing across all 7 test suites (including 5 new tests in `ai-evaluator-client.test.ts`), and clean compilation with `npx tsc --noEmit` (0 errors).
+
 

@@ -134,30 +134,26 @@ export function tokenizeWords(text: string): string[] {
 }
 
 /**
- * Checks if candidate word matches target word with 80% fuzzy tolerance,
+ * Calculates normalized similarity between two words (0.0 to 1.0)
  * accounting for scientific terminology, speech-to-text dictation slips,
- * and standard suffixes (e.g., -ing, -ed, -s, -tion, -ally).
+ * and morphological stem variations.
  */
-export function isFuzzyWordMatch(
-  targetWord: string,
-  candidateWord: string,
-  threshold: number = 0.8
-): boolean {
+export function wordSimilarity(targetWord: string, candidateWord: string): number {
   const a = cleanWord(targetWord);
   const b = cleanWord(candidateWord);
 
-  if (!a || !b) return false;
-  if (a === b) return true;
+  if (!a || !b) return 0;
+  if (a === b) return 1.0;
 
   // Short words (<= 3 chars): strictly exact match (avoids false-matching "net" with "not")
   if (Math.min(a.length, b.length) <= 3) {
-    return false;
+    return 0;
   }
 
   // 4-letter words: allow at most distance 1 if first char matches (e.g., "mass" vs "mase")
   if (Math.min(a.length, b.length) === 4) {
-    if (a.charAt(0) !== b.charAt(0)) return false;
-    return damerauLevenshteinDistance(a, b) <= 1;
+    if (a.charAt(0) !== b.charAt(0)) return 0;
+    return damerauLevenshteinDistance(a, b) <= 1 ? 0.8 : 0;
   }
 
   // Common scientific stem check: if one word starts with the core stem of the other
@@ -170,7 +166,7 @@ export function isFuzzyWordMatch(
       const remainingB = b.slice(commonPrefixLen);
       // Valid morphological variations
       if (remainingA.length <= 4 && remainingB.length <= 4) {
-        return true;
+        return 0.9;
       }
     }
   }
@@ -178,9 +174,20 @@ export function isFuzzyWordMatch(
   // Bounded Damerau-Levenshtein similarity
   const maxLen = Math.max(a.length, b.length);
   const dist = damerauLevenshteinDistance(a, b);
-  const similarity = 1 - dist / maxLen;
+  return Math.max(0, 1 - dist / maxLen);
+}
 
-  return similarity >= threshold;
+/**
+ * Checks if candidate word matches target word with 80% fuzzy tolerance,
+ * accounting for scientific terminology, speech-to-text dictation slips,
+ * and standard suffixes (e.g., -ing, -ed, -s, -tion, -ally).
+ */
+export function isFuzzyWordMatch(
+  targetWord: string,
+  candidateWord: string,
+  threshold: number = 0.8
+): boolean {
+  return wordSimilarity(targetWord, candidateWord) >= threshold;
 }
 
 function getCommonPrefixLength(a: string, b: string): number {

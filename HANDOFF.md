@@ -1,0 +1,117 @@
+# SOLVMATE — PROJECT HANDOFF DOCUMENT
+
+## 1. Project Overview & Vision
+Solvmate is an elite NEET/JEE preparation platform engineered for durable understanding, 5-level cognitive questioning, strict $N$-concept cumulative integration quizzes, and multi-concept exam error diagnosis.
+Core North Star: **Learning that lasts. Understanding that transfers.**
+
+## 2. Architecture & Tech Stack
+- **Mobile Client:** React Native + Expo (SDK 58), Expo Router, TypeScript (`strict: true`).
+- **Backend & Database:** Supabase (PostgreSQL 15 with strict Row Level Security, Auth, Edge Functions, Storage).
+- **Zero-AI Higher-Order Thinking Engine:** Pure TypeScript client-side evaluation engine (`lib/evaluation/higher-order-matcher.ts`) utilizing 80% word-level fuzzy tolerance (Damerau-Levenshtein, phonetic dictation slips, stem normalization) and a 3-zone core-idea anchor matcher (>= 65% PASS + Polish, 40%–64% Partial Lock-In + 1 Nudge, < 40% Guided Hint) at $0 cost and 0ms latency.
+- **AI Evaluator (Stage C Only):** Supabase Edge Function (`supabase/functions/evaluate-answer/index.ts`) calling Google Gemini 2.5 Flash (`gemini-2.5-flash`) reserved strictly for multi-concept Exam reasoning diagnosis and Long Answer rubric grading.
+
+## 3. Database Schema Overview
+- Core identity: `profiles`, `teacher_students`
+- Individual topics: `student_mind_map_nodes`
+- Shared curriculum: `subjects`, `chapters`, `chapter_prerequisites`, `concepts`, `concept_content_blocks`, `student_curriculum_unlocks`, `student_prerequisite_checks`, `student_chapter_stage_progress`
+- Questions & rubrics: `decks`, `student_assigned_decks`, `questions`, `question_concepts`, `question_rubric_criteria`
+- Spaced repetition & mastery: `student_concept_mastery`, `student_card_fsrs`, `student_review_queue`, `quiz_sessions`, `diagnostic_evaluations`
+
+## 4. 5-Stage Sequential Chapter Path (Flow A)
+1. **Stage 1 (Prerequisites & Chapter Scoping):** Interactive prerequisite pills with 2-min worked-example Micro-Pages + 7-10m YouTube overview video and visual chapter map.
+2. **Stage 2 (Concepts + Cumulative Integration Quizzes 1..N):** 4 stepping-stone nodes per concept (`Watch Video` -> `Visual Notes & Examples` -> `Higher-Order Thinking Chat` -> `Single-Concept Practice Quiz`), gated by Cumulative Integration Quizzes after Concepts 2, 3, up to $N$.
+3. **Stage 3 (Procedures — Problem-Solving Recipes):** Algorithmic recipes with video, worked step-by-step examples, higher-order thinking chat, and procedure quizzes.
+4. **Stage 4 (Analogies — Cross-Chapter & Pathway Connections):** Visual connection notes & diagrams linking concepts across chapters with zero quizzes.
+5. **Stage 5 (Evidence & Reference — 100% Timed Memory Drill + FSRS):** High-yield facts and constants with 2-pass progressive timed memory drill (Round 1 study + test, Round 2 speed verification) enforcing 100% accuracy and auto-enrolling into `student_card_fsrs`.
+
+## 5. Pure TypeScript Domain Engines
+- `lib/parsers/pipe-parser.ts`: V1 (6-field) & V2 (9-field) pipe importer with character-aware escaping (`\|`, `\;`, `\n`) and auto-routing checkbox resolver.
+- `lib/evaluation/deterministic-evaluator.ts`: 100% deterministic MCQ checking with distractor misconception notes and fuzzy One-Word matching (bounded Levenshtein <= 1 for >= 6 chars).
+- `lib/evaluation/higher-order-matcher.ts`: Zero-AI 65% Core-Idea Anchor Matcher with voice dictation tolerance and multi-turn anchor lock-in.
+- `lib/fsrs/fsrs-scheduler.ts` & `review-queue-logic.ts`: FSRS v4/v5 spaced-repetition scheduler and 3-consecutive-correct review queue exit rule.
+- `lib/mastery/concept-mastery-engine.ts` & `cumulative-quiz-filter.ts`: Evidence-based 5-state Concept Mastery state machine and strict 1..$N$ cumulative quiz filter.
+- `lib/evaluation/ai-evaluator-client.ts`: Typed client wrapper for `evaluate-answer` Edge Function with 25s client timeout, deterministic local rubric fallback, storage persistence, and 15/day quota tracker.
+
+## 6. UI Context & Design System
+- Light Mode First (`constants/theme.ts`): Primary `#1E3A8A` (Deep Academic Blue), Secondary `#0D9488` (Fresh Teal), Canvas `#F8FAFC`, Cards `#FFFFFF`.
+- Full-Screen 4-Phase Wizard for Concepts and Procedures (One Cognitive Action Per Screen):
+  - Phase 1: `🎥 Watch`
+  - Phase 2: `⚡ Interactive Visual Slides` (Brilliant.org micro-slides with Blackboard step-by-step reveal, tap-to-uncover formulas, and 1-tap micro-checks)
+  - Phase 3: `🧠 Think & Explain` (Teacher Bot Higher-Order Thinking Chat)
+  - Phase 4: `🎯 1-Question-at-a-Time Quiz` (Duolingo-style bottom slide-up sheets)
+
+## 7. Edge Function & AI Diagnostic Protocol (`evaluate-answer`)
+- Protected Supabase Edge Function (`supabase/functions/evaluate-answer/index.ts`) calling Gemini 2.5 Flash.
+- JWT verification (`401 Unauthorized` on missing/invalid token).
+- Per-student daily quota: 15 evaluations/day queried from `public.diagnostic_evaluations` (`429` on limit reached).
+- Bounded input: maximum 2000 characters (`400` if < 5 characters).
+- Strict 1-clarification turn cap (`isClarificationFollowup`):
+  - Turn 1: `confidenceState: 'needs_clarification'` with targeted question if response is vague (< 6 words).
+  - Turn 2: Forces `confidenceState: 'sufficient_evidence'` and returns final best-effort rubric breakdown.
+- Server timeout: 22,000 ms (`AbortController`).
+- Client wrapper (`lib/evaluation/ai-evaluator-client.ts`): 25,000 ms timeout racing edge function with deterministic local rubric fallback for demo/offline use.
+
+## 8. Verification & Test Suite
+- Run all automated unit tests: `npm test`
+- Current test suite status: 100/100 passing across 7 suites:
+  - `lib/parsers/__tests__/pipe-parser.test.ts` (23 tests)
+  - `lib/evaluation/__tests__/deterministic-evaluator.test.ts` (12 tests)
+  - `lib/evaluation/__tests__/higher-order-matcher.test.ts` (16 tests)
+  - `lib/fsrs/__tests__/fsrs.test.ts` (19 tests)
+  - `lib/mastery/__tests__/concept-mastery-engine.test.ts` (15 tests)
+  - `lib/api/__tests__/study.test.ts` (10 tests)
+  - `lib/evaluation/__tests__/ai-evaluator-client.test.ts` (5 tests)
+- TypeScript verification: `npx tsc --noEmit` passes with 0 errors (`strict: true`).
+
+## 9. Environment Configuration
+- `.env` / `.env.example`:
+  - `EXPO_PUBLIC_SUPABASE_URL`: Supabase project URL.
+  - `EXPO_PUBLIC_SUPABASE_ANON_KEY`: Supabase anon/public key.
+  - `GEMINI_API_KEY`: Server-side Gemini API key configured in Supabase Edge Functions environment.
+
+## 10. Spec Roadmap & Execution Status
+- [x] **Spec 01:** Foundation, Design System & Database Schema
+- [x] **Spec 02:** Supabase Core Schema & RLS Policies
+- [x] **Spec 03:** Supabase Questions, Mastery & FSRS Schema
+- [x] **Spec 04:** Auth & Role-Based Navigation Guard
+- [x] **Spec 05:** Pipe-Separated Question Importer (V1 & V2)
+- [x] **Spec 06:** Deterministic Evaluators, Distractor Mapping & FSRS Scheduler
+- [x] **Spec 07:** Evidence-Based Concept Mastery Engine & 1..N Cumulative Filter
+- [x] **Spec 08:** COMPLETE — Supabase Edge Function `evaluate-answer` (Gemini Flash) & Typed Client Evaluator Wrapper with 15/day Rate Limit & 1-Clarification Cap
+- [ ] **Spec 09:** Teacher Student Management
+- [ ] **Spec 10:** Teacher Individual Mind Map Builder
+- [x] **Spec 11:** Teacher Shared Curriculum Builder & 5-Stage Path Pre-Seeder
+- [x] **Spec 12:** Teacher Deck Builder, Question Studio Modal & Practice Packs Hub
+- [ ] **Spec 13:** Student Topics Mind Map Viewer
+- [x] **Spec 14:** Student Curriculum Roadmap, 4-Phase Wizard & Brilliant.org Micro-Slides
+- [x] **Spec 15:** Student Study Decks, FSRS Spaced Reviews & Chapter Concept Status
+- [x] **Spec 16:** Cumulative Integration Quiz Engine & Resumable Drafts
+- [ ] **Spec 17:** Exam & Mistake Reasoning Diagnosis Flow (Checkpoint v0.5 — Step 2 of 3)
+- [ ] **Spec 18:** Student Review Deck & 3-Consecutive-Correct Removal Rule
+- [ ] **Spec 19:** Teacher Analytics & Plain-Text (.txt) Parent Progress Report
+- [ ] **Spec 20:** Student Profile & V1 Release Verification Gate
+
+## 11. Security & RLS Invariants
+- Direct student role escalation is strictly blocked at the database level by trigger functions.
+- All edge functions verify caller JWT before executing any LLM or database queries.
+- Students cannot view or modify other students' reviews, drafts, mastery statuses, or evaluations.
+- API keys (including `GEMINI_API_KEY`) remain strictly server-side.
+
+## 12. Forbidden in V1 Scope
+- No autonomous AI teacher agents or unsupervised generation.
+- No third-party AI orchestration (Trigger.dev, OpenRouter).
+- No voice audio recording or cloud transcription APIs (uses native device dictation).
+- No social feeds, public leaderboards, multiplayer, or payment paywalls.
+
+## 13. Immediate Next Steps
+- **Checkpoint v0.5 — Step 2 of 3 (`Spec 17`):** Implement Exam & Mistake Reasoning Diagnosis Flow:
+  - Multi-concept exam question runner with step-by-step working submission.
+  - "Help me understand my mistake" diagnostic drawer/modal integrating `ai-evaluator-client.ts`.
+  - Concept Rubric Breakdown UI and 1-click remediation linking to weak concepts.
+
+## 14. Session Log
+- 2026-10-17: Completed Specs 01 to 04 (Foundation, Design System, Database Schema, and Auth).
+- 2026-10-17: Completed Specs 05 to 07 (Pure TypeScript Core Engines: Pipe Parser, Deterministic Evaluator, FSRS, Concept Mastery Engine).
+- 2026-10-17: Completed Specs 11, 12, 14, 15, and 16 (Teacher Curriculum & Deck Builder, Student Curriculum 5-Stage Stepping-Stone Path, FSRS Reviews).
+- 2026-10-19: Completed Checkpoint v0.3 UI upgrades (Pattern 2 + 3 Hybrid Full-Screen 4-Phase Wizard, Brilliant.org Micro-Slides, Turn-3 Coach Reveal, and Pattern C Timed Memory Drill).
+- 2026-10-19: Completed Spec 08 (v0.5-step-1: evaluate-answer Edge Function with 15/day rate limit, strict 1-clarification cap, clean URLs, and ai-evaluator-client.ts with offline/demo rubric fallback).
