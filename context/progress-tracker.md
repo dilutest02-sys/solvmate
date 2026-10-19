@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.5 — Step 2 of 3 (`Spec 17`: Exam & Mistake Reasoning Diagnosis Flow) COMPLETE
-- **In Progress Spec:** Ready for Step 3 of Checkpoint v0.5
-- **Last Completed Spec:** Spec 17 — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
+- **Current Phase:** Milestone v0.5 COMPLETE (Verified) — All 3 Steps Complete: Spec 08, Spec 17, and Spec 18
+- **In Progress Spec:** Ready for Phase 3/4 remaining specs or Phase 5 Release Hardening
+- **Last Completed Spec:** Spec 18 — 3-Section Student Study Tab & 3-Consecutive-Correct Review Deck Session (Checkpoint v0.5 Complete)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -30,7 +30,7 @@
 - [x] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
 - [x] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
 - [x] `17_exam_and_mistake_reasoning_diagnosis_flow.md` — Multi-concept Exam & "Help me understand my mistake" step-by-step reasoning input, structured MCQ diagnostic follow-ups, Concept Rubric Breakdown UI, and 1-click Concept Remediation Page (`app/(student)/concept/[id].tsx`).
-- [ ] `18_student_review_deck_and_three_strike_exit.md` — Review Deck session pulling from `student_review_queue` and due FSRS cards, enforcing the 3-consecutive-correct removal rule.
+- [x] `18_student_review_deck_and_three_strike_exit.md` — Review Deck session pulling from `student_review_queue` and due FSRS cards, enforcing the 3-consecutive-correct removal rule.
 
 ### Phase 5: Analytics, Parent Reports & Release Hardening
 - [ ] `19_teacher_analytics_and_txt_parent_report.md` — Teacher concept-mastery & misconception analytics per student + plain-text (`.txt`) parent progress report generator & share sheet.
@@ -140,6 +140,15 @@
     2. `⚡ 2. Open Interactive Visual Notes & Slides` (`initialPhase=2`)
     3. `🎯 3. Start Focused Concept Practice` (`initialPhase=4`)
   - **Verification:** 100/100 automated unit tests passing across all 7 test suites, clean compilation with `npx tsc --noEmit` (0 errors), and strict Light Mode design token compliance (zero hardcoded hex values).
+- **2026-10-19:** Spec 18 COMPLETE (Checkpoint v0.5 — Step 3 of 3 & Milestone v0.5 Complete):
+  - **Review Queue & FSRS Data Service (`lib/api/review-queue.ts`):** Created full-stack service supporting Supabase (`student_review_queue`, `student_card_fsrs`) and Demo Mode AsyncStorage (`@solvmate:review_queue`, `@solvmate:student_card_fsrs`). Includes automatic pre-seeding of 3 realistic NEET/JEE mistake cards from *Laws of Motion* (`0/3`, `1/3`, and `2/3` strikes) for instant Demo Mode playability, hydrated with full `SessionQuestion` details and concept titles.
+  - **3-Strike Review Deck Session Runner (`app/(student)/study/review-deck.tsx`):** Built interactive 3-strike card session with 3-dot strike progress indicators (`● ○ ○ 1/3 Consecutive Correct`), hint penalty warning (hint usage resets strikes to 0/3), unassisted correct progression (+1 strike), permanent clearance celebrate modal on 3/3 strikes, two-method error diagnosis on misses (Path 1 distractor note + Path 2 `<MistakeReasoningSheet />`), and header Dev Mode Fast-Clear toggle (`allowSameSessionLoop: boolean`) enabling instant `0/3 -> 1/3 -> 2/3 -> 3/3` clearance testing in under 30 seconds.
+  - **3-Section Student Study Tab Redesign (`app/(student)/study/index.tsx` — `Q9`):**
+    - *Section 1 (`🔥 Mistake Review Deck`):* High-priority card with live count of active mistakes, mini breakdown pills for `0/3`, `1/3`, and `2/3` strikes, and `"Start 3-Strike Review Session →"` CTA.
+    - *Section 2 (`🧠 Daily Memory Recall`):* Spaced repetition banner showing due FSRS cards (including Stage 5 Evidence facts) and direct recall session launcher.
+    - *Section 3 (`📚 Assigned Practice Packs & Chapter Exams`):* Structured catalog of teacher-assigned homework decks, single-concept lesson pools, and multi-concept chapter exams + live Chapter Concept Mastery status card.
+  - **Verification:** 108/108 automated unit tests passing across all 8 test suites (including 8 new tests in `review-queue.test.ts`), clean compilation with `npx tsc --noEmit` (0 errors), and zero hardcoded hex/rgba values.
+
 
 
 

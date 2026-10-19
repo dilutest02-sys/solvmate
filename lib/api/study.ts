@@ -877,6 +877,115 @@ export async function fetchDeckQuestions(deckId: string): Promise<SessionQuestio
 }
 
 /**
+ * Look up any question by its ID across all seeded pools, starter deck, or local stored questions.
+ */
+export async function fetchQuestionById(questionId: string): Promise<SessionQuestion | null> {
+  const allStaticQuestions: SessionQuestion[] = [
+    ...STARTER_V01_DECK.questions.map((q) => ({
+      ...q,
+      concept_tags: [q.topic.toLowerCase().replace(/\s+/g, '-')],
+    })),
+    ...DEMO_1_QUESTIONS,
+    ...DEMO_2_QUESTIONS,
+    ...LESSON_1_QUESTIONS,
+    ...LESSON_2_QUESTIONS,
+    ...LESSON_3_QUESTIONS,
+    ...CUMUL_2_QUESTIONS,
+    ...CUMUL_3_QUESTIONS,
+    ...FRICTION_BOOSTER_QUESTIONS,
+  ];
+
+  const staticMatch = allStaticQuestions.find((q) => q.id === questionId);
+  if (staticMatch) return staticMatch;
+
+  // Check local parsed questions
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_DECK_QUESTIONS);
+    if (raw) {
+      const qMap = JSON.parse(raw);
+      for (const deckId of Object.keys(qMap)) {
+        const rows = qMap[deckId];
+        if (Array.isArray(rows)) {
+          const matchIdx = rows.findIndex((_, idx) => `${deckId}-q-${idx + 1}` === questionId);
+          if (matchIdx >= 0) {
+            const row = rows[matchIdx];
+            return {
+              id: questionId,
+              deck_id: deckId,
+              question_type: row.questionType,
+              cognitive_level: row.thinkingLevel as 1 | 2 | 3 | 4 | 5,
+              subject: 'Custom Deck',
+              topic: row.conceptTags?.[0] || 'Practice',
+              prompt_text: row.promptText,
+              options_json:
+                row.questionType === 'mcq'
+                  ? row.options.map((opt: string, i: number) => ({
+                      id: String.fromCharCode(65 + i),
+                      text: opt,
+                    }))
+                  : [],
+              correct_answer: row.correctAnswer,
+              accepted_variations: row.questionType === 'one_word' ? row.options : [],
+              explanation: row.explanation,
+              hints: row.hints || [],
+              concept_tags: row.conceptTags || [],
+              rubric_criteria: row.rubricCriteria,
+            };
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[StudyAPI] Error searching local questions:', err);
+  }
+
+  // Check Supabase if configured
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('questions')
+        .select('*, question_concepts(tag_label), question_rubric_criteria(criterion_text, max_points, concept_tag)')
+        .eq('id', questionId)
+        .single();
+
+      if (!error && data) {
+        const concepts = Array.isArray(data.question_concepts)
+          ? data.question_concepts.map((c: any) => c.tag_label)
+          : [];
+        const rubrics = Array.isArray(data.question_rubric_criteria)
+          ? data.question_rubric_criteria.map((r: any) => ({
+              criterionText: r.criterion_text,
+              maxPoints: r.max_points,
+              conceptTag: r.concept_tag,
+            }))
+          : [];
+
+        return {
+          id: data.id,
+          deck_id: data.deck_id,
+          question_type: data.question_type,
+          cognitive_level: (data.cognitive_level as 1 | 2 | 3 | 4 | 5) || 1,
+          subject: 'General',
+          topic: concepts[0] || 'Core',
+          prompt_text: data.prompt_text,
+          options_json: (data.options_json as any) || [],
+          correct_answer: data.correct_answer,
+          accepted_variations: data.accepted_variations || [],
+          explanation: data.explanation || '',
+          hints: data.hints || [],
+          concept_tags: concepts,
+          rubric_criteria: rubrics,
+        };
+      }
+    } catch (err) {
+      console.warn('[StudyAPI] Supabase question lookup error:', err);
+    }
+  }
+
+  return null;
+}
+
+/**
  * Fetches an existing FSRS card state for a student and question.
  */
 export async function fetchQuestionFsrsCard(

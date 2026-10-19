@@ -87,7 +87,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - [x] **Spec 15:** Student Study Decks, FSRS Spaced Reviews & Chapter Concept Status
 - [x] **Spec 16:** Cumulative Integration Quiz Engine & Resumable Drafts
 - [x] **Spec 17:** COMPLETE — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
-- [ ] **Spec 18:** Student Review Deck & 3-Consecutive-Correct Removal Rule
+- [x] **Spec 18:** COMPLETE — 3-Section Student Study Tab & 3-Consecutive-Correct Review Deck Session (Checkpoint v0.5 Complete)
 - [ ] **Spec 19:** Teacher Analytics & Plain-Text (.txt) Parent Progress Report
 - [ ] **Spec 20:** Student Profile & V1 Release Verification Gate
 
@@ -104,7 +104,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - No social feeds, public leaderboards, multiplayer, or payment paywalls.
 
 ## 13. Immediate Next Steps
-- **Checkpoint v0.5 — Step 3 of 3:** Comprehensive E2E Verification & Interactive Testing of Two-Method Error Diagnosis, 1-Click Remediation, and Review Deck Integration.
+- **Next Milestone:** Phase 3 Teacher Workflows (Spec 09 Teacher Student Management, Spec 10 Individual Mind Map Builder) and Phase 5 Analytics & Parent Reports (Spec 19).
 
 ## 14. Session Log
 - 2026-10-17: Completed Specs 01 to 04 (Foundation, Design System, Database Schema, and Auth).
@@ -113,3 +113,4 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - 2026-10-19: Completed Checkpoint v0.3 UI upgrades (Pattern 2 + 3 Hybrid Full-Screen 4-Phase Wizard, Brilliant.org Micro-Slides, Turn-3 Coach Reveal, and Pattern C Timed Memory Drill).
 - 2026-10-19: Completed Spec 08 (v0.5-step-1: evaluate-answer Edge Function with 15/day rate limit, strict 1-clarification cap, clean URLs, and ai-evaluator-client.ts with offline/demo rubric fallback).
 - 2026-10-19: Completed Spec 17 (v0.5-step-2: MistakeReasoningSheet with 1-clarification cap & per-concept rubric bars, $0 MCQ distractor diagnosis, and 1-click Concept Remediation Page app/(student)/concept/[id].tsx).
+- 2026-10-19: Completed Spec 18 (v0.5-step-3: 3-section Student Study Tab and 3-Strike Review Deck session runner with max +1 strike/session + Dev Mode 3x loop toggle). Checkpoint v0.5 complete.
