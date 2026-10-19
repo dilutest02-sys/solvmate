@@ -9,16 +9,19 @@
 
 ## 2. Updated Core PostgreSQL Schema & Pedagogical Data Architecture (`supabase/migrations/`)
 1. **Users & Roles:**
-   - `profiles`: `id` (UUID PK), `role` (`'student' | 'teacher'`), `full_name`, `streak_count`, `last_study_date`, `created_at`.
-   - `teacher_students`: `teacher_id`, `student_id` (unique pair).
+   - `profiles`: `id` (UUID PK), `email` (TEXT), `role` (`'student' | 'teacher'`), `full_name`, `streak_count`, `last_study_date`, `created_at`, `updated_at`.
+   - `teacher_students`: `id`, `teacher_id`, `student_id` (unique pair), `created_at`.
 2. **Individualized Topics Mind Map (Strictly Separate from Curriculum):**
-   - `student_mind_map_nodes`: `id`, `student_id`, `parent_node_id` (self-referencing FK for flexible tree depth), `title`, `notes`, `mastery_status` (`'not_assessed' | 'learning_in_progress' | 'needs_reinforcement' | 'provisional_mastery' | 'retained_mastery'`), `linked_concept_id` (optional reference for navigation only), `sort_order`.
+   - `student_mind_map_nodes`: `id`, `student_id`, `parent_node_id` (self-referencing FK for flexible tree depth), `title`, `description`, `is_manual_override` (BOOLEAN), `mastery_status` (`'not_assessed' | 'learning_in_progress' | 'needs_reinforcement' | 'provisional_mastery' | 'retained_mastery'`), `linked_concept_id` (optional reference for navigation only), `sort_order`, `created_at`, `updated_at`.
 3. **Shared 3-Level Curriculum (`Subject -> Chapter -> Concept Subtopic`):**
-   - `subjects`: `id`, `title`, `description`, `sort_order`.
-   - `chapters`: `id`, `subject_id`, `title`, `sort_order`.
-   - `concepts` (Subtopics/Lessons): `id`, `chapter_id`, `title`, `sequence_order` (`1..N` within chapter), `summary`.
-   - `concept_content_blocks`: `id`, `concept_id`, `block_type` (`'note' | 'video' | 'image' | 'diagram'`), `title`, `content_text`, `media_url`, `sort_order`.
-   - `student_curriculum_unlocks`: `id`, `student_id`, `subject_id`, `chapter_id`, `concept_id`, `unlocked_by`, `unlocked_at`.
+   - `subjects`: `id`, `title`, `description`, `sort_order`, `created_by`, `created_at`.
+   - `chapters`: `id`, `subject_id`, `title`, `description`, `sort_order`, `scoping_video_url`, `scoping_notes_markdown`, `scoping_map_items` (JSONB), `created_at`.
+   - `concepts` (Subtopics/Lessons): `id`, `chapter_id`, `title`, `summary`, `sequence_order` (`1..N`), `stage_type` (`'prerequisite' | 'scoping' | 'concept' | 'procedure' | 'analogy' | 'evidence_reference'`), `video_url`, `visual_notes_json` (JSONB), `higher_order_prompt`, `higher_order_expected_answer`, `higher_order_anchors_json` (JSONB), `created_at`, with stage-scoped unique constraint `uq_chapter_stage_concept_sequence (chapter_id, stage_type, sequence_order)`.
+   - `concept_content_blocks`: `id`, `concept_id`, `block_type` (`'note' | 'video' | 'image' | 'diagram'`), `title`, `content_text`, `media_url`, `sort_order`, `created_at`.
+   - `student_curriculum_unlocks`: `id`, `student_id`, `subject_id`, `chapter_id`, `concept_id`, `force_unlock_all_stages` (BOOLEAN), `unlocked_by`, `unlocked_at`.
+   - `chapter_prerequisites` (Migration 0003): `id`, `chapter_id`, `title`, `explanation_markdown`, `worked_example`, `quick_check_question`, `quick_check_answer`, `sort_order`, `created_at`.
+   - `student_prerequisite_checks` (Migration 0003): `student_id`, `prerequisite_id`, `is_known` (BOOLEAN), `checked_at`.
+   - `student_chapter_stage_progress` (Migration 0003): `student_id`, `chapter_id`, `stage_1_scoping_completed`, `stage_2_concepts_completed`, `stage_3_procedures_completed`, `stage_4_analogies_completed`, `stage_5_evidence_completed`, `completed_unit_ids` (TEXT[]), `updated_at`.
 4. **The 5-Stage Sequential Chapter Path (Flow A — Linear Unlock Progression):**
    Every unlocked Chapter in the Curriculum is delivered via a 5-stage stepping-stone progression:
    - **Stage 1: Prerequisites & Chapter Scoping ("Before Class" Warm-Up):**
@@ -48,7 +51,7 @@
    - `student_assigned_decks`: `student_id`, `deck_id`, `assigned_by`, `assigned_at`.
    - `questions`: `id`, `deck_id`, `question_type` (`'mcq' | 'one_word' | 'long_answer'`), `cognitive_level` (`1..5`), `prompt_text`, `correct_answer`, `options_json` (array of `{ id, text, linked_concept_id?, misconception_note? }`), `accepted_variations` (text[]), `explanation`, `hints` (text[]), `diagnostic_followup_json` (optional `{ prompt, options: [{ text, target_concept_id, is_correct }] }`).
    - `question_concepts` (Many-to-Many): `question_id`, `concept_id`, `tag_label`.
-   - `question_rubric_criteria`: `id`, `question_id`, `concept_id`, `criterion_text`, `weight_percentage`.
+   - `question_rubric_criteria`: `id`, `question_id`, `concept_id`, `concept_tag`, `criterion_text`, `max_points`, `created_at`.
    - **Auto-Routing Concept Checkbox Rule:** Inside a Chapter, teachers never manually choose `concept_practice` vs `integration_quiz` or calculate `up_to_concept_order`:
      - **1 Concept Selected:** Auto-routes to that Concept Lesson's Stage A Practice (`deck_type = 'concept_practice'`, `concept_id`).
      - **2 or More Concepts Selected:** System computes $N = \max(\text{sequence\_order})$ among selected concepts and auto-routes to that Chapter's Post-Lesson $N$ Cumulative Integration Quiz (`deck_type = 'integration_quiz'`, `up_to_concept_order = N`).
@@ -57,7 +60,7 @@
      - **Decks Tab ("Practice Packs & Question Bank"):** Dedicated hub for curating, assembling, and assigning custom homework/revision practice packs (`deck_type = 'assigned_deck'`) to students from the question bank.
    - **Unified Question Authoring Modal:** Exposes a **Visual Step-by-Step Question Studio** as the primary tab and **Bulk Paste (V1/V2 Pipe Format)** as the secondary tab.
 6. **Mastery, FSRS, Review Queue & Reasoning Diagnosis Logs:**
-   - `student_concept_mastery`: `student_id`, `concept_id`, `status`, `accuracy_score`, `higher_order_attempts`, `higher_order_passed`, `last_assessed_at`, `next_review_at`.
+   - `student_concept_mastery`: `id`, `student_id`, `concept_id`, `status`, `accuracy_score`, `total_attempts`, `higher_order_passed`, `used_hints_recently`, `last_assessed_at`, `next_reassessment_at`, `created_at`, `updated_at`.
    - `student_card_fsrs`: `student_id`, `question_id`, `stability`, `difficulty`, `elapsed_days`, `scheduled_days`, `reps`, `lapses`, `state`, `due_date`, `last_review`.
    - `student_review_queue`: `id`, `student_id`, `question_id`, `concept_id`, `consecutive_correct_count` (0..3, deleted/archived at 3), `added_reason`, `created_at`.
    - `diagnostic_evaluations`: `id`, `student_id`, `question_id`, `evaluation_mode` (`'long_answer_rubric' | 'mistake_reasoning_diagnosis' | 'mcq_diagnostic_followup'`), `student_reasoning_text`, `earliest_error_step`, `misconception_summary`, `confidence_state` (`'sufficient_evidence' | 'needs_clarification'`), `clarification_question`, `concept_breakdown_json` (array of `{ concept_id, score_pct, status, evidence }`), `created_at`.

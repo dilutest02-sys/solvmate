@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.3 Nav & Lesson UX Upgrade (Pattern 2 + Pattern 3 Hybrid: Full-Screen 4-Phase Wizard + Brilliant.org Auto-Interactive Micro-Slides)
-- **In Progress Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` (Step 2 Complete: Components & Seeded Data Built; Ready for Step 3)
-- **Last Completed Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` & `16_cumulative_integration_quiz_engine.md` (Milestone v0.3 Core)
+- **Current Phase:** Checkpoint v0.3 Complete & Verified (v0.3-ui Full-Screen 4-Phase Wizard & Principal Architect Alignment Patch Complete)
+- **In Progress Spec:** Ready for Milestone v0.4
+- **Last Completed Spec:** Checkpoint v0.3 Close-Out & Principal Architect Alignment Patch (Specs 11, 12, 14, 16)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -115,3 +115,11 @@
   - Built `components/learning/SingleQuestionStage.tsx`: Duolingo-style 1-question-at-a-time runner with `CognitiveLevelBadge`, MCQ options/One-Word input, and bottom slide-up feedback sheet with distractor misconception notes and continue CTA.
   - Updated pre-seeded curriculum data in `lib/api/curriculum.ts` (*Physics -> Laws of Motion*) so every Concept and Procedure has rich multi-step Blackboard Worked Examples, Tap-to-Uncover formulas, and 1-tap micro-checks ready to test.
   - Verification: `npx tsc --noEmit` passed with 0 errors; 95/95 automated unit tests passing across 6 suites. Ready for Step 3.
+- **2026-10-19:** Checkpoint v0.3 Close-Out & Principal Architect Alignment Patch COMPLETE:
+  - **Migration 0003 & Types Alignment (`Q1`, `Q2`, `Q10`, `Q12`, `Q15`):** Added stage-scoped unique constraint `uq_chapter_stage_concept_sequence (chapter_id, stage_type, sequence_order)` replacing `uq_chapter_concept_sequence` on `public.concepts`. Added `profiles.email`, `student_mind_map_nodes.is_manual_override`, and `student_curriculum_unlocks.force_unlock_all_stages`. Mirrored all types into `types/database.ts` and updated mock auth profile fallback.
+  - **Context Documentation Alignment (`Q13`, `Q14`):** Reconciled schema tables in `context/architecture.md` (`question_rubric_criteria` with `concept_tag` and `max_points`; `student_concept_mastery` with `total_attempts`, `used_hints_recently`, and `next_reassessment_at`). Aligned Edge Function section in `context/code-standards.md` with camelCase `EvaluateAnswerResponse` contract and 22s server / 25s client timeouts.
+  - **Stage-2 Concept Filtering (`Q12`):** Ensured `validateAndFilterCumulativeQuizQuestions` in `lib/mastery/cumulative-quiz-filter.ts` and Chapter Concept checkboxes in `components/learning/QuestionStudioModal.tsx` strictly filter to Stage-2 concepts (`stage_type === 'concept'` or default).
+  - **MCQ Distractor Tagging (`Q6`):** Added optional `linkedConceptId` ("Linked Weak Concept if chosen") chip selector and `misconceptionNote` input in `components/learning/QuestionStudioModal.tsx`, persisting `{ id, text, linked_concept_id, misconception_note }` into `options_json`.
+  - **Turn 3 Guided Coach Reveal Escape Hatch (`Q4`):** Implemented in `app/(student)/curriculum/lesson-unit.tsx` Phase 3 (`🧠 Think & Explain`). When a student fails to reach >= 65% on Turn 3, switches to Guided Coach Reveal displaying missing anchor labels highlighted in teal (`Colors.light.secondary`), CTA `"I understand this key link — Continue to Quiz →"`, sets `used_hints_recently = true`, and unlocks Phase 4.
+  - **70% Quiz Pass Threshold & Auto-Skip Empty Cumulative Quizzes (`Q3`):** Enforced `>= 70%` passing threshold in `components/learning/SingleQuestionStage.tsx`, `app/(student)/curriculum/lesson-unit.tsx` (Phase 4), and `lib/api/quiz-sessions.ts`. Auto-enrolled missed questions into `student_review_queue` (`consecutive_correct_count = 0`). In `app/(student)/curriculum/index.tsx` and `app/(student)/curriculum/integration-quiz.tsx`, if a Cumulative Integration Quiz has 0 questions authored, displayed `"No integration questions added yet — Auto-Unlocked"` and auto-unlocked Concept $N+1$.
+  - **Verification:** `npx tsc --noEmit` passed with 0 errors (`strict: true`); all 95 automated unit tests passing across all 6 test suites.

@@ -22,11 +22,14 @@
 - **MCQs:** Checked 100% deterministically on client/database. If incorrect and the chosen option has a `linked_concept_id` or `diagnostic_followup_json`, trigger the structured diagnostic flow without calling AI.
 - **One-Word Questions:** Checked via deterministic normalization (trim, lowercase, strip punctuation regex[cite: 1], compare against `correct_answer` and `accepted_variations`, plus bounded Levenshtein distance <= 1 for words >= 6 chars).
 - **Protected Edge Function (`evaluate-answer`):**
-  - Verify caller's Supabase JWT via `Authorization` header (`401 Unauthorized` if missing/invalid)[cite: 1].
-  - Enforce a 25-second `AbortController` timeout and maximum input length (`student_reasoning_text <= 2000` chars).
-  - Prompt Gemini Flash to return strict JSON matching `DiagnosticEvaluationResponse`:
-    - `confidence_state`: `'sufficient_evidence' | 'needs_clarification'`
-    - `earliest_error_step`: `string | null`
-    - `misconception_summary`: `string`
-    - `clarification_question`: `string | null` (populated when `confidence_state === 'needs_clarification'`)
-    - `concept_breakdown`: `Array<{ concept_id: string, score_pct: number | null, evidence: string }>`
+  - Verify caller's Supabase JWT via `Authorization` header (`401 Unauthorized` if missing/invalid).
+  - Enforce a 22-second server timeout (`AbortController`) and 25-second client timeout, plus maximum input length (`studentResponseText <= 2000` chars).
+  - Prompt Gemini Flash to return strict JSON matching camelCase `EvaluateAnswerResponse`:
+    - `confidenceState`: `'sufficient_evidence' | 'needs_clarification'`
+    - `isOverallCorrect`: `boolean`
+    - `overallScorePct`: `number | null`
+    - `earliestErrorStep`: `string | null`
+    - `misconceptionSummary`: `string`
+    - `briefCorrection`: `string`
+    - `clarificationQuestion`: `string | null` (populated when `confidenceState === 'needs_clarification'`)
+    - `conceptBreakdown`: `Array<{ conceptId: string | null, conceptTag: string, scorePct: number | null, status: 'correct' | 'partial' | 'incorrect' | 'insufficient_evidence', evidence: string }>`

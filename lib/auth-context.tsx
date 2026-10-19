@@ -198,6 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const mockProfile: Profile = {
       id: mockUserId,
+      email: mockEmail,
       full_name: mockName,
       role,
       streak_count: role === 'student' ? 7 : 0,

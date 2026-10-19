@@ -43,6 +43,17 @@ ALTER TABLE public.chapters
   ADD COLUMN IF NOT EXISTS scoping_notes_markdown TEXT,
   ADD COLUMN IF NOT EXISTS scoping_map_items JSONB NOT NULL DEFAULT '[]'::jsonb;
 
+-- 4.1 ALTER PROFILES TABLE (Student Email Lookup Support)
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+
+-- 4.2 ALTER STUDENT MIND MAP & CURRICULUM UNLOCKS (Manual Override & Chapter Force-Unlock)
+ALTER TABLE public.student_mind_map_nodes
+  ADD COLUMN IF NOT EXISTS is_manual_override BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE public.student_curriculum_unlocks
+  ADD COLUMN IF NOT EXISTS force_unlock_all_stages BOOLEAN NOT NULL DEFAULT FALSE;
+
 -- 5. ALTER CONCEPTS TABLE (Stepping Stones & Zero-AI Evaluator Anchors)
 ALTER TABLE public.concepts
   ADD COLUMN IF NOT EXISTS stage_type public.pacer_stage_type NOT NULL DEFAULT 'concept',
@@ -51,6 +62,15 @@ ALTER TABLE public.concepts
   ADD COLUMN IF NOT EXISTS higher_order_prompt TEXT,
   ADD COLUMN IF NOT EXISTS higher_order_expected_answer TEXT,
   ADD COLUMN IF NOT EXISTS higher_order_anchors_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+-- Stage-scoped unique sequence constraint (Q12)
+ALTER TABLE public.concepts
+  DROP CONSTRAINT IF EXISTS uq_chapter_concept_sequence,
+  DROP CONSTRAINT IF EXISTS uq_chapter_sequence;
+
+ALTER TABLE public.concepts
+  ADD CONSTRAINT uq_chapter_stage_concept_sequence
+  UNIQUE (chapter_id, stage_type, sequence_order);
 
 -- 6. STUDENT CHAPTER STAGE PROGRESS TABLE
 CREATE TABLE IF NOT EXISTS public.student_chapter_stage_progress (

@@ -253,7 +253,7 @@ export async function clearQuizSessionDraft(deckId: string): Promise<void> {
 
 /**
  * Completes the Cumulative Integration Quiz:
- * 1. Computes overall score percentage (passing threshold: >= 60%).
+ * 1. Computes overall score percentage (passing threshold: >= 70%).
  * 2. Enqueues missed questions into the Review Queue (consecutive_correct_count = 0).
  * 3. Evaluates Concept Mastery transitions for all integrated concepts.
  * 4. Marks the integration milestone unit as completed on the chapter roadmap.
@@ -268,7 +268,7 @@ export async function completeIntegrationQuizSession({
   const total = results.length;
   const correctCount = results.filter((r) => r.isCorrect).length;
   const scorePct = total > 0 ? Math.round((correctCount / total) * 100) : 100;
-  const passed = scorePct >= 60;
+  const passed = scorePct >= 70;
 
   // 1. Enqueue missed questions into the Review Queue
   const missedResults = results.filter((r) => !r.isCorrect);

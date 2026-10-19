@@ -24,6 +24,7 @@ import {
   QuizQuestionResult,
   saveQuizSessionProgress,
 } from '@/lib/api/quiz-sessions';
+import { markUnitCompleted } from '@/lib/api/curriculum';
 
 const DEFAULT_CHAPTER_ID = 'chap-laws-of-motion';
 const DEMO_STUDENT_ID = 'student-demo-1';
@@ -189,6 +190,51 @@ export default function CumulativeIntegrationQuizRunner() {
     return (
       <SafeAreaView style={styles.centerContainer}>
         <ActivityIndicator size="large" color={Colors.light.secondary} />
+      </SafeAreaView>
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+        <View style={styles.header}>
+          <Pressable onPress={() => router.back()} style={styles.closeBtn}>
+            <Ionicons name="close" size={24} color={Colors.light.textPrimary} />
+          </Pressable>
+          <View style={{ flex: 1, marginHorizontal: Spacing.sm }}>
+            <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
+              STAGE 2 MILESTONE • CUMULATIVE INTEGRATION
+            </ThemedText>
+            <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
+              {deckTitle || 'Integration Quiz'}
+            </ThemedText>
+          </View>
+        </View>
+        <View style={{ flex: 1, padding: Spacing.xl, justifyContent: 'center', alignItems: 'center' }}>
+          <Card style={{ padding: Spacing.xl, alignItems: 'center', width: '100%', maxWidth: 440 }}>
+            <Ionicons name="checkmark-done-circle" size={54} color={Colors.light.success} />
+            <ThemedText variant="screenTitle" style={{ marginTop: Spacing.md, textAlign: 'center' }}>
+              Auto-Unlocked! 🎉
+            </ThemedText>
+            <ThemedText
+              variant="body"
+              color={Colors.light.textSecondary}
+              style={{ textAlign: 'center', marginTop: Spacing.xs, lineHeight: 22 }}
+            >
+              No integration questions added yet — Auto-Unlocked. You may proceed directly to the next concept.
+            </ThemedText>
+            <Button
+              title="Continue to Next Concept →"
+              variant="primary"
+              size="lg"
+              style={{ width: '100%', marginTop: Spacing.xl }}
+              onPress={async () => {
+                await markUnitCompleted(DEMO_STUDENT_ID, DEFAULT_CHAPTER_ID, 'cumul-milestone-2');
+                router.replace('/(student)/curriculum' as any);
+              }}
+            />
+          </Card>
+        </View>
       </SafeAreaView>
     );
   }

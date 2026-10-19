@@ -73,6 +73,7 @@ export interface Database {
       profiles: {
         Row: {
           id: string;
+          email: string;
           role: UserRole;
           full_name: string;
           streak_count: number;
@@ -82,6 +83,7 @@ export interface Database {
         };
         Insert: {
           id: string;
+          email?: string;
           role?: UserRole;
           full_name?: string;
           streak_count?: number;
@@ -91,6 +93,7 @@ export interface Database {
         };
         Update: {
           id?: string;
+          email?: string;
           role?: UserRole;
           full_name?: string;
           streak_count?: number;
@@ -312,6 +315,7 @@ export interface Database {
           concept_id: string | null;
           unlocked_by: string | null;
           unlocked_at: string;
+          force_unlock_all_stages: boolean;
         };
         Insert: {
           id?: string;
@@ -321,6 +325,7 @@ export interface Database {
           concept_id?: string | null;
           unlocked_by?: string | null;
           unlocked_at?: string;
+          force_unlock_all_stages?: boolean;
         };
         Update: {
           id?: string;
@@ -330,6 +335,7 @@ export interface Database {
           concept_id?: string | null;
           unlocked_by?: string | null;
           unlocked_at?: string;
+          force_unlock_all_stages?: boolean;
         };
         Relationships: [
           {
@@ -499,6 +505,7 @@ export interface Database {
           description: string | null;
           mastery_status: MasteryStatus;
           linked_concept_id: string | null;
+          is_manual_override: boolean;
           sort_order: number;
           created_at: string;
           updated_at: string;
@@ -511,6 +518,7 @@ export interface Database {
           description?: string | null;
           mastery_status?: MasteryStatus;
           linked_concept_id?: string | null;
+          is_manual_override?: boolean;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
@@ -523,6 +531,7 @@ export interface Database {
           description?: string | null;
           mastery_status?: MasteryStatus;
           linked_concept_id?: string | null;
+          is_manual_override?: boolean;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;

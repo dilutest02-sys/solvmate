@@ -12,6 +12,7 @@ export interface ChapterConcept {
   sequence_order: number;
   name?: string;
   chapter_id?: string;
+  stage_type?: string;
 }
 
 export interface QuestionWithConcepts {
@@ -72,9 +73,9 @@ export function validateAndFilterCumulativeQuizQuestions<T extends QuestionWithC
   chapterConcepts: ChapterConcept[],
   targetSequenceOrderN: number
 ): CumulativeQuizFilterResult<T> {
-  // 1. Determine allowed concepts: sequence_order <= N
+  // 1. Determine allowed concepts: stage_type === 'concept' (or default) AND sequence_order <= N
   const allowedConcepts = chapterConcepts.filter(
-    (c) => c.sequence_order <= targetSequenceOrderN
+    (c) => (!c.stage_type || c.stage_type === 'concept') && c.sequence_order <= targetSequenceOrderN
   );
   const allowedConceptIds = allowedConcepts.map((c) => c.id);
   const allowedSet = new Set(allowedConceptIds);

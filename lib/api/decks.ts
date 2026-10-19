@@ -42,6 +42,7 @@ export interface SequencedConcept {
   title: string;
   sequence_order: number;
   summary?: string;
+  stage_type?: string;
 }
 
 export interface SampleChapter {

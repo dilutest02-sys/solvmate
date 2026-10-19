@@ -46,6 +46,7 @@ interface McqOptionField {
   id: string;
   text: string;
   misconceptionNote: string;
+  linkedConceptId?: string;
 }
 
 const SAMPLE_V2_NEET_JEE = `#SOLVMATE_IMPORT_V2
@@ -67,20 +68,29 @@ export function QuestionStudioModal({
 }: QuestionStudioModalProps) {
   const [activeTab, setActiveTab] = useState<StudioTab>('visual');
 
+  // Stage 2 Concept Filtering: strictly include concepts belonging to Stage 2 (or default)
+  const stage2Concepts = useMemo(() => {
+    return chapter.concepts.filter(
+      (c) => !c.stage_type || c.stage_type === 'concept'
+    );
+  }, [chapter.concepts]);
+
   // Visual Tab State
   const [questionType, setQuestionType] = useState<QuestionType>('mcq');
   const [cognitiveLevel, setCognitiveLevel] = useState<CognitiveLevel>(2);
   const [selectedConceptIds, setSelectedConceptIds] = useState<string[]>(
-    chapter.concepts.length > 0 ? [chapter.concepts[0].id] : []
+    chapter.concepts.filter((c) => !c.stage_type || c.stage_type === 'concept').length > 0
+      ? [chapter.concepts.filter((c) => !c.stage_type || c.stage_type === 'concept')[0].id]
+      : []
   );
   const [isChapterExam, setIsChapterExam] = useState<boolean>(false);
   const [promptText, setPromptText] = useState<string>('');
   const [correctOptionId, setCorrectOptionId] = useState<string>('A');
   const [mcqOptions, setMcqOptions] = useState<McqOptionField[]>([
-    { id: 'A', text: '', misconceptionNote: '' },
-    { id: 'B', text: '', misconceptionNote: '' },
-    { id: 'C', text: '', misconceptionNote: '' },
-    { id: 'D', text: '', misconceptionNote: '' },
+    { id: 'A', text: '', misconceptionNote: '', linkedConceptId: '' },
+    { id: 'B', text: '', misconceptionNote: '', linkedConceptId: '' },
+    { id: 'C', text: '', misconceptionNote: '', linkedConceptId: '' },
+    { id: 'D', text: '', misconceptionNote: '', linkedConceptId: '' },
   ]);
   const [oneWordAnswer, setOneWordAnswer] = useState<string>('');
   const [acceptedVariationsText, setAcceptedVariationsText] = useState<string>('');
@@ -94,11 +104,11 @@ export function QuestionStudioModal({
 
   // Live Auto-Routing resolution for Visual Tab
   const autoRoutingDestination = useMemo(() => {
-    const matched = chapter.concepts
+    const matched = stage2Concepts
       .filter((c) => selectedConceptIds.includes(c.id))
       .map((c) => ({ id: c.id, title: c.title, sequence_order: c.sequence_order }));
     return resolveQuestionDestinationFromConcepts(matched, isChapterExam);
-  }, [chapter.concepts, selectedConceptIds, isChapterExam]);
+  }, [stage2Concepts, selectedConceptIds, isChapterExam]);
 
   // Real-time Pipe Parser for Bulk Tab
   const bulkParseResult: PipeImportParseResult | null = useMemo(() => {
@@ -118,7 +128,12 @@ export function QuestionStudioModal({
     );
   };
 
-  const updateMcqOption = (id: string, text: string, misconceptionNote?: string) => {
+  const updateMcqOption = (
+    id: string,
+    text: string,
+    misconceptionNote?: string,
+    linkedConceptId?: string
+  ) => {
     setMcqOptions((prev) =>
       prev.map((opt) =>
         opt.id === id
@@ -127,6 +142,8 @@ export function QuestionStudioModal({
               text,
               misconceptionNote:
                 misconceptionNote !== undefined ? misconceptionNote : opt.misconceptionNote,
+              linkedConceptId:
+                linkedConceptId !== undefined ? linkedConceptId : opt.linkedConceptId,
             }
           : opt
       )
@@ -181,6 +198,7 @@ export function QuestionStudioModal({
         id: o.id,
         text: o.text.trim(),
         misconceptionNote: o.misconceptionNote.trim() || undefined,
+        linkedConceptId: o.linkedConceptId?.trim() || undefined,
       }));
     } else if (questionType === 'one_word') {
       if (!oneWordAnswer.trim()) {
@@ -403,9 +421,9 @@ export function QuestionStudioModal({
                   </Pressable>
                 </View>
 
-                {/* Concept Checkbox List */}
+                {/* Concept Checkbox List (Stage 2 Concepts) */}
                 <View style={styles.checkboxList}>
-                  {chapter.concepts.map((concept) => {
+                  {stage2Concepts.map((concept) => {
                     const isChecked = selectedConceptIds.includes(concept.id);
                     return (
                       <Pressable
@@ -505,13 +523,77 @@ export function QuestionStudioModal({
                           />
 
                           {!isCorrect && (
-                            <TextInput
-                              style={[styles.input, styles.distractorInput]}
-                              placeholder="Optional misconception note for students choosing this..."
-                              placeholderTextColor={Colors.light.textSubdued}
-                              value={opt.misconceptionNote}
-                              onChangeText={(note) => updateMcqOption(opt.id, opt.text, note)}
-                            />
+                            <View style={styles.distractorContainer}>
+                              <TextInput
+                                style={[styles.input, styles.distractorInput]}
+                                placeholder="Misconception Note (1-line pitfall note if chosen)..."
+                                placeholderTextColor={Colors.light.textSubdued}
+                                value={opt.misconceptionNote}
+                                onChangeText={(note) =>
+                                  updateMcqOption(opt.id, opt.text, note, opt.linkedConceptId)
+                                }
+                              />
+                              <View style={styles.linkedConceptContainer}>
+                                <ThemedText
+                                  variant="caption"
+                                  color={Colors.light.textSubdued}
+                                  style={styles.linkedConceptTitle}
+                                >
+                                  Linked Weak Concept (if chosen):
+                                </ThemedText>
+                                <ScrollView
+                                  horizontal
+                                  showsHorizontalScrollIndicator={false}
+                                  contentContainerStyle={styles.linkedConceptPillRow}
+                                >
+                                  <Pressable
+                                    onPress={() =>
+                                      updateMcqOption(opt.id, opt.text, opt.misconceptionNote, undefined)
+                                    }
+                                    style={[
+                                      styles.linkedConceptChip,
+                                      !opt.linkedConceptId && styles.linkedConceptChipActive,
+                                    ]}
+                                  >
+                                    <ThemedText
+                                      variant="caption"
+                                      color={!opt.linkedConceptId ? Colors.light.primary : Colors.light.textSecondary}
+                                      style={!opt.linkedConceptId ? styles.boldText : undefined}
+                                    >
+                                      None
+                                    </ThemedText>
+                                  </Pressable>
+                                  {stage2Concepts.map((sc) => {
+                                    const isSelected = opt.linkedConceptId === sc.id;
+                                    return (
+                                      <Pressable
+                                        key={sc.id}
+                                        onPress={() =>
+                                          updateMcqOption(
+                                            opt.id,
+                                            opt.text,
+                                            opt.misconceptionNote,
+                                            isSelected ? undefined : sc.id
+                                          )
+                                        }
+                                        style={[
+                                          styles.linkedConceptChip,
+                                          isSelected && styles.linkedConceptChipActive,
+                                        ]}
+                                      >
+                                        <ThemedText
+                                          variant="caption"
+                                          color={isSelected ? Colors.light.primary : Colors.light.textSecondary}
+                                          style={isSelected ? styles.boldText : undefined}
+                                        >
+                                          L{sc.sequence_order}: {sc.title}
+                                        </ThemedText>
+                                      </Pressable>
+                                    );
+                                  })}
+                                </ScrollView>
+                              </View>
+                            </View>
                           )}
                         </View>
                       );
@@ -955,6 +1037,35 @@ const styles = StyleSheet.create({
     fontSize: 12,
     paddingVertical: 4,
     borderColor: Colors.light.border,
+  },
+  distractorContainer: {
+    gap: 4,
+    marginTop: 2,
+  },
+  linkedConceptContainer: {
+    gap: 4,
+    marginTop: 2,
+  },
+  linkedConceptTitle: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  linkedConceptPillRow: {
+    flexDirection: 'row',
+    gap: 6,
+    paddingVertical: 2,
+  },
+  linkedConceptChip: {
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    backgroundColor: Colors.light.surfaceMuted,
+  },
+  linkedConceptChipActive: {
+    borderColor: Colors.light.primary,
+    backgroundColor: Colors.light.secondaryLight,
   },
   hintHeaderRow: {
     flexDirection: 'row',

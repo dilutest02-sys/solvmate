@@ -180,14 +180,14 @@ export function SingleQuestionStage({
       onCompleteQuiz({
         score,
         totalQuestions,
-        passed: score / totalQuestions >= 0.5,
+        passed: score / totalQuestions >= 0.7,
         attempts,
       });
     }
   };
 
   if (isQuizComplete) {
-    const passed = score / totalQuestions >= 0.5;
+    const passed = score / totalQuestions >= 0.7;
     return (
       <View style={styles.quizSummaryContainer}>
         <Card style={styles.summaryCard}>

@@ -112,9 +112,14 @@ export default function StudentCurriculumRoadmapScreen() {
       ? (c2_done ? 'completed' : 'current')
       : 'locked';
 
-    const cumul_done = completedUnits.has('cumul-milestone-2');
+    const cumulQuestionsCount = stagesData.stage2.cumulativeQuizQuestions?.length || 0;
+    const isCumulEmpty = cumulQuestionsCount === 0;
+
+    const cumul_done = completedUnits.has('cumul-milestone-2') || isCumulEmpty;
     const cumul_status: NodeStatus = devUnlockAll
       ? (cumul_done ? 'completed' : 'current')
+      : isCumulEmpty
+      ? 'completed'
       : c2_status === 'completed'
       ? (cumul_done ? 'completed' : 'current')
       : 'locked';
@@ -122,7 +127,7 @@ export default function StudentCurriculumRoadmapScreen() {
     const c3_done = completedUnits.has('concept-laws-3');
     const c3_status: NodeStatus = devUnlockAll
       ? (c3_done ? 'completed' : 'current')
-      : cumul_status === 'completed'
+      : (cumul_status === 'completed' || isCumulEmpty)
       ? (c3_done ? 'completed' : 'current')
       : 'locked';
 
@@ -218,12 +223,14 @@ export default function StudentCurriculumRoadmapScreen() {
         stageNumber: 2,
         stageTitle: 'Stage 2: Concepts & Cumulative Integration',
         title: 'Cumulative Integration Quiz',
-        subtitle: 'Gate: Concepts 1 + 2 Combined',
-        icon: 'ribbon-outline',
-        badge: 'Integration Gate',
-        badgeColor: Colors.light.secondary,
+        subtitle: isCumulEmpty
+          ? 'No integration questions added yet — Auto-Unlocked'
+          : 'Gate: Concepts 1 + 2 Combined',
+        icon: isCumulEmpty ? 'checkmark-circle-outline' : 'ribbon-outline',
+        badge: isCumulEmpty ? 'Auto-Unlocked' : 'Integration Gate',
+        badgeColor: isCumulEmpty ? Colors.light.success : Colors.light.secondary,
         status: cumul_status,
-        route: '/(student)/curriculum/integration-quiz?chapterId=chap-laws-of-motion&targetOrder=2',
+        route: isCumulEmpty ? '' : '/(student)/curriculum/integration-quiz?chapterId=chap-laws-of-motion&targetOrder=2',
         alignment: 'center',
       },
       {
