@@ -77,3 +77,20 @@ export const Colors = {
 
 2. **Cognitive Level Badge (`CognitiveLevelBadge`):** Displays `L1 Recall`, `L2 Understand`, `L3 Apply`, `L4 Analyze`, or `L5 Transfer` at the top of question cards.
 3. **Topics Mind Map Tree (`MindMapTree`):** Expandable/collapsible indented tree rows (`paddingLeft: depth * 16`) with chevron expanders, node title, Mastery Status Pill, and quick-action menu for teachers (`Add Child`, `Edit`, `Reorder`, `Delete`).
+
+## 5. Student Curriculum Lesson UX Architecture (Pattern 2 + Pattern 3 Hybrid)
+
+### A. Strict "One Cognitive Action Per Screen" Rule
+- **Eliminate Scroll Anxiety:** NEVER stack Video, Notes, Higher-Order Thinking Chat, and Practice Questions on a single scrollable page. Stacking induces cognitive overload and passive skim-reading.
+- Every Concept (`Stage 2`) and Procedure (`Stage 3`) opens inside a distraction-free **Full-Screen 4-Phase Wizard** with a top segmented progress header (`[✕] ━━━ ━━━ ─── ─── Phase X of 4`):
+  - **Phase 1 (`🎥 Watch`):** Dedicated screen displaying ONLY the 7–10m YouTube video player/card, a 1-line learning objective, and a sticky bottom button: `"Continue to Interactive Notes →"`.
+  - **Phase 2 (`⚡ Interactive Visual Slides`):** Horizontal deck of micro-slides (`Slide 1 of K`, `Slide 2 of K`...) where only ONE visual slide is visible on screen at a time.
+  - **Phase 3 (`🧠 Think & Explain`):** Dedicated screen displaying ONLY the Teacher Bot Higher-Order Thinking Chat + live Core-Idea Anchor meter (`65%` threshold + Partial Lock-In).
+  - **Phase 4 (`🎯 1-Question-at-a-Time Quiz`):** Dedicated screen displaying ONLY one question at a time (`Question 1 of M`) with a Duolingo-style slide-up feedback sheet at the bottom (Green for Correct / Red for Incorrect + Explanation + `"Continue →"`).
+
+### B. Brilliant.org Auto-Interactive Micro-Slides (Inside Phase 2 — Zero Extra Teacher Work)
+Each Visual Note or Worked Example card is automatically rendered as an interactive micro-slide with 3 built-in engagement mechanics:
+1. **Mechanic A (Blackboard Step-by-Step Reveal):** For worked examples or multi-step procedures, only Step 1 is visible initially. Subsequent steps are hidden behind an interactive `"👆 Tap to reveal Step 2"` button so students follow the derivation line by line without equation overload.
+2. **Mechanic B (Tap-to-Uncover Formula/Key Term Pill):** Key formulas, constants, or core definitions appear with a tap-to-uncover highlight cover so the student actively predicts the formula before revealing it.
+3. **Mechanic C (1-Tap Micro-Check Footer):** At the bottom of each slide, render a quick 2-option micro-check pill (or an interactive `"Got it! Unlock Next Slide →"` confirmation button if no custom micro-check is defined) before advancing to the next slide.
+

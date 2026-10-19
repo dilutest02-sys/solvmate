@@ -22,6 +22,13 @@ import {
 } from '@/types/database';
 import { CoreIdeaAnchor } from '@/lib/evaluation/higher-order-matcher';
 import { createInitialFsrsCard, FsrsCardState } from '@/lib/fsrs/fsrs-scheduler';
+import {
+  VisualNoteSlide,
+  BlackboardStep,
+  SlideMicroCheck,
+} from '@/components/curriculum/InteractiveSlideDeck';
+
+export type { VisualNoteSlide, BlackboardStep, SlideMicroCheck };
 
 export interface CurriculumStagePrerequisite {
   id: string;
@@ -42,7 +49,7 @@ export interface CurriculumConceptUnit {
   sequence_order: number;
   stage_type: 'concept' | 'procedure' | 'analogy' | 'evidence_reference';
   video_url?: string | null;
-  visual_notes_json: unknown;
+  visual_notes_json: VisualNoteSlide[] | unknown;
   higher_order_prompt?: string | null;
   higher_order_expected_answer?: string | null;
   higher_order_anchors_json: CoreIdeaAnchor[];
@@ -59,6 +66,7 @@ export interface CurriculumProcedureUnit {
   higher_order_prompt?: string | null;
   higher_order_anchors_json: CoreIdeaAnchor[];
   practice_questions_count: number;
+  visual_notes_json?: VisualNoteSlide[] | unknown;
 }
 
 export interface CurriculumAnalogyUnit {
@@ -252,13 +260,80 @@ export const SEEDED_CONCEPTS: CurriculumConceptUnit[] = [
     visual_notes_json: [
       {
         id: 'c1-vn-1',
-        title: 'Three Types of Inertia',
-        content: '1. Inertia of Rest: Resists starting motion (dust falling from beaten carpet).\n2. Inertia of Motion: Resists stopping (passenger pitching forward on braking).\n3. Inertia of Direction: Resists path change (mud flying tangentially off rotating wheel).',
+        title: "Newton's First Law & The Principle of Inertia",
+        slideType: 'concept_summary',
+        content:
+          'A body continues in its state of rest or uniform straight-line motion unless acted upon by a non-zero net external force. In an inertial reference frame, zero net force guarantees constant velocity.',
+        keyFormula: {
+          formula: 'ΣF_ext = 0 ⟹ dv/dt = 0 (v = constant)',
+          label: 'FIRST LAW EQUILIBRIUM',
+          takeaway:
+            'Inertia is not a force; it is the intrinsic physical resistance of matter to changing velocity.',
+        },
+        microCheck: {
+          question:
+            'If a spacecraft in deep vacuum shuts down its engines completely, what happens to its trajectory?',
+          options: [
+            'It continues forward at constant velocity indefinitely',
+            'It gradually decelerates to absolute rest',
+          ],
+          correctIndex: 0,
+          explanation:
+            'With zero net external force (vacuum, no friction, no gravity), the spacecraft maintains uniform straight-line velocity indefinitely.',
+        },
       },
       {
         id: 'c1-vn-2',
-        title: 'Mass as Quantitative Measure of Inertia',
-        content: 'Greater mass = Greater inertia. A 5000 kg truck has far more inertia than a 50 kg scooter, requiring far greater force to produce the same change in velocity.',
+        title: 'Blackboard Derivation: Inertial Mass & Accelerations',
+        slideType: 'worked_example',
+        content:
+          'Watch how inertial resistance scales inversely with mass under identical applied force:',
+        blackboardSteps: [
+          {
+            stepNumber: 1,
+            label: 'Problem Setup',
+            content:
+              'A 2 kg soccer ball and a 20 kg stone block are both pushed with F = 40 N on frictionless ice.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Law Application',
+            content:
+              'Apply Newton First & Second Laws: a = F_net / m. Inertia is quantitatively proportional to mass.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Calculate Ball Acceleration',
+            content:
+              'For the 2 kg soccer ball: a_ball = 40 N / 2 kg = 20 m/s².',
+          },
+          {
+            stepNumber: 4,
+            label: 'Calculate Block Acceleration',
+            content:
+              'For the 20 kg stone block: a_block = 40 N / 20 kg = 2 m/s².',
+          },
+          {
+            stepNumber: 5,
+            label: 'Physical Takeaway',
+            content:
+              'The 20 kg block has 10x the inertia of the ball, producing exactly 1/10th the acceleration under identical applied force!',
+          },
+        ],
+        keyFormula: {
+          formula: 'a_1 / a_2 = m_2 / m_1',
+          label: 'INERTIAL MASS RATIO',
+          takeaway:
+            'Accelerations under identical net force are strictly inversely proportional to masses.',
+        },
+        microCheck: {
+          question:
+            'Which body possessed greater resistance to changing its motion state?',
+          options: ['The 20 kg stone block', 'The 2 kg soccer ball'],
+          correctIndex: 0,
+          explanation:
+            'Mass is the quantitative measure of inertia. Greater mass equals greater resistance to acceleration.',
+        },
       },
     ],
     higher_order_prompt:
@@ -298,13 +373,80 @@ export const SEEDED_CONCEPTS: CurriculumConceptUnit[] = [
     visual_notes_json: [
       {
         id: 'c2-vn-1',
-        title: 'Differential Momentum Form',
-        content: 'F_net = dp/dt = d(mv)/dt = m(dv/dt) + v(dm/dt). For constant mass systems (dm/dt = 0), this simplifies to F_net = ma.',
+        title: 'Differential Momentum & Net Force Definition',
+        slideType: 'concept_summary',
+        content:
+          'Newton formulated his Second Law in terms of linear momentum: Net force equals the instantaneous rate of change of linear momentum.',
+        keyFormula: {
+          formula: 'F_net = dp/dt = d(mv)/dt = ma (when m is constant)',
+          label: 'SECOND LAW IN MOMENTUM FORM',
+          takeaway:
+            'Force is not just mass times acceleration; it is the time rate of momentum transfer.',
+        },
+        microCheck: {
+          question:
+            'If the net external force on an object is doubled, what happens to its rate of change of momentum (dp/dt)?',
+          options: ['It is doubled', 'It remains constant'],
+          correctIndex: 0,
+          explanation:
+            'By F_net = dp/dt, the rate of change of momentum is directly proportional to net force.',
+        },
       },
       {
         id: 'c2-vn-2',
-        title: 'Impulse Relation (F * Δt = Δp)',
-        content: 'For a given change in momentum Δp, increasing contact time Δt dramatically decreases the peak impact force F felt by the body.',
+        title: 'Blackboard Derivation: Impulse & The Cricket Ball Cushion',
+        slideType: 'worked_example',
+        content:
+          "Why do fielders draw their hands backward when catching a fast-moving ball? Let's calculate the peak impact force:",
+        blackboardSteps: [
+          {
+            stepNumber: 1,
+            label: 'Initial Momentum',
+            content:
+              'A 0.15 kg cricket ball arrives with velocity v = 30 m/s. Initial momentum p_i = 0.15 * 30 = 4.5 kg·m/s. Final momentum p_f = 0. Total Δp = 4.5 N·s.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Impulse Equation',
+            content:
+              'By the Impulse-Momentum Theorem: J = F_avg * Δt = Δp ⟹ F_avg = Δp / Δt.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Case A: Stiff Hands (Δt = 0.03 s)',
+            content:
+              'Stopping time is brief: F_avg = 4.5 / 0.03 = 150 N. This high force stings and can fracture fingers!',
+          },
+          {
+            stepNumber: 4,
+            label: 'Case B: Hands Pulled Back (Δt = 0.15 s)',
+            content:
+              'Drawing hands back increases stopping time 5-fold: F_avg = 4.5 / 0.15 = 30 N.',
+          },
+          {
+            stepNumber: 5,
+            label: 'Conclusion',
+            content:
+              'Extending impact duration by 5x reduces the average impact force by 80% with identical momentum change!',
+          },
+        ],
+        keyFormula: {
+          formula: 'J = F_avg · Δt = Δp',
+          label: 'IMPULSE-MOMENTUM THEOREM',
+          takeaway:
+            'For constant Δp, extending contact time Δt proportionally reduces peak impact force.',
+        },
+        microCheck: {
+          question:
+            'Was the total change in momentum Δp smaller when the fielder drew their hands backward?',
+          options: [
+            'No, Δp was identical (4.5 N·s)',
+            'Yes, drawing hands back eliminated momentum earlier',
+          ],
+          correctIndex: 0,
+          explanation:
+            'The ball stops in both cases from 30 m/s to 0 m/s, so Δp = 4.5 N·s in both cases. Only the duration Δt and force F_avg changed.',
+        },
       },
     ],
     higher_order_prompt:
@@ -354,6 +496,109 @@ export const SEEDED_PROCEDURES: CurriculumProcedureUnit[] = [
       'Add normal reaction forces perpendicular to contact surfaces',
       'Add tensions away from the body and friction opposing relative motion',
     ],
+    visual_notes_json: [
+      {
+        id: 'proc1-vn-1',
+        title: 'The 4 Golden Rules of Free-Body Diagrams',
+        slideType: 'procedure_recipe',
+        content:
+          'Free-Body Diagrams isolate an object to balance forces independently along perpendicular axes.',
+        blackboardSteps: [
+          {
+            stepNumber: 1,
+            label: 'Isolate System',
+            content:
+              'Represent the chosen body as a single point mass, removing surroundings.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Field Forces',
+            content:
+              'Draw gravity W = mg vertically downward from the center of mass.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Contact Reactions',
+            content:
+              'Wherever the body touches a surface, draw normal force N perpendicular to the surface.',
+          },
+          {
+            stepNumber: 4,
+            label: 'Tensions & Friction',
+            content:
+              'Draw tension T along strings pointing away from body; draw friction f opposing impending slip.',
+          },
+        ],
+        keyFormula: {
+          formula: 'ΣF_x = m · a_x   and   ΣF_y = m · a_y',
+          label: 'ORTHOGONAL FORCE EQUATIONS',
+          takeaway:
+            'Always choose axes parallel and perpendicular to the anticipated acceleration vector.',
+        },
+        microCheck: {
+          question:
+            'When drawing the FBD of a block resting on a table, should you draw the downward force the block exerts ON the table?',
+          options: [
+            'No, draw only external forces acting ON the block',
+            'Yes, include all forces in the system',
+          ],
+          correctIndex: 0,
+          explanation:
+            'An FBD isolates the chosen body; only forces acting ON the body determine its acceleration. Forces exerted BY the body belong on other objects FBD.',
+        },
+      },
+      {
+        id: 'proc1-vn-2',
+        title: 'Blackboard Derivation: Two Connected Blocks Over a Pulley',
+        slideType: 'worked_example',
+        content:
+          'Step-by-step resolution of a classic NEET 2-block system with a light string and frictionless table:',
+        blackboardSteps: [
+          {
+            stepNumber: 1,
+            label: 'System Overview',
+            content:
+              'Block A (3 kg) on a frictionless horizontal table is connected via light string over a pulley to hanging Block B (2 kg). Take g = 10 m/s².',
+          },
+          {
+            stepNumber: 2,
+            label: 'Isolate Block A (Horizontal)',
+            content:
+              'Horizontal forces on A: only string tension T to the right. Equation: T = m_A * a = 3a.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Isolate Block B (Vertical)',
+            content:
+              'Vertical forces on B: downward gravity m_B * g = 2 * 10 = 20 N; upward tension T. Equation: 20 - T = m_B * a = 2a.',
+          },
+          {
+            stepNumber: 4,
+            label: 'Solve System Equations',
+            content:
+              'Add equations: (T) + (20 - T) = 3a + 2a ⟹ 20 = 5a ⟹ a = 4 m/s².',
+          },
+          {
+            stepNumber: 5,
+            label: 'Find String Tension',
+            content: 'Substitute a = 4 back into equation 1: T = 3 * 4 = 12 N.',
+          },
+        ],
+        keyFormula: {
+          formula: 'a = (m_hanging · g) / (m_total)',
+          label: 'CONNECTED SYSTEM ACCELERATION',
+          takeaway:
+            'The driving weight of the hanging mass accelerates the combined mass of the entire connected system.',
+        },
+        microCheck: {
+          question: 'What is the tension in the string connecting the two moving blocks?',
+          options: ['12 N', '20 N'],
+          correctIndex: 0,
+          explanation:
+            'T = m_A * a = 3 kg * 4 m/s² = 12 N. Note that T is strictly less than Block B weight (20 N) because Block B accelerates downward.',
+        },
+      },
+    ],
     higher_order_prompt:
       'Why must contact forces and field forces be drawn acting only ON the isolated body, and what common error happens if you include forces the body exerts on other objects?',
     higher_order_anchors_json: [
@@ -392,6 +637,120 @@ export const SEEDED_PROCEDURES: CurriculumProcedureUnit[] = [
       'Set N = mg cos θ',
       'Calculate static threshold f_s,max = μ_s * N',
       'Compare driving force against threshold to determine motion state',
+    ],
+    visual_notes_json: [
+      {
+        id: 'proc2-vn-1',
+        title: 'Inclined Plane Coordinate System & Gravity Resolution',
+        slideType: 'procedure_recipe',
+        content:
+          'Never resolve perpendicular to gravity! Tilt your axes so the x-axis runs along the incline and the y-axis is perpendicular.',
+        blackboardSteps: [
+          {
+            stepNumber: 1,
+            label: 'Coordinate Setup',
+            content:
+              'Align x-axis along the incline (direction of possible slip) and y-axis normal to the incline.',
+          },
+          {
+            stepNumber: 2,
+            label: 'Resolve Gravity',
+            content:
+              'Break weight mg into mg sin θ (down incline) and mg cos θ (pressing into surface).',
+          },
+          {
+            stepNumber: 3,
+            label: 'Normal Reaction',
+            content:
+              'In y-direction, balance perpendicular forces: N = mg cos θ.',
+          },
+          {
+            stepNumber: 4,
+            label: 'Static Threshold',
+            content:
+              'Compute maximum allowable static friction: f_s,max = μ_s * N = μ_s * mg * cos θ.',
+          },
+        ],
+        keyFormula: {
+          formula: 'F_down = mg sin θ   and   N = mg cos θ',
+          label: 'INCLINE GRAVITY COMPONENTS',
+          takeaway:
+            'sin θ pulls down the slope; cos θ presses the mass into the surface, determining the normal force.',
+        },
+        microCheck: {
+          question:
+            'As incline angle θ increases from 0° towards 90°, what happens to the normal reaction force N?',
+          options: [
+            'Decreases because cos θ approaches 0',
+            'Increases because gravity gets stronger',
+          ],
+          correctIndex: 0,
+          explanation:
+            'N = mg cos θ. As θ increases, cos θ decreases from 1 to 0, which reduces the normal reaction force.',
+        },
+      },
+      {
+        id: 'proc2-vn-2',
+        title: 'Blackboard Derivation: Static Friction Threshold & Slipping Check',
+        slideType: 'worked_example',
+        content:
+          'Will the block slide? Let us calculate the driving force vs friction threshold:',
+        blackboardSteps: [
+          {
+            stepNumber: 1,
+            label: 'Problem Parameters',
+            content:
+              'Block of mass m = 5 kg on incline θ = 37° (sin 37° = 0.6, cos 37° = 0.8). Coefficients: μ_s = 0.8, μ_k = 0.5. Take g = 10 m/s².',
+          },
+          {
+            stepNumber: 2,
+            label: 'Step 1: Calculate Driving Force',
+            content:
+              'Driving component pulling down incline: F_down = mg sin 37° = 5 * 10 * 0.6 = 30 N.',
+          },
+          {
+            stepNumber: 3,
+            label: 'Step 2: Calculate Normal Force',
+            content:
+              'Perpendicular equilibrium: N = mg cos 37° = 5 * 10 * 0.8 = 40 N.',
+          },
+          {
+            stepNumber: 4,
+            label: 'Step 3: Maximum Static Friction Limit',
+            content:
+              'f_s,max = μ_s * N = 0.8 * 40 = 32 N.',
+          },
+          {
+            stepNumber: 5,
+            label: 'Step 4: Check Motion Condition',
+            content:
+              'Compare: F_down (30 N) < f_s,max (32 N). The driving force is NOT enough to overcome static interlocking. The block remains AT REST!',
+          },
+          {
+            stepNumber: 6,
+            label: 'Critical Takeaway',
+            content:
+              'The actual static friction is exactly 30 N (self-adjusting to balance F_down), NOT 32 N!',
+          },
+        ],
+        keyFormula: {
+          formula: 'f_s = mg sin θ   (when tan θ ≤ μ_s)',
+          label: 'SELF-ADJUSTING STATIC FRICTION',
+          takeaway:
+            'Static friction only exerts what is needed for equilibrium up to its threshold f_s,max.',
+        },
+        microCheck: {
+          question:
+            'What is the actual friction force acting on this stationary 5 kg block?',
+          options: [
+            '30 N (balances driving force exactly)',
+            '32 N (friction is always at maximum)',
+          ],
+          correctIndex: 0,
+          explanation:
+            'Static friction is self-adjusting! Because the block is stationary in equilibrium, friction exactly matches the driving force: f_s = 30 N.',
+        },
+      },
     ],
     higher_order_prompt:
       'Under what condition will a block remain stationary on an inclined plane, and how do you determine if static or kinetic friction is acting?',
@@ -522,8 +881,45 @@ export const SEEDED_CUMULATIVE_QUIZ_QUESTIONS: Question[] = [
 // -------------------------------------------------------------
 // Storage Keys & Cache
 // -------------------------------------------------------------
-const STORAGE_KEY_CURRICULUM = '@solvmate:curriculum_data_v03';
+const STORAGE_KEY_CURRICULUM = '@solvmate:curriculum_data_v03_interactive';
 const STORAGE_KEY_UNLOCKS = '@solvmate:curriculum_unlocks_v03';
+
+/**
+ * Converts a Procedure Unit into a horizontal deck of Brilliant.org-style micro-slides.
+ * Guarantees Zero Teacher Overhead: auto-derives blackboard steps and formulas from standard procedure fields.
+ */
+export function convertProcedureToSlides(procedure: CurriculumProcedureUnit): VisualNoteSlide[] {
+  if (Array.isArray(procedure.visual_notes_json) && procedure.visual_notes_json.length > 0) {
+    return procedure.visual_notes_json as VisualNoteSlide[];
+  }
+
+  return [
+    {
+      id: `${procedure.id}-slide-1`,
+      title: `${procedure.title} — Step-by-Step Algorithm`,
+      slideType: 'procedure_recipe',
+      content: procedure.recipe_markdown,
+      blackboardSteps: procedure.recipe_steps.map((step, idx) => ({
+        stepNumber: idx + 1,
+        content: step,
+      })),
+      keyFormula: {
+        formula: 'Follow the recipe sequence strictly from Step 1 to Final Verification',
+        label: 'PROCEDURAL STANDARD',
+        takeaway: 'Systematic execution eliminates standard algebraic and conceptual errors.',
+      },
+      microCheck: {
+        question: 'What is the most critical first step before writing any equations?',
+        options: [
+          'Isolate the system and specify the reference axes',
+          'Immediately plug in numerical constants',
+        ],
+        correctIndex: 0,
+        explanation: 'Setting up the isolated physical system and coordinates prevents sign errors.',
+      },
+    },
+  ];
+}
 
 interface StoredCurriculumPayload {
   subjects: Subject[];

@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.3 Shared Curriculum & Stepping-Stone Progression (Flow A - 5 Stages) — 100% COMPLETE (Checkpoint v0.3 Reached)
-- **In Progress Spec:** None (Milestone v0.3 Complete; Ready for Milestone v0.4)
-- **Last Completed Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` & `16_cumulative_integration_quiz_engine.md` (Step 5 of v0.3 - Checkpoint v0.3)
+- **Current Phase:** Milestone v0.3 Nav & Lesson UX Upgrade (Pattern 2 + Pattern 3 Hybrid: Full-Screen 4-Phase Wizard + Brilliant.org Auto-Interactive Micro-Slides)
+- **In Progress Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` (Step 2 Complete: Components & Seeded Data Built; Ready for Step 3)
+- **Last Completed Spec:** `14_student_curriculum_roadmap_and_lesson_viewer.md` & `16_cumulative_integration_quiz_engine.md` (Milestone v0.3 Core)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -98,7 +98,20 @@
   - Implemented `app/(student)/curriculum/analogies.tsx`: Stage 4 visual cross-chapter pathway connections viewer with zero quizzes and "I Connected These Ideas ✓" completion.
   - Implemented `app/(student)/curriculum/evidence-drill.tsx`: Stage 5 rapid-fire flash drill enforcing the 100% repetition loop for missed cards and automatic enrollment into `student_card_fsrs` spaced repetition.
   - Verification: 95/95 automated unit tests passing across all 6 test suites, clean `npx tsc --noEmit` (0 errors), and strict TypeScript adherence.
-
-
-
-
+- **2026-10-19:** Locked **Pattern 2 + Pattern 3 Hybrid UX (Full-Screen 4-Phase Wizard + Brilliant.org Auto-Interactive Micro-Slides)**:
+  - Eliminated single-page scroll anxiety by enforcing strict **"One Cognitive Action Per Screen"** rule across Concepts (Stage 2) and Procedures (Stage 3).
+  - Every Concept and Procedure runs inside a distraction-free **Full-Screen 4-Phase Wizard** (`[✕] ━━━ ━━━ ─── ─── Phase X of 4`):
+    - **Phase 1 (`🎥 Watch`):** Dedicated screen with 7–10m YouTube video player/card, 1-line learning objective, and sticky bottom continue CTA (`"Continue to Interactive Notes →"`).
+    - **Phase 2 (`⚡ Interactive Visual Slides`):** Horizontal deck of Brilliant.org-style micro-slides (1 slide per screen) featuring automated interactive mechanics:
+      - *Mechanic A (Blackboard Step-by-Step Reveal):* Multi-step derivations reveal Step 1 first; subsequent steps reveal on tapping `"👆 Tap to reveal Step N"`.
+      - *Mechanic B (Tap-to-Uncover Formula/Key Term Pill):* Formulas/definitions covered with tap-to-uncover highlight pills.
+      - *Mechanic C (1-Tap Micro-Check Footer):* Slide footer has a 2-option micro-check or `"Got it! Unlock Next Slide →"` confirmation before unlocking the next slide.
+      - *Zero Teacher Overhead:* Derived automatically from note markdown/JSON structure without requiring teachers to author custom interactivity.
+    - **Phase 3 (`🧠 Think & Explain`):** Distraction-free Teacher Bot Higher-Order Thinking Chat with live Core-Idea Anchor meter (65% pass threshold, Partial Lock-In, voice dictation support).
+    - **Phase 4 (`🎯 1-Question-at-a-Time Quiz`):** Dedicated screen showing 1 question at a time with Duolingo-style slide-up feedback sheets (Green correct / Red incorrect + explanation + continue button).
+  - Locked updates in `context/ui-context.md`, `context/feature-specs/14_student_curriculum_roadmap_and_lesson_viewer.md`, and `context/progress-tracker.md`. Step 1 complete with zero `.ts`/`.tsx` edits. Ready for Step 2.
+- **2026-10-19:** Spec 14 UX Upgrade Step 2 COMPLETE:
+  - Built `components/curriculum/InteractiveSlideDeck.tsx`: Pattern 3 Brilliant.org micro-slide deck with Mechanic A Blackboard Step-by-Step Reveal, Mechanic B Tap-to-Uncover Formula Card, Mechanic C 1-Tap Micro-Check Card, and slide counter & segmented progress bar.
+  - Built `components/learning/SingleQuestionStage.tsx`: Duolingo-style 1-question-at-a-time runner with `CognitiveLevelBadge`, MCQ options/One-Word input, and bottom slide-up feedback sheet with distractor misconception notes and continue CTA.
+  - Updated pre-seeded curriculum data in `lib/api/curriculum.ts` (*Physics -> Laws of Motion*) so every Concept and Procedure has rich multi-step Blackboard Worked Examples, Tap-to-Uncover formulas, and 1-tap micro-checks ready to test.
+  - Verification: `npx tsc --noEmit` passed with 0 errors; 95/95 automated unit tests passing across 6 suites. Ready for Step 3.
