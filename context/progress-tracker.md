@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Checkpoint v0.3 Complete & Verified (v0.3-ui Full-Screen 4-Phase Wizard & Principal Architect Alignment Patch Complete)
+- **Current Phase:** Checkpoint v0.3 Complete & Verified (v0.3-ui Full-Screen 4-Phase Wizard & Stage 5 Pattern C Timed Memory Drill Complete)
 - **In Progress Spec:** Ready for Milestone v0.4
-- **Last Completed Spec:** Checkpoint v0.3 Close-Out & Principal Architect Alignment Patch (Specs 11, 12, 14, 16)
+- **Last Completed Spec:** Stage 5 Pattern C 2-Pass Timed Memory Drill Upgrade (Spec 14 & 16 / Flow A Stage 5)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -123,3 +123,11 @@
   - **Turn 3 Guided Coach Reveal Escape Hatch (`Q4`):** Implemented in `app/(student)/curriculum/lesson-unit.tsx` Phase 3 (`🧠 Think & Explain`). When a student fails to reach >= 65% on Turn 3, switches to Guided Coach Reveal displaying missing anchor labels highlighted in teal (`Colors.light.secondary`), CTA `"I understand this key link — Continue to Quiz →"`, sets `used_hints_recently = true`, and unlocks Phase 4.
   - **70% Quiz Pass Threshold & Auto-Skip Empty Cumulative Quizzes (`Q3`):** Enforced `>= 70%` passing threshold in `components/learning/SingleQuestionStage.tsx`, `app/(student)/curriculum/lesson-unit.tsx` (Phase 4), and `lib/api/quiz-sessions.ts`. Auto-enrolled missed questions into `student_review_queue` (`consecutive_correct_count = 0`). In `app/(student)/curriculum/index.tsx` and `app/(student)/curriculum/integration-quiz.tsx`, if a Cumulative Integration Quiz has 0 questions authored, displayed `"No integration questions added yet — Auto-Unlocked"` and auto-unlocked Concept $N+1$.
   - **Verification:** `npx tsc --noEmit` passed with 0 errors (`strict: true`); all 95 automated unit tests passing across all 6 test suites.
+- **2026-10-19:** Stage 5 Evidence & Reference Drill Pattern C Upgrade COMPLETE:
+  - **Smart Distractor & Option Shuffler Helper (`lib/evaluation/evidence-mcq-generator.ts`):** Pure TypeScript zero-AI generator guaranteeing 4 distinct MCQ options (`A, B, C, D`) via sibling chapter cards, numerical/unit variations, academic fallbacks, and Fisher-Yates shuffling on every test entry.
+  - **2-Pass Progressive Timed Memory Drill State Machine (`app/(student)/curriculum/evidence-drill.tsx`):**
+    - *Round 1 (Timed Memory Encoding):* 10s smooth depleting timer bar (`10s -> 0s`) with answer callout and early testing button (`"I've memorized it — Test me now ⚡"`), followed immediately by 4-option MCQ test. Correct answers advance; misses trigger a 10s re-encode study slide and re-queue card to the end of Round 1.
+    - *Round 2 (Final Speed Verification):* Cards shuffled into Round 2 queue. 15s exam recall timer, direct MCQ test with no study slide. Correct responses within 15s clear permanently. Misses or timer expiration trigger a 10s re-encode study slide and push card back into Round 2 queue (100% accuracy loop enforced).
+    - *Auto-FSRS Enrollment & Chapter Stage 5 Completion:* Upon clearing Round 2, all cards automatically enroll into `student_card_fsrs` and local FSRS storage (Rating 4 Easy for unassisted clean passes, Rating 3 Good for looped cards) and updates `stage_5_evidence_completed = true`.
+  - **Verification:** `npx tsc --noEmit` passed with 0 errors (`strict: true`), zero hardcoded hex values (strictly `Colors.light.*`), and all 95 automated unit tests passing across 6 test suites.
+
