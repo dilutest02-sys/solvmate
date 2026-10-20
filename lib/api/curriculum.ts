@@ -15,6 +15,7 @@ import { appStorage } from '@/lib/storage';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import {
   Chapter,
+  ConceptPriorityTag,
   ChapterPrerequisite,
   PrerequisiteMcqOption,
   Concept,
@@ -57,6 +58,8 @@ export interface CurriculumConceptUnit {
   higher_order_expected_answer?: string | null;
   higher_order_anchors_json: CoreIdeaAnchor[];
   questions_count?: number;
+  priority_tag?: ConceptPriorityTag;
+  exam_frequency_score?: number;
 }
 
 export interface CurriculumProcedureUnit {
@@ -70,6 +73,8 @@ export interface CurriculumProcedureUnit {
   higher_order_anchors_json: CoreIdeaAnchor[];
   practice_questions_count: number;
   visual_notes_json?: VisualNoteSlide[] | unknown;
+  priority_tag?: ConceptPriorityTag;
+  exam_frequency_score?: number;
 }
 
 export interface CurriculumAnalogyUnit {
@@ -280,6 +285,8 @@ export const SEEDED_CONCEPTS: CurriculumConceptUnit[] = [
     summary: 'A body remains at rest or in uniform straight-line motion unless acted upon by a non-zero net external force.',
     sequence_order: 1,
     stage_type: 'concept',
+    priority_tag: 'high',
+    exam_frequency_score: 85,
     video_url: 'https://www.youtube.com/watch?v=1XSyyjcEHo0',
     visual_notes_json: [
       {
@@ -393,6 +400,8 @@ export const SEEDED_CONCEPTS: CurriculumConceptUnit[] = [
     summary: 'The rate of change of momentum is directly proportional to the applied net force and occurs along the direction of the force.',
     sequence_order: 2,
     stage_type: 'concept',
+    priority_tag: 'high',
+    exam_frequency_score: 92,
     video_url: 'https://www.youtube.com/watch?v=qu_P4lbmV_I',
     visual_notes_json: [
       {
@@ -499,6 +508,28 @@ export const SEEDED_CONCEPTS: CurriculumConceptUnit[] = [
     ],
     questions_count: 2,
   },
+  {
+    id: 'concept-laws-3',
+    chapter_id: 'chap-laws-of-motion',
+    title: "Newton's Third Law (Action-Reaction)",
+    summary: 'To every action, there is always an equal and opposite reaction acting on different bodies simultaneously.',
+    sequence_order: 3,
+    stage_type: 'concept',
+    priority_tag: 'medium',
+    exam_frequency_score: 55,
+    visual_notes_json: [],
+    higher_order_prompt: 'Why do action and reaction forces never cancel each other out?',
+    higher_order_expected_answer: 'Action and reaction forces act on two completely different bodies simultaneously, so they can never cancel.',
+    higher_order_anchors_json: [
+      {
+        id: 'c3-a1',
+        label: 'Act on different bodies',
+        keywords: ['different bodies', 'two objects', 'separate bodies', 'never on same'],
+        nudgeQuestion: 'Do action and reaction forces act on the same object or on two different bodies?',
+      },
+    ],
+    questions_count: 2,
+  },
 ];
 
 export const SEEDED_PROCEDURES: CurriculumProcedureUnit[] = [
@@ -506,6 +537,8 @@ export const SEEDED_PROCEDURES: CurriculumProcedureUnit[] = [
     id: 'proc-fbd',
     chapter_id: 'chap-laws-of-motion',
     title: 'Drawing Free-Body Diagrams (FBD) Step-by-Step',
+    priority_tag: 'high',
+    exam_frequency_score: 95,
     video_url: 'https://www.youtube.com/watch?v=5cKPpQWv0qE',
     recipe_markdown:
       '### The 4-Step Free-Body Diagram Algorithm\n\n' +
@@ -645,6 +678,8 @@ export const SEEDED_PROCEDURES: CurriculumProcedureUnit[] = [
     id: 'proc-incline-friction',
     chapter_id: 'chap-laws-of-motion',
     title: 'Solving Block on an Inclined Plane with Friction',
+    priority_tag: 'high',
+    exam_frequency_score: 88,
     video_url: 'https://www.youtube.com/watch?v=x4H81z6y_uM',
     recipe_markdown:
       '### Solving Inclined Plane Motion with Friction\n\n' +

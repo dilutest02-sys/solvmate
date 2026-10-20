@@ -34,7 +34,7 @@ import {
   ChapterFullStages,
   CurriculumStagePrerequisite,
 } from '@/lib/api/curriculum';
-import { Subject, Chapter } from '@/types/database';
+import { Subject, Chapter, ConceptPriorityTag } from '@/types/database';
 
 type StageTab = 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'stage5';
 
@@ -64,6 +64,52 @@ export default function TeacherCurriculumScreen() {
 
   // Form states for editing scoping
   const [isEditScopingVisible, setIsEditScopingVisible] = useState(false);
+
+  const cyclePriority = (current?: ConceptPriorityTag): ConceptPriorityTag => {
+    if (current === 'high') return 'medium';
+    if (current === 'medium') return 'low';
+    return 'high';
+  };
+
+  const handleCycleConceptPriority = (conceptId: string) => {
+    if (!chapterStages) return;
+    setChapterStages((prev) => {
+      if (!prev) return prev;
+      const updated = prev.stage2.concepts.map((c) => {
+        if (c.id === conceptId) {
+          return { ...c, priority_tag: cyclePriority(c.priority_tag) };
+        }
+        return c;
+      });
+      return {
+        ...prev,
+        stage2: {
+          ...prev.stage2,
+          concepts: updated,
+        },
+      };
+    });
+  };
+
+  const handleCycleProcedurePriority = (procedureId: string) => {
+    if (!chapterStages) return;
+    setChapterStages((prev) => {
+      if (!prev) return prev;
+      const updated = prev.stage3.procedures.map((p) => {
+        if (p.id === procedureId) {
+          return { ...p, priority_tag: cyclePriority(p.priority_tag) };
+        }
+        return p;
+      });
+      return {
+        ...prev,
+        stage3: {
+          ...prev.stage3,
+          procedures: updated,
+        },
+      };
+    });
+  };
   const [scopingVideoUrlInput, setScopingVideoUrlInput] = useState('');
   const [scopingNotesInput, setScopingNotesInput] = useState('');
 
@@ -472,6 +518,31 @@ export default function TeacherCurriculumScreen() {
                       </ThemedText>
                     )}
                   </View>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Priority: ${c.priority_tag || 'medium'}. Tap to cycle priority.`}
+                    onPress={() => handleCycleConceptPriority(c.id)}
+                    style={styles.priorityBadgeTouch}
+                  >
+                    {c.priority_tag === 'high' ? (
+                      <View style={styles.highYieldBadge}>
+                        <ThemedText variant="caption" color={Colors.light.warning} style={styles.priorityBadgeText}>
+                          🔥 High Yield
+                        </ThemedText>
+                      </View>
+                    ) : c.priority_tag === 'low' ? (
+                      <View style={styles.lowYieldBadge}>
+                        <ThemedText variant="caption" color={Colors.light.textSubdued} style={styles.priorityBadgeText}>
+                          📎 Low Yield
+                        </ThemedText>
+                      </View>
+                    ) : (
+                      <View style={styles.mediumGhostBadge}>
+                        <Ionicons name="pricetag-outline" size={14} color={Colors.light.textSubdued} />
+                      </View>
+                    )}
+                  </Pressable>
                 </View>
 
                 {/* 4 Stepping Stones Indicators */}
@@ -590,6 +661,31 @@ export default function TeacherCurriculumScreen() {
                       {proc.title}
                     </ThemedText>
                   </View>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Priority: ${proc.priority_tag || 'medium'}. Tap to cycle priority.`}
+                    onPress={() => handleCycleProcedurePriority(proc.id)}
+                    style={styles.priorityBadgeTouch}
+                  >
+                    {proc.priority_tag === 'high' ? (
+                      <View style={styles.highYieldBadge}>
+                        <ThemedText variant="caption" color={Colors.light.warning} style={styles.priorityBadgeText}>
+                          🔥 High Yield
+                        </ThemedText>
+                      </View>
+                    ) : proc.priority_tag === 'low' ? (
+                      <View style={styles.lowYieldBadge}>
+                        <ThemedText variant="caption" color={Colors.light.textSubdued} style={styles.priorityBadgeText}>
+                          📎 Low Yield
+                        </ThemedText>
+                      </View>
+                    ) : (
+                      <View style={styles.mediumGhostBadge}>
+                        <Ionicons name="pricetag-outline" size={14} color={Colors.light.textSubdued} />
+                      </View>
+                    )}
+                  </Pressable>
                 </View>
 
                 {proc.video_url && (
@@ -1204,6 +1300,35 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.surfaceMuted,
     padding: Spacing.sm,
     borderRadius: Radii.sm,
+  },
+  priorityBadgeTouch: {
+    padding: 2,
+    marginLeft: Spacing.xs,
+  },
+  highYieldBadge: {
+    backgroundColor: Colors.light.warningBg,
+    borderColor: Colors.light.warning,
+    borderWidth: 1,
+    borderRadius: Radii.pill,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+  },
+  lowYieldBadge: {
+    backgroundColor: Colors.light.surfaceMuted,
+    borderColor: Colors.light.borderStrong,
+    borderWidth: 1,
+    borderRadius: Radii.pill,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+  },
+  mediumGhostBadge: {
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+  },
+  priorityBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   procedureBadge: {
     backgroundColor: Colors.light.primary,
