@@ -53,7 +53,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 
 ## 8. Verification & Test Suite
 - Run all automated unit tests: `npm test`
-- Current test suite status: 100/100 passing across 7 suites:
+- Current test suite status: 116/116 passing across 9 suites:
   - `lib/parsers/__tests__/pipe-parser.test.ts` (23 tests)
   - `lib/evaluation/__tests__/deterministic-evaluator.test.ts` (12 tests)
   - `lib/evaluation/__tests__/higher-order-matcher.test.ts` (16 tests)
@@ -61,6 +61,8 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
   - `lib/mastery/__tests__/concept-mastery-engine.test.ts` (15 tests)
   - `lib/api/__tests__/study.test.ts` (10 tests)
   - `lib/evaluation/__tests__/ai-evaluator-client.test.ts` (5 tests)
+  - `lib/api/__tests__/review-queue.test.ts` (8 tests)
+  - `lib/reports/__tests__/txt-parent-report.test.ts` (8 tests)
 - TypeScript verification: `npx tsc --noEmit` passes with 0 errors (`strict: true`).
 
 ## 9. Environment Configuration
@@ -88,7 +90,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - [x] **Spec 16:** Cumulative Integration Quiz Engine & Resumable Drafts
 - [x] **Spec 17:** COMPLETE — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
 - [x] **Spec 18:** COMPLETE — 3-Section Student Study Tab & 3-Consecutive-Correct Review Deck Session (Checkpoint v0.5 Complete)
-- [ ] **Spec 19:** Teacher Analytics & Plain-Text (.txt) Parent Progress Report
+- [x] **Spec 19:** COMPLETE — Teacher Concept Mastery Analytics & Plain-Text (.txt) Parent Progress Report
 - [ ] **Spec 20:** Student Profile & V1 Release Verification Gate
 
 ## 11. Security & RLS Invariants
@@ -104,7 +106,7 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - No social feeds, public leaderboards, multiplayer, or payment paywalls.
 
 ## 13. Immediate Next Steps
-- **Next Milestone:** Phase 3 Teacher Workflows (Spec 09 Teacher Student Management, Spec 10 Individual Mind Map Builder) and Phase 5 Analytics & Parent Reports (Spec 19).
+- **Next Milestone:** Milestone v0.6 — Step 2 of 2 (Spec 20: Student Profile, streak tracker, end-to-end RLS security audit & V1 verification gate).
 
 ## 14. Session Log
 - 2026-10-17: Completed Specs 01 to 04 (Foundation, Design System, Database Schema, and Auth).
@@ -114,3 +116,4 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - 2026-10-19: Completed Spec 08 (v0.5-step-1: evaluate-answer Edge Function with 15/day rate limit, strict 1-clarification cap, clean URLs, and ai-evaluator-client.ts with offline/demo rubric fallback).
 - 2026-10-19: Completed Spec 17 (v0.5-step-2: MistakeReasoningSheet with 1-clarification cap & per-concept rubric bars, $0 MCQ distractor diagnosis, and 1-click Concept Remediation Page app/(student)/concept/[id].tsx).
 - 2026-10-19: Completed Spec 18 (v0.5-step-3: 3-section Student Study Tab and 3-Strike Review Deck session runner with max +1 strike/session + Dev Mode 3x loop toggle). Checkpoint v0.5 complete.
+- 2026-10-20: Completed Spec 19 (v0.6-step-1: Pure TS .txt Parent Progress Report generator and Teacher Mastery Analytics screen with 1-tap WhatsApp/native Share.share export).
