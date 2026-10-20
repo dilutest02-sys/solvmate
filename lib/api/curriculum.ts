@@ -16,6 +16,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import {
   Chapter,
   ChapterPrerequisite,
+  PrerequisiteMcqOption,
   Concept,
   Question,
   Subject,
@@ -39,6 +40,8 @@ export interface CurriculumStagePrerequisite {
   quick_check_question?: string | null;
   quick_check_answer?: string | null;
   sort_order: number;
+  mcq_options?: PrerequisiteMcqOption[] | unknown;
+  mcq_explanation?: string | null;
 }
 
 export interface CurriculumConceptUnit {
@@ -207,6 +210,13 @@ export const SEEDED_PREREQUISITES: CurriculumStagePrerequisite[] = [
       'The vertical lifting component is: F_y = F * sin(30°) = 100 * 0.5 = 50 N.',
     quick_check_question: 'What is the numerical value of cos 60°?',
     quick_check_answer: '0.5 (or 1/2)',
+    mcq_options: [
+      { id: 'opt-t1', text: 'cos 60° = 1/2 and sin 30° = 1/2', is_correct: true },
+      { id: 'opt-t2', text: 'cos 60° = √3/2 and sin 30° = 1/2', is_correct: false },
+      { id: 'opt-t3', text: 'cos 60° = 1 and sin 30° = 0', is_correct: false },
+      { id: 'opt-t4', text: 'cos 60° = 1/√2 and sin 30° = 1/√2', is_correct: false },
+    ],
+    mcq_explanation: 'cos 60° = sin 30° = 1/2 (0.5). In physics problems, this pair appears constantly when decomposing forces at 30° or 60° to the horizontal.',
     sort_order: 1,
   },
   {
@@ -227,6 +237,13 @@ export const SEEDED_PREREQUISITES: CurriculumStagePrerequisite[] = [
       'Component pressing into the surface = mg * cos(30°) = 100 * (√3/2) = 50√3 N ≈ 86.6 N.',
     quick_check_question: 'Which component of gravity pulls a mass down an inclined plane of angle θ?',
     quick_check_answer: 'mg sin θ',
+    mcq_options: [
+      { id: 'opt-v1', text: 'mg sin θ down the incline, mg cos θ into the surface', is_correct: true },
+      { id: 'opt-v2', text: 'mg cos θ down the incline, mg sin θ into the surface', is_correct: false },
+      { id: 'opt-v3', text: 'mg tan θ down the incline, mg into the surface', is_correct: false },
+      { id: 'opt-v4', text: 'mg down the incline, zero into the surface', is_correct: false },
+    ],
+    mcq_explanation: 'On an inclined plane of angle θ, gravity mg resolves into mg sin θ driving motion parallel to the plane, and mg cos θ pressing perpendicular into the surface.',
     sort_order: 2,
   },
   {
@@ -244,6 +261,13 @@ export const SEEDED_PREREQUISITES: CurriculumStagePrerequisite[] = [
       'Acceleration: a = (v_final - v_initial) / t = (0 - 30) / 3 = -10 m/s² (deceleration of 10 m/s²).',
     quick_check_question: 'Can an object have zero velocity and non-zero acceleration at the same instant?',
     quick_check_answer: 'Yes (e.g. at the apex of vertical throw)',
+    mcq_options: [
+      { id: 'opt-a1', text: 'Yes, for example a vertically thrown ball at the peak of its trajectory', is_correct: true },
+      { id: 'opt-a2', text: 'No, if velocity is zero, acceleration must always be zero', is_correct: false },
+      { id: 'opt-a3', text: 'Only when moving in a circular path at constant speed', is_correct: false },
+      { id: 'opt-a4', text: 'No, acceleration is defined as v/t so zero velocity implies zero acceleration', is_correct: false },
+    ],
+    mcq_explanation: 'At the apex of a vertical throw, velocity is momentarily 0 m/s, but gravity accelerates the ball downward at g = 9.8 m/s² continuously.',
     sort_order: 3,
   },
 ];
@@ -1122,6 +1146,8 @@ export async function upsertPrerequisite(
     quick_check_question: params.quick_check_question || null,
     quick_check_answer: params.quick_check_answer || null,
     sort_order: params.sort_order ?? (state.prerequisites.length + 1),
+    mcq_options: params.mcq_options || [],
+    mcq_explanation: params.mcq_explanation || null,
   };
 
   if (existingIdx >= 0) {
@@ -1530,7 +1556,8 @@ export async function togglePrerequisiteCheck(
   studentId: string,
   chapterId: string,
   prerequisiteId: string,
-  isKnown: boolean
+  isKnown: boolean,
+  mcqVerified?: boolean
 ): Promise<string[]> {
   const currentChecked = await fetchStudentPrerequisiteChecks(studentId, chapterId);
   const set = new Set(currentChecked);
@@ -1549,8 +1576,57 @@ export async function togglePrerequisiteCheck(
         student_id: studentId,
         prerequisite_id: prerequisiteId,
         is_known: isKnown,
+        mcq_verified: mcqVerified ?? false,
         checked_at: new Date().toISOString(),
       });
+    } catch {
+      // Ignore
+    }
+  }
+
+  try {
+    const raw = await appStorage.getItem(STORAGE_KEY_PREREQ_CHECKS);
+    const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
+    map[`${studentId}:${chapterId}`] = updated;
+    await appStorage.setItem(STORAGE_KEY_PREREQ_CHECKS, JSON.stringify(map));
+  } catch {
+    // Ignore
+  }
+
+  return updated;
+}
+
+/**
+ * Batches updates to prerequisite check states (e.g. after verification quiz).
+ */
+export async function batchUpdatePrerequisiteChecks(
+  studentId: string,
+  chapterId: string,
+  updates: Array<{ prerequisiteId: string; isKnown: boolean; mcqVerified?: boolean }>
+): Promise<string[]> {
+  const currentChecked = await fetchStudentPrerequisiteChecks(studentId, chapterId);
+  const set = new Set(currentChecked);
+
+  for (const u of updates) {
+    if (u.isKnown) {
+      set.add(u.prerequisiteId);
+    } else {
+      set.delete(u.prerequisiteId);
+    }
+  }
+
+  const updated = Array.from(set);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const rows = updates.map((u) => ({
+        student_id: studentId,
+        prerequisite_id: u.prerequisiteId,
+        is_known: u.isKnown,
+        mcq_verified: u.mcqVerified ?? false,
+        checked_at: new Date().toISOString(),
+      }));
+      await supabase.from('student_prerequisite_checks').upsert(rows);
     } catch {
       // Ignore
     }
