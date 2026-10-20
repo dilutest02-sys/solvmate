@@ -12,6 +12,8 @@ export default function StudyStackLayout() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="session" />
+      <Stack.Screen name="set-goal" />
+      <Stack.Screen name="review-deck" />
     </Stack>
   );
 }

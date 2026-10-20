@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii, Shadows, Spacing } from '@/constants/theme';
 import { STARTER_V01_DECK } from '@/constants/starter-v01-deck';
 import { useAuth } from '@/lib/auth-context';
+import { fetchStudentGoal, getStudyProgressToday, TodayStudyProgress } from '@/lib/api/study-goals';
+import { StudentStudyGoal } from '@/types/database';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
@@ -36,6 +39,8 @@ export default function StudentStudyDashboard() {
   const [assignedDecks, setAssignedDecks] = useState<StudentDeckCardItem[]>([]);
   const [chapterConcepts, setChapterConcepts] = useState<ChapterConceptMasteryItem[]>([]);
   const [dueCardCount, setDueCardCount] = useState<number>(0);
+  const [studentGoal, setStudentGoal] = useState<StudentStudyGoal | null>(null);
+  const [todayGoalProgress, setTodayGoalProgress] = useState<TodayStudyProgress | null>(null);
   const [reviewQueueCounts, setReviewQueueCounts] = useState<ReviewQueueCounts>({
     totalActive: 0,
     zeroStrikes: 0,
@@ -47,16 +52,20 @@ export default function StudentStudyDashboard() {
 
   const loadDashboardData = useCallback(async () => {
     try {
-      const [decks, dueCount, concepts, rqCounts] = await Promise.all([
+      const [decks, dueCount, concepts, rqCounts, goal, progress] = await Promise.all([
         fetchStudentAssignedDecks(studentId),
         fetchDueFsrsCardCount(studentId),
         fetchChapterConceptsWithMastery(studentId),
         fetchReviewQueueCounts(studentId),
+        fetchStudentGoal(studentId),
+        getStudyProgressToday(studentId),
       ]);
       setAssignedDecks(decks);
       setDueCardCount(dueCount);
       setChapterConcepts(concepts);
       setReviewQueueCounts(rqCounts);
+      setStudentGoal(goal);
+      setTodayGoalProgress(progress);
     } catch (err) {
       console.warn('[StudyDashboard] Error loading dashboard data:', err);
     }
@@ -134,6 +143,78 @@ export default function StudentStudyDashboard() {
               v0.5 3-Strike & FSRS Spaced Reviews
             </ThemedText>
           </View>
+        </Card>
+
+        {/* ========================================================================= */}
+        {/* DAILY STUDY GOAL & HABITS */}
+        {/* ========================================================================= */}
+        <Card style={styles.goalCard}>
+          <View style={styles.goalCardHeader}>
+            <View style={styles.goalTitleRow}>
+              <Ionicons name="flag" size={18} color={Colors.light.primary} style={{ marginRight: 6 }} />
+              <ThemedText variant="sectionHeader" style={{ fontSize: 16 }}>
+                Today's Study Goal
+              </ThemedText>
+            </View>
+            <Pressable
+              onPress={() => router.push('/(student)/study/set-goal' as any)}
+              style={styles.editGoalBtn}
+            >
+              <Ionicons name="create-outline" size={15} color={Colors.light.primary} style={{ marginRight: 3 }} />
+              <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
+                {studentGoal ? 'Edit Goal' : 'Set Goal'}
+              </ThemedText>
+            </Pressable>
+          </View>
+
+          {studentGoal && todayGoalProgress ? (
+            <View style={{ marginTop: Spacing.sm }}>
+              <View style={styles.goalProgressTrack}>
+                <View
+                  style={[
+                    styles.goalProgressFill,
+                    { width: `${todayGoalProgress.percentComplete}%` },
+                  ]}
+                />
+              </View>
+
+              <View style={styles.goalMetricsRow}>
+                <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
+                  {todayGoalProgress.studiedMinutes}m / {todayGoalProgress.targetMinutes}m{' '}
+                  <ThemedText variant="caption" color={Colors.light.textSecondary}>
+                    ({todayGoalProgress.percentComplete}%)
+                  </ThemedText>
+                </ThemedText>
+
+                {studentGoal.scheduled_start_time ? (
+                  <View style={styles.slotTag}>
+                    <Ionicons name="time-outline" size={12} color={Colors.light.secondary} style={{ marginRight: 3 }} />
+                    <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '600', fontSize: 11 }}>
+                      Slot: {studentGoal.scheduled_start_time.slice(0, 5)} - {studentGoal.scheduled_end_time?.slice(0, 5)}
+                    </ThemedText>
+                  </View>
+                ) : (
+                  <ThemedText variant="caption" color={Colors.light.textSubdued}>
+                    Flexible Slot
+                  </ThemedText>
+                )}
+              </View>
+            </View>
+          ) : (
+            <View style={styles.emptyGoalBox}>
+              <ThemedText variant="body" color={Colors.light.textSecondary}>
+                No daily study target set yet. Lock in 2 hours a day to build exam mastery!
+              </ThemedText>
+              <Pressable
+                onPress={() => router.push('/(student)/study/set-goal' as any)}
+                style={styles.setGoalCtaBtn}
+              >
+                <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
+                  Set Daily Target (e.g. 2 hrs) →
+                </ThemedText>
+              </Pressable>
+            </View>
+          )}
         </Card>
 
         {/* ========================================================================= */}
@@ -909,5 +990,60 @@ const styles = StyleSheet.create({
   },
   loader: {
     marginVertical: Spacing.md,
+  },
+  goalCard: {
+    padding: Spacing.md,
+    marginBottom: Spacing.lg,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.light.primary,
+  },
+  goalCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  goalTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  editGoalBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 2,
+    paddingHorizontal: Spacing.xs,
+  },
+  goalProgressTrack: {
+    height: 8,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.border,
+    overflow: 'hidden',
+    marginTop: Spacing.xs,
+  },
+  goalProgressFill: {
+    height: '100%',
+    backgroundColor: Colors.light.secondary,
+    borderRadius: Radii.pill,
+  },
+  goalMetricsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: Spacing.xs,
+  },
+  slotTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+    borderRadius: Radii.sm,
+  },
+  emptyGoalBox: {
+    marginTop: Spacing.xs,
+    gap: Spacing.xs,
+  },
+  setGoalCtaBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
   },
 });
