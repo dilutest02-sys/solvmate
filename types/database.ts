@@ -42,6 +42,21 @@ export interface CoreIdeaAnchor {
   nudgeQuestion: string;
 }
 
+export type ConceptPriorityTag = 'high' | 'medium' | 'low';
+
+export type StudyGoalType = 'daily' | 'weekly';
+
+export interface PrerequisiteMcqOption {
+  id: string;
+  text: string;
+  is_correct: boolean;
+}
+
+export interface StudySessionScreenVisit {
+  screen: string;
+  duration_seconds: number;
+}
+
 export interface QuestionOption {
   id: string;
   text: string;
@@ -227,6 +242,8 @@ export interface Database {
           higher_order_prompt: string | null;
           higher_order_expected_answer: string | null;
           higher_order_anchors_json: Json;
+          priority_tag: ConceptPriorityTag;
+          exam_frequency_score: number;
           created_at: string;
         };
         Insert: {
@@ -241,6 +258,8 @@ export interface Database {
           higher_order_prompt?: string | null;
           higher_order_expected_answer?: string | null;
           higher_order_anchors_json?: Json;
+          priority_tag?: ConceptPriorityTag;
+          exam_frequency_score?: number;
           created_at?: string;
         };
         Update: {
@@ -255,6 +274,8 @@ export interface Database {
           higher_order_prompt?: string | null;
           higher_order_expected_answer?: string | null;
           higher_order_anchors_json?: Json;
+          priority_tag?: ConceptPriorityTag;
+          exam_frequency_score?: number;
           created_at?: string;
         };
         Relationships: [
@@ -379,6 +400,8 @@ export interface Database {
           worked_example: string | null;
           quick_check_question: string | null;
           quick_check_answer: string | null;
+          mcq_options: Json;
+          mcq_explanation: string | null;
           sort_order: number;
           created_at: string;
         };
@@ -390,6 +413,8 @@ export interface Database {
           worked_example?: string | null;
           quick_check_question?: string | null;
           quick_check_answer?: string | null;
+          mcq_options?: Json;
+          mcq_explanation?: string | null;
           sort_order?: number;
           created_at?: string;
         };
@@ -401,6 +426,8 @@ export interface Database {
           worked_example?: string | null;
           quick_check_question?: string | null;
           quick_check_answer?: string | null;
+          mcq_options?: Json;
+          mcq_explanation?: string | null;
           sort_order?: number;
           created_at?: string;
         };
@@ -418,18 +445,24 @@ export interface Database {
           student_id: string;
           prerequisite_id: string;
           is_known: boolean;
+          mcq_verified: boolean;
+          mcq_attempted_at: string | null;
           checked_at: string;
         };
         Insert: {
           student_id: string;
           prerequisite_id: string;
           is_known?: boolean;
+          mcq_verified?: boolean;
+          mcq_attempted_at?: string | null;
           checked_at?: string;
         };
         Update: {
           student_id?: string;
           prerequisite_id?: string;
           is_known?: boolean;
+          mcq_verified?: boolean;
+          mcq_attempted_at?: string | null;
           checked_at?: string;
         };
         Relationships: [
@@ -492,6 +525,113 @@ export interface Database {
             foreignKeyName: 'student_chapter_stage_progress_chapter_id_fkey';
             columns: ['chapter_id'];
             referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_study_goals: {
+        Row: {
+          id: string;
+          student_id: string;
+          daily_target_minutes: number;
+          scheduled_start_time: string | null;
+          scheduled_end_time: string | null;
+          active_days: Json;
+          goal_type: StudyGoalType;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          daily_target_minutes?: number;
+          scheduled_start_time?: string | null;
+          scheduled_end_time?: string | null;
+          active_days?: Json;
+          goal_type?: StudyGoalType;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          daily_target_minutes?: number;
+          scheduled_start_time?: string | null;
+          scheduled_end_time?: string | null;
+          active_days?: Json;
+          goal_type?: StudyGoalType;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_study_goals_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_study_sessions: {
+        Row: {
+          id: string;
+          student_id: string;
+          started_at: string;
+          ended_at: string | null;
+          total_duration_seconds: number;
+          active_duration_seconds: number;
+          idle_duration_seconds: number;
+          questions_attempted: number;
+          questions_correct: number;
+          concepts_progressed: number;
+          stages_completed: string[];
+          screens_visited: Json;
+          effectiveness_score: number | null;
+          session_notes: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          started_at?: string;
+          ended_at?: string | null;
+          total_duration_seconds?: number;
+          active_duration_seconds?: number;
+          idle_duration_seconds?: number;
+          questions_attempted?: number;
+          questions_correct?: number;
+          concepts_progressed?: number;
+          stages_completed?: string[];
+          screens_visited?: Json;
+          effectiveness_score?: number | null;
+          session_notes?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          started_at?: string;
+          ended_at?: string | null;
+          total_duration_seconds?: number;
+          active_duration_seconds?: number;
+          idle_duration_seconds?: number;
+          questions_attempted?: number;
+          questions_correct?: number;
+          concepts_progressed?: number;
+          stages_completed?: string[];
+          screens_visited?: Json;
+          effectiveness_score?: number | null;
+          session_notes?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_study_sessions_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           }
         ];
@@ -1179,3 +1319,11 @@ export type QuizSessionUpdate = Database['public']['Tables']['quiz_sessions']['U
 export type DiagnosticEvaluation = Database['public']['Tables']['diagnostic_evaluations']['Row'];
 export type DiagnosticEvaluationInsert = Database['public']['Tables']['diagnostic_evaluations']['Insert'];
 export type DiagnosticEvaluationUpdate = Database['public']['Tables']['diagnostic_evaluations']['Update'];
+
+export type StudentStudyGoal = Database['public']['Tables']['student_study_goals']['Row'];
+export type StudentStudyGoalInsert = Database['public']['Tables']['student_study_goals']['Insert'];
+export type StudentStudyGoalUpdate = Database['public']['Tables']['student_study_goals']['Update'];
+
+export type StudentStudySession = Database['public']['Tables']['student_study_sessions']['Row'];
+export type StudentStudySessionInsert = Database['public']['Tables']['student_study_sessions']['Insert'];
+export type StudentStudySessionUpdate = Database['public']['Tables']['student_study_sessions']['Update'];
