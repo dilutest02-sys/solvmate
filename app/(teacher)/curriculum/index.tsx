@@ -258,12 +258,12 @@ export default function TeacherCurriculumScreen() {
                     <Ionicons
                       name={sub.id.includes('bio') ? 'leaf-outline' : 'planet-outline'}
                       size={14}
-                      color={isSelected ? '#FFFFFF' : Colors.light.textSecondary}
+                      color={isSelected ? Colors.light.textInverse : Colors.light.textSecondary}
                       style={{ marginRight: 6 }}
                     />
                     <ThemedText
                       variant="caption"
-                      color={isSelected ? '#FFFFFF' : Colors.light.textSecondary}
+                      color={isSelected ? Colors.light.textInverse : Colors.light.textSecondary}
                       style={{ fontWeight: isSelected ? '700' : '500' }}
                     >
                       {sub.title}
@@ -287,7 +287,7 @@ export default function TeacherCurriculumScreen() {
                   >
                     <ThemedText
                       variant="caption"
-                      color={isSelected ? '#FFFFFF' : Colors.light.textSecondary}
+                      color={isSelected ? Colors.light.textInverse : Colors.light.textSecondary}
                       style={{ fontWeight: isSelected ? '700' : '500' }}
                     >
                       {chap.title}
@@ -504,7 +504,7 @@ export default function TeacherCurriculumScreen() {
               <Card key={c.id} style={styles.conceptCard}>
                 <View style={styles.conceptTitleRow}>
                   <View style={styles.conceptIndexBadge}>
-                    <ThemedText variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>
+                    <ThemedText variant="caption" color={Colors.light.textInverse} style={{ fontWeight: '700' }}>
                       C{c.sequence_order}
                     </ThemedText>
                   </View>
@@ -652,7 +652,7 @@ export default function TeacherCurriculumScreen() {
               <Card key={proc.id} style={styles.card}>
                 <View style={styles.cardHeaderRow}>
                   <View style={styles.procedureBadge}>
-                    <ThemedText variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>
+                    <ThemedText variant="caption" color={Colors.light.textInverse} style={{ fontWeight: '700' }}>
                       P{idx + 1}
                     </ThemedText>
                   </View>
@@ -746,7 +746,7 @@ export default function TeacherCurriculumScreen() {
               <Card key={a.id} style={styles.card}>
                 <View style={styles.analogyHeader}>
                   <View style={styles.analogyBadge}>
-                    <ThemedText variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>
+                    <ThemedText variant="caption" color={Colors.light.textInverse} style={{ fontWeight: '700' }}>
                       A{idx + 1}
                     </ThemedText>
                   </View>

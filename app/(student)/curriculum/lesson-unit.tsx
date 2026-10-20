@@ -621,7 +621,7 @@ export default function LessonUnitRunner() {
                   >
                     <ThemedText
                       variant="body"
-                      color={isStudent ? '#FFFFFF' : Colors.light.textPrimary}
+                      color={isStudent ? Colors.light.textInverse : Colors.light.textPrimary}
                       style={{ lineHeight: 22 }}
                     >
                       {msg.text}
@@ -796,7 +796,7 @@ export default function LessonUnitRunner() {
               onPress={handleSendResponse}
               style={[styles.sendBtn, !inputText.trim() && styles.sendBtnDisabled]}
             >
-              <Ionicons name="send" size={18} color="#FFFFFF" />
+              <Ionicons name="send" size={18} color={Colors.light.textInverse} />
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -940,7 +940,7 @@ const styles = StyleSheet.create({
   },
   videoPlayerPlaceholder: {
     height: 200,
-    backgroundColor: '#0F172A',
+    backgroundColor: Colors.light.textPrimary,
     borderRadius: Radii.md,
     justifyContent: 'center',
     alignItems: 'center',
