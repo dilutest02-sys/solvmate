@@ -164,6 +164,29 @@
     3. Gate 3 (Pure Domain Engines): Zero `react-native` imports in `lib/parsers/`, `lib/evaluation/`, `lib/fsrs/`, `lib/mastery/`, and `lib/reports/`.
     4. Gate 4 (Security & RLS): All 19 public tables have RLS enabled across Migrations 0001, 0002, 0003; zero client-side secret keys.
     5. Gate 5 (Roadmap & Handoff Reconciliation): All 20 feature specs (Spec 01 through Spec 20) and all 6 checkpoints (v0.1 through v0.6) marked COMPLETE (Verified).
+- **2026-10-20:** V1.5 Experimental Features Branch Execution COMPLETE (`feature/v1.5-experimental-features`):
+  - **Step 1: DB Migration 0004 (`0004_prereq_mcq_study_goals_session_tracking.sql`):** Added MCQ fields to prerequisites, created `student_study_goals` and `student_study_sessions` tables with RLS policies, and added Pareto weightage fields (`priority_tag`, `exam_frequency_score`).
+  - **Step 2: Prerequisite MCQ Verification Engine (`lib/evaluation/prerequisite-mcq-verifier.ts`):** Pure TypeScript engine (zero React imports) with 11 automated unit tests verifying quiz building, option evaluation, pass rate aggregation, and auto-uncheck failure partitioning.
+  - **Step 3: Prerequisite UI Upgrade (`app/(student)/curriculum/prereq-scoping.tsx`):** Linear 4-step workflow (Self-Check -> MCQ Verification Quiz -> Learn Unknowns -> Chapter Scoping) with single question slide-up feedback and remediation cards.
+  - **Step 4: Study Goal System (`lib/api/study-goals.ts` & `app/(student)/study/set-goal.tsx`):** Daily study time stepper (30m to 6h), scheduled time slots, Quick Demo Mode AsyncStorage persistence, and dashboard goal progress card.
+  - **Step 5: Active Session Tracker (`lib/tracking/session-tracker.ts` & `hooks/useStudySession.ts`):** Pure TypeScript session timer with context-aware idle detection (30s interactive, never idle during video playback, 180s when video paused, 60s reading notes) with 15 automated unit tests.
+  - **Step 6: Session Effectiveness Scoring Engine (`lib/tracking/effectiveness-scorer.ts`):** 4-pillar weighted formula (30% engagement, 25% accuracy, 25% progress, 20% goal completion) producing letter grades (S/A/B/C/D/F) and percentile comparisons with 10 automated unit tests.
+  - **Step 7: Study Dashboard UI & Live Integrations:** Created `contexts/StudySessionContext.tsx`, `components/tracking/LiveSessionBar.tsx`, and `components/tracking/SessionSummaryModal.tsx`; wired live interaction tracking into `session.tsx`, `lesson-unit.tsx`, `integration-quiz.tsx`, `evidence-drill.tsx`, `review-deck.tsx`, and `prereq-scoping.tsx`.
+  - **Step 8: Plain-Text Parent Report Upgrade (`lib/reports/txt-parent-report.ts`):** Added optional Section 3.5 (Weekly Study Habits, active vs. idle time, engagement rate, average grade) and teacher analytics visual habit card.
+  - **Step 9: Pareto Concept Weightage Field:** Pre-seeded high/medium/low priority tags and exam frequency scores for Laws of Motion concepts & procedures, with teacher-facing 1-tap cycling badges (`🔥 High Yield` / `📎 Low Yield`).
+  - **Step 10: Final Verification:** All 155 unit tests passed across 12 suites, `npx tsc --noEmit` passed with 0 errors, and `npx expo export -p web` exported all 44 routes with 0 errors.
+
+## V1.5 Experimental Features (Branch: feature/v1.5-experimental-features)
+- [x] Step 1: DB Migration 0004 (prereq MCQ, study goals, session tracking, weightage)
+- [x] Step 2: Prerequisite MCQ Verification Engine
+- [x] Step 3: Prerequisite UI Upgrade (MCQ gate + enhanced micro-pages)
+- [x] Step 4: Study Goal System (API + UI)
+- [x] Step 5: Active Session Tracker (timer + idle detection)
+- [x] Step 6: Session Effectiveness Scoring Engine
+- [x] Step 7: Study Dashboard UI (goals + timer + effectiveness)
+- [x] Step 8: Parent Report Upgrade (study time data)
+- [x] Step 9: Pareto Weightage Field (DB prep)
+- [x] Step 10: Final Verification & Branch Audit
 
 
 
