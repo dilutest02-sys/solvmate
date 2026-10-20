@@ -36,7 +36,20 @@ export interface ParentReportReviewSummary {
   activeMistakeTopics: string[];
 }
 
+export interface ParentReportStudySessions {
+  totalSessionsThisWeek: number;
+  totalActiveMinutesThisWeek: number;
+  totalIdleMinutesThisWeek: number;
+  averageEffectivenessScore: number; // 0-100
+  averageGrade: string; // 'S' | 'A' | 'B' | 'C' | 'D' | 'F'
+  dailyGoalTargetMinutes: number;
+  daysGoalMet: number; // out of 7
+  bestSessionDate?: string;
+  bestSessionScore?: number;
+}
+
 export interface ParentReportInput {
+  studySessions?: ParentReportStudySessions;
   studentName: string;
   studentEmail?: string;
   teacherName: string;
@@ -51,6 +64,12 @@ export interface ParentReportInput {
 
 const DIVIDER_MAJOR = '========================================';
 const DIVIDER_MINOR = '----------------------------------------';
+
+function formatDurationHhMm(totalMinutes: number): string {
+  const h = Math.floor(Math.max(0, totalMinutes) / 60);
+  const m = Math.max(0, totalMinutes) % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
 
 const STAGE_NAMES = [
   'Stage 1: Prereqs & Scoping',
@@ -239,6 +258,37 @@ export function generateParentProgressReportTxt(input: ParentReportInput): strin
     lines.push(`- Active Mistake Topics    : ${input.reviewSummary.activeMistakeTopics.join(', ')}`);
   }
   lines.push('');
+
+  // 4.5 Section 3.5 — Weekly Study Habits & Active Engagement (V1.5)
+  if (input.studySessions) {
+    const s = input.studySessions;
+    const totalMins = s.totalActiveMinutesThisWeek + s.totalIdleMinutesThisWeek;
+    const engagementPct =
+      totalMins > 0 ? Math.round((s.totalActiveMinutesThisWeek / totalMins) * 100) : 0;
+
+    lines.push(DIVIDER_MAJOR);
+    lines.push('SECTION 3.5: WEEKLY STUDY HABITS');
+    lines.push(DIVIDER_MAJOR);
+    lines.push('');
+    lines.push(`Daily Study Goal:         ${formatDurationHhMm(s.dailyGoalTargetMinutes)} / day`);
+    lines.push(`Days Goal Met This Week:  ${s.daysGoalMet} / 7 ✓`);
+    lines.push('');
+    lines.push(`Total Active Study Time:  ${formatDurationHhMm(s.totalActiveMinutesThisWeek)}`);
+    lines.push(`Total Idle/Distracted:    ${formatDurationHhMm(s.totalIdleMinutesThisWeek)}`);
+    lines.push(`Engagement Rate:          ${engagementPct}%`);
+    lines.push('');
+    lines.push(`Total Sessions:           ${s.totalSessionsThisWeek}`);
+    lines.push(`Avg. Effectiveness:       ${s.averageGrade} (${Math.round(s.averageEffectivenessScore)}/100)`);
+    if (s.bestSessionDate && s.bestSessionScore !== undefined) {
+      lines.push(`Best Session:             ${s.bestSessionDate} — Grade ${s.averageGrade} (${Math.round(s.bestSessionScore)}/100)`);
+    }
+    lines.push('');
+    lines.push(DIVIDER_MINOR);
+    lines.push('This means your child was actively engaged');
+    lines.push(`${engagementPct}% of the time they had the app open.`);
+    lines.push(DIVIDER_MINOR);
+    lines.push('');
+  }
 
   // 5. Section 4 — Teacher's Note & Recommended Next Steps
   lines.push(DIVIDER_MINOR);

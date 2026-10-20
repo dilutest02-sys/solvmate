@@ -114,6 +114,7 @@ export default function StudentAnalyticsScreen() {
       chapters: data.chapters,
       concepts: data.concepts,
       reviewSummary: data.reviewSummary,
+      studySessions: data.studySessions,
       customTeacherNote: customTeacherNote,
     };
     return generateParentProgressReportTxt(reportInput);
@@ -244,6 +245,80 @@ export default function StudentAnalyticsScreen() {
             </View>
           </View>
         </Card>
+
+        {/* Weekly Study Habits Card (V1.5) */}
+        {data.studySessions && (
+          <Card style={styles.sectionCard}>
+            <View style={styles.cardHeader}>
+              <View style={styles.iconHeadingRow}>
+                <Ionicons name="bar-chart-outline" size={20} color={Colors.light.secondary} />
+                <ThemedText variant="sectionHeader">Weekly Study Habits</ThemedText>
+              </View>
+              <View style={styles.habitBadge}>
+                <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
+                  {data.studySessions.daysGoalMet}/7 Days Met
+                </ThemedText>
+              </View>
+            </View>
+
+            <View style={styles.habitStatsGrid}>
+              <View style={styles.habitStatBox}>
+                <ThemedText variant="caption" color={Colors.light.textSubdued}>
+                  Active Time
+                </ThemedText>
+                <ThemedText variant="bodySemiBold" color={Colors.light.primary}>
+                  {Math.floor(data.studySessions.totalActiveMinutesThisWeek / 60)}h{' '}
+                  {data.studySessions.totalActiveMinutesThisWeek % 60}m
+                </ThemedText>
+              </View>
+
+              <View style={styles.habitStatBox}>
+                <ThemedText variant="caption" color={Colors.light.textSubdued}>
+                  Idle Time
+                </ThemedText>
+                <ThemedText variant="bodySemiBold" color={Colors.light.textSecondary}>
+                  {Math.floor(data.studySessions.totalIdleMinutesThisWeek / 60)}h{' '}
+                  {data.studySessions.totalIdleMinutesThisWeek % 60}m
+                </ThemedText>
+              </View>
+
+              <View style={styles.habitStatBox}>
+                <ThemedText variant="caption" color={Colors.light.textSubdued}>
+                  Engagement
+                </ThemedText>
+                <ThemedText variant="bodySemiBold" color={Colors.light.success}>
+                  {Math.round(
+                    (data.studySessions.totalActiveMinutesThisWeek /
+                      Math.max(
+                        1,
+                        data.studySessions.totalActiveMinutesThisWeek +
+                          data.studySessions.totalIdleMinutesThisWeek
+                      )) *
+                      100
+                  )}%
+                </ThemedText>
+              </View>
+
+              <View style={styles.habitStatBox}>
+                <ThemedText variant="caption" color={Colors.light.textSubdued}>
+                  Effectiveness
+                </ThemedText>
+                <ThemedText variant="bodySemiBold" color={Colors.light.primary}>
+                  Grade {data.studySessions.averageGrade} ({data.studySessions.averageEffectivenessScore}/100)
+                </ThemedText>
+              </View>
+            </View>
+
+            {data.studySessions.bestSessionDate && (
+              <View style={styles.bestSessionRow}>
+                <Ionicons name="trophy-outline" size={14} color={Colors.light.warning} />
+                <ThemedText variant="caption" color={Colors.light.textSecondary}>
+                  Best Session: {data.studySessions.bestSessionDate} · Score {data.studySessions.bestSessionScore}/100
+                </ThemedText>
+              </View>
+            )}
+          </Card>
+        )}
 
         {/* 5-Stage Chapter Progression Card */}
         <Card style={styles.sectionCard}>
@@ -733,6 +808,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
+  },
+  habitBadge: {
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+  },
+  habitStatsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
+  },
+  habitStatBox: {
+    flex: 1,
+    minWidth: '45%',
+    backgroundColor: Colors.light.surfaceMuted,
+    padding: Spacing.sm,
+    borderRadius: Radii.md,
+  },
+  bestSessionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+    paddingTop: Spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: Colors.light.border,
   },
   chaptersList: {
     gap: Spacing.md,

@@ -219,6 +219,68 @@ describe('Pure TypeScript Parent Report Generator (lib/reports/txt-parent-report
     assert(report.includes('(No concepts requiring urgent reinforcement)'), 'Handles 0 needs reinforcement');
     assert(report.includes('Strong Demonstrated Understanding: All assessed concepts meet provisional or retained mastery standards.'), 'Generates positive default note');
   });
+
+  it('includes Section 3.5 Weekly Study Habits when studySessions is provided', () => {
+    const inputWithSessions: ParentReportInput = {
+      ...sampleInput,
+      studySessions: {
+        totalSessionsThisWeek: 12,
+        totalActiveMinutesThisWeek: 585, // 9h 45m
+        totalIdleMinutesThisWeek: 80,   // 1h 20m
+        averageEffectivenessScore: 72,
+        averageGrade: 'B',
+        dailyGoalTargetMinutes: 120,    // 2h 00m
+        daysGoalMet: 5,
+        bestSessionDate: 'Oct 18',
+        bestSessionScore: 85,
+      },
+    };
+
+    const report = generateParentProgressReportTxt(inputWithSessions);
+
+    assert(report.includes('SECTION 3.5: WEEKLY STUDY HABITS'), 'Must contain Section 3.5 header');
+    assert(report.includes('Daily Study Goal:         2h 00m / day'), 'Formats daily goal as 2h 00m');
+    assert(report.includes('Days Goal Met This Week:  5 / 7 ✓'), 'Includes days goal met');
+    assert(report.includes('Total Active Study Time:  9h 45m'), 'Formats active study time');
+    assert(report.includes('Total Idle/Distracted:    1h 20m'), 'Formats idle time');
+    assert(report.includes('Total Sessions:           12'), 'Includes total session count');
+    assert(report.includes('Avg. Effectiveness:       B (72/100)'), 'Includes avg effectiveness');
+    assert(report.includes('Best Session:             Oct 18 — Grade B (85/100)'), 'Includes best session');
+  });
+
+  it('skips Section 3.5 completely when studySessions is omitted for backward compatibility', () => {
+    const inputWithoutSessions: ParentReportInput = {
+      ...sampleInput,
+      studySessions: undefined,
+    };
+
+    const report = generateParentProgressReportTxt(inputWithoutSessions);
+
+    assert(!report.includes('SECTION 3.5'), 'Must NOT contain Section 3.5 when studySessions is undefined');
+    assert(!report.includes('WEEKLY STUDY HABITS'), 'Must NOT contain weekly study habits header');
+    assert(report.includes('SECTION 3 — MISTAKE REVIEW DECK'), 'Still contains Section 3');
+    assert(report.includes("SECTION 4 — TEACHER'S NOTE"), 'Still contains Section 4');
+  });
+
+  it('accurately calculates and formats engagement rate in report text', () => {
+    const inputWithEngagement: ParentReportInput = {
+      ...sampleInput,
+      studySessions: {
+        totalSessionsThisWeek: 5,
+        totalActiveMinutesThisWeek: 440, // 440 / 500 = 88%
+        totalIdleMinutesThisWeek: 60,
+        averageEffectivenessScore: 85,
+        averageGrade: 'A',
+        dailyGoalTargetMinutes: 90,
+        daysGoalMet: 4,
+      },
+    };
+
+    const report = generateParentProgressReportTxt(inputWithEngagement);
+
+    assert(report.includes('Engagement Rate:          88%'), 'Calculates 88% engagement rate');
+    assert(report.includes('88% of the time they had the app open.'), 'Includes child engagement summary sentence');
+  });
 });
 
 console.log('\n========================================');
