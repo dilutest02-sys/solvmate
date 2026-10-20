@@ -14,6 +14,9 @@ import { Colors, Radii, Shadows, Spacing } from '@/constants/theme';
 import { STARTER_V01_DECK } from '@/constants/starter-v01-deck';
 import { useAuth } from '@/lib/auth-context';
 import { fetchStudentGoal, getStudyProgressToday, TodayStudyProgress } from '@/lib/api/study-goals';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
+import { LiveSessionBar } from '@/components/tracking/LiveSessionBar';
+import { SessionSummaryModal } from '@/components/tracking/SessionSummaryModal';
 import { StudentStudyGoal } from '@/types/database';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -35,6 +38,7 @@ export default function StudentStudyDashboard() {
   const router = useRouter();
   const { user, profile } = useAuth();
   const studentId = user?.id || 'demo-student-uuid';
+  const { isSessionActive, startSession, lastScore, lastSummary, isSummaryModalVisible, dismissSummaryModal } = useStudySessionContext();
 
   const [assignedDecks, setAssignedDecks] = useState<StudentDeckCardItem[]>([]);
   const [chapterConcepts, setChapterConcepts] = useState<ChapterConceptMasteryItem[]>([]);
@@ -199,6 +203,27 @@ export default function StudentStudyDashboard() {
                   </ThemedText>
                 )}
               </View>
+
+              {!isSessionActive ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Start study session"
+                  onPress={() => startSession(studentId)}
+                  style={styles.startSessionCtaBtn}
+                >
+                  <Ionicons name="play-circle" size={18} color={Colors.light.textInverse} />
+                  <ThemedText variant="bodySemiBold" color={Colors.light.textInverse}>
+                    ▶️ Start Study Session
+                  </ThemedText>
+                </Pressable>
+              ) : (
+                <View style={styles.sessionActiveBadge}>
+                  <View style={styles.sessionActiveDot} />
+                  <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
+                    Study Session in Progress ⏱️
+                  </ThemedText>
+                </View>
+              )}
             </View>
           ) : (
             <View style={styles.emptyGoalBox}>
@@ -669,6 +694,19 @@ export default function StudentStudyDashboard() {
           />
         </Card>
       </ScrollView>
+
+      {isSessionActive && <LiveSessionBar onSessionEnded={loadDashboardData} />}
+
+      <SessionSummaryModal
+        visible={isSummaryModalVisible}
+        score={lastScore}
+        summary={lastSummary}
+        goalTargetMinutes={studentGoal?.daily_target_minutes || 120}
+        onDismiss={() => {
+          dismissSummaryModal();
+          loadDashboardData();
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -1045,5 +1083,33 @@ const styles = StyleSheet.create({
   setGoalCtaBtn: {
     alignSelf: 'flex-start',
     marginTop: 4,
+  },
+  startSessionCtaBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    backgroundColor: Colors.light.primary,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radii.md,
+    marginTop: Spacing.sm,
+  },
+  sessionActiveBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    backgroundColor: Colors.light.secondaryLight,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radii.pill,
+    alignSelf: 'flex-start',
+    marginTop: Spacing.sm,
+  },
+  sessionActiveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.secondary,
   },
 });

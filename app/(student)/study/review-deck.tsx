@@ -30,11 +30,17 @@ import {
   EvaluationResult,
 } from '@/lib/evaluation/deterministic-evaluator';
 import { useAuth } from '@/lib/auth-context';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 export default function ReviewDeckSessionScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const studentId = user?.id || 'demo-student-uuid';
+  const { setScreenContext, recordInteraction } = useStudySessionContext();
+
+  useEffect(() => {
+    setScreenContext({ type: 'interactive' });
+  }, [setScreenContext]);
 
   // Session & Queue State
   const [sessionQueue, setSessionQueue] = useState<ReviewQueueCardItem[]>([]);
@@ -117,6 +123,7 @@ export default function ReviewDeckSessionScreen() {
 
     setEvaluation(evalResult);
     setIsAnswerChecked(true);
+    recordInteraction('question_answered', { isCorrect: evalResult.isCorrect });
 
     const isUnassistedCorrect = evalResult.isCorrect && !usedHint;
 

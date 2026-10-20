@@ -42,6 +42,7 @@ import {
 import { createInitialReviewQueueEntry } from '@/lib/fsrs/review-queue-logic';
 import { appStorage } from '@/lib/storage';
 import { Question } from '@/types/database';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 const DEFAULT_CHAPTER_ID = 'chap-laws-of-motion';
 const DEMO_STUDENT_ID = 'student-demo-1';
@@ -72,7 +73,17 @@ export default function LessonUnitRunner() {
     ? (Math.min(4, Math.max(1, parseInt(params.initialPhase, 10))) as 1 | 2 | 3 | 4)
     : 1;
 
-  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(initialPhase);
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(initialPhase);
+  const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
+  const { setScreenContext, recordInteraction } = useStudySessionContext();
+
+  useEffect(() => {
+    if (activeStep === 1) {
+      setScreenContext(isVideoPlaying ? { type: 'video_playing' } : { type: 'video_paused' });
+    } else {
+      setScreenContext({ type: 'interactive' });
+    }
+  }, [activeStep, isVideoPlaying, setScreenContext]);
   const [stagesData, setStagesData] = useState<ChapterFullStages | null>(null);
   const [conceptUnit, setConceptUnit] = useState<CurriculumConceptUnit | null>(null);
   const [procedureUnit, setProcedureUnit] = useState<CurriculumProcedureUnit | null>(null);
@@ -486,15 +497,25 @@ export default function LessonUnitRunner() {
                 Lesson Video: {currentTitle}
               </ThemedText>
             </View>
-            <View style={styles.videoPlayerPlaceholder}>
-              <Ionicons name="play" size={48} color="#FFFFFF" />
-              <ThemedText variant="bodySemiBold" color="#FFFFFF" style={{ marginTop: 8 }}>
-                Tap to Watch (7–10 min)
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isVideoPlaying ? "Pause lesson video" : "Play lesson video"}
+              onPress={() => {
+                const nextPlaying = !isVideoPlaying;
+                setIsVideoPlaying(nextPlaying);
+                setScreenContext(nextPlaying ? { type: 'video_playing' } : { type: 'video_paused' });
+                recordInteraction('video_watched');
+              }}
+              style={styles.videoPlayerPlaceholder}
+            >
+              <Ionicons name={isVideoPlaying ? "pause-circle" : "play-circle"} size={52} color={Colors.light.card} />
+              <ThemedText variant="bodySemiBold" color={Colors.light.card} style={{ marginTop: 8 }}>
+                {isVideoPlaying ? "Video Playing · Active Study Running ⏸️" : "Tap to Play Video (7–10 min) ▶️"}
               </ThemedText>
-              <ThemedText variant="caption" color="rgba(255,255,255,0.8)" style={{ marginTop: 4 }}>
-                {videoUrl}
+              <ThemedText variant="caption" color={Colors.light.card} style={{ marginTop: 4, opacity: 0.85 }}>
+                {isVideoPlaying ? "Idle detection is disabled while watching video" : videoUrl}
               </ThemedText>
-            </View>
+            </Pressable>
           </Card>
 
           {/* 1-Line Learning Objective */}
@@ -527,6 +548,7 @@ export default function LessonUnitRunner() {
         <View style={styles.fullscreenFlex}>
           <InteractiveSlideDeck
             slides={visualSlides}
+            onSlideChange={() => recordInteraction('slide_advanced')}
             onCompleteAllSlides={() => setActiveStep(3)}
           />
         </View>
@@ -762,7 +784,10 @@ export default function LessonUnitRunner() {
               placeholder="Type your explanation or dictate..."
               placeholderTextColor={Colors.light.textSubdued}
               value={inputText}
-              onChangeText={setInputText}
+              onChangeText={(text) => {
+                setInputText(text);
+                recordInteraction('touch');
+              }}
               multiline
             />
 

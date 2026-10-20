@@ -43,6 +43,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { CognitiveLevelBadge } from '@/components/learning/CognitiveLevelBadge';
 import { ConceptMasteryPill } from '@/components/curriculum/ConceptMasteryPill';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 interface AnswerRecord {
   questionId: string;
@@ -67,6 +68,11 @@ export default function StudySessionRunner() {
   const router = useRouter();
   const { user } = useAuth();
   const studentId = user?.id || 'demo-student-uuid';
+  const { setScreenContext, recordInteraction } = useStudySessionContext();
+
+  useEffect(() => {
+    setScreenContext({ type: 'interactive' });
+  }, [setScreenContext]);
 
   const params = useLocalSearchParams<{ deckId?: string; title?: string }>();
   const deckId = params.deckId || 'deck-v01-starter';
@@ -223,6 +229,7 @@ export default function StudySessionRunner() {
     }
 
     setEvaluation(evalResult);
+    recordInteraction('question_answered', { isCorrect: evalResult.isCorrect });
   };
 
   const handleRateAndProceed = async (rating: FsrsRating) => {

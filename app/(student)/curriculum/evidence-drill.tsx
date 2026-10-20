@@ -31,6 +31,7 @@ import {
 } from '@/lib/evaluation/evidence-mcq-generator';
 import { appStorage } from '@/lib/storage';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 const DEFAULT_CHAPTER_ID = 'chap-laws-of-motion';
 const DEMO_STUDENT_ID = 'student-demo-1';
@@ -68,6 +69,11 @@ export default function EvidenceDrillRunner() {
   const [firstPassMissedIds, setFirstPassMissedIds] = useState<Set<string>>(new Set());
   const [loopCount, setLoopCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const { setScreenContext, recordInteraction } = useStudySessionContext();
+
+  useEffect(() => {
+    setScreenContext({ type: 'interactive' });
+  }, [setScreenContext]);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -198,6 +204,7 @@ export default function EvidenceDrillRunner() {
 
     const isCorrectChoice = option === currentCard.exact_value.trim();
     setIsCorrect(isCorrectChoice);
+    recordInteraction('question_answered', { isCorrect: isCorrectChoice });
 
     if (!isCorrectChoice) {
       // Track first-pass miss if occurred

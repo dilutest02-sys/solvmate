@@ -47,11 +47,13 @@ export interface VisualNoteSlide {
 export interface InteractiveSlideDeckProps {
   slides: VisualNoteSlide[];
   onCompleteAllSlides: () => void;
+  onSlideChange?: (index: number) => void;
 }
 
 export function InteractiveSlideDeck({
   slides,
   onCompleteAllSlides,
+  onSlideChange,
 }: InteractiveSlideDeckProps) {
   const [currentSlideIndex, setCurrentSlideIndex] = useState<number>(0);
 
@@ -166,6 +168,7 @@ export function InteractiveSlideDeck({
     if (currentSlideIndex < totalSlides - 1) {
       const nextIdx = currentSlideIndex + 1;
       setCurrentSlideIndex(nextIdx);
+      if (onSlideChange) onSlideChange(nextIdx);
       if (revealedSteps[nextIdx] === undefined) {
         setRevealedSteps((prev) => ({ ...prev, [nextIdx]: 1 }));
       }
@@ -177,7 +180,9 @@ export function InteractiveSlideDeck({
 
   const handlePrevSlide = () => {
     if (currentSlideIndex > 0) {
-      setCurrentSlideIndex((prev) => prev - 1);
+      const prevIdx = currentSlideIndex - 1;
+      setCurrentSlideIndex(prevIdx);
+      if (onSlideChange) onSlideChange(prevIdx);
     }
   };
 

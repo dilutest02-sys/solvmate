@@ -23,6 +23,7 @@ import {
   McqOption,
 } from '@/lib/evaluation/deterministic-evaluator';
 import { MistakeReasoningSheet } from '@/components/learning/MistakeReasoningSheet';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 export interface SingleQuestionAttempt {
   questionId: string;
@@ -51,6 +52,7 @@ export function SingleQuestionStage({
   showFsrsRatings = false,
 }: SingleQuestionStageProps) {
   const router = useRouter();
+  const { recordInteraction } = useStudySessionContext();
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [oneWordInput, setOneWordInput] = useState<string>('');
@@ -164,6 +166,7 @@ export function SingleQuestionStage({
     };
 
     setAttempts((prev) => [...prev, newAttempt]);
+    recordInteraction('question_answered', { isCorrect: evalRes.isCorrect });
     if (evalRes.isCorrect) {
       setScore((prev) => prev + 1);
     }

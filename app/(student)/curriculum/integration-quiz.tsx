@@ -26,6 +26,7 @@ import {
   saveQuizSessionProgress,
 } from '@/lib/api/quiz-sessions';
 import { markUnitCompleted } from '@/lib/api/curriculum';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 const DEFAULT_CHAPTER_ID = 'chap-laws-of-motion';
 const DEMO_STUDENT_ID = 'student-demo-1';
@@ -48,6 +49,11 @@ export default function CumulativeIntegrationQuizRunner() {
   const [quizSummary, setQuizSummary] = useState<CompleteIntegrationQuizSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isMistakeSheetVisible, setIsMistakeSheetVisible] = useState<boolean>(false);
+  const { setScreenContext, recordInteraction } = useStudySessionContext();
+
+  useEffect(() => {
+    setScreenContext({ type: 'interactive' });
+  }, [setScreenContext]);
 
   useEffect(() => {
     async function loadQuiz() {
@@ -143,6 +149,7 @@ export default function CumulativeIntegrationQuizRunner() {
     };
     setAnswersState(updatedAnswers);
     setIsAnswerRevealed(true);
+    recordInteraction('question_answered', { isCorrect });
 
     // Save auto-draft progress
     await saveQuizSessionProgress({

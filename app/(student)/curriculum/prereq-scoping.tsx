@@ -33,6 +33,7 @@ import {
   processVerificationResults,
   VerificationProcessSummary,
 } from '@/lib/evaluation/prerequisite-mcq-verifier';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 
 const DEFAULT_CHAPTER_ID = 'chap-laws-of-motion';
 const DEMO_STUDENT_ID = 'student-demo-1';
@@ -69,7 +70,16 @@ export default function PrereqScopingRunner() {
   const [isQuizComplete, setIsQuizComplete] = useState<boolean>(false);
 
   // Step 3: Quick check answer reveals in Learn Unknowns cards
-  const [revealedUnknownAnswers, setRevealedUnknownAnswers] = useState<Record<string, boolean>>({});
+  const [revealedUnknownAnswers, setRevealedUnknownAnswers] = useState<Record<string, boolean>>({});
+  const { setScreenContext, recordInteraction } = useStudySessionContext();
+
+  useEffect(() => {
+    if (activeStep === 3 || isMicroModalVisible) {
+      setScreenContext({ type: 'reading' });
+    } else {
+      setScreenContext({ type: 'interactive' });
+    }
+  }, [activeStep, isMicroModalVisible, setScreenContext]);
 
   useEffect(() => {
     async function load() {
