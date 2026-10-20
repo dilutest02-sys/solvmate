@@ -379,7 +379,7 @@ export function SingleQuestionStage({
                         variant="caption"
                         color={
                           isSelected || (isEvaluated && isCorrectOption)
-                            ? '#FFFFFF'
+                            ? Colors.light.textInverse
                             : Colors.light.textPrimary
                         }
                         style={{ fontWeight: '700' }}

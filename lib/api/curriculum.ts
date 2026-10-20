@@ -1029,6 +1029,28 @@ export async function fetchChaptersForSubject(subjectId: string): Promise<Chapte
 }
 
 /**
+ * Loads all curriculum chapters across all subjects.
+ */
+export async function fetchTeacherChapters(): Promise<Chapter[]> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('chapters')
+        .select('*')
+        .order('sort_order', { ascending: true });
+      if (!error && data && data.length > 0) {
+        return data as Chapter[];
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  const state = await getOrInitCurriculumState();
+  return state.chapters;
+}
+
+/**
  * Fetches complete 5-Stage pedagogical data for a specific chapter.
  */
 export async function fetchChapterFullStages(chapterId: string): Promise<ChapterFullStages | null> {

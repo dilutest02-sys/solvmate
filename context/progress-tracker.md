@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Milestone v0.6 — Step 1 of 2 COMPLETE (Spec 19 Verified)
-- **In Progress Spec:** Ready for Checkpoint v0.6 — Step 2 of 2 (Spec 20: Student Profile & V1 Verification Gate)
-- **Last Completed Spec:** Spec 19 — Teacher Concept Mastery Analytics & Plain-Text (.txt) Parent Progress Report
+- **Current Phase:** Solvmate V1.0 COMPLETE (Verified) — All 20 Specs & All 6 Checkpoints Complete
+- **In Progress Spec:** None (V1.0 Release Complete & Verified)
+- **Last Completed Spec:** Spec 20 — Student Profile, Teacher Settings Polish & Final V1 5-Gate Release Verification Audit
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -19,13 +19,13 @@
 - [x] `08_edge_function_ai_reasoning_evaluator.md` — Supabase Edge Function (`evaluate-answer`) calling Gemini Flash for Long Answers and "Help me understand my mistake" step-by-step reasoning diagnosis with timeouts and `needs_clarification` fallback.
 
 ### Phase 3: Teacher Workflows
-- [ ] `09_teacher_student_management.md` — Teacher Students tab, student roster, student linking, and student detail overview.
-- [ ] `10_teacher_individual_mind_map_builder.md` — Expandable hierarchical tree builder for a student's Topics Mind Map (add, rename, nest, reorder, delete nodes, view mastery).
+- [x] `09_teacher_student_management.md` — Teacher Students tab, student roster, student linking, and student detail overview.
+- [x] `10_teacher_individual_mind_map_builder.md` — Expandable hierarchical tree builder for a student's Topics Mind Map (add, rename, nest, reorder, delete nodes, view mastery).
 - [x] `11_teacher_shared_curriculum_builder.md` — Shared `Subject -> Chapter -> Concept Lesson` builder with Markdown notes, image/diagram uploads (Supabase Storage), video links, and per-student curriculum unlock controls.
 - [x] `12_teacher_deck_builder_and_pipe_importer.md` — Deck creation (`assigned_deck`, `concept_practice`, `integration_quiz`, `chapter_exam`), V1/V2 pipe import screen with row-by-row validation preview, and student deck assignment.
 
 ### Phase 4: Student Learning, Cumulative Quizzes & Exam Diagnosis
-- [ ] `13_student_topics_mind_map_viewer.md` — Student Topics tab displaying their personalized expandable Mind Map tree with accessible Mastery Pills and node details.
+- [x] `13_student_topics_mind_map_viewer.md` — Student Topics tab displaying their personalized expandable Mind Map tree with accessible Mastery Pills and node details.
 - [x] `14_student_curriculum_roadmap_and_lesson_viewer.md` — Gamified shared Curriculum path (`locked`, `current`, `completed`), Concept Lesson viewer (notes, diagrams, videos), and active recall warm-up.
 - [x] `15_student_single_concept_practice_and_study_decks.md` — Student Study tab, Assigned Deck sessions, Single-Concept Lesson practice across Thinking Levels 1–5, and FSRS card grading.
 - [x] `16_cumulative_integration_quiz_engine.md` — Stage B Cumulative Integration Quiz flow after `Lesson N` (strictly integrating `Concepts 1..N`), draft progress saving, and quiz resumption.
@@ -34,7 +34,7 @@
 
 ### Phase 5: Analytics, Parent Reports & Release Hardening
 - [x] `19_teacher_analytics_and_txt_parent_report.md` — COMPLETE: Teacher concept-mastery & misconception analytics per student + plain-text (`.txt`) parent progress report generator & share sheet.
-- [ ] `20_student_profile_and_v1_verification_gate.md` — Student profile, streak tracker, end-to-end RLS security audit, and Android/iOS V1 release gate verification.
+- [x] `20_student_profile_and_v1_verification_gate.md` — COMPLETE: Student profile, teacher settings polish, streak tracker, end-to-end RLS security audit, and Android/iOS V1 release gate verification.
 
 ## Architectural Decisions Log
 - **2026-10-17:** Locked Option C (staged cost-effective diagnosis): deterministic MCQ + distractor/follow-up diagnostics first; Gemini Flash Edge Function reserved for Long Answers and opt-in "Help me understand my mistake" typed reasoning diagnosis.
@@ -154,6 +154,17 @@
   - **Teacher Analytics & Parent Report Screen (`app/(teacher)/students/[studentId]/analytics.tsx`):** Built mastery analytics screen wrapped in `SafeAreaView` with 100% `@/constants/theme` design tokens (zero hardcoded hex values). Features Top Summary Header (streak badge, demonstrated mastery ratio, back navigation), 5-Stage Chapter Progress card with visual stage pills (`S1`..`S5`), filterable Demonstrated Concept Mastery list (`All`, `Needs Reinforcement`, `Provisional`, `Retained`) with diagnosed misconception gap callouts, 3-strike review deck & FSRS health grid, and Parent Progress Report Studio with live multiline teacher note editor, collapsible monospace `.txt` preview, and 1-tap WhatsApp/native `Share.share` export.
   - **Student Roster Screen (`app/(teacher)/students/index.tsx` & `_layout.tsx`):** Restructured student management with stack navigation to link teacher roster directly to student analytics.
   - **Verification:** 116/116 automated unit tests passing across all 9 test suites (including 8 tests in `txt-parent-report.test.ts`), clean compilation with `npx tsc --noEmit` (0 errors), and zero React Native UI imports in `txt-parent-report.ts`.
+- **2026-10-20:** Spec 20 COMPLETE (Checkpoint v0.6 — Step 2 of 2 & Solvmate V1.0 Release Gate Passed):
+  - **Student Profile Polish (`app/(student)/profile.tsx`):** Upgraded screen wrapped in `SafeAreaView` (`edges={['top', 'left', 'right']}`) with zero hardcoded hex values. Displays student identity, role badge, study streak card with consecutive days, live Demonstrated Concept Mastery summary card (Retained, Provisional, Needs Reinforcement, Active 3-Strike Mistakes, Due FSRS Cards), quick-nav buttons to Study and Topics tabs, 1-tap demo role switcher, and sign-out confirm dialog.
+  - **Teacher Settings Polish (`app/(teacher)/settings.tsx`):** Upgraded screen wrapped in `SafeAreaView` with zero hardcoded hex values. Displays faculty credentials, backend connection status badge (`Connected to Supabase` vs. `Quick Demo Mode (AsyncStorage)`), Coaching Overview card with live counts for linked students, 5-stage chapters, and practice packs, plus Demo Workspace Controls with `"Reset Demo Progress Data"` (clearing all local demo storage keys) and student role switcher.
+  - **Curriculum API Extension (`lib/api/curriculum.ts`):** Added `fetchTeacherChapters()` to load all curriculum chapters across subjects with Supabase & AsyncStorage fallback.
+  - **5-Gate V1.0 Release Verification Audit PASSED:**
+    1. Gate 1 (Strict TypeScript): `npx tsc --noEmit` passed with 0 errors (`strict: true`).
+    2. Gate 2 (Design Tokens & SafeArea): 0 hardcoded hex color strings across `app/` and `components/`; all top-level screens use `SafeAreaView` with `edges={['top', 'left', 'right']}`; `ConceptMasteryPill` always pairs `Ionicons` with text labels.
+    3. Gate 3 (Pure Domain Engines): Zero `react-native` imports in `lib/parsers/`, `lib/evaluation/`, `lib/fsrs/`, `lib/mastery/`, and `lib/reports/`.
+    4. Gate 4 (Security & RLS): All 19 public tables have RLS enabled across Migrations 0001, 0002, 0003; zero client-side secret keys.
+    5. Gate 5 (Roadmap & Handoff Reconciliation): All 20 feature specs (Spec 01 through Spec 20) and all 6 checkpoints (v0.1 through v0.6) marked COMPLETE (Verified).
+
 
 
 

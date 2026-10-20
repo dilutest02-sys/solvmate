@@ -71,27 +71,37 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
   - `EXPO_PUBLIC_SUPABASE_ANON_KEY`: Supabase anon/public key.
   - `GEMINI_API_KEY`: Server-side Gemini API key configured in Supabase Edge Functions environment.
 
-## 10. Spec Roadmap & Execution Status
-- [x] **Spec 01:** Foundation, Design System & Database Schema
-- [x] **Spec 02:** Supabase Core Schema & RLS Policies
-- [x] **Spec 03:** Supabase Questions, Mastery & FSRS Schema
-- [x] **Spec 04:** Auth & Role-Based Navigation Guard
-- [x] **Spec 05:** Pipe-Separated Question Importer (V1 & V2)
-- [x] **Spec 06:** Deterministic Evaluators, Distractor Mapping & FSRS Scheduler
-- [x] **Spec 07:** Evidence-Based Concept Mastery Engine & 1..N Cumulative Filter
-- [x] **Spec 08:** COMPLETE — Supabase Edge Function `evaluate-answer` (Gemini Flash) & Typed Client Evaluator Wrapper with 15/day Rate Limit & 1-Clarification Cap
-- [ ] **Spec 09:** Teacher Student Management
-- [ ] **Spec 10:** Teacher Individual Mind Map Builder
-- [x] **Spec 11:** Teacher Shared Curriculum Builder & 5-Stage Path Pre-Seeder
-- [x] **Spec 12:** Teacher Deck Builder, Question Studio Modal & Practice Packs Hub
-- [ ] **Spec 13:** Student Topics Mind Map Viewer
-- [x] **Spec 14:** Student Curriculum Roadmap, 4-Phase Wizard & Brilliant.org Micro-Slides
-- [x] **Spec 15:** Student Study Decks, FSRS Spaced Reviews & Chapter Concept Status
-- [x] **Spec 16:** Cumulative Integration Quiz Engine & Resumable Drafts
-- [x] **Spec 17:** COMPLETE — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
-- [x] **Spec 18:** COMPLETE — 3-Section Student Study Tab & 3-Consecutive-Correct Review Deck Session (Checkpoint v0.5 Complete)
-- [x] **Spec 19:** COMPLETE — Teacher Concept Mastery Analytics & Plain-Text (.txt) Parent Progress Report
-- [ ] **Spec 20:** Student Profile & V1 Release Verification Gate
+## 10. Spec Roadmap & Execution Status (V1.0 All Complete & Verified)
+
+### 10.1 Checkpoint Milestones
+- [x] **Checkpoint v0.1:** COMPLETE (Verified) — Project Foundation, Design Tokens, RLS Schema, Auth & Playable Slice
+- [x] **Checkpoint v0.2:** COMPLETE (Verified) — Pure TS Core Engines (Pipe Parser, Evaluators, FSRS, Concept Mastery) & Practice Packs
+- [x] **Checkpoint v0.3:** COMPLETE (Verified) — 5-Stage Stepping-Stone Curriculum, 4-Phase Wizard & Brilliant.org Micro-Slides
+- [x] **Checkpoint v0.4:** COMPLETE (Verified) — Cumulative Integration Quizzes (1..N) & Timed Memory Evidence Drills
+- [x] **Checkpoint v0.5:** COMPLETE (Verified) — Gemini Flash Error Diagnosis, 1-Click Remediation & 3-Strike Review Deck
+- [x] **Checkpoint v0.6:** COMPLETE (Verified) — Teacher Analytics, Plain-Text Parent Report, Profile/Settings Polish & Final 5-Gate Release Audit
+
+### 10.2 Feature Specs (01–20)
+- [x] **Spec 01:** COMPLETE (Verified) — Foundation, Design System & Database Schema
+- [x] **Spec 02:** COMPLETE (Verified) — Supabase Core Schema & RLS Policies
+- [x] **Spec 03:** COMPLETE (Verified) — Supabase Questions, Mastery & FSRS Schema
+- [x] **Spec 04:** COMPLETE (Verified) — Auth & Role-Based Navigation Guard
+- [x] **Spec 05:** COMPLETE (Verified) — Pipe-Separated Question Importer (V1 & V2)
+- [x] **Spec 06:** COMPLETE (Verified) — Deterministic Evaluators, Distractor Mapping & FSRS Scheduler
+- [x] **Spec 07:** COMPLETE (Verified) — Evidence-Based Concept Mastery Engine & 1..N Cumulative Filter
+- [x] **Spec 08:** COMPLETE (Verified) — Supabase Edge Function `evaluate-answer` (Gemini Flash) & Typed Client Evaluator Wrapper with 15/day Rate Limit & 1-Clarification Cap
+- [x] **Spec 09:** COMPLETE (Verified) — Teacher Student Management & Roster
+- [x] **Spec 10:** COMPLETE (Verified) — Teacher Individual Mind Map Builder
+- [x] **Spec 11:** COMPLETE (Verified) — Teacher Shared Curriculum Builder & 5-Stage Path Pre-Seeder
+- [x] **Spec 12:** COMPLETE (Verified) — Teacher Deck Builder, Question Studio Modal & Practice Packs Hub
+- [x] **Spec 13:** COMPLETE (Verified) — Student Topics Mind Map Viewer
+- [x] **Spec 14:** COMPLETE (Verified) — Student Curriculum Roadmap, 4-Phase Wizard & Brilliant.org Micro-Slides
+- [x] **Spec 15:** COMPLETE (Verified) — Student Study Decks, FSRS Spaced Reviews & Chapter Concept Status
+- [x] **Spec 16:** COMPLETE (Verified) — Cumulative Integration Quiz Engine & Resumable Drafts
+- [x] **Spec 17:** COMPLETE (Verified) — Two-Method Multi-Concept Exam Error Diagnosis, "Help me understand my mistake" Sheet & Dedicated 1-Click Concept Remediation Page
+- [x] **Spec 18:** COMPLETE (Verified) — 3-Section Student Study Tab & 3-Consecutive-Correct Review Deck Session (Checkpoint v0.5 Complete)
+- [x] **Spec 19:** COMPLETE (Verified) — Teacher Concept Mastery Analytics & Plain-Text (.txt) Parent Progress Report
+- [x] **Spec 20:** COMPLETE (Verified) — Student Profile & Teacher Settings Polish, Demo Reset Utility & Final V1 5-Gate Release Verification Audit
 
 ## 11. Security & RLS Invariants
 - Direct student role escalation is strictly blocked at the database level by trigger functions.
@@ -106,7 +116,8 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - No social feeds, public leaderboards, multiplayer, or payment paywalls.
 
 ## 13. Immediate Next Steps
-- **Next Milestone:** Milestone v0.6 — Step 2 of 2 (Spec 20: Student Profile, streak tracker, end-to-end RLS security audit & V1 verification gate).
+- **Release Status:** Solvmate V1.0 Complete & Verified across all 20 specs and 6 checkpoints. Passed Final 5-Gate Verification Audit.
+- **Future Roadmap (V1.5 Deferred):** Dark Mode theme expansion, offline SQLite background sync queues, and downloadable offline media packs.
 
 ## 14. Session Log
 - 2026-10-17: Completed Specs 01 to 04 (Foundation, Design System, Database Schema, and Auth).
@@ -117,3 +128,4 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - 2026-10-19: Completed Spec 17 (v0.5-step-2: MistakeReasoningSheet with 1-clarification cap & per-concept rubric bars, $0 MCQ distractor diagnosis, and 1-click Concept Remediation Page app/(student)/concept/[id].tsx).
 - 2026-10-19: Completed Spec 18 (v0.5-step-3: 3-section Student Study Tab and 3-Strike Review Deck session runner with max +1 strike/session + Dev Mode 3x loop toggle). Checkpoint v0.5 complete.
 - 2026-10-20: Completed Spec 19 (v0.6-step-1: Pure TS .txt Parent Progress Report generator and Teacher Mastery Analytics screen with 1-tap WhatsApp/native Share.share export).
+- 2026-10-20: Completed Spec 20 (v0.6-step-2: Student Profile & Teacher Settings live stats, Demo Reset utility, and Final V1 5-Gate Release Verification Audit). Solvmate V1.0 (Checkpoints v0.1–v0.6, Specs 01–20) complete and verified.

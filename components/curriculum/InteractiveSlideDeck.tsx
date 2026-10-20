@@ -280,8 +280,8 @@ export function InteractiveSlideDeck({
           {hasBlackboard && (
             <View style={styles.blackboardCard}>
               <View style={styles.blackboardHeader}>
-                <Ionicons name="school" size={16} color="#38BDF8" style={{ marginRight: 6 }} />
-                <ThemedText variant="caption" color="#38BDF8" style={{ fontWeight: '700', letterSpacing: 0.5 }}>
+                <Ionicons name="school" size={16} color={Colors.light.primary} style={{ marginRight: 6 }} />
+                <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700', letterSpacing: 0.5 }}>
                   BLACKBOARD STEP-BY-STEP REVEAL
                 </ThemedText>
               </View>
@@ -291,17 +291,17 @@ export function InteractiveSlideDeck({
                 {normalizedSteps.slice(0, revealedCount).map((step, idx) => (
                   <View key={step.stepNumber || idx} style={styles.blackboardStepItem}>
                     <View style={styles.blackboardStepBadge}>
-                      <ThemedText variant="caption" color="#FFFFFF" style={{ fontWeight: '800', fontSize: 11 }}>
+                      <ThemedText variant="caption" color={Colors.light.textInverse} style={{ fontWeight: '800', fontSize: 11 }}>
                         {step.stepNumber}
                       </ThemedText>
                     </View>
                     <View style={{ flex: 1 }}>
                       {step.label && (
-                        <ThemedText variant="caption" color="#94A3B8" style={{ fontWeight: '600', marginBottom: 2 }}>
+                        <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ fontWeight: '600', marginBottom: 2 }}>
                           {step.label}
                         </ThemedText>
                       )}
-                      <ThemedText variant="body" color="#F8FAFC" style={{ lineHeight: 22 }}>
+                      <ThemedText variant="body" color={Colors.light.textPrimary} style={{ lineHeight: 22 }}>
                         {step.content}
                       </ThemedText>
                     </View>
@@ -315,15 +315,15 @@ export function InteractiveSlideDeck({
                   onPress={handleRevealNextStep}
                   style={styles.revealNextBtn}
                 >
-                  <Ionicons name="hand-right-outline" size={18} color="#38BDF8" style={{ marginRight: 6 }} />
-                  <ThemedText variant="bodySemiBold" color="#38BDF8">
+                  <Ionicons name="hand-right-outline" size={18} color={Colors.light.primary} style={{ marginRight: 6 }} />
+                  <ThemedText variant="bodySemiBold" color={Colors.light.primary}>
                     👆 Tap to reveal Step {revealedCount + 1} of {normalizedSteps.length}
                   </ThemedText>
                 </Pressable>
               ) : (
                 <View style={styles.allStepsRevealedBanner}>
-                  <Ionicons name="checkmark-done-circle" size={18} color="#4ADE80" style={{ marginRight: 6 }} />
-                  <ThemedText variant="caption" color="#4ADE80" style={{ fontWeight: '700' }}>
+                  <Ionicons name="checkmark-done-circle" size={18} color={Colors.light.success} style={{ marginRight: 6 }} />
+                  <ThemedText variant="caption" color={Colors.light.success} style={{ fontWeight: '700' }}>
                     All {normalizedSteps.length} derivation steps revealed!
                   </ThemedText>
                 </View>
@@ -355,8 +355,8 @@ export function InteractiveSlideDeck({
                 <View style={styles.formulaRevealedCard}>
                   <View style={styles.formulaCardHeader}>
                     <View style={styles.formulaTag}>
-                      <Ionicons name="flash" size={12} color="#FFFFFF" style={{ marginRight: 4 }} />
-                      <ThemedText variant="caption" color="#FFFFFF" style={{ fontWeight: '700', fontSize: 11 }}>
+                      <Ionicons name="flash" size={12} color={Colors.light.textInverse} style={{ marginRight: 4 }} />
+                      <ThemedText variant="caption" color={Colors.light.textInverse} style={{ fontWeight: '700', fontSize: 11 }}>
                         {normalizedFormula.label || 'KEY FORMULA'}
                       </ThemedText>
                     </View>
@@ -411,7 +411,7 @@ export function InteractiveSlideDeck({
                       ]}
                     >
                       <View style={styles.microCheckOptBullet}>
-                        <ThemedText variant="caption" color={isSelected ? '#FFFFFF' : Colors.light.textSecondary} style={{ fontWeight: '700' }}>
+                        <ThemedText variant="caption" color={isSelected ? Colors.light.textInverse : Colors.light.textSecondary} style={{ fontWeight: '700' }}>
                           {optIdx === 0 ? 'A' : 'B'}
                         </ThemedText>
                       </View>
@@ -550,11 +550,11 @@ const styles = StyleSheet.create({
 
   // Blackboard Mode Styles
   blackboardCard: {
-    backgroundColor: '#0F172A',
+    backgroundColor: Colors.light.surfaceMuted,
     borderRadius: Radii.md,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: Colors.light.borderStrong,
     marginVertical: Spacing.sm,
   },
   blackboardHeader: {
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
     paddingBottom: Spacing.xs,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
+    borderBottomColor: Colors.light.border,
   },
   blackboardStepsList: {
     gap: Spacing.sm,
@@ -571,15 +571,17 @@ const styles = StyleSheet.create({
   blackboardStepItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.light.card,
     padding: Spacing.sm,
     borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   blackboardStepBadge: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#0D9488',
+    backgroundColor: Colors.light.secondary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.sm,
@@ -590,10 +592,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1E293B',
+    backgroundColor: Colors.light.primaryLight,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#38BDF8',
+    borderColor: Colors.light.primary,
     borderRadius: Radii.md,
     paddingVertical: Spacing.md,
   },
@@ -602,7 +604,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    backgroundColor: Colors.light.successBg,
     borderRadius: Radii.sm,
     paddingVertical: Spacing.sm,
   },
