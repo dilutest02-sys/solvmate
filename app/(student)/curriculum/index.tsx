@@ -278,7 +278,7 @@ export default function StudentCurriculumRoadmapScreen() {
         subtitle: 'Fluid Dynamics & Pulley Tension Analogies',
         icon: 'git-compare-outline',
         badge: 'Visual Synthesis · No Quiz',
-        badgeColor: '#8B5CF6',
+        badgeColor: Colors.light.secondary,
         status: a1_status,
         route: '/(student)/curriculum/analogies?chapterId=chap-laws-of-motion',
         alignment: 'center',
@@ -472,9 +472,9 @@ export default function StudentCurriculumRoadmapScreen() {
                       ]}
                     >
                       {isCompleted ? (
-                        <Ionicons name="checkmark-sharp" size={32} color="#FFFFFF" />
+                        <Ionicons name="checkmark-sharp" size={32} color={Colors.light.textInverse} />
                       ) : isCurrent ? (
-                        <Ionicons name={node.icon} size={28} color="#FFFFFF" />
+                        <Ionicons name={node.icon} size={28} color={Colors.light.textInverse} />
                       ) : (
                         <Ionicons name="lock-closed" size={24} color={Colors.light.textSubdued} />
                       )}
@@ -495,7 +495,7 @@ export default function StudentCurriculumRoadmapScreen() {
                     >
                       {node.badge && (
                         <View style={[styles.nodeSpecialBadge, { backgroundColor: node.badgeColor || Colors.light.primary }]}>
-                          <ThemedText variant="caption" color="#FFFFFF" style={{ fontWeight: '700', fontSize: 11 }}>
+                          <ThemedText variant="caption" color={Colors.light.textInverse} style={{ fontWeight: '700', fontSize: 11 }}>
                             {node.badge}
                           </ThemedText>
                         </View>
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stageBadge: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
     borderRadius: Radii.pill,
@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
   },
   stoneCompleted: {
     backgroundColor: Colors.light.success,
-    borderColor: '#15803D',
+    borderColor: Colors.light.success,
     borderWidth: 3,
   },
   stoneCurrent: {
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
   },
   stoneLocked: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     borderColor: Colors.light.borderStrong,
     borderWidth: 2,
   },

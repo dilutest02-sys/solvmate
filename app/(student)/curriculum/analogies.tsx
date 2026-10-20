@@ -75,7 +75,7 @@ export default function AnalogiesViewerRunner() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#8B5CF6" />
+        <ActivityIndicator size="large" color={Colors.light.secondary} />
       </SafeAreaView>
     );
   }
@@ -89,7 +89,7 @@ export default function AnalogiesViewerRunner() {
         </Pressable>
 
         <View style={{ flex: 1, marginHorizontal: Spacing.sm }}>
-          <ThemedText variant="caption" color="#8B5CF6" style={{ fontWeight: '700' }}>
+          <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
             STAGE 4 • VISUAL SYNTHESIS
           </ThemedText>
           <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
@@ -98,7 +98,7 @@ export default function AnalogiesViewerRunner() {
         </View>
 
         <View style={styles.noQuizBadge}>
-          <ThemedText variant="caption" color="#8B5CF6" style={{ fontWeight: '700' }}>
+          <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
             No Quiz · Pure Synthesis
           </ThemedText>
         </View>
@@ -108,7 +108,7 @@ export default function AnalogiesViewerRunner() {
         {/* Intro Banner */}
         <Card style={styles.bannerCard}>
           <View style={styles.bannerHeaderRow}>
-            <Ionicons name="git-compare" size={24} color="#8B5CF6" style={{ marginRight: 8 }} />
+            <Ionicons name="git-compare" size={24} color={Colors.light.secondary} style={{ marginRight: 8 }} />
             <ThemedText variant="sectionHeader" style={{ flex: 1 }}>
               Connecting What You Already Know
             </ThemedText>
@@ -123,8 +123,8 @@ export default function AnalogiesViewerRunner() {
           {analogies.map((item, idx) => (
             <Card key={item.id} style={styles.analogyCard}>
               <View style={styles.connectedChapterTag}>
-                <Ionicons name="link-outline" size={14} color="#8B5CF6" style={{ marginRight: 4 }} />
-                <ThemedText variant="caption" color="#8B5CF6" style={{ fontWeight: '700' }}>
+                <Ionicons name="link-outline" size={14} color={Colors.light.secondary} style={{ marginRight: 4 }} />
+                <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
                   Connected Topic: {item.connected_chapter_title}
                 </ThemedText>
               </View>
@@ -149,7 +149,7 @@ export default function AnalogiesViewerRunner() {
                 <View style={styles.columnDivider} />
 
                 <View style={styles.columnBox}>
-                  <ThemedText variant="caption" color="#8B5CF6" style={{ fontWeight: '700' }}>
+                  <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
                     {item.connected_chapter_title.toUpperCase()}
                   </ThemedText>
                   <ThemedText variant="body" color={Colors.light.textPrimary} style={{ marginTop: 4 }}>
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     padding: Spacing.xs,
   },
   noQuizBadge: {
-    backgroundColor: '#F3E8FF',
+    backgroundColor: Colors.light.secondaryLight,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radii.pill,
@@ -216,8 +216,8 @@ const styles = StyleSheet.create({
   },
   bannerCard: {
     padding: Spacing.md,
-    backgroundColor: '#FAF5FF',
-    borderColor: '#E9D5FF',
+    backgroundColor: Colors.light.secondaryLight,
+    borderColor: Colors.light.border,
     borderWidth: 1,
     marginBottom: Spacing.lg,
   },
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   connectedChapterTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3E8FF',
+    backgroundColor: Colors.light.secondaryLight,
     alignSelf: 'flex-start',
     paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
