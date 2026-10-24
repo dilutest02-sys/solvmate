@@ -15,6 +15,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useAuth } from '@/lib/auth-context';
+import { useStudySessionContext } from '@/contexts/StudySessionContext';
 import {
   fetchStudentGoal,
   getDefaultStudyGoal,
@@ -83,6 +84,7 @@ const DAYS_OF_WEEK = [
 export default function SetStudyGoalScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { reloadGoalTarget } = useStudySessionContext();
   const studentId = user?.id || 'demo-student-uuid';
 
   const [loading, setLoading] = useState(true);
@@ -166,16 +168,14 @@ export default function SetStudyGoalScreen() {
         goal_type: 'daily',
       });
 
-      Alert.alert(
-        'Study Goal Saved! 🎯',
-        `Target set to ${Math.floor(targetMinutes / 60)}h ${targetMinutes % 60}m per day across ${activeDays.length} days/week.`,
-        [
-          {
-            text: 'Back to Study',
-            onPress: () => router.back(),
-          },
-        ]
-      );
+      try {
+        await reloadGoalTarget();
+      } catch (reloadErr) {
+        console.warn('[SetStudyGoal] reloadGoalTarget warning:', reloadErr);
+      }
+
+      // Smooth navigation back to Study Hub
+      router.back();
     } catch (err) {
       console.warn('[SetStudyGoal] Save error:', err);
       Alert.alert('Error', 'Could not save study goal. Please try again.');

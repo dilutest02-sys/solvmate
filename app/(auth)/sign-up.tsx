@@ -69,9 +69,10 @@ export default function SignUpScreen() {
         return;
       }
 
-      setSuccessMessage(
-        'Account created successfully! If email confirmation is enabled on your Supabase project, please verify your email before signing in.'
-      );
+      setSuccessMessage('Account created successfully! Redirecting to Sign In...');
+      setTimeout(() => {
+        router.replace('/(auth)/sign-in');
+      }, 1000);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
       setErrorMessage(message);
@@ -115,6 +116,13 @@ export default function SignUpScreen() {
                 <ThemedText variant="caption" color={Colors.light.success}>
                   {successMessage}
                 </ThemedText>
+                <Button
+                  title="Go to Sign In Now →"
+                  variant="primary"
+                  size="sm"
+                  onPress={() => router.replace('/(auth)/sign-in')}
+                  style={{ marginTop: Spacing.xs }}
+                />
               </View>
             ) : null}
 

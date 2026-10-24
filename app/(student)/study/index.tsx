@@ -7,13 +7,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii, Shadows, Spacing } from '@/constants/theme';
 import { STARTER_V01_DECK } from '@/constants/starter-v01-deck';
 import { useAuth } from '@/lib/auth-context';
-import { fetchStudentGoal, getStudyProgressToday, TodayStudyProgress } from '@/lib/api/study-goals';
+import { fetchStudentGoal, getDefaultStudyGoal, getStudyProgressToday, TodayStudyProgress } from '@/lib/api/study-goals';
 import { useStudySessionContext } from '@/contexts/StudySessionContext';
 import { LiveSessionBar } from '@/components/tracking/LiveSessionBar';
 import { SessionSummaryModal } from '@/components/tracking/SessionSummaryModal';
@@ -68,17 +68,18 @@ export default function StudentStudyDashboard() {
       setDueCardCount(dueCount);
       setChapterConcepts(concepts);
       setReviewQueueCounts(rqCounts);
-      setStudentGoal(goal);
+      setStudentGoal(goal || getDefaultStudyGoal(studentId));
       setTodayGoalProgress(progress);
     } catch (err) {
       console.warn('[StudyDashboard] Error loading dashboard data:', err);
     }
   }, [studentId]);
 
-  useEffect(() => {
-    setLoading(true);
-    loadDashboardData().finally(() => setLoading(false));
-  }, [loadDashboardData]);
+  useFocusEffect(
+    useCallback(() => {
+      loadDashboardData();
+    }, [loadDashboardData])
+  );
 
   const onRefresh = async () => {
     setRefreshing(true);

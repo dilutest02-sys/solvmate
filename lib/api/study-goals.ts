@@ -118,7 +118,7 @@ export async function upsertStudentGoal(
   // Supabase sync
   if (isSupabaseConfigured && supabase) {
     try {
-      await supabase.from('student_study_goals').upsert({
+      const { error } = await supabase.from('student_study_goals').upsert({
         student_id: studentId,
         daily_target_minutes: goalRecord.daily_target_minutes,
         scheduled_start_time: goalRecord.scheduled_start_time,
@@ -128,6 +128,9 @@ export async function upsertStudentGoal(
         is_active: true,
         updated_at: now,
       });
+      if (error) {
+        console.warn('[upsertStudentGoal] Supabase sync notice (using local storage):', error.message);
+      }
     } catch (err) {
       console.warn('[upsertStudentGoal] Supabase sync error:', err);
     }
