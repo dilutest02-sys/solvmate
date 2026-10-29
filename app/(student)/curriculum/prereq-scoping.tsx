@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -243,6 +244,10 @@ export default function PrereqScopingRunner() {
       'scoping-done',
       'stage_1_scoping_completed'
     );
+    if (Platform.OS === 'web') {
+      router.replace('/(student)/curriculum' as any);
+      return;
+    }
     Alert.alert(
       'Stage 1 Complete! 🎉',
       'You have verified your foundational prerequisites and explored the chapter roadmap. Stage 2 Concepts are now unlocked!',
