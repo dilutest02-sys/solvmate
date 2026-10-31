@@ -26,7 +26,33 @@ export default function StudentLayout() {
         <Tabs.Screen
           name="study"
           options={{
-            title: 'Study',
+            title: 'Today (2h Flow)',
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? 'flame' : 'flame-outline'}
+                size={size}
+                color={typeof color === 'string' ? color : undefined}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="brain-lab"
+          options={{
+            title: 'How to Learn',
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? 'bulb' : 'bulb-outline'}
+                size={size}
+                color={typeof color === 'string' ? color : undefined}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="curriculum"
+          options={{
+            title: 'Subjects',
             tabBarIcon: ({ color, size, focused }) => (
               <Ionicons
                 name={focused ? 'book' : 'book-outline'}
@@ -39,7 +65,7 @@ export default function StudentLayout() {
         <Tabs.Screen
           name="topics"
           options={{
-            title: 'Topics',
+            title: '3D Brain Map',
             tabBarIcon: ({ color, size, focused }) => (
               <Ionicons
                 name={focused ? 'git-network' : 'git-network-outline'}
@@ -50,22 +76,9 @@ export default function StudentLayout() {
           }}
         />
         <Tabs.Screen
-          name="curriculum"
-          options={{
-            title: 'Curriculum',
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons
-                name={focused ? 'map' : 'map-outline'}
-                size={size}
-                color={typeof color === 'string' ? color : undefined}
-              />
-            ),
-          }}
-        />
-        <Tabs.Screen
           name="profile"
           options={{
-            title: 'Profile',
+            title: 'Profile & Career',
             tabBarIcon: ({ color, size, focused }) => (
               <Ionicons
                 name={focused ? 'person' : 'person-outline'}
@@ -73,6 +86,12 @@ export default function StudentLayout() {
                 color={typeof color === 'string' ? color : undefined}
               />
             ),
+          }}
+        />
+        <Tabs.Screen
+          name="onboarding"
+          options={{
+            href: null, // Hidden from bottom tab bar
           }}
         />
         <Tabs.Screen
