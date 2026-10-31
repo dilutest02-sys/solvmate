@@ -132,3 +132,5 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - 2026-10-31: Completed v2.1-step-1 (Migration 0004 V2 Knowledge Graph, 30x Clone Vault, 2-Hour Pomodoro & Debt Engine, Parent Portal, and 5-Year Career Discovery schema + types/database.ts).
 - 2026-10-31: Completed v2.1-step-2 (Created v2-question-evaluators.ts, weakness-priority-engine.ts with Implicit Zero-Button FSRS & Option 1 separation, and daily-mission-and-debt-engine.ts).
 - 2026-10-31: Completed v2.1-step-3 (Created opus-bundle-importer.ts with Opus 5.5 Master Prompt Template and career-discovery-engine.ts for Class 8-10 Post-10th Stream & 5-Year Career Discovery). Sub-Version v2.1 complete.
+
+- 2026-10-31: Completed v2.2-step-1 (Upgraded auth-context.tsx and sign-in.tsx with 3-Portal Selector for Student/Parent/Teacher Laptop Studio, Google OAuth, Forgot Password modal, and V2 onboarding profile fields).

@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
 
-function NavigationGuard() {
+function RootNavigationGuard() {
   const { session, profile, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
@@ -13,23 +13,49 @@ function NavigationGuard() {
   useEffect(() => {
     if (isLoading) return;
 
-    const inAuthGroup = segments[0] === '(auth)';
-    const inStudentGroup = segments[0] === '(student)';
-    const inTeacherGroup = segments[0] === '(teacher)';
+    const firstSegment = String(segments[0] ?? '');
+    const secondSegment = String(segments[1] ?? '');
+
+    const inAuthGroup = firstSegment === '(auth)';
+    const inStudentGroup = firstSegment === '(student)';
+    const inTeacherGroup = firstSegment === '(teacher)';
+    const inParentGroup = firstSegment === '(parent)';
+    const isOnboarding =
+      firstSegment === '(student)' && secondSegment === 'onboarding';
 
     if (!session) {
       if (!inAuthGroup) {
         router.replace('/(auth)/sign-in');
       }
-    } else {
-      const isTeacher = profile?.role === 'teacher';
+      return;
+    }
 
-      if (isTeacher) {
-        if (!inTeacherGroup) {
-          router.replace('/(teacher)/students');
+    const role = profile?.role ?? 'student';
+
+    if (role === 'teacher' || role === 'admin') {
+      if (!inTeacherGroup) {
+        router.replace('/(teacher)/students');
+      }
+    } else if (role === 'parent') {
+      // Parent Portal: if (parent) route group exists, route there;
+      // otherwise safe fallback to /(student)/profile or allow /(teacher)/students without crashing.
+      const isAllowedParentRoute =
+        inParentGroup ||
+        inTeacherGroup ||
+        (inStudentGroup && secondSegment === 'profile');
+
+      if (!isAllowedParentRoute) {
+        router.replace('/(student)/profile');
+      }
+    } else {
+      // Student Portal
+      if (!profile?.onboarding_completed) {
+        if (!isOnboarding) {
+          // Dynamic route cast until app/(student)/onboarding.tsx is created in v2.2-step-2
+          (router.replace as (href: string) => void)('/(student)/onboarding');
         }
       } else {
-        if (!inStudentGroup) {
+        if (!inStudentGroup || isOnboarding) {
           router.replace('/(student)/study');
         }
       }
@@ -51,7 +77,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <NavigationGuard />
+        <RootNavigationGuard />
       </AuthProvider>
     </SafeAreaProvider>
   );

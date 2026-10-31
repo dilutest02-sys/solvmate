@@ -1,66 +1,120 @@
+// File: app/(auth)/sign-in.tsx
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Radii, Spacing, Typography } from '@/constants/theme';
-import { useAuth } from '@/lib/auth-context';
-import { supabase } from '@/lib/supabase';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Radii, Shadows, Spacing, Typography } from '@/constants/theme';
 import { ThemedText } from '@/components/ui/ThemedText';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/lib/auth-context';
+import { UserRole } from '@/types/database';
+
+interface PortalTabConfig {
+  role: UserRole;
+  shortLabel: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  headline: string;
+  subheadline: string;
+  deviceBadge: string;
+}
+
+const PORTAL_TABS: readonly PortalTabConfig[] = [
+  {
+    role: 'student',
+    shortLabel: 'Student',
+    icon: 'school-outline',
+    headline: 'Class 8, 9 & 10 Super-Learner Portal',
+    subheadline:
+      'Master how to learn 2x faster, build your 3D Brain Map, and discover your ideal stream & career.',
+    deviceBadge: '📱 Optimized for Student Mobile App',
+  },
+  {
+    role: 'parent',
+    shortLabel: 'Parent',
+    icon: 'people-outline',
+    headline: 'Parent Live Progress & Career Portal',
+    subheadline:
+      'Track daily Effective vs. Idle study time, S–F focus grades, Post-10th stream fit, and instant alerts.',
+    deviceBadge: '📲 Optimized for Parent Mobile View',
+  },
+  {
+    role: 'teacher',
+    shortLabel: 'Teacher Studio',
+    icon: 'laptop-outline',
+    headline: 'Founder & Teacher Laptop Web Studio',
+    subheadline:
+      'Design 5-Stage curricula, import Opus 5.5 HTML & 30x clone pools, and monitor student escalations.',
+    deviceBadge: '💻 Optimized for Laptop Web Browser',
+  },
+];
 
 export default function SignInScreen() {
   const router = useRouter();
-  const { signInWithDemoRole } = useAuth();
+  const { signIn, signInWithGoogle, sendPasswordReset, enableDemoRole } =
+    useAuth();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [selectedPortal, setSelectedPortal] = useState<UserRole>('student');
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const handleSignIn = async () => {
+  // Forgot Password Modal State
+  const [forgotModalVisible, setForgotModalVisible] = useState<boolean>(false);
+  const [resetEmail, setResetEmail] = useState<string>('');
+  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
+  const [isSendingReset, setIsSendingReset] = useState<boolean>(false);
+
+  const activeConfig =
+    PORTAL_TABS.find((t) => t.role === selectedPortal) ?? PORTAL_TABS[0];
+
+  const handleEmailSignIn = async () => {
+    setErrorMessage(null);
     if (!email.trim() || !password) {
       setErrorMessage('Please enter both your email and password.');
       return;
     }
+    setIsSubmitting(true);
+    const { error } = await signIn(email, password, selectedPortal);
+    setIsSubmitting(false);
+    if (error) {
+      setErrorMessage(error);
+    }
+  };
 
-    setLoading(true);
+  const handleGoogleLogin = async () => {
     setErrorMessage(null);
+    setIsSubmitting(true);
+    const { error } = await signInWithGoogle(selectedPortal);
+    setIsSubmitting(false);
+    if (error) {
+      setErrorMessage(error);
+    }
+  };
 
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-
-      if (error) {
-        if (
-          error.message.toLowerCase().includes('email not confirmed') ||
-          error.message.toLowerCase().includes('email not verified')
-        ) {
-          setErrorMessage(
-            'Email not verified. Please check your inbox, confirm your user in the Supabase Dashboard, or disable "Confirm email" under Supabase Auth -> Providers -> Email.'
-          );
-        } else if (error.message.toLowerCase().includes('invalid login credentials')) {
-          setErrorMessage(
-            'Invalid login credentials. If you just registered, your email may still be unconfirmed in Supabase, or check your password.'
-          );
-        } else {
-          setErrorMessage(error.message);
-        }
-      }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
-      setErrorMessage(message);
-    } finally {
-      setLoading(false);
+  const handleSendPasswordReset = async () => {
+    setResetFeedback(null);
+    setIsSendingReset(true);
+    const { error } = await sendPasswordReset(resetEmail || email);
+    setIsSendingReset(false);
+    if (error) {
+      setResetFeedback(error);
+    } else {
+      setResetFeedback(
+        '✓ Password reset link sent! Check your email inbox to set a new password.'
+      );
     }
   };
 
@@ -68,112 +122,257 @@ export default function SignInScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboardView}
+        style={styles.flex}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Header */}
-          <View style={styles.header}>
+          {/* Brand Header */}
+          <View style={styles.brandHeader}>
+            <View style={styles.logoBadge}>
+              <Ionicons name="sparkles" size={24} color={Colors.light.primary} />
+            </View>
             <ThemedText variant="screenTitle" style={styles.brandTitle}>
               Solvmate
             </ThemedText>
-            <ThemedText variant="body" color={Colors.light.textSecondary}>
-              Learning that lasts. Understanding that transfers.
+            <ThemedText variant="caption" style={styles.brandTagline}>
+              Learn How to Learn • Entrance Foundation • 5-Year Career Discovery
             </ThemedText>
           </View>
 
-          {/* Sign In Card */}
-          <Card style={styles.card}>
-            <ThemedText variant="sectionHeader" style={styles.cardTitle}>
-              Sign In
+          {/* 3-Portal Selector Tabs */}
+          <View style={styles.portalTabsRow}>
+            {PORTAL_TABS.map((tab) => {
+              const isSelected = tab.role === selectedPortal;
+              return (
+                <Pressable
+                  key={tab.role}
+                  onPress={() => {
+                    setSelectedPortal(tab.role);
+                    setErrorMessage(null);
+                  }}
+                  style={[
+                    styles.portalTabButton,
+                    isSelected && styles.portalTabButtonActive,
+                  ]}
+                >
+                  <Ionicons
+                    name={tab.icon}
+                    size={18}
+                    color={isSelected ? Colors.light.primary : Colors.light.textSubdued}
+                  />
+                  <ThemedText
+                    variant="caption"
+                    style={[
+                      styles.portalTabLabel,
+                      isSelected && styles.portalTabLabelActive,
+                    ]}
+                  >
+                    {tab.shortLabel}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Main Login Card */}
+          <Card style={styles.authCard}>
+            <View style={styles.devicePill}>
+              <ThemedText variant="caption" style={styles.devicePillText}>
+                {activeConfig.deviceBadge}
+              </ThemedText>
+            </View>
+
+            <ThemedText variant="sectionHeader" style={styles.portalHeadline}>
+              {activeConfig.headline}
+            </ThemedText>
+            <ThemedText variant="body" style={styles.portalSubheadline}>
+              {activeConfig.subheadline}
             </ThemedText>
 
             {errorMessage ? (
-              <View style={styles.errorBox}>
-                <ThemedText variant="caption" color={Colors.light.error}>
+              <View style={styles.errorBanner}>
+                <Ionicons name="alert-circle" size={18} color={Colors.light.error} />
+                <ThemedText variant="caption" style={styles.errorBannerText}>
                   {errorMessage}
                 </ThemedText>
               </View>
             ) : null}
 
-            <View style={styles.inputGroup}>
-              <ThemedText variant="caption" color={Colors.light.textSecondary}>
+            {/* Google OAuth Button */}
+            <Pressable
+              disabled={isSubmitting}
+              onPress={handleGoogleLogin}
+              style={styles.googleButton}
+            >
+              <Ionicons name="logo-google" size={18} color={Colors.light.primary} />
+              <ThemedText variant="bodySemiBold" style={styles.googleButtonText}>
+                Continue with Google ({activeConfig.shortLabel})
+              </ThemedText>
+            </Pressable>
+
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <ThemedText variant="caption" style={styles.dividerLabel}>
+                or sign in with email
+              </ThemedText>
+              <View style={styles.dividerLine} />
+            </View>
+
+            {/* Email Input */}
+            <View style={styles.fieldGroup}>
+              <ThemedText variant="caption" style={styles.fieldLabel}>
                 Email Address
               </ThemedText>
               <TextInput
-                value={email}
-                onChangeText={setEmail}
-                placeholder="student@example.com"
-                placeholderTextColor={Colors.light.textSubdued}
                 autoCapitalize="none"
                 keyboardType="email-address"
-                autoComplete="email"
-                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder={
+                  selectedPortal === 'teacher'
+                    ? 'teacher@solvmate.in'
+                    : selectedPortal === 'parent'
+                    ? 'parent@example.com'
+                    : 'student@example.com'
+                }
+                placeholderTextColor={Colors.light.textSubdued}
+                style={styles.textInput}
               />
             </View>
 
-            <View style={styles.inputGroup}>
-              <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                Password
-              </ThemedText>
+            {/* Password Input + Forgot Password Link */}
+            <View style={styles.fieldGroup}>
+              <View style={styles.passwordLabelRow}>
+                <ThemedText variant="caption" style={styles.fieldLabel}>
+                  Password
+                </ThemedText>
+                <Pressable
+                  onPress={() => {
+                    setResetEmail(email);
+                    setResetFeedback(null);
+                    setForgotModalVisible(true);
+                  }}
+                >
+                  <ThemedText variant="caption" style={styles.forgotLinkText}>
+                    Forgot password?
+                  </ThemedText>
+                </Pressable>
+              </View>
               <TextInput
+                secureTextEntry
                 value={password}
                 onChangeText={setPassword}
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 placeholderTextColor={Colors.light.textSubdued}
-                secureTextEntry
-                autoCapitalize="none"
-                style={styles.input}
+                style={styles.textInput}
               />
             </View>
 
-            <Button
-              title="Sign In"
-              variant="primary"
-              onPress={handleSignIn}
-              loading={loading}
-              style={styles.submitBtn}
-            />
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color={Colors.light.primary} style={styles.spinner} />
+            ) : (
+              <Button
+                title={`Sign In to ${activeConfig.shortLabel}`}
+                variant="primary"
+                onPress={handleEmailSignIn}
+              />
+            )}
 
-            <Button
-              title="Create a Student Account"
-              variant="outline"
-              onPress={() => router.push('/(auth)/sign-up')}
-              style={styles.signupBtn}
-            />
+            {selectedPortal !== 'teacher' ? (
+              <Pressable
+                onPress={() => router.push('/(auth)/sign-up')}
+                style={styles.signUpLinkWrap}
+              >
+                <ThemedText variant="caption" style={styles.signUpLinkText}>
+                  New {selectedPortal === 'parent' ? 'Parent' : 'Student (Class 8–10)'}?{' '}
+                  <ThemedText variant="caption" style={styles.signUpLinkHighlight}>
+                    Create an Account →
+                  </ThemedText>
+                </ThemedText>
+              </Pressable>
+            ) : null}
           </Card>
 
-          {/* Quick Demo Mode Card for Instant Local Testing */}
+          {/* 1-Tap Quick Demo Mode Card (Production & Testing Feature 1) */}
           <Card style={styles.demoCard}>
-            <ThemedText variant="sectionHeader" style={styles.demoTitle}>
-              Quick Demo Testing Mode
+            <ThemedText variant="bodySemiBold" style={styles.demoCardTitle}>
+              ⚡ Instant Quick Demo Mode (Zero Login Friction)
             </ThemedText>
-            <ThemedText variant="caption" color={Colors.light.textSubdued} style={styles.demoSubtitle}>
-              Bypass login to test navigation tabs and UI instantly:
+            <ThemedText variant="caption" style={styles.demoCardSub}>
+              Jump directly into any portal with pre-seeded Class 8–10 foundation data:
             </ThemedText>
-            <View style={styles.demoBtnRow}>
+
+            <View style={styles.demoButtonsGrid}>
               <Button
-                title="Enter as Student"
+                title="👨‍🎓 Student Demo (2h Flow)"
                 variant="secondary"
-                size="sm"
-                iconName="school-outline"
-                onPress={() => signInWithDemoRole('student')}
-                style={styles.demoBtn}
+                onPress={() => enableDemoRole('student')}
               />
               <Button
-                title="Enter as Teacher"
+                title="👨‍👩‍👧 Parent Demo (Live Alerts)"
                 variant="outline"
-                size="sm"
-                iconName="briefcase-outline"
-                onPress={() => signInWithDemoRole('teacher')}
-                style={styles.demoBtn}
+                onPress={() => enableDemoRole('parent')}
+              />
+              <Button
+                title="💻 Teacher Laptop Studio"
+                variant="outline"
+                onPress={() => enableDemoRole('teacher')}
               />
             </View>
           </Card>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Forgot Password Modal */}
+      <Modal
+        animationType="fade"
+        transparent
+        visible={forgotModalVisible}
+        onRequestClose={() => setForgotModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <ThemedText variant="sectionHeader">Reset Your Password</ThemedText>
+            <ThemedText variant="body" style={styles.modalDesc}>
+              Enter the email linked to your Solvmate account and we will send a
+              secure password reset link.
+            </ThemedText>
+
+            <TextInput
+              autoCapitalize="none"
+              keyboardType="email-address"
+              value={resetEmail}
+              onChangeText={setResetEmail}
+              placeholder="your.email@example.com"
+              placeholderTextColor={Colors.light.textSubdued}
+              style={styles.textInput}
+            />
+
+            {resetFeedback ? (
+              <View style={styles.resetFeedbackBox}>
+                <ThemedText variant="caption" style={styles.resetFeedbackText}>
+                  {resetFeedback}
+                </ThemedText>
+              </View>
+            ) : null}
+
+            <View style={styles.modalActionsRow}>
+              <Button
+                title="Cancel"
+                variant="ghost"
+                onPress={() => setForgotModalVisible(false)}
+              />
+              <Button
+                title={isSendingReset ? 'Sending...' : 'Send Reset Link'}
+                variant="primary"
+                onPress={handleSendPasswordReset}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -183,71 +382,213 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.light.background,
   },
-  keyboardView: {
+  flex: {
     flex: 1,
   },
   scrollContent: {
     padding: Spacing.lg,
-    justifyContent: 'center',
-    gap: Spacing.lg,
+    maxWidth: 520,
+    width: '100%',
+    alignSelf: 'center',
+    gap: Spacing.md,
   },
-  header: {
+  brandHeader: {
     alignItems: 'center',
-    marginVertical: Spacing.md,
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  logoBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.xs,
   },
   brandTitle: {
     color: Colors.light.primary,
-    marginBottom: Spacing.xs,
   },
-  card: {
-    gap: Spacing.md,
+  brandTagline: {
+    color: Colors.light.textSecondary,
+    textAlign: 'center',
+    marginTop: Spacing.xs,
   },
-  cardTitle: {
-    color: Colors.light.textPrimary,
-  },
-  errorBox: {
-    backgroundColor: Colors.light.errorBg,
-    borderColor: Colors.light.error,
-    borderWidth: 1,
-    borderRadius: Radii.sm,
-    padding: Spacing.sm,
-  },
-  inputGroup: {
-    gap: Spacing.xs,
-  },
-  input: {
-    backgroundColor: Colors.light.card,
+  portalTabsRow: {
+    flexDirection: 'row',
+    backgroundColor: Colors.light.surfaceMuted,
+    padding: Spacing.xs,
+    borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Colors.light.border,
-    borderRadius: Radii.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm + 2,
-    ...Typography.body,
-    color: Colors.light.textPrimary,
-  },
-  submitBtn: {
-    marginTop: Spacing.xs,
-  },
-  signupBtn: {
-    marginTop: Spacing.xs,
-  },
-  demoCard: {
-    backgroundColor: Colors.light.surfaceMuted,
-    borderColor: Colors.light.borderStrong,
     gap: Spacing.xs,
   },
-  demoTitle: {
-    color: Colors.light.textSecondary,
-    fontSize: 16,
-  },
-  demoSubtitle: {
-    marginBottom: Spacing.sm,
-  },
-  demoBtnRow: {
+  portalTabButton: {
+    flex: 1,
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+    borderRadius: Radii.sm,
+    gap: Spacing.xs,
+  },
+  portalTabButtonActive: {
+    backgroundColor: Colors.light.card,
+    ...Shadows.sm,
+  },
+  portalTabLabel: {
+    color: Colors.light.textSubdued,
+  },
+  portalTabLabelActive: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+  },
+  authCard: {
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  devicePill: {
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radii.pill,
+  },
+  devicePillText: {
+    color: Colors.light.secondary,
+    fontWeight: '600',
+  },
+  portalHeadline: {
+    color: Colors.light.textPrimary,
+  },
+  portalSubheadline: {
+    color: Colors.light.textSecondary,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.errorBg,
+    padding: Spacing.sm,
+    borderRadius: Radii.sm,
     gap: Spacing.sm,
   },
-  demoBtn: {
+  errorBannerText: {
+    color: Colors.light.error,
     flex: 1,
+  },
+  googleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.card,
+  },
+  googleButtonText: {
+    color: Colors.light.textPrimary,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.light.border,
+  },
+  dividerLabel: {
+    color: Colors.light.textSubdued,
+  },
+  fieldGroup: {
+    gap: Spacing.xs,
+  },
+  fieldLabel: {
+    color: Colors.light.textSecondary,
+    fontWeight: '600',
+  },
+  passwordLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  forgotLinkText: {
+    color: Colors.light.primary,
+    fontWeight: '600',
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    color: Colors.light.textPrimary,
+    backgroundColor: Colors.light.background,
+    ...Typography.body,
+  },
+  spinner: {
+    marginVertical: Spacing.sm,
+  },
+  signUpLinkWrap: {
+    alignItems: 'center',
+    marginTop: Spacing.xs,
+  },
+  signUpLinkText: {
+    color: Colors.light.textSecondary,
+  },
+  signUpLinkHighlight: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+  },
+  demoCard: {
+    padding: Spacing.lg,
+    gap: Spacing.sm,
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.border,
+  },
+  demoCardTitle: {
+    color: Colors.light.primary,
+  },
+  demoCardSub: {
+    color: Colors.light.textSecondary,
+  },
+  demoButtonsGrid: {
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    padding: Spacing.lg,
+  },
+  modalCard: {
+    backgroundColor: Colors.light.card,
+    borderRadius: Radii.lg,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+    maxWidth: 440,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  modalDesc: {
+    color: Colors.light.textSecondary,
+  },
+  resetFeedbackBox: {
+    backgroundColor: Colors.light.infoBg,
+    padding: Spacing.sm,
+    borderRadius: Radii.sm,
+  },
+  resetFeedbackText: {
+    color: Colors.light.info,
+  },
+  modalActionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: Spacing.sm,
   },
 });
