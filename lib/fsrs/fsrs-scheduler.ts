@@ -45,6 +45,8 @@ export interface FsrsScheduleResult {
   last_review: string;
 }
 
+export type FsrsCardRecord = FsrsCardState & { due_date?: string };
+
 export interface DeriveFsrsRatingParams {
   isCorrect: boolean;
   usedHint?: boolean;
@@ -56,7 +58,7 @@ export interface DeriveFsrsRatingParams {
 /**
  * Creates a blank initial FSRS card state.
  */
-export function createInitialFsrsCard(): FsrsCardState {
+export function createInitialFsrsCard(now: Date = new Date()): FsrsCardState {
   return {
     stability: 0,
     difficulty: 5.0,
@@ -66,6 +68,7 @@ export function createInitialFsrsCard(): FsrsCardState {
     lapses: 0,
     state: FSRS_STATES.NEW,
     last_review: null,
+    due_date: now.toISOString(),
   };
 }
 
@@ -183,6 +186,8 @@ export function scheduleFsrsCard(
     last_review: now.toISOString(),
   };
 }
+
+export const scheduleNextFsrsReview = scheduleFsrsCard;
 
 /**
  * Derives an FSRS rating (1..4) from student attempt parameters:

@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.1-step-1` Complete
-- **In Progress Spec:** Step `v2.1-step-1` Complete (Ready for `v2.1-step-2`)
-- **Last Completed Spec:** Step `v2.1-step-1` — Database Migration 0004 & TypeScript Types (V2 Knowledge Graph, Habit Debt Engine & Career Discovery)
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.1-step-2` Complete
+- **In Progress Spec:** Step `v2.1-step-2` Complete (Ready for `v2.1-step-3`)
+- **Last Completed Spec:** Step `v2.1-step-2` — The 3 Pure TypeScript V2 Brain Engines (v2-question-evaluators, weakness-priority-engine, daily-mission-and-debt-engine)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -194,3 +194,4 @@
   - Updated `types/database.ts` with all 10 new tables, 9 new enums, extended `profiles`, `chapter_prerequisites`, `questions`, `student_concept_mastery`, new function `is_parent_of`, and convenience model type aliases.
   - Verified with `npx.cmd tsc --noEmit` (0 errors) and `npm.cmd test` (147/147 unit tests passing across all 12 test suites).
 - 2026-10-31: Completed v2.1-step-1 (Migration 0004 V2 Knowledge Graph, 30x Clone Vault, 2-Hour Pomodoro & Debt Engine, Parent Portal, and 5-Year Career Discovery schema + types/database.ts).
+- 2026-10-31: Completed v2.1-step-2 (Created v2-question-evaluators.ts, weakness-priority-engine.ts with Implicit Zero-Button FSRS & Option 1 separation, and daily-mission-and-debt-engine.ts).

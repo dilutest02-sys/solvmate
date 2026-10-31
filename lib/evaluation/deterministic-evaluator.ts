@@ -10,6 +10,8 @@ export interface McqOption {
   misconception_note?: string;
 }
 
+export type McqOptionItem = McqOption;
+
 export interface DiagnosticFollowupOption {
   text: string;
   target_concept_id?: string;
