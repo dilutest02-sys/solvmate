@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Sub-Version `v2.4` Complete
-- **In Progress Spec:** Ready for Sub-Version `v2.5`
-- **Last Completed Spec:** Step `v2.4-step-2` — Created components/learning/V2EntranceQuestionRunner.tsx with 4 entrance question formats and replaced app/(student)/curriculum/lesson-unit.tsx with 4-phase bite-sized Sub-Notes, Model Question step-by-step reveal, and clone runner with Amber/Red diagnostics. Sub-Version v2.4 complete.
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.5-step-1` Complete
+- **In Progress Spec:** Ready for Step `v2.5-step-2`
+- **Last Completed Spec:** Step `v2.5-step-1` — Transformed `app/(student)/study/session.tsx` with Implicit Zero-Button FSRS & Weakness Workout Runner and End-of-Day AI Voice Retrieval Interviewer with 3-VPS fallback simulation and graduation to Studied FSRS Vault.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -203,3 +203,4 @@
 - 2026-10-31: Completed v2.3-step-2 (Transformed app/(student)/study/index.tsx into the Duolingo-style Autonomous 2-Hour Daily Mission Flow with Compact Top Auto-Timer Pill, Time-of-Day Reminder Banners, Debt Mode Selector, 60s Idle Guard, and Weak Concept Explorer). Sub-Version v2.3 complete.
 - 2026-10-31: Completed v2.4-step-1 (Upgraded Stage 1 prereq-scoping.tsx to Colorful Prerequisite Carousel + 5/5 Shuffled Pool Gate, and upgraded Stage 5 evidence-drill.tsx to 60-second deep encoding timer with 90s context-aware idle guard).
 - 2026-10-31: Completed v2.4-step-2 (Created components/learning/V2EntranceQuestionRunner.tsx with 4 entrance formats and replaced app/(student)/curriculum/lesson-unit.tsx with 4-phase bite-sized Sub-Notes, Model Question step-by-step reveal, and clone runner with Amber/Red diagnostics). Sub-Version v2.4 complete.
+- 2026-10-31: Completed v2.5-step-1 (Transformed app/(student)/study/session.tsx with Implicit Zero-Button FSRS auto-grading Again/Hard/Good/Easy from accuracy/hints/latency, Weakness Workout runner, and End-of-Day AI Voice Retrieval Interviewer graduating concepts from New to Studied).
