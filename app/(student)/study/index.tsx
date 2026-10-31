@@ -1,711 +1,883 @@
-import React, { useCallback, useEffect, useState } from 'react';
+// File: app/(student)/study/index.tsx
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
+  Modal,
   Pressable,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii, Shadows, Spacing } from '@/constants/theme';
-import { STARTER_V01_DECK } from '@/constants/starter-v01-deck';
-import { useAuth } from '@/lib/auth-context';
-import { fetchStudentGoal, getDefaultStudyGoal, getStudyProgressToday, TodayStudyProgress } from '@/lib/api/study-goals';
-import { useStudySessionContext } from '@/contexts/StudySessionContext';
-import { LiveSessionBar } from '@/components/tracking/LiveSessionBar';
-import { SessionSummaryModal } from '@/components/tracking/SessionSummaryModal';
-import { StudentStudyGoal } from '@/types/database';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
-import { ConceptMasteryPill } from '@/components/curriculum/ConceptMasteryPill';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/lib/auth-context';
 import {
-  ChapterConceptMasteryItem,
-  fetchChapterConceptsWithMastery,
-  fetchDueFsrsCardCount,
-  fetchStudentAssignedDecks,
-  StudentDeckCardItem,
-} from '@/lib/api/study';
+  DailyMissionStepItem,
+  generateDailyTwoHourMissionBlueprint,
+} from '@/lib/habit/daily-mission-and-debt-engine';
 import {
-  fetchReviewQueueCounts,
-  ReviewQueueCounts,
-} from '@/lib/api/review-queue';
+  buildDailyWeaknessAndFsrsReviewQueue,
+  ConceptWeaknessState,
+} from '@/lib/fsrs/weakness-priority-engine';
+import {
+  selectNextCareerMicroQuestion,
+} from '@/lib/career/career-discovery-engine';
+import { MindCoolingBreakModal } from '@/components/habit/MindCoolingBreakModal';
+import { EarlyExitAndGradeModal } from '@/components/habit/EarlyExitAndGradeModal';
+import {
+  CareerDiscoveryOption,
+  CareerDiscoveryQuestionRow,
+  DebtRepaymentMode,
+  WeaknessRankLevel,
+} from '@/types/database';
 
-export default function StudentStudyDashboard() {
+const DAILY_MISSION_STORAGE_KEY = '@solvmate:v2_daily_mission_state';
+const CAREER_RESPONSES_STORAGE_KEY = '@solvmate:v2_career_responses';
+
+const STARTER_CONCEPT_WEAKNESS_LIST: readonly ConceptWeaknessState[] = [
+  {
+    conceptId: 'concept-lom-2',
+    conceptTitle: 'Newton’s Second Law & Net Force (F = ma)',
+    chapterId: 'chapter-laws-of-motion',
+    status: 'needs_reinforcement',
+    accuracyScore: 48,
+    totalAttempts: 6,
+    repeatedMistakeCount: 3,
+    weaknessRank: 'weakest',
+    weaknessScore: 86,
+    isGraduatedToStudied: true,
+    fsrsCard: null,
+  },
+  {
+    conceptId: 'concept-lom-3',
+    conceptTitle: 'Resolving Inclined Plane Components (mg sinθ)',
+    chapterId: 'chapter-laws-of-motion',
+    status: 'needs_reinforcement',
+    accuracyScore: 62,
+    totalAttempts: 5,
+    repeatedMistakeCount: 2,
+    weaknessRank: 'weak',
+    weaknessScore: 64,
+    isGraduatedToStudied: true,
+    fsrsCard: null,
+  },
+  {
+    conceptId: 'concept-lom-1',
+    conceptTitle: 'Inertia & Reference Frames',
+    chapterId: 'chapter-laws-of-motion',
+    status: 'provisional_mastery',
+    accuracyScore: 82,
+    totalAttempts: 8,
+    repeatedMistakeCount: 0,
+    weaknessRank: 'good',
+    weaknessScore: 24,
+    isGraduatedToStudied: true,
+    fsrsCard: null,
+  },
+  {
+    conceptId: 'concept-math-trig-1',
+    conceptTitle: 'Standard Trigonometric Ratios (30°, 45°, 60°)',
+    chapterId: 'chapter-laws-of-motion',
+    status: 'retained_mastery',
+    accuracyScore: 94,
+    totalAttempts: 12,
+    repeatedMistakeCount: 0,
+    weaknessRank: 'very_good',
+    weaknessScore: 10,
+    isGraduatedToStudied: true,
+    fsrsCard: null,
+  },
+];
+
+const SAMPLE_QUESTION_POOL_BY_CONCEPT: Readonly<Record<string, readonly string[]>> = {
+  'concept-lom-2': [
+    'q-lom2-1', 'q-lom2-2', 'q-lom2-3', 'q-lom2-4', 'q-lom2-5',
+    'q-lom2-6', 'q-lom2-7', 'q-lom2-8', 'q-lom2-9', 'q-lom2-10',
+  ],
+  'concept-lom-3': ['q-lom3-1', 'q-lom3-2', 'q-lom3-3', 'q-lom3-4', 'q-lom3-5'],
+  'concept-lom-1': ['q-lom1-1', 'q-lom1-2', 'q-lom1-3'],
+  'concept-math-trig-1': ['q-trig-1', 'q-trig-2', 'q-trig-3'],
+};
+
+function getWeaknessRankBadgeLabel(rank: WeaknessRankLevel): string {
+  switch (rank) {
+    case 'weakest':
+      return '🚨 Weakest (10 Daily Qs)';
+    case 'weak':
+      return '⚠️ Weak (5 Daily Qs)';
+    case 'okay':
+      return '◐ Okay (3 Daily Qs)';
+    case 'good':
+      return '✓ Good (3 FSRS Qs)';
+    case 'very_good':
+      return '🌟 Very Good (Retained)';
+  }
+}
+
+export default function StudentAutonomousStudyFlowScreen() {
   const router = useRouter();
-  const { user, profile } = useAuth();
-  const studentId = user?.id || 'demo-student-uuid';
-  const { isSessionActive, startSession, lastScore, lastSummary, isSummaryModalVisible, dismissSummaryModal } = useStudySessionContext();
+  const { profile, updateStudentOnboardingProfile } = useAuth();
 
-  const [assignedDecks, setAssignedDecks] = useState<StudentDeckCardItem[]>([]);
-  const [chapterConcepts, setChapterConcepts] = useState<ChapterConceptMasteryItem[]>([]);
-  const [dueCardCount, setDueCardCount] = useState<number>(0);
-  const [studentGoal, setStudentGoal] = useState<StudentStudyGoal | null>(null);
-  const [todayGoalProgress, setTodayGoalProgress] = useState<TodayStudyProgress | null>(null);
-  const [reviewQueueCounts, setReviewQueueCounts] = useState<ReviewQueueCounts>({
-    totalActive: 0,
-    zeroStrikes: 0,
-    oneStrike: 0,
-    twoStrikes: 0,
-  });
-  const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  // Automatic In-App vs. Effective Timer State (Starts automatically on screen mount)
+  const [inAppSecondsToday, setInAppSecondsToday] = useState<number>(0);
+  const [effectiveSecondsToday, setEffectiveSecondsToday] = useState<number>(0);
+  const [elapsedSecondsInBlock, setElapsedSecondsInBlock] = useState<number>(0);
+  const [completedBlocksCount, setCompletedBlocksCount] = useState<number>(0);
+  const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
 
-  const loadDashboardData = useCallback(async () => {
+  // 60-Second Context-Aware Idle Detection State
+  const lastInteractionTimestampRef = useRef<number>(Date.now());
+  const [isIdleModalVisible, setIsIdleModalVisible] = useState<boolean>(false);
+
+  // Modals State
+  const [breakModalVisible, setBreakModalVisible] = useState<boolean>(false);
+  const [exitGradeModalVisible, setExitGradeModalVisible] = useState<boolean>(false);
+  const [weakConceptsModalVisible, setWeakConceptsModalVisible] = useState<boolean>(false);
+  const [answeredCareerQuestionIds, setAnsweredCareerQuestionIds] = useState<string[]>([]);
+  const [activeCareerQuestion, setActiveCareerQuestion] =
+    useState<CareerDiscoveryQuestionRow | null>(null);
+
+  const registerUserInteraction = useCallback(() => {
+    lastInteractionTimestampRef.current = Date.now();
+    if (isIdleModalVisible) {
+      setIsIdleModalVisible(false);
+    }
+  }, [isIdleModalVisible]);
+
+  // Load saved daily state on mount
+  useEffect(() => {
+    AsyncStorage.getItem(DAILY_MISSION_STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as {
+          date: string;
+          inAppSeconds: number;
+          effectiveSeconds: number;
+          elapsedBlockSeconds: number;
+          completedBlocks: number;
+          completedStepIds: string[];
+        };
+        const todayIso = new Date().toISOString().slice(0, 10);
+        if (parsed.date === todayIso) {
+          setInAppSecondsToday(parsed.inAppSeconds ?? 0);
+          setEffectiveSecondsToday(parsed.effectiveSeconds ?? 0);
+          setElapsedSecondsInBlock(parsed.elapsedBlockSeconds ?? 0);
+          setCompletedBlocksCount(parsed.completedBlocks ?? 0);
+          setCompletedStepIds(parsed.completedStepIds ?? []);
+        }
+      })
+      .catch(() => {});
+
+    AsyncStorage.getItem(CAREER_RESPONSES_STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Array<{ questionId: string }>;
+        setAnsweredCareerQuestionIds(parsed.map((item) => item.questionId));
+      })
+      .catch(() => {});
+  }, []);
+
+  // Automatic 1-Second Study & Idle Heartbeat
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setInAppSecondsToday((prev) => prev + 1);
+
+      const secondsSinceTouch = Math.floor(
+        (Date.now() - lastInteractionTimestampRef.current) / 1000
+      );
+
+      if (secondsSinceTouch >= 60 && !breakModalVisible && !exitGradeModalVisible) {
+        setIsIdleModalVisible(true);
+        return;
+      }
+
+      if (!isIdleModalVisible && !breakModalVisible && !exitGradeModalVisible) {
+        setEffectiveSecondsToday((prev) => prev + 1);
+        setElapsedSecondsInBlock((prev) => {
+          const next = prev + 1;
+          // Auto-trigger 5-Minute Mind-Cooling Break when a 25-minute (1500s) block completes!
+          if (next >= 1500) {
+            const nextQ = selectNextCareerMicroQuestion({
+              studentGrade: profile?.grade_level ?? 'class_9',
+              answeredQuestionIds: answeredCareerQuestionIds,
+            });
+            setActiveCareerQuestion(nextQ);
+            setBreakModalVisible(true);
+            setCompletedBlocksCount((c) => Math.min(4, c + 1));
+            return 0;
+          }
+          return next;
+        });
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [
+    answeredCareerQuestionIds,
+    breakModalVisible,
+    exitGradeModalVisible,
+    isIdleModalVisible,
+    profile?.grade_level,
+  ]);
+
+  // Persist daily progress periodically
+  useEffect(() => {
+    if (inAppSecondsToday % 10 !== 0) return;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    AsyncStorage.setItem(
+      DAILY_MISSION_STORAGE_KEY,
+      JSON.stringify({
+        date: todayIso,
+        inAppSeconds: inAppSecondsToday,
+        effectiveSeconds: effectiveSecondsToday,
+        elapsedBlockSeconds: elapsedSecondsInBlock,
+        completedBlocks: completedBlocksCount,
+        completedStepIds,
+      })
+    ).catch(() => {});
+  }, [
+    completedBlocksCount,
+    completedStepIds,
+    effectiveSecondsToday,
+    elapsedSecondsInBlock,
+    inAppSecondsToday,
+  ]);
+
+  // Build Time-Boxed Weakness & FSRS Review Queue (10 Qs #1 Weakest, 5 Qs #2 Weak, 3 Qs Good)
+  const reviewAllocation = useMemo(() => {
+    return buildDailyWeaknessAndFsrsReviewQueue({
+      concepts: STARTER_CONCEPT_WEAKNESS_LIST,
+      questionPoolByConceptId: SAMPLE_QUESTION_POOL_BY_CONCEPT,
+      planTier: profile?.plan_tier ?? 'premium',
+      maxTotalQuestions: 18,
+    });
+  }, [profile?.plan_tier]);
+
+  // Generate Today's 2-Hour Autonomous Mission Flow
+  const missionBlueprint = useMemo(() => {
+    return generateDailyTwoHourMissionBlueprint({
+      studentGrade: profile?.grade_level ?? 'class_9',
+      planTier: profile?.plan_tier ?? 'premium',
+      accumulatedDebtMinutes: profile?.accumulated_debt_minutes ?? 20,
+      repaymentMode: profile?.debt_repayment_mode ?? 'plus_10_daily',
+      hasUncompletedMetaModule: true,
+      metaModuleTitle: 'Tool #1: Turning 2D Pages into 3D Brain Maps',
+      classesCompletedThisWeek: 0,
+      activeChapterTitle: 'Chapter 1: Laws of Motion & Forces',
+      nextConceptTitle: 'Newton’s Second Law & Momentum',
+      weaknessSlots: reviewAllocation.slots,
+    });
+  }, [
+    profile?.accumulated_debt_minutes,
+    profile?.debt_repayment_mode,
+    profile?.grade_level,
+    profile?.plan_tier,
+    reviewAllocation.slots,
+  ]);
+
+  const totalTargetSeconds = missionBlueprint.totalTargetMinutesToday * 60;
+  const completionPct = Math.min(
+    100,
+    Math.round((effectiveSecondsToday / Math.max(1, totalTargetSeconds)) * 100)
+  );
+  const remainingTargetMinutes = Math.max(
+    0,
+    missionBlueprint.totalTargetMinutesToday - Math.floor(effectiveSecondsToday / 60)
+  );
+  const blockRemainingSeconds = Math.max(0, 1500 - elapsedSecondsInBlock);
+
+  // Duolingo-Style Time-of-Day Dynamic Status Message
+  const duolingoTimeBanner = useMemo(() => {
+    const hour = new Date().getHours();
+    if (completionPct >= 100) {
+      return {
+        tone: 'success' as const,
+        icon: 'trophy' as const,
+        title: '🎉 Full 2-Hour Daily Mission Complete!',
+        message:
+          'You crushed 100% of today’s target early! Your streak and S-Grade rank are locked in.',
+      };
+    }
+    if (hour < 12 && completionPct < 5) {
+      return {
+        tone: 'info' as const,
+        icon: 'sunny-outline' as const,
+        title: '☀️ Morning Check-In: Not started yet!',
+        message: `Your ${missionBlueprint.totalTargetMinutesToday}m guided flow is ready. Finish Block 1 (25m) this morning to stay ahead!`,
+      };
+    }
+    if (hour >= 12 && hour < 17) {
+      return {
+        tone: 'info' as const,
+        icon: 'flash-outline' as const,
+        title: `⚡ Noon Update: You are ${completionPct}% complete!`,
+        message: `Keep going — complete the remaining ${100 - completionPct}% (${remainingTargetMinutes} mins) to protect your streak.`,
+      };
+    }
+    if (hour >= 17 && hour < 21) {
+      return {
+        tone: 'warning' as const,
+        icon: 'alarm-outline' as const,
+        title: `⏳ Evening Reminder: Only ${remainingTargetMinutes} mins left to finish!`,
+        message: `You have completed ${completionPct}% so far. Lock in your next 25-minute block before 9:00 PM!`,
+      };
+    }
+    return {
+      tone: 'warning' as const,
+      icon: 'moon-outline' as const,
+      title: `🌙 Night Wrap-Up: ${completionPct}% Completed (${100 - completionPct}% Unfinished)`,
+      message: `Your remaining ${100 - completionPct}% (${remainingTargetMinutes} mins) will roll into your Study Debt (+10m/day or Weekend Catch-Up, capped at 2h max).`,
+    };
+  }, [
+    completionPct,
+    missionBlueprint.totalTargetMinutesToday,
+    remainingTargetMinutes,
+  ]);
+
+  const formatMmSs = (sec: number): string => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  };
+
+  const handleStepPress = (step: DailyMissionStepItem) => {
+    registerUserInteraction();
+    setCompletedStepIds((prev) =>
+      prev.includes(step.id) ? prev : [...prev, step.id]
+    );
+
+    if (
+      step.stepType === 'mind_cooling_break_5m' ||
+      step.stepType === 'peak_thinking_career_card'
+    ) {
+      const nextQ = selectNextCareerMicroQuestion({
+        studentGrade: profile?.grade_level ?? 'class_9',
+        answeredQuestionIds: answeredCareerQuestionIds,
+      });
+      setActiveCareerQuestion(nextQ);
+      setBreakModalVisible(true);
+      return;
+    }
+
+    if (step.stepType === 'how_to_learn_weekly_class') {
+      (router.push as (href: string) => void)('/(student)/brain-lab');
+      return;
+    }
+
+    (router.push as (href: string) => void)(step.targetRoute);
+  };
+
+  const handleRecordCareerAnswer = async (
+    question: CareerDiscoveryQuestionRow,
+    selectedOption: CareerDiscoveryOption
+  ) => {
+    const nextIds = Array.from(
+      new Set([...answeredCareerQuestionIds, question.id])
+    );
+    setAnsweredCareerQuestionIds(nextIds);
     try {
-      const [decks, dueCount, concepts, rqCounts, goal, progress] = await Promise.all([
-        fetchStudentAssignedDecks(studentId),
-        fetchDueFsrsCardCount(studentId),
-        fetchChapterConceptsWithMastery(studentId),
-        fetchReviewQueueCounts(studentId),
-        fetchStudentGoal(studentId),
-        getStudyProgressToday(studentId),
-      ]);
-      setAssignedDecks(decks);
-      setDueCardCount(dueCount);
-      setChapterConcepts(concepts);
-      setReviewQueueCounts(rqCounts);
-      setStudentGoal(goal || getDefaultStudyGoal(studentId));
-      setTodayGoalProgress(progress);
-    } catch (err) {
-      console.warn('[StudyDashboard] Error loading dashboard data:', err);
-    }
-  }, [studentId]);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadDashboardData();
-    }, [loadDashboardData])
-  );
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await loadDashboardData();
-    setRefreshing(false);
-  };
-
-  const getDeckTypeLabel = (type: string) => {
-    switch (type) {
-      case 'concept_practice':
-        return 'Stage A · Concept Practice';
-      case 'integration_quiz':
-        return 'Stage B · Integration Quiz';
-      case 'chapter_exam':
-        return 'Exam Diagnostic';
-      default:
-        return 'Practice Pack';
+      const existingRaw = await AsyncStorage.getItem(
+        CAREER_RESPONSES_STORAGE_KEY
+      );
+      const existing = existingRaw ? (JSON.parse(existingRaw) as unknown[]) : [];
+      existing.push({
+        questionId: question.id,
+        optionId: selectedOption.id,
+        passionTag: selectedOption.passionTag,
+        domainWeights: selectedOption.domainWeights,
+        recordedAt: new Date().toISOString(),
+      });
+      await AsyncStorage.setItem(
+        CAREER_RESPONSES_STORAGE_KEY,
+        JSON.stringify(existing)
+      );
+    } catch {
+      // Ignore storage error in demo
     }
   };
 
-  // Split decks into intuitive categories
-  const conceptPracticeDecks = assignedDecks.filter(
-    (d) => d.deck_type === 'concept_practice'
-  );
-  const integrationQuizDecks = assignedDecks.filter(
-    (d) => d.deck_type === 'integration_quiz'
-  );
-  const customPracticePacks = assignedDecks.filter(
-    (d) => d.deck_type !== 'concept_practice' && d.deck_type !== 'integration_quiz'
-  );
+  const handleSwitchDebtMode = async (mode: DebtRepaymentMode) => {
+    registerUserInteraction();
+    if (!profile) return;
+    await updateStudentOnboardingProfile({
+      grade_level: profile.grade_level,
+      plan_tier: profile.plan_tier,
+      hobbies: profile.hobbies,
+      interests: profile.interests,
+      ambitions: profile.ambitions,
+      debt_repayment_mode: mode,
+      onboarding_completed: true,
+    });
+  };
+
+  // Find the first uncompleted mission step for the 1-Tap "Continue Flow" button
+  const currentActiveStep =
+    missionBlueprint.steps.find((s) => !completedStepIds.includes(s.id)) ??
+    missionBlueprint.steps[0];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={Colors.light.primary}
-          />
-        }
-      >
-        {/* Welcome Header */}
-        <View style={styles.header}>
-          <ThemedText variant="screenTitle" style={styles.title}>
-            Study Dashboard
-          </ThemedText>
-          <ThemedText variant="body" color={Colors.light.textSecondary}>
-            Welcome back, {profile?.full_name || 'Student'}! Ready for active recall?
-          </ThemedText>
-        </View>
-
-        {/* Daily Streak Banner */}
-        <Card style={styles.streakBanner}>
-          <View style={styles.streakInfo}>
-            <ThemedText variant="caption" color={Colors.light.primary} style={styles.streakLabel}>
-              DAILY STREAK
-            </ThemedText>
-            <ThemedText variant="sectionHeader" color={Colors.light.textPrimary}>
-              {profile?.streak_count ?? 0} Day Streak 🔥
-            </ThemedText>
-          </View>
-          <View style={styles.streakBadge}>
-            <ThemedText variant="caption" color={Colors.light.secondary}>
-              v0.5 3-Strike & FSRS Spaced Reviews
-            </ThemedText>
-          </View>
-        </Card>
-
-        {/* ========================================================================= */}
-        {/* DAILY STUDY GOAL & HABITS */}
-        {/* ========================================================================= */}
-        <Card style={styles.goalCard}>
-          <View style={styles.goalCardHeader}>
-            <View style={styles.goalTitleRow}>
-              <Ionicons name="flag" size={18} color={Colors.light.primary} style={{ marginRight: 6 }} />
-              <ThemedText variant="sectionHeader" style={{ fontSize: 16 }}>
-                Today's Study Goal
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      onTouchStart={registerUserInteraction}
+      style={styles.safeArea}
+    >
+      {/* 1. COMPACT TOP AUTO-TRACKING STATUS BAR (Zero wasted screen space) */}
+      <View style={styles.compactTopBar}>
+        <View style={styles.topBarLeft}>
+          <View style={styles.livePulseDot} />
+          <View>
+            <View style={styles.targetRow}>
+              <ThemedText variant="bodySemiBold" style={styles.topTargetText}>
+                Goal: 2h 00m
+                {missionBlueprint.todayDebtAddedMinutes > 0
+                  ? ` (+${missionBlueprint.todayDebtAddedMinutes}m Debt)`
+                  : ''}
               </ThemedText>
-            </View>
-            <Pressable
-              onPress={() => router.push('/(student)/study/set-goal' as any)}
-              style={styles.editGoalBtn}
-            >
-              <Ionicons name="create-outline" size={15} color={Colors.light.primary} style={{ marginRight: 3 }} />
-              <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-                {studentGoal ? 'Edit Goal' : 'Set Goal'}
-              </ThemedText>
-            </Pressable>
-          </View>
-
-          {studentGoal && todayGoalProgress ? (
-            <View style={{ marginTop: Spacing.sm }}>
-              <View style={styles.goalProgressTrack}>
-                <View
-                  style={[
-                    styles.goalProgressFill,
-                    { width: `${todayGoalProgress.percentComplete}%` },
-                  ]}
-                />
-              </View>
-
-              <View style={styles.goalMetricsRow}>
-                <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
-                  {todayGoalProgress.studiedMinutes}m / {todayGoalProgress.targetMinutes}m{' '}
-                  <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                    ({todayGoalProgress.percentComplete}%)
-                  </ThemedText>
+              <View style={styles.onTrackBadge}>
+                <ThemedText variant="caption" style={styles.onTrackBadgeText}>
+                  {completionPct}% • On Track
                 </ThemedText>
-
-                {studentGoal.scheduled_start_time ? (
-                  <View style={styles.slotTag}>
-                    <Ionicons name="time-outline" size={12} color={Colors.light.secondary} style={{ marginRight: 3 }} />
-                    <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '600', fontSize: 11 }}>
-                      Slot: {studentGoal.scheduled_start_time.slice(0, 5)} - {studentGoal.scheduled_end_time?.slice(0, 5)}
-                    </ThemedText>
-                  </View>
-                ) : (
-                  <ThemedText variant="caption" color={Colors.light.textSubdued}>
-                    Flexible Slot
-                  </ThemedText>
-                )}
               </View>
-
-              {!isSessionActive ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Start study session"
-                  onPress={() => startSession(studentId)}
-                  style={styles.startSessionCtaBtn}
-                >
-                  <Ionicons name="play-circle" size={18} color={Colors.light.textInverse} />
-                  <ThemedText variant="bodySemiBold" color={Colors.light.textInverse}>
-                    ▶️ Start Study Session
-                  </ThemedText>
-                </Pressable>
-              ) : (
-                <View style={styles.sessionActiveBadge}>
-                  <View style={styles.sessionActiveDot} />
-                  <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
-                    Study Session in Progress ⏱️
-                  </ThemedText>
-                </View>
-              )}
             </View>
-          ) : (
-            <View style={styles.emptyGoalBox}>
-              <ThemedText variant="body" color={Colors.light.textSecondary}>
-                No daily study target set yet. Lock in 2 hours a day to build exam mastery!
-              </ThemedText>
-              <Pressable
-                onPress={() => router.push('/(student)/study/set-goal' as any)}
-                style={styles.setGoalCtaBtn}
-              >
-                <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-                  Set Daily Target (e.g. 2 hrs) →
-                </ThemedText>
-              </Pressable>
-            </View>
-          )}
-        </Card>
-
-        {/* ========================================================================= */}
-        {/* SECTION 1: 🔥 Mistake Review Deck (3-Strike Queue) */}
-        {/* ========================================================================= */}
-        <View style={styles.sectionHeaderRow}>
-          <View style={styles.sectionTitleWithIcon}>
-            <Ionicons name="flame" size={20} color={Colors.light.error} />
-            <ThemedText variant="sectionHeader">Mistake Review Deck (3-Strike Rule)</ThemedText>
-          </View>
-          <View style={styles.priorityPill}>
-            <ThemedText variant="caption" color={Colors.light.error} style={{ fontWeight: '700' }}>
-              High Priority
-            </ThemedText>
-          </View>
-        </View>
-        <ThemedText variant="caption" color={Colors.light.textSecondary}>
-          Answer correctly 3 separate times unassisted without hints to permanently clear a mistake:
-        </ThemedText>
-
-        <Card
-          style={[
-            styles.reviewDeckCard,
-            reviewQueueCounts.totalActive > 0
-              ? styles.reviewDeckCardActive
-              : styles.reviewDeckCardClean,
-          ]}
-        >
-          <View style={styles.reviewDeckHeaderRow}>
-            <View style={styles.reviewDeckIconCol}>
+            <View style={styles.miniProgressTrack}>
               <View
                 style={[
-                  styles.reviewDeckIconCircle,
-                  {
-                    backgroundColor:
-                      reviewQueueCounts.totalActive > 0
-                        ? Colors.light.errorBg
-                        : Colors.light.successBg,
-                  },
+                  styles.miniProgressFill,
+                  { width: `${Math.max(4, completionPct)}%` },
                 ]}
-              >
-                <Ionicons
-                  name={reviewQueueCounts.totalActive > 0 ? 'refresh-circle' : 'checkmark-done'}
-                  size={30}
-                  color={
-                    reviewQueueCounts.totalActive > 0
-                      ? Colors.light.error
-                      : Colors.light.success
-                  }
-                />
-              </View>
+              />
             </View>
-
-            <View style={styles.reviewDeckContentCol}>
-              <ThemedText variant="sectionHeader" style={styles.reviewDeckTitle}>
-                {reviewQueueCounts.totalActive > 0
-                  ? `${reviewQueueCounts.totalActive} Active Mistakes to Clear`
-                  : 'Zero Active Mistakes! All Clear 🎉'}
-              </ThemedText>
-              <ThemedText variant="caption" color={Colors.light.textSecondary} style={{ lineHeight: 18 }}>
-                {reviewQueueCounts.totalActive > 0
-                  ? 'Missed questions enter this deck. Answer each 3 times consecutively without hints to permanently remove them.'
-                  : 'You have answered all missed questions 3 consecutive times unassisted! Excellent retention.'}
-              </ThemedText>
-
-              {/* Mini Breakdown of Strikes */}
-              {reviewQueueCounts.totalActive > 0 && (
-                <View style={styles.strikeBreakdownRow}>
-                  <View style={[styles.strikePill, { backgroundColor: Colors.light.errorBg, borderColor: Colors.light.error }]}>
-                    <ThemedText variant="caption" color={Colors.light.error} style={{ fontWeight: '700' }}>
-                      0/3 Strikes: {reviewQueueCounts.zeroStrikes}
-                    </ThemedText>
-                  </View>
-                  <View style={[styles.strikePill, { backgroundColor: Colors.light.warningBg, borderColor: Colors.light.warning }]}>
-                    <ThemedText variant="caption" color={Colors.light.warning} style={{ fontWeight: '700' }}>
-                      1/3 Strikes: {reviewQueueCounts.oneStrike}
-                    </ThemedText>
-                  </View>
-                  <View style={[styles.strikePill, { backgroundColor: Colors.light.secondaryLight, borderColor: Colors.light.secondary }]}>
-                    <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
-                      2/3 Strikes: {reviewQueueCounts.twoStrikes}
-                    </ThemedText>
-                  </View>
-                </View>
-              )}
-
-              {reviewQueueCounts.totalActive > 0 && (
-                <Button
-                  title="Start 3-Strike Review Session →"
-                  variant="primary"
-                  size="sm"
-                  iconName="flash-outline"
-                  onPress={() => router.push('/(student)/study/review-deck' as any)}
-                  style={styles.reviewBtn}
-                />
-              )}
-            </View>
-          </View>
-        </Card>
-
-        {/* ========================================================================= */}
-        {/* SECTION 2: 🧠 Daily Memory Recall (FSRS Spaced Repetition) */}
-        {/* ========================================================================= */}
-        <View style={styles.sectionHeaderRow}>
-          <View style={styles.sectionTitleWithIcon}>
-            <Ionicons name="sparkles" size={18} color={Colors.light.secondary} />
-            <ThemedText variant="sectionHeader">Daily Memory Recall (FSRS)</ThemedText>
-          </View>
-          <View style={styles.fsrsSectionPill}>
-            <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
-              Spaced Repetition
-            </ThemedText>
           </View>
         </View>
-        <ThemedText variant="caption" color={Colors.light.textSecondary}>
-          Spaced intervals due today to strengthen memory retention and prevent forgetting:
-        </ThemedText>
 
+        {/* Compact 25m Block Countdown + Streak + Exit/Grade Trigger */}
+        <View style={styles.topBarRight}>
+          <Pressable
+            onPress={() => {
+              const nextQ = selectNextCareerMicroQuestion({
+                studentGrade: profile?.grade_level ?? 'class_9',
+                answeredQuestionIds: answeredCareerQuestionIds,
+              });
+              setActiveCareerQuestion(nextQ);
+              setBreakModalVisible(true);
+            }}
+            style={styles.blockTimerPill}
+          >
+            <Ionicons
+              name="timer-outline"
+              size={15}
+              color={Colors.light.primary}
+            />
+            <ThemedText variant="caption" style={styles.blockTimerText}>
+              25m: {formatMmSs(blockRemainingSeconds)}
+            </ThemedText>
+          </Pressable>
+
+          <View style={styles.streakPill}>
+            <ThemedText variant="caption" style={styles.streakPillText}>
+              🔥 {profile?.streak_count ?? 12}
+              {profile?.streak_freeze_available !== false ? ' ❄️' : ''}
+            </ThemedText>
+          </View>
+
+          <Pressable
+            onPress={() => setExitGradeModalVisible(true)}
+            style={styles.gradeExitBtn}
+          >
+            <Ionicons
+              name="stats-chart"
+              size={16}
+              color={Colors.light.textPrimary}
+            />
+          </Pressable>
+        </View>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        onScrollBeginDrag={registerUserInteraction}
+        scrollEventThrottle={400}
+      >
+        {/* 2. DUOLINGO-STYLE TIME-OF-DAY REMINDER BANNER */}
         <Card
           style={[
-            styles.fsrsBanner,
-            dueCardCount > 0 ? styles.fsrsBannerDue : styles.fsrsBannerClean,
+            styles.duolingoBanner,
+            duolingoTimeBanner.tone === 'success'
+              ? styles.duolingoBannerSuccess
+              : duolingoTimeBanner.tone === 'info'
+              ? styles.duolingoBannerInfo
+              : styles.duolingoBannerWarn,
           ]}
         >
-          <View style={styles.fsrsIconCol}>
-            <View
-              style={[
-                styles.fsrsIconCircle,
-                {
-                  backgroundColor:
-                    dueCardCount > 0
-                      ? Colors.light.warningBg
-                      : Colors.light.successBg,
-                },
-              ]}
-            >
-              <Ionicons
-                name={dueCardCount > 0 ? 'time-outline' : 'checkmark-done'}
-                size={24}
-                color={
-                  dueCardCount > 0
-                    ? Colors.light.warning
-                    : Colors.light.success
-                }
-              />
+          <View style={styles.duolingoBannerRow}>
+            <Ionicons
+              name={duolingoTimeBanner.icon}
+              size={24}
+              color={
+                duolingoTimeBanner.tone === 'success'
+                  ? Colors.light.success
+                  : duolingoTimeBanner.tone === 'info'
+                  ? Colors.light.primary
+                  : Colors.light.warning
+              }
+            />
+            <View style={styles.duolingoTextCol}>
+              <ThemedText variant="bodySemiBold">
+                {duolingoTimeBanner.title}
+              </ThemedText>
+              <ThemedText variant="caption" style={styles.secondaryText}>
+                {duolingoTimeBanner.message}
+              </ThemedText>
             </View>
           </View>
 
-          <View style={styles.fsrsContentCol}>
-            <ThemedText variant="sectionHeader" style={styles.fsrsTitle}>
-              {dueCardCount > 0
-                ? `${dueCardCount} FSRS Review Cards Due`
-                : 'All Reviews Up to Date! 🎉'}
-            </ThemedText>
-            <ThemedText variant="caption" color={Colors.light.textSecondary}>
-              {dueCardCount > 0
-                ? 'Spaced repetition intervals are due today (including Stage 5 Evidence drill cards). Strengthen your memory traces!'
-                : 'No pending spaced repetition reviews today. Keep practicing your syllabus decks below!'}
-            </ThemedText>
-
-            {dueCardCount > 0 && (
-              <Button
-                title="Review Due Memory Cards →"
-                variant="secondary"
-                size="sm"
-                iconName="time-outline"
-                onPress={() =>
-                  router.push(
-                    `/(student)/study/session?deckId=deck-demo-1&title=${encodeURIComponent(
-                      'Due Memory Recall'
-                    )}`
-                  )
-                }
-                style={styles.reviewBtn}
-              />
-            )}
-          </View>
+          {/* Student-Selectable Debt Repayment Mode Pills (When Carry-Over Debt > 0) */}
+          {(profile?.accumulated_debt_minutes ?? 20) > 0 ? (
+            <View style={styles.debtSelectorBox}>
+              <ThemedText variant="caption" style={styles.debtHeaderLabel}>
+                ⏱️ Unfinished Time Debt ({profile?.accumulated_debt_minutes ?? 20}m
+                of 120m max cap) — Choose how to clear it:
+              </ThemedText>
+              <View style={styles.debtPillsRow}>
+                {(
+                  [
+                    { mode: 'plus_10_daily', label: '+10m / Day' },
+                    { mode: 'full_today', label: 'Full Today' },
+                    { mode: 'weekend_bucket', label: 'Weekend Bucket' },
+                  ] as const
+                ).map((item) => {
+                  const active =
+                    (profile?.debt_repayment_mode ?? 'plus_10_daily') ===
+                    item.mode;
+                  return (
+                    <Pressable
+                      key={item.mode}
+                      onPress={() => handleSwitchDebtMode(item.mode)}
+                      style={[
+                        styles.debtModePill,
+                        active && styles.debtModePillActive,
+                      ]}
+                    >
+                      <ThemedText
+                        variant="caption"
+                        style={
+                          active
+                            ? styles.debtModeTextActive
+                            : styles.debtModeText
+                        }
+                      >
+                        {item.label}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
         </Card>
 
-        {/* ========================================================================= */}
-        {/* SECTION 3: 📚 Assigned Practice Packs & Chapter Exams */}
-        {/* ========================================================================= */}
-        <View style={styles.sectionHeaderRow}>
-          <View style={styles.sectionTitleWithIcon}>
-            <Ionicons name="library-outline" size={20} color={Colors.light.primary} />
-            <ThemedText variant="sectionHeader">Assigned Practice Packs & Chapter Exams</ThemedText>
-          </View>
-        </View>
-        <ThemedText variant="caption" color={Colors.light.textSecondary}>
-          Teacher-curated homework, single-concept lesson practice, and multi-concept integration exams:
-        </ThemedText>
-
-        {/* Chapter Concept Mastery Status Card (Physics -> Laws of Motion) */}
-        <Card style={styles.chapterMasteryCard}>
-          <View style={styles.chapterHeaderRow}>
-            <View style={styles.chapterIconCircle}>
-              <Ionicons name="ribbon-outline" size={20} color={Colors.light.primary} />
-            </View>
-            <View style={styles.chapterHeaderCol}>
-              <ThemedText variant="caption" color={Colors.light.primary} style={styles.chapterSubtitle}>
-                PHYSICS · CHAPTER 1
-              </ThemedText>
-              <ThemedText variant="sectionHeader" color={Colors.light.textPrimary}>
-                Laws of Motion & Friction
+        {/* 3. HERO "CURRENT FLOW STEP" LAUNCHER (Zero Decision Overwhelm) */}
+        <Card style={styles.heroFlowCard}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroBadge}>
+              <ThemedText variant="caption" style={styles.heroBadgeText}>
+                UP NEXT IN YOUR 2-HOUR FLOW • BLOCK #{currentActiveStep.blockNumber} OF 4
               </ThemedText>
             </View>
+            <ThemedText variant="caption" style={styles.secondaryText}>
+              ~{currentActiveStep.estimatedMinutes} mins
+            </ThemedText>
           </View>
 
-          <ThemedText variant="caption" color={Colors.light.textSecondary}>
-            Evidence-based Concept Mastery status evaluated across your lesson drills and cumulative quizzes:
+          <ThemedText variant="screenTitle">
+            {currentActiveStep.title}
+          </ThemedText>
+          <ThemedText variant="body" style={styles.secondaryText}>
+            {currentActiveStep.subtitle}
           </ThemedText>
 
-          <View style={styles.conceptsList}>
-            {chapterConcepts.map((concept) => (
-              <View key={concept.id} style={styles.conceptRow}>
-                <View style={styles.conceptOrderCircle}>
-                  <ThemedText variant="caption" color={Colors.light.primary} style={styles.orderText}>
-                    {concept.sequence_order}
-                  </ThemedText>
-                </View>
-
-                <View style={styles.conceptDetailsCol}>
-                  <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary}>
-                    {concept.title}
-                  </ThemedText>
-                  <ThemedText
-                    variant="caption"
-                    color={Colors.light.textSubdued}
-                    numberOfLines={1}
-                  >
-                    {concept.summary}
-                  </ThemedText>
-                </View>
-
-                <ConceptMasteryPill status={concept.status} />
-              </View>
-            ))}
+          <View style={styles.heroActionsRow}>
+            <Button
+              title="▶ Continue Guided Flow Now"
+              onPress={() => handleStepPress(currentActiveStep)}
+              variant="primary"
+            />
+            <Button
+              title={`🎯 Explore Weak Concepts (${STARTER_CONCEPT_WEAKNESS_LIST.filter((c) => c.weaknessRank === 'weakest' || c.weaknessRank === 'weak').length})`}
+              onPress={() => setWeakConceptsModalVisible(true)}
+              variant="outline"
+            />
           </View>
         </Card>
 
-        {/* Stage B · Cumulative Quizzes & Exams (with "Help me understand my mistake" support) */}
-        <View style={[styles.sectionHeaderRow, { marginTop: Spacing.md }]}>
-          <ThemedText variant="bodySemiBold">Stage B · Cumulative Quizzes & Exams</ThemedText>
-          <View style={styles.stageBPill}>
-            <ThemedText variant="caption" color={Colors.light.secondary}>
-              Multi-Concept Integration
-            </ThemedText>
-          </View>
+        {/* 4. TODAY'S 4-BLOCK SUPERSESSION ROADMAP (4 × [25m Study + 5m Break]) */}
+        <View style={styles.sectionHeaderRow}>
+          <ThemedText variant="sectionHeader">
+            🗺️ Today’s 2-Hour Guided Roadmap
+          </ThemedText>
+          <ThemedText variant="caption" style={styles.secondaryText}>
+            4 Blocks = +500 Supersession Bonus Pts
+          </ThemedText>
         </View>
 
-        {integrationQuizDecks.map((item) => (
-          <Card key={item.id} style={styles.quizCard}>
-            <View style={styles.assignedHeaderRow}>
-              <View style={styles.stageBBadge}>
-                <ThemedText variant="caption" color={Colors.light.secondary}>
-                  Stage B Cumulative Quiz
-                </ThemedText>
-              </View>
-              <ConceptMasteryPill status={item.mastery_status} />
-            </View>
+        {([1, 2, 3, 4] as const).map((blockNum) => {
+          const blockSteps = missionBlueprint.steps.filter(
+            (s) => s.blockNumber === blockNum
+          );
+          const isBlockDone = completedBlocksCount >= blockNum;
 
-            <ThemedText variant="sectionHeader" style={styles.assignedTitle}>
-              {item.title}
-            </ThemedText>
-
-            {item.description && (
-              <ThemedText variant="body" color={Colors.light.textSecondary} style={styles.assignedDesc}>
-                {item.description}
-              </ThemedText>
-            )}
-
-            <View style={styles.assignedMetaRow}>
-              <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                {item.question_count} Questions · Multi-Concept Synthesis
-              </ThemedText>
-            </View>
-
-            <Button
-              title="Take Integration Quiz"
-              variant="outline"
-              size="sm"
-              iconName="cube-outline"
-              onPress={() =>
-                router.push(
-                  `/(student)/study/session?deckId=${item.id}&title=${encodeURIComponent(
-                    item.title
-                  )}`
-                )
-              }
-              style={styles.openBtn}
-            />
-          </Card>
-        ))}
-
-        {/* Stage A · Single-Concept Lesson Practice Pools */}
-        <View style={[styles.sectionHeaderRow, { marginTop: Spacing.md }]}>
-          <ThemedText variant="bodySemiBold">Stage A · Lesson Practice Pools</ThemedText>
-          <View style={styles.stageAPill}>
-            <ThemedText variant="caption" color={Colors.light.primary}>
-              Single-Concept Drill
-            </ThemedText>
-          </View>
-        </View>
-
-        {loading ? (
-          <ActivityIndicator size="small" color={Colors.light.primary} style={styles.loader} />
-        ) : conceptPracticeDecks.length > 0 ? (
-          conceptPracticeDecks.map((item) => (
-            <Card key={item.id} style={styles.poolCard}>
-              <View style={styles.assignedHeaderRow}>
-                <View style={styles.stageABadge}>
-                  <ThemedText variant="caption" color={Colors.light.primary}>
-                    Stage A Practice
-                  </ThemedText>
-                </View>
-                <ConceptMasteryPill status={item.mastery_status} />
-              </View>
-
-              <ThemedText variant="sectionHeader" style={styles.assignedTitle}>
-                {item.title}
-              </ThemedText>
-
-              {item.description && (
-                <ThemedText variant="body" color={Colors.light.textSecondary} style={styles.assignedDesc}>
-                  {item.description}
-                </ThemedText>
-              )}
-
-              <View style={styles.assignedMetaRow}>
-                <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                  {item.question_count} Practice Questions · Levels L1–L4
-                </ThemedText>
-              </View>
-
-              <Button
-                title="Practice Lesson"
-                variant="primary"
-                size="sm"
-                iconName="play-outline"
-                onPress={() =>
-                  router.push(
-                    `/(student)/study/session?deckId=${item.id}&title=${encodeURIComponent(
-                      item.title
-                    )}`
-                  )
-                }
-                style={styles.openBtn}
-              />
-            </Card>
-          ))
-        ) : null}
-
-        {/* Teacher Assigned Practice Packs */}
-        {customPracticePacks.length > 0 && (
-          <View style={{ marginTop: Spacing.sm }}>
-            <View style={styles.sectionHeaderRow}>
-              <ThemedText variant="bodySemiBold">Teacher Curated Homework</ThemedText>
-            </View>
-            {customPracticePacks.map((item) => (
-              <Card key={item.id} style={styles.assignedCard}>
-                <View style={styles.assignedHeaderRow}>
-                  <View style={styles.deckTypeTag}>
-                    <ThemedText variant="caption" color={Colors.light.primary}>
-                      {getDeckTypeLabel(item.deck_type)}
+          return (
+            <Card key={blockNum} style={styles.blockCard}>
+              <View style={styles.blockHeaderRow}>
+                <View style={styles.blockBadgeRow}>
+                  <View
+                    style={[
+                      styles.blockNumberCircle,
+                      isBlockDone
+                        ? styles.blockNumberDone
+                        : styles.blockNumberTodo,
+                    ]}
+                  >
+                    <ThemedText
+                      variant="bodySemiBold"
+                      style={styles.blockNumberText}
+                    >
+                      {blockNum}
                     </ThemedText>
                   </View>
-                  <ConceptMasteryPill status={item.mastery_status} />
-                </View>
-
-                <ThemedText variant="sectionHeader" style={styles.assignedTitle}>
-                  {item.title}
-                </ThemedText>
-
-                {item.description && (
-                  <ThemedText variant="body" color={Colors.light.textSecondary} style={styles.assignedDesc}>
-                    {item.description}
-                  </ThemedText>
-                )}
-
-                <View style={styles.assignedMetaRow}>
-                  <ThemedText variant="caption" color={Colors.light.textSecondary}>
-                    {item.question_count} Questions
-                  </ThemedText>
-                  {item.assigned_at && (
-                    <ThemedText variant="caption" color={Colors.light.textSubdued}>
-                      · Assigned {new Date(item.assigned_at).toLocaleDateString()}
+                  <View>
+                    <ThemedText variant="bodySemiBold">
+                      25-Min Focus Block #{blockNum} + 5-Min Mind-Cool Break
                     </ThemedText>
-                  )}
+                    <ThemedText variant="caption" style={styles.secondaryText}>
+                      {blockNum === 1
+                        ? 'Foundation & Prerequisite 5/5 Gate'
+                        : blockNum === 2
+                        ? 'Concept Sub-Notes, Model Question & 3D Mind Map'
+                        : blockNum === 3
+                        ? 'Priority Weakness Workout (10/5/3 Qs) & 60s Evidence Vault'
+                        : 'Obsidian Brain Map & End-of-Day Retrieval Lecture'}
+                    </ThemedText>
+                  </View>
                 </View>
+              </View>
 
-                <Button
-                  title="Start Practice Pack"
-                  variant="outline"
-                  size="sm"
-                  iconName="book-outline"
-                  onPress={() =>
-                    router.push(
-                      `/(student)/study/session?deckId=${item.id}&title=${encodeURIComponent(
-                        item.title
-                      )}`
-                    )
-                  }
-                  style={styles.openBtn}
-                />
-              </Card>
-            ))}
-          </View>
-        )}
+              <View style={styles.stepsTimeline}>
+                {blockSteps.map((step) => {
+                  const isStepCompleted = completedStepIds.includes(step.id);
+                  const isCurrent = currentActiveStep.id === step.id;
+                  const isBreakOrPulse =
+                    step.stepType === 'mind_cooling_break_5m' ||
+                    step.stepType === 'peak_thinking_career_card';
 
-        {/* Featured Starter Deck */}
-        <View style={[styles.sectionHeaderRow, { marginTop: Spacing.md }]}>
-          <ThemedText variant="bodySemiBold">Featured Practice Deck</ThemedText>
-          <View style={styles.readyPill}>
-            <ThemedText variant="caption" color={Colors.light.success}>
-              Ready to Play
-            </ThemedText>
-          </View>
-        </View>
-
-        <Card style={styles.starterDeckCard}>
-          <View style={styles.deckMetaRow}>
-            <View style={styles.subjectTag}>
-              <ThemedText variant="caption" color={Colors.light.primary}>
-                {STARTER_V01_DECK.subject}
-              </ThemedText>
-            </View>
-            <ThemedText variant="caption" color={Colors.light.textSubdued}>
-              {STARTER_V01_DECK.totalQuestions} Questions · Levels L1–L3
-            </ThemedText>
-          </View>
-
-          <ThemedText variant="sectionHeader" style={styles.deckTitle}>
-            {STARTER_V01_DECK.title}
-          </ThemedText>
-
-          <ThemedText variant="body" color={Colors.light.textSecondary} style={styles.deckDesc}>
-            {STARTER_V01_DECK.description}
-          </ThemedText>
-
-          <Button
-            title="Start Study Session"
-            variant="primary"
-            iconName="play-circle-outline"
-            onPress={() =>
-              router.push(
-                `/(student)/study/session?deckId=deck-v01-starter&title=${encodeURIComponent(
-                  STARTER_V01_DECK.title
-                )}`
-              )
-            }
-            style={styles.startBtn}
-          />
-        </Card>
+                  return (
+                    <Pressable
+                      key={step.id}
+                      onPress={() => handleStepPress(step)}
+                      style={[
+                        styles.stepRowCard,
+                        isCurrent && styles.stepRowCardCurrent,
+                        isStepCompleted && styles.stepRowCardDone,
+                      ]}
+                    >
+                      <Ionicons
+                        name={
+                          isStepCompleted
+                            ? 'checkmark-circle'
+                            : isBreakOrPulse
+                            ? 'cafe-outline'
+                            : isCurrent
+                            ? 'play-circle'
+                            : 'ellipse-outline'
+                        }
+                        size={22}
+                        color={
+                          isStepCompleted
+                            ? Colors.light.success
+                            : isBreakOrPulse
+                            ? Colors.light.secondary
+                            : isCurrent
+                            ? Colors.light.primary
+                            : Colors.light.textSubdued
+                        }
+                      />
+                      <View style={styles.stepTextCol}>
+                        <ThemedText
+                          variant="bodySemiBold"
+                          style={
+                            isCurrent
+                              ? styles.primaryText
+                              : styles.defaultText
+                          }
+                        >
+                          {step.title}
+                        </ThemedText>
+                        <ThemedText
+                          variant="caption"
+                          style={styles.secondaryText}
+                        >
+                          {step.subtitle}
+                        </ThemedText>
+                      </View>
+                      <View style={styles.stepRightCol}>
+                        <ThemedText
+                          variant="caption"
+                          style={styles.secondaryText}
+                        >
+                          {step.estimatedMinutes}m
+                        </ThemedText>
+                        <Ionicons
+                          name="chevron-forward"
+                          size={18}
+                          color={Colors.light.primary}
+                        />
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </Card>
+          );
+        })}
       </ScrollView>
 
-      {isSessionActive && <LiveSessionBar onSessionEnded={loadDashboardData} />}
+      {/* 5. 60-SECOND CONTEXT-AWARE IDLE DETECTION POP-UP ("Are you still studying?") */}
+      <Modal
+        animationType="fade"
+        transparent
+        visible={isIdleModalVisible}
+        onRequestClose={registerUserInteraction}
+      >
+        <View style={styles.idleBackdrop}>
+          <Card style={styles.idleCard}>
+            <View style={styles.idleIconWrap}>
+              <Ionicons
+                name="pause-circle"
+                size={40}
+                color={Colors.light.warning}
+              />
+            </View>
+            <ThemedText variant="sectionHeader" style={styles.centeredText}>
+              Are you still studying?
+            </ThemedText>
+            <ThemedText variant="body" style={styles.centeredSub}>
+              We noticed 60 seconds without activity. Effective Learning Time is
+              paused so your S-to-F focus ratio stays accurate.
+            </ThemedText>
+            <Button
+              title="Yes — I’m Studying (Resume Effective Timer)"
+              onPress={registerUserInteraction}
+              variant="primary"
+            />
+          </Card>
+        </View>
+      </Modal>
 
-      <SessionSummaryModal
-        visible={isSummaryModalVisible}
-        score={lastScore}
-        summary={lastSummary}
-        goalTargetMinutes={studentGoal?.daily_target_minutes || 120}
-        onDismiss={() => {
-          dismissSummaryModal();
-          loadDashboardData();
+      {/* 6. EXPLORE WEAK CONCEPTS DRAWER MODAL (Ranked Weakest -> Very Good) */}
+      <Modal
+        animationType="slide"
+        visible={weakConceptsModalVisible}
+        onRequestClose={() => setWeakConceptsModalVisible(false)}
+      >
+        <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+          <ScrollView contentContainerStyle={styles.scrollContent}>
+            <View style={styles.modalHeaderRow}>
+              <View>
+                <ThemedText variant="caption" style={styles.heroBadgeText}>
+                  TIME-BOXED WEAKNESS PRIORITY LADDER
+                </ThemedText>
+                <ThemedText variant="screenTitle">
+                  🎯 Explore Weak Concepts
+                </ThemedText>
+              </View>
+              <Pressable onPress={() => setWeakConceptsModalVisible(false)}>
+                <Ionicons
+                  name="close-circle"
+                  size={28}
+                  color={Colors.light.textSecondary}
+                />
+              </Pressable>
+            </View>
+
+            <ThemedText variant="body" style={styles.secondaryText}>
+              Your weakest topics automatically rise to the top. Every day, your
+              20-minute Weakness Workout pulls 10 shuffled questions from #1
+              Weakest, 5 from #2 Weak, and 3 from Good/Okay topics!
+            </ThemedText>
+
+            {STARTER_CONCEPT_WEAKNESS_LIST.map((item) => (
+              <Card key={item.conceptId} style={styles.weakConceptCard}>
+                <View style={styles.weakConceptTopRow}>
+                  <ThemedText variant="caption" style={styles.primaryText}>
+                    {getWeaknessRankBadgeLabel(item.weaknessRank)}
+                  </ThemedText>
+                  <ThemedText variant="caption" style={styles.secondaryText}>
+                    Accuracy: {item.accuracyScore}% • Repeated Mistakes:{' '}
+                    {item.repeatedMistakeCount}
+                  </ThemedText>
+                </View>
+
+                <ThemedText variant="sectionHeader">
+                  {item.conceptTitle}
+                </ThemedText>
+
+                <View style={styles.heroActionsRow}>
+                  <Button
+                    title="📖 Open Concept Sub-Notes"
+                    onPress={() => {
+                      setWeakConceptsModalVisible(false);
+                      (router.push as (href: string) => void)(
+                        `/(student)/concept/${item.conceptId}`
+                      );
+                    }}
+                    variant="outline"
+                  />
+                  <Button
+                    title="⚡ Practice Shuffled Clones"
+                    onPress={() => {
+                      setWeakConceptsModalVisible(false);
+                      (router.push as (href: string) => void)(
+                        '/(student)/study/session'
+                      );
+                    }}
+                    variant="primary"
+                  />
+                </View>
+              </Card>
+            ))}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      {/* 7. 5-MINUTE MIND-COOLING BREAK + PEAK-THINKING CAREER PULSE MODAL */}
+      <MindCoolingBreakModal
+        visible={breakModalVisible}
+        completedBlockNumber={Math.max(1, completedBlocksCount)}
+        careerQuestion={activeCareerQuestion}
+        onRecordCareerAnswer={handleRecordCareerAnswer}
+        onFinishBreak={() => setBreakModalVisible(false)}
+      />
+
+      {/* 8. <25M EARLY EXIT GUARD + S-TO-F GRADE & LEADERBOARD MODAL */}
+      <EarlyExitAndGradeModal
+        visible={exitGradeModalVisible}
+        studentName={profile?.full_name ?? 'Aarav Menon'}
+        elapsedSecondsInCurrentBlock={elapsedSecondsInBlock}
+        inAppSecondsToday={inAppSecondsToday}
+        effectiveLearningSecondsToday={effectiveSecondsToday}
+        completedPomodoroBlocksToday={completedBlocksCount}
+        accuracyScorePctToday={86}
+        dailyTargetMinutes={missionBlueprint.totalTargetMinutesToday}
+        totalSGradesCount={profile?.total_s_grades ?? 8}
+        onContinueStudying={() => setExitGradeModalVisible(false)}
+        onConfirmExit={() => {
+          setExitGradeModalVisible(false);
+          (router.push as (href: string) => void)('/(student)/profile');
         }}
       />
     </SafeAreaView>
@@ -717,37 +889,190 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.light.background,
   },
-  container: {
-    padding: Spacing.lg,
-    paddingBottom: Spacing.xxl * 2,
-    gap: Spacing.md,
-  },
-  header: {
-    gap: Spacing.xs,
-  },
-  title: {
-    letterSpacing: -0.5,
-  },
-  streakBanner: {
+  compactTopBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
     backgroundColor: Colors.light.card,
-    borderColor: Colors.light.border,
-    padding: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.light.border,
+    gap: Spacing.sm,
   },
-  streakInfo: {
+  topBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+  },
+  livePulseDot: {
+    width: 10,
+    height: 10,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.success,
+  },
+  targetRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    flexWrap: 'wrap',
+  },
+  topTargetText: {
+    color: Colors.light.textPrimary,
+    fontSize: 13,
+  },
+  onTrackBadge: {
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+  },
+  onTrackBadgeText: {
+    color: Colors.light.secondary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  miniProgressTrack: {
+    height: 5,
+    width: 130,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderRadius: Radii.pill,
+    overflow: 'hidden',
+    marginTop: 3,
+  },
+  miniProgressFill: {
+    height: '100%',
+    backgroundColor: Colors.light.secondary,
+  },
+  topBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  blockTimerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  blockTimerText: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  streakPill: {
+    backgroundColor: Colors.light.warningBg,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+  },
+  streakPillText: {
+    color: Colors.light.warning,
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  gradeExitBtn: {
+    padding: 6,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.light.surfaceMuted,
+  },
+  scrollContent: {
+    padding: Spacing.lg,
+    maxWidth: 740,
+    width: '100%',
+    alignSelf: 'center',
+    gap: Spacing.md,
+  },
+  duolingoBanner: {
+    padding: Spacing.md,
+    gap: Spacing.sm,
+  },
+  duolingoBannerInfo: {
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.border,
+  },
+  duolingoBannerWarn: {
+    backgroundColor: Colors.light.warningBg,
+    borderColor: Colors.light.warning,
+  },
+  duolingoBannerSuccess: {
+    backgroundColor: Colors.light.successBg,
+    borderColor: Colors.light.success,
+  },
+  duolingoBannerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
+  },
+  duolingoTextCol: {
+    flex: 1,
     gap: 2,
   },
-  streakLabel: {
-    fontWeight: '700',
-    letterSpacing: 0.5,
+  debtSelectorBox: {
+    backgroundColor: Colors.light.card,
+    padding: Spacing.sm,
+    borderRadius: Radii.sm,
+    gap: Spacing.xs,
   },
-  streakBadge: {
-    backgroundColor: Colors.light.secondaryLight,
+  debtHeaderLabel: {
+    color: Colors.light.textPrimary,
+    fontWeight: '600',
+  },
+  debtPillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+  debtModePill: {
     paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
+    paddingVertical: 4,
     borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.background,
+  },
+  debtModePillActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  debtModeText: {
+    color: Colors.light.textSecondary,
+  },
+  debtModeTextActive: {
+    color: Colors.light.card,
+    fontWeight: '700',
+  },
+  heroFlowCard: {
+    padding: Spacing.lg,
+    gap: Spacing.sm,
+    borderColor: Colors.light.primary,
+    borderWidth: 2,
+    ...Shadows.md,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  heroBadge: {
+    backgroundColor: Colors.light.primaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+  },
+  heroBadgeText: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+  },
+  heroActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -755,362 +1080,119 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: Spacing.xs,
   },
-  sectionTitleWithIcon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    flex: 1,
-  },
-  priorityPill: {
-    backgroundColor: Colors.light.errorBg,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.error,
-  },
-  fsrsSectionPill: {
-    backgroundColor: Colors.light.secondaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.secondary,
-  },
-  // Section 1 Review Deck Card
-  reviewDeckCard: {
+  blockCard: {
     padding: Spacing.md,
-    borderRadius: Radii.lg,
-  },
-  reviewDeckCardActive: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.error,
-    backgroundColor: Colors.light.card,
-  },
-  reviewDeckCardClean: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.success,
-    backgroundColor: Colors.light.card,
-  },
-  reviewDeckHeaderRow: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-  },
-  reviewDeckIconCol: {
-    paddingTop: 2,
-  },
-  reviewDeckIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  reviewDeckContentCol: {
-    flex: 1,
-    gap: Spacing.xs,
-  },
-  reviewDeckTitle: {
-    color: Colors.light.textPrimary,
-  },
-  strikeBreakdownRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.xs,
-    marginVertical: 4,
-  },
-  strikePill: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-  },
-  // Section 2 FSRS Banner
-  fsrsBanner: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-    padding: Spacing.md,
-    borderRadius: Radii.lg,
-  },
-  fsrsBannerDue: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.warning,
-    backgroundColor: Colors.light.card,
-  },
-  fsrsBannerClean: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.success,
-    backgroundColor: Colors.light.card,
-  },
-  fsrsIconCol: {
-    paddingTop: 2,
-  },
-  fsrsIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: Radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fsrsContentCol: {
-    flex: 1,
-    gap: Spacing.xs,
-  },
-  fsrsTitle: {
-    color: Colors.light.textPrimary,
-  },
-  reviewBtn: {
-    marginTop: Spacing.xs,
-    alignSelf: 'flex-start',
-  },
-  // Section 3 Chapter Mastery Card
-  chapterMasteryCard: {
-    gap: Spacing.sm,
-    padding: Spacing.md,
-    backgroundColor: Colors.light.card,
-  },
-  chapterHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: Spacing.sm,
   },
-  chapterIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.light.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chapterHeaderCol: {
-    flex: 1,
-    gap: 2,
-  },
-  chapterSubtitle: {
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  conceptsList: {
-    gap: Spacing.sm,
-    marginTop: 4,
-  },
-  conceptRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: Colors.light.surfaceMuted,
-  },
-  conceptOrderCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.light.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  orderText: {
-    fontWeight: '700',
-  },
-  conceptDetailsCol: {
-    flex: 1,
-    gap: 2,
-  },
-  stageAPill: {
-    backgroundColor: Colors.light.primaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-  },
-  stageBPill: {
-    backgroundColor: Colors.light.secondaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-  },
-  readyPill: {
-    backgroundColor: Colors.light.surfaceMuted,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-  },
-  poolCard: {
-    gap: Spacing.xs,
-    padding: Spacing.md,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.primary,
-  },
-  quizCard: {
-    gap: Spacing.xs,
-    padding: Spacing.md,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.secondary,
-  },
-  assignedCard: {
-    gap: Spacing.xs,
-    padding: Spacing.md,
-  },
-  assignedHeaderRow: {
+  blockHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: Spacing.xs,
-    marginBottom: 4,
   },
-  stageABadge: {
+  blockBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+  },
+  blockNumberCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  blockNumberDone: {
+    backgroundColor: Colors.light.successBg,
+  },
+  blockNumberTodo: {
     backgroundColor: Colors.light.primaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.sm,
   },
-  stageBBadge: {
-    backgroundColor: Colors.light.secondaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.sm,
+  blockNumberText: {
+    color: Colors.light.primary,
   },
-  deckTypeTag: {
-    backgroundColor: Colors.light.surfaceMuted,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
+  stepsTimeline: {
+    gap: Spacing.xs,
+  },
+  stepRowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.sm,
     borderRadius: Radii.sm,
     borderWidth: 1,
     borderColor: Colors.light.border,
+    backgroundColor: Colors.light.background,
+    gap: Spacing.sm,
   },
-  assignedTitle: {
-    color: Colors.light.textPrimary,
+  stepRowCardCurrent: {
+    borderColor: Colors.light.primary,
+    backgroundColor: Colors.light.primaryLight,
   },
-  assignedMetaRow: {
+  stepRowCardDone: {
+    backgroundColor: Colors.light.successBg,
+    borderColor: Colors.light.success,
+  },
+  stepTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  stepRightCol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 2,
   },
-  assignedDesc: {
-    lineHeight: 20,
-    marginTop: 2,
+  primaryText: {
+    color: Colors.light.primary,
   },
-  openBtn: {
-    alignSelf: 'flex-start',
-    marginTop: Spacing.xs,
+  secondaryText: {
+    color: Colors.light.textSecondary,
   },
-  starterDeckCard: {
-    gap: Spacing.sm,
-    borderColor: Colors.light.primary,
-    borderWidth: 1.5,
-  },
-  deckMetaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  subjectTag: {
-    backgroundColor: Colors.light.primaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.sm,
-  },
-  deckTitle: {
+  defaultText: {
     color: Colors.light.textPrimary,
   },
-  deckDesc: {
-    lineHeight: 22,
+  idleBackdrop: {
+    flex: 1,
+    backgroundColor: `${Colors.light.textPrimary}8C`,
+    justifyContent: 'center',
+    padding: Spacing.lg,
   },
-  startBtn: {
-    marginTop: Spacing.xs,
-  },
-  loader: {
-    marginVertical: Spacing.md,
-  },
-  goalCard: {
-    padding: Spacing.md,
-    marginBottom: Spacing.lg,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.light.primary,
-  },
-  goalCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  idleCard: {
+    padding: Spacing.xl,
     alignItems: 'center',
+    gap: Spacing.md,
+    maxWidth: 420,
+    width: '100%',
+    alignSelf: 'center',
   },
-  goalTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  editGoalBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 2,
-    paddingHorizontal: Spacing.xs,
-  },
-  goalProgressTrack: {
-    height: 8,
+  idleIconWrap: {
+    width: 64,
+    height: 64,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.light.border,
-    overflow: 'hidden',
-    marginTop: Spacing.xs,
-  },
-  goalProgressFill: {
-    height: '100%',
-    backgroundColor: Colors.light.secondary,
-    borderRadius: Radii.pill,
-  },
-  goalMetricsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: Spacing.xs,
-  },
-  slotTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.light.secondaryLight,
-    paddingHorizontal: Spacing.xs,
-    paddingVertical: 2,
-    borderRadius: Radii.sm,
-  },
-  emptyGoalBox: {
-    marginTop: Spacing.xs,
-    gap: Spacing.xs,
-  },
-  setGoalCtaBtn: {
-    alignSelf: 'flex-start',
-    marginTop: 4,
-  },
-  startSessionCtaBtn: {
-    flexDirection: 'row',
+    backgroundColor: Colors.light.warningBg,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.xs,
-    backgroundColor: Colors.light.primary,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radii.md,
-    marginTop: Spacing.sm,
   },
-  sessionActiveBadge: {
+  centeredText: {
+    textAlign: 'center',
+    color: Colors.light.textPrimary,
+  },
+  centeredSub: {
+    textAlign: 'center',
+    color: Colors.light.textSecondary,
+  },
+  modalHeaderRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: Spacing.xs,
-    backgroundColor: Colors.light.secondaryLight,
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: Radii.pill,
-    alignSelf: 'flex-start',
-    marginTop: Spacing.sm,
   },
-  sessionActiveDot: {
-    width: 8,
-    height: 8,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.light.secondary,
+  weakConceptCard: {
+    padding: Spacing.lg,
+    gap: Spacing.sm,
+  },
+  weakConceptTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
   },
 });
