@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V1.0 COMPLETE (Verified) — All 20 Specs & All 6 Checkpoints Complete
-- **In Progress Spec:** None (V1.0 Release Complete & Verified)
-- **Last Completed Spec:** Spec 20 — Student Profile, Teacher Settings Polish & Final V1 5-Gate Release Verification Audit
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.1-step-1` Complete
+- **In Progress Spec:** Step `v2.1-step-1` Complete (Ready for `v2.1-step-2`)
+- **Last Completed Spec:** Step `v2.1-step-1` — Database Migration 0004 & TypeScript Types (V2 Knowledge Graph, Habit Debt Engine & Career Discovery)
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -188,8 +188,9 @@
 - [x] Step 9: Pareto Weightage Field (DB prep)
 - [x] Step 10: Final Verification & Branch Audit
 
-
-
-
-
-
+## V2.0 Transformation Execution Log
+- **2026-10-31:** Step `v2.1-step-1` COMPLETE (Solvmate V2.0 Transformation — Database Migration `0004` & TypeScript Types):
+  - Created `supabase/migrations/0004_v2_knowledge_graph_habit_debt_career.sql` with V2 enums (`plan_tier`, `student_grade_level`, `debt_repayment_mode`, `sub_note_type`, `knowledge_edge_type`, `v2_question_format`, `weakness_rank_level`, `effectiveness_grade`, `career_domain_tag`), user role extensions (`parent`, `admin`), profile fields (onboarding, 120m target, debt tracking, AI quotas, points), parent-student linking table (`parent_students`) & `is_parent_of` RLS helper, Pillar 1 Meta-Learning modules & progress, bite-sized concept sub-notes (`concept_sub_notes`), knowledge graph edges (`knowledge_graph_edges`), carousel/HTML prerequisite gate, question extensions (model archetypes, 30x clones, entrance formats), weakness ladder & graduation flags in mastery, student canvas submissions, daily study logs (Pomodoro blocks, effectiveness grades), Pillar 3 career discovery engine (`career_discovery_questions`, `student_career_responses`), parent/admin escalation alerts (`parent_admin_alerts`), and strict RLS policies across all 10 new tables.
+  - Updated `types/database.ts` with all 10 new tables, 9 new enums, extended `profiles`, `chapter_prerequisites`, `questions`, `student_concept_mastery`, new function `is_parent_of`, and convenience model type aliases.
+  - Verified with `npx.cmd tsc --noEmit` (0 errors) and `npm.cmd test` (147/147 unit tests passing across all 12 test suites).
+- 2026-10-31: Completed v2.1-step-1 (Migration 0004 V2 Knowledge Graph, 30x Clone Vault, 2-Hour Pomodoro & Debt Engine, Parent Portal, and 5-Year Career Discovery schema + types/database.ts).

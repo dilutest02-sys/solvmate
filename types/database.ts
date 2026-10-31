@@ -6,7 +6,58 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type UserRole = 'student' | 'teacher';
+export type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
+
+export type PlanTier = 'normal' | 'premium';
+
+export type StudentGradeLevel =
+  | 'class_8'
+  | 'class_9'
+  | 'class_10'
+  | 'class_11'
+  | 'class_12'
+  | 'repeater';
+
+export type DebtRepaymentMode =
+  | 'plus_10_daily'
+  | 'full_today'
+  | 'weekend_bucket';
+
+export type SubNoteType =
+  | 'video_note'
+  | 'interactive_html'
+  | 'carousel_pdf'
+  | 'model_question_reveal';
+
+export type KnowledgeEdgeType =
+  | 'prerequisite_of'
+  | 'analogy_to'
+  | 'builds_on'
+  | 'cross_subject_link';
+
+export type V2QuestionFormat =
+  | 'single_mcq'
+  | 'multi_mcq'
+  | 'assertion_reason'
+  | 'match_nodes'
+  | 'model_archetype';
+
+export type WeaknessRankLevel =
+  | 'weakest'
+  | 'weak'
+  | 'okay'
+  | 'good'
+  | 'very_good';
+
+export type EffectivenessGrade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
+
+export type CareerDomainTag =
+  | 'engineering_systems'
+  | 'biomedical_life'
+  | 'computational_ai'
+  | 'creative_design'
+  | 'leadership_management'
+  | 'pure_research';
 
 export type MasteryStatus =
   | 'not_assessed'
@@ -82,6 +133,112 @@ export interface ConceptBreakdownItem {
   status?: string;
 }
 
+export interface ModelQuestionRevealStep {
+  stepNumber: number;
+  title: string;
+  formulaOrText: string;
+  explanation: string;
+}
+
+export interface MatchNodePairItem {
+  id: string;
+  leftNodeText: string;
+  rightNodeText: string;
+  linkedConceptId?: string | null;
+  misconceptionNote?: string | null;
+}
+
+export interface ConceptSubNoteRow {
+  id: string;
+  concept_id: string;
+  sub_note_type: SubNoteType;
+  title: string;
+  youtube_url: string | null;
+  interactive_html_payload: string;
+  carousel_slides_json: unknown[];
+  model_question_id: string | null;
+  sequence_order: number;
+  estimated_minutes: number;
+  created_at: string;
+}
+
+export interface KnowledgeGraphEdgeRow {
+  id: string;
+  source_concept_id: string;
+  target_concept_id: string;
+  edge_type: KnowledgeEdgeType;
+  connection_explanation: string;
+  interactive_html_analogy: string;
+  created_at: string;
+}
+
+export interface MetaLearningModuleRow {
+  id: string;
+  title: string;
+  technique_category: string;
+  summary: string;
+  youtube_video_url: string | null;
+  interactive_html_payload: string;
+  carousel_slides_json: unknown[];
+  application_prompt: string;
+  linked_chapter_id: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface StudentDailyStudyLogRow {
+  id: string;
+  student_id: string;
+  study_date: string;
+  target_minutes: number;
+  carry_over_debt_minutes: number;
+  in_app_seconds: number;
+  effective_learning_seconds: number;
+  idle_seconds: number;
+  completed_pomodoro_blocks: number;
+  supersessions_completed: number;
+  early_exit_attempts: number;
+  engagement_score_pct: number;
+  accuracy_score_pct: number;
+  progress_score_pct: number;
+  effectiveness_grade: EffectivenessGrade | null;
+  points_earned: number;
+  daily_mission_plan_json: unknown[];
+  completed_topic_ids: string[];
+  updated_at: string;
+}
+
+export interface CareerDiscoveryOption {
+  id: string;
+  text: string;
+  domainWeights: Partial<Record<CareerDomainTag, number>>;
+  passionTag: string;
+}
+
+export interface CareerDiscoveryQuestionRow {
+  id: string;
+  prompt_text: string;
+  question_context: 'peak_thinking_break' | 'post_qna' | 'ai_interviewer';
+  options_json: CareerDiscoveryOption[];
+  target_grade_min: StudentGradeLevel;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface ParentAdminAlertRow {
+  id: string;
+  student_id: string;
+  alert_type: 'three_days_absent' | 'debt_exceeded_120m';
+  severity: 'medium' | 'high' | 'critical';
+  title: string;
+  message_body: string;
+  accumulated_debt_minutes: number;
+  consecutive_absent_days: number;
+  is_acknowledged_by_parent: boolean;
+  is_resolved_by_admin: boolean;
+  created_at: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -93,6 +250,23 @@ export interface Database {
           full_name: string;
           streak_count: number;
           last_study_date: string | null;
+          plan_tier?: PlanTier;
+          grade_level?: StudentGradeLevel;
+          hobbies?: string[];
+          interests?: string[];
+          ambitions?: string[];
+          learning_style_notes?: string;
+          onboarding_completed?: boolean;
+          daily_target_minutes?: number;
+          accumulated_debt_minutes?: number;
+          debt_repayment_mode?: DebtRepaymentMode;
+          streak_freeze_available?: boolean;
+          streak_frozen_date?: string | null;
+          consecutive_absent_days?: number;
+          monthly_ai_minutes_used?: number;
+          monthly_ai_minutes_limit?: number;
+          total_leaderboard_points?: number;
+          total_s_grades?: number;
           created_at: string;
           updated_at: string;
         };
@@ -103,6 +277,23 @@ export interface Database {
           full_name?: string;
           streak_count?: number;
           last_study_date?: string | null;
+          plan_tier?: PlanTier;
+          grade_level?: StudentGradeLevel;
+          hobbies?: string[];
+          interests?: string[];
+          ambitions?: string[];
+          learning_style_notes?: string;
+          onboarding_completed?: boolean;
+          daily_target_minutes?: number;
+          accumulated_debt_minutes?: number;
+          debt_repayment_mode?: DebtRepaymentMode;
+          streak_freeze_available?: boolean;
+          streak_frozen_date?: string | null;
+          consecutive_absent_days?: number;
+          monthly_ai_minutes_used?: number;
+          monthly_ai_minutes_limit?: number;
+          total_leaderboard_points?: number;
+          total_s_grades?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -113,6 +304,23 @@ export interface Database {
           full_name?: string;
           streak_count?: number;
           last_study_date?: string | null;
+          plan_tier?: PlanTier;
+          grade_level?: StudentGradeLevel;
+          hobbies?: string[];
+          interests?: string[];
+          ambitions?: string[];
+          learning_style_notes?: string;
+          onboarding_completed?: boolean;
+          daily_target_minutes?: number;
+          accumulated_debt_minutes?: number;
+          debt_repayment_mode?: DebtRepaymentMode;
+          streak_freeze_available?: boolean;
+          streak_frozen_date?: string | null;
+          consecutive_absent_days?: number;
+          monthly_ai_minutes_used?: number;
+          monthly_ai_minutes_limit?: number;
+          total_leaderboard_points?: number;
+          total_s_grades?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -402,6 +610,10 @@ export interface Database {
           quick_check_answer: string | null;
           mcq_options: Json;
           mcq_explanation: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          pdf_url?: string | null;
+          required_pass_count?: number;
           sort_order: number;
           created_at: string;
         };
@@ -415,6 +627,10 @@ export interface Database {
           quick_check_answer?: string | null;
           mcq_options?: Json;
           mcq_explanation?: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          pdf_url?: string | null;
+          required_pass_count?: number;
           sort_order?: number;
           created_at?: string;
         };
@@ -428,6 +644,10 @@ export interface Database {
           quick_check_answer?: string | null;
           mcq_options?: Json;
           mcq_explanation?: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          pdf_url?: string | null;
+          required_pass_count?: number;
           sort_order?: number;
           created_at?: string;
         };
@@ -808,6 +1028,17 @@ export interface Database {
           explanation: string;
           hints: string[];
           diagnostic_followup_json: Json | null;
+          v2_format?: V2QuestionFormat;
+          parent_model_question_id?: string | null;
+          prerequisite_id?: string | null;
+          sub_note_id?: string | null;
+          step_by_step_reveal_json?: Json;
+          correct_option_ids?: string[];
+          assertion_text?: string | null;
+          reason_text?: string | null;
+          match_pairs_json?: Json;
+          interactive_html_payload?: string;
+          time_limit_seconds?: number;
           sort_order: number;
           created_at: string;
         };
@@ -823,6 +1054,17 @@ export interface Database {
           explanation?: string;
           hints?: string[];
           diagnostic_followup_json?: Json | null;
+          v2_format?: V2QuestionFormat;
+          parent_model_question_id?: string | null;
+          prerequisite_id?: string | null;
+          sub_note_id?: string | null;
+          step_by_step_reveal_json?: Json;
+          correct_option_ids?: string[];
+          assertion_text?: string | null;
+          reason_text?: string | null;
+          match_pairs_json?: Json;
+          interactive_html_payload?: string;
+          time_limit_seconds?: number;
           sort_order?: number;
           created_at?: string;
         };
@@ -838,6 +1080,17 @@ export interface Database {
           explanation?: string;
           hints?: string[];
           diagnostic_followup_json?: Json | null;
+          v2_format?: V2QuestionFormat;
+          parent_model_question_id?: string | null;
+          prerequisite_id?: string | null;
+          sub_note_id?: string | null;
+          step_by_step_reveal_json?: Json;
+          correct_option_ids?: string[];
+          assertion_text?: string | null;
+          reason_text?: string | null;
+          match_pairs_json?: Json;
+          interactive_html_payload?: string;
+          time_limit_seconds?: number;
           sort_order?: number;
           created_at?: string;
         };
@@ -846,6 +1099,24 @@ export interface Database {
             foreignKeyName: 'questions_deck_id_fkey';
             columns: ['deck_id'];
             referencedRelation: 'decks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'questions_parent_model_question_id_fkey';
+            columns: ['parent_model_question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'questions_prerequisite_id_fkey';
+            columns: ['prerequisite_id'];
+            referencedRelation: 'chapter_prerequisites';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'questions_sub_note_id_fkey';
+            columns: ['sub_note_id'];
+            referencedRelation: 'concept_sub_notes';
             referencedColumns: ['id'];
           }
         ];
@@ -940,6 +1211,11 @@ export interface Database {
           total_attempts: number;
           higher_order_passed: boolean;
           used_hints_recently: boolean;
+          weakness_rank?: WeaknessRankLevel;
+          weakness_score?: number;
+          repeated_mistake_count?: number;
+          is_graduated_to_studied?: boolean;
+          ai_interviewer_verified_at?: string | null;
           last_assessed_at: string | null;
           next_reassessment_at: string | null;
           created_at: string;
@@ -954,6 +1230,11 @@ export interface Database {
           total_attempts?: number;
           higher_order_passed?: boolean;
           used_hints_recently?: boolean;
+          weakness_rank?: WeaknessRankLevel;
+          weakness_score?: number;
+          repeated_mistake_count?: number;
+          is_graduated_to_studied?: boolean;
+          ai_interviewer_verified_at?: string | null;
           last_assessed_at?: string | null;
           next_reassessment_at?: string | null;
           created_at?: string;
@@ -968,6 +1249,11 @@ export interface Database {
           total_attempts?: number;
           higher_order_passed?: boolean;
           used_hints_recently?: boolean;
+          weakness_rank?: WeaknessRankLevel;
+          weakness_score?: number;
+          repeated_mistake_count?: number;
+          is_graduated_to_studied?: boolean;
+          ai_interviewer_verified_at?: string | null;
           last_assessed_at?: string | null;
           next_reassessment_at?: string | null;
           created_at?: string;
@@ -1208,6 +1494,495 @@ export interface Database {
           }
         ];
       };
+      parent_students: {
+        Row: {
+          id: string;
+          parent_id: string;
+          student_id: string;
+          parent_phone_whatsapp: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          parent_id: string;
+          student_id: string;
+          parent_phone_whatsapp?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          parent_id?: string;
+          student_id?: string;
+          parent_phone_whatsapp?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'parent_students_parent_id_fkey';
+            columns: ['parent_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'parent_students_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      meta_learning_modules: {
+        Row: {
+          id: string;
+          title: string;
+          technique_category: string;
+          summary: string;
+          youtube_video_url: string | null;
+          interactive_html_payload: string;
+          carousel_slides_json: Json;
+          application_prompt: string;
+          linked_chapter_id: string | null;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          technique_category?: string;
+          summary?: string;
+          youtube_video_url?: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          application_prompt?: string;
+          linked_chapter_id?: string | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          technique_category?: string;
+          summary?: string;
+          youtube_video_url?: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          application_prompt?: string;
+          linked_chapter_id?: string | null;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'meta_learning_modules_linked_chapter_id_fkey';
+            columns: ['linked_chapter_id'];
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_meta_learning_progress: {
+        Row: {
+          student_id: string;
+          module_id: string;
+          video_completed: boolean;
+          quiz_passed: boolean;
+          applied_in_curriculum: boolean;
+          completed_at: string | null;
+        };
+        Insert: {
+          student_id: string;
+          module_id: string;
+          video_completed?: boolean;
+          quiz_passed?: boolean;
+          applied_in_curriculum?: boolean;
+          completed_at?: string | null;
+        };
+        Update: {
+          student_id?: string;
+          module_id?: string;
+          video_completed?: boolean;
+          quiz_passed?: boolean;
+          applied_in_curriculum?: boolean;
+          completed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_meta_learning_progress_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_meta_learning_progress_module_id_fkey';
+            columns: ['module_id'];
+            referencedRelation: 'meta_learning_modules';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      concept_sub_notes: {
+        Row: {
+          id: string;
+          concept_id: string;
+          sub_note_type: SubNoteType;
+          title: string;
+          youtube_url: string | null;
+          interactive_html_payload: string;
+          carousel_slides_json: Json;
+          model_question_id: string | null;
+          sequence_order: number;
+          estimated_minutes: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          concept_id: string;
+          sub_note_type?: SubNoteType;
+          title: string;
+          youtube_url?: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          model_question_id?: string | null;
+          sequence_order?: number;
+          estimated_minutes?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          concept_id?: string;
+          sub_note_type?: SubNoteType;
+          title?: string;
+          youtube_url?: string | null;
+          interactive_html_payload?: string;
+          carousel_slides_json?: Json;
+          model_question_id?: string | null;
+          sequence_order?: number;
+          estimated_minutes?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'concept_sub_notes_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'concept_sub_notes_model_question_id_fkey';
+            columns: ['model_question_id'];
+            referencedRelation: 'questions';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      knowledge_graph_edges: {
+        Row: {
+          id: string;
+          source_concept_id: string;
+          target_concept_id: string;
+          edge_type: KnowledgeEdgeType;
+          connection_explanation: string;
+          interactive_html_analogy: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          source_concept_id: string;
+          target_concept_id: string;
+          edge_type?: KnowledgeEdgeType;
+          connection_explanation?: string;
+          interactive_html_analogy?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          source_concept_id?: string;
+          target_concept_id?: string;
+          edge_type?: KnowledgeEdgeType;
+          connection_explanation?: string;
+          interactive_html_analogy?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'knowledge_graph_edges_source_concept_id_fkey';
+            columns: ['source_concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'knowledge_graph_edges_target_concept_id_fkey';
+            columns: ['target_concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_canvas_submissions: {
+        Row: {
+          id: string;
+          student_id: string;
+          chapter_id: string | null;
+          concept_id: string | null;
+          is_timed_exam: boolean;
+          duration_seconds: number;
+          nodes_json: Json;
+          edges_json: Json;
+          evaluation_score_pct: number | null;
+          missing_connections_feedback: string;
+          teacher_or_ai_reviewed: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          chapter_id?: string | null;
+          concept_id?: string | null;
+          is_timed_exam?: boolean;
+          duration_seconds?: number;
+          nodes_json?: Json;
+          edges_json?: Json;
+          evaluation_score_pct?: number | null;
+          missing_connections_feedback?: string;
+          teacher_or_ai_reviewed?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          chapter_id?: string | null;
+          concept_id?: string | null;
+          is_timed_exam?: boolean;
+          duration_seconds?: number;
+          nodes_json?: Json;
+          edges_json?: Json;
+          evaluation_score_pct?: number | null;
+          missing_connections_feedback?: string;
+          teacher_or_ai_reviewed?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_canvas_submissions_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_canvas_submissions_chapter_id_fkey';
+            columns: ['chapter_id'];
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_canvas_submissions_concept_id_fkey';
+            columns: ['concept_id'];
+            referencedRelation: 'concepts';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      student_daily_study_logs: {
+        Row: {
+          id: string;
+          student_id: string;
+          study_date: string;
+          target_minutes: number;
+          carry_over_debt_minutes: number;
+          in_app_seconds: number;
+          effective_learning_seconds: number;
+          idle_seconds: number;
+          completed_pomodoro_blocks: number;
+          supersessions_completed: number;
+          early_exit_attempts: number;
+          engagement_score_pct: number;
+          accuracy_score_pct: number;
+          progress_score_pct: number;
+          effectiveness_grade: EffectivenessGrade | null;
+          points_earned: number;
+          daily_mission_plan_json: Json;
+          completed_topic_ids: string[];
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          study_date?: string;
+          target_minutes?: number;
+          carry_over_debt_minutes?: number;
+          in_app_seconds?: number;
+          effective_learning_seconds?: number;
+          idle_seconds?: number;
+          completed_pomodoro_blocks?: number;
+          supersessions_completed?: number;
+          early_exit_attempts?: number;
+          engagement_score_pct?: number;
+          accuracy_score_pct?: number;
+          progress_score_pct?: number;
+          effectiveness_grade?: EffectivenessGrade | null;
+          points_earned?: number;
+          daily_mission_plan_json?: Json;
+          completed_topic_ids?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          study_date?: string;
+          target_minutes?: number;
+          carry_over_debt_minutes?: number;
+          in_app_seconds?: number;
+          effective_learning_seconds?: number;
+          idle_seconds?: number;
+          completed_pomodoro_blocks?: number;
+          supersessions_completed?: number;
+          early_exit_attempts?: number;
+          engagement_score_pct?: number;
+          accuracy_score_pct?: number;
+          progress_score_pct?: number;
+          effectiveness_grade?: EffectivenessGrade | null;
+          points_earned?: number;
+          daily_mission_plan_json?: Json;
+          completed_topic_ids?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_daily_study_logs_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      career_discovery_questions: {
+        Row: {
+          id: string;
+          prompt_text: string;
+          question_context: string;
+          options_json: Json;
+          target_grade_min: StudentGradeLevel;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          prompt_text: string;
+          question_context?: string;
+          options_json?: Json;
+          target_grade_min?: StudentGradeLevel;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          prompt_text?: string;
+          question_context?: string;
+          options_json?: Json;
+          target_grade_min?: StudentGradeLevel;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      student_career_responses: {
+        Row: {
+          id: string;
+          student_id: string;
+          question_id: string | null;
+          source_mode: string;
+          prompt_asked: string;
+          student_answer_text: string;
+          domain_weights_json: Json;
+          detected_passions: string[];
+          recorded_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          question_id?: string | null;
+          source_mode?: string;
+          prompt_asked: string;
+          student_answer_text: string;
+          domain_weights_json?: Json;
+          detected_passions?: string[];
+          recorded_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          question_id?: string | null;
+          source_mode?: string;
+          prompt_asked?: string;
+          student_answer_text?: string;
+          domain_weights_json?: Json;
+          detected_passions?: string[];
+          recorded_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'student_career_responses_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'student_career_responses_question_id_fkey';
+            columns: ['question_id'];
+            referencedRelation: 'career_discovery_questions';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      parent_admin_alerts: {
+        Row: {
+          id: string;
+          student_id: string;
+          alert_type: string;
+          severity: string;
+          title: string;
+          message_body: string;
+          accumulated_debt_minutes: number;
+          consecutive_absent_days: number;
+          is_acknowledged_by_parent: boolean;
+          is_resolved_by_admin: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          student_id: string;
+          alert_type: string;
+          severity?: string;
+          title: string;
+          message_body: string;
+          accumulated_debt_minutes?: number;
+          consecutive_absent_days?: number;
+          is_acknowledged_by_parent?: boolean;
+          is_resolved_by_admin?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          student_id?: string;
+          alert_type?: string;
+          severity?: string;
+          title?: string;
+          message_body?: string;
+          accumulated_debt_minutes?: number;
+          consecutive_absent_days?: number;
+          is_acknowledged_by_parent?: boolean;
+          is_resolved_by_admin?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'parent_admin_alerts_student_id_fkey';
+            columns: ['student_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -1216,6 +1991,12 @@ export interface Database {
         Returns: boolean;
       };
       is_teacher_of: {
+        Args: {
+          target_student_id: string;
+        };
+        Returns: boolean;
+      };
+      is_parent_of: {
         Args: {
           target_student_id: string;
         };
@@ -1230,6 +2011,15 @@ export interface Database {
       question_type: QuestionType;
       evaluation_confidence: EvaluationConfidence;
       pacer_stage_type: PacerStageType;
+      plan_tier: PlanTier;
+      student_grade_level: StudentGradeLevel;
+      debt_repayment_mode: DebtRepaymentMode;
+      sub_note_type: SubNoteType;
+      knowledge_edge_type: KnowledgeEdgeType;
+      v2_question_format: V2QuestionFormat;
+      weakness_rank_level: WeaknessRankLevel;
+      effectiveness_grade: EffectivenessGrade;
+      career_domain_tag: CareerDomainTag;
     };
     CompositeTypes: Record<string, never>;
   };
@@ -1327,3 +2117,43 @@ export type StudentStudyGoalUpdate = Database['public']['Tables']['student_study
 export type StudentStudySession = Database['public']['Tables']['student_study_sessions']['Row'];
 export type StudentStudySessionInsert = Database['public']['Tables']['student_study_sessions']['Insert'];
 export type StudentStudySessionUpdate = Database['public']['Tables']['student_study_sessions']['Update'];
+
+export type ParentStudent = Database['public']['Tables']['parent_students']['Row'];
+export type ParentStudentInsert = Database['public']['Tables']['parent_students']['Insert'];
+export type ParentStudentUpdate = Database['public']['Tables']['parent_students']['Update'];
+
+export type MetaLearningModule = Database['public']['Tables']['meta_learning_modules']['Row'];
+export type MetaLearningModuleInsert = Database['public']['Tables']['meta_learning_modules']['Insert'];
+export type MetaLearningModuleUpdate = Database['public']['Tables']['meta_learning_modules']['Update'];
+
+export type StudentMetaLearningProgress = Database['public']['Tables']['student_meta_learning_progress']['Row'];
+export type StudentMetaLearningProgressInsert = Database['public']['Tables']['student_meta_learning_progress']['Insert'];
+export type StudentMetaLearningProgressUpdate = Database['public']['Tables']['student_meta_learning_progress']['Update'];
+
+export type ConceptSubNote = Database['public']['Tables']['concept_sub_notes']['Row'];
+export type ConceptSubNoteInsert = Database['public']['Tables']['concept_sub_notes']['Insert'];
+export type ConceptSubNoteUpdate = Database['public']['Tables']['concept_sub_notes']['Update'];
+
+export type KnowledgeGraphEdge = Database['public']['Tables']['knowledge_graph_edges']['Row'];
+export type KnowledgeGraphEdgeInsert = Database['public']['Tables']['knowledge_graph_edges']['Insert'];
+export type KnowledgeGraphEdgeUpdate = Database['public']['Tables']['knowledge_graph_edges']['Update'];
+
+export type StudentCanvasSubmission = Database['public']['Tables']['student_canvas_submissions']['Row'];
+export type StudentCanvasSubmissionInsert = Database['public']['Tables']['student_canvas_submissions']['Insert'];
+export type StudentCanvasSubmissionUpdate = Database['public']['Tables']['student_canvas_submissions']['Update'];
+
+export type StudentDailyStudyLog = Database['public']['Tables']['student_daily_study_logs']['Row'];
+export type StudentDailyStudyLogInsert = Database['public']['Tables']['student_daily_study_logs']['Insert'];
+export type StudentDailyStudyLogUpdate = Database['public']['Tables']['student_daily_study_logs']['Update'];
+
+export type CareerDiscoveryQuestion = Database['public']['Tables']['career_discovery_questions']['Row'];
+export type CareerDiscoveryQuestionInsert = Database['public']['Tables']['career_discovery_questions']['Insert'];
+export type CareerDiscoveryQuestionUpdate = Database['public']['Tables']['career_discovery_questions']['Update'];
+
+export type StudentCareerResponse = Database['public']['Tables']['student_career_responses']['Row'];
+export type StudentCareerResponseInsert = Database['public']['Tables']['student_career_responses']['Insert'];
+export type StudentCareerResponseUpdate = Database['public']['Tables']['student_career_responses']['Update'];
+
+export type ParentAdminAlert = Database['public']['Tables']['parent_admin_alerts']['Row'];
+export type ParentAdminAlertInsert = Database['public']['Tables']['parent_admin_alerts']['Insert'];
+export type ParentAdminAlertUpdate = Database['public']['Tables']['parent_admin_alerts']['Update'];

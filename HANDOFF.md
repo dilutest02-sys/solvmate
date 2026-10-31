@@ -129,3 +129,4 @@ Core North Star: **Learning that lasts. Understanding that transfers.**
 - 2026-10-19: Completed Spec 18 (v0.5-step-3: 3-section Student Study Tab and 3-Strike Review Deck session runner with max +1 strike/session + Dev Mode 3x loop toggle). Checkpoint v0.5 complete.
 - 2026-10-20: Completed Spec 19 (v0.6-step-1: Pure TS .txt Parent Progress Report generator and Teacher Mastery Analytics screen with 1-tap WhatsApp/native Share.share export).
 - 2026-10-20: Completed Spec 20 (v0.6-step-2: Student Profile & Teacher Settings live stats, Demo Reset utility, and Final V1 5-Gate Release Verification Audit). Solvmate V1.0 (Checkpoints v0.1–v0.6, Specs 01–20) complete and verified.
+- 2026-10-31: Completed v2.1-step-1 (Migration 0004 V2 Knowledge Graph, 30x Clone Vault, 2-Hour Pomodoro & Debt Engine, Parent Portal, and 5-Year Career Discovery schema + types/database.ts).
