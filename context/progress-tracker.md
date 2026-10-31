@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Sub-Version `v2.3` Complete
-- **In Progress Spec:** Ready for Sub-Version `v2.4`
-- **Last Completed Spec:** Step `v2.3-step-2` — Transformed app/(student)/study/index.tsx into the Duolingo-style Autonomous 2-Hour Daily Mission Flow with Compact Top Auto-Timer Pill, Time-of-Day Reminder Banners, Debt Mode Selector, 60s Idle Guard, and Weak Concept Explorer. Sub-Version v2.3 complete.
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Sub-Version `v2.4` In Progress
+- **In Progress Spec:** Step `v2.4-step-2`
+- **Last Completed Spec:** Step `v2.4-step-1` — Upgraded Stage 1 (app/(student)/curriculum/prereq-scoping.tsx) to Colorful Carousel + 5/5 Shuffled Verification Gate & Stage 5 (app/(student)/curriculum/evidence-drill.tsx) to 60-Second Deep Study Timer + 90s Context-Aware Idle Guard + 2-Pass 100% Loop.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -201,3 +201,4 @@
 - 2026-10-31: Completed v2.2-step-2 (Created Class 8-10 onboarding wizard app/(student)/onboarding.tsx, Option 1 separate Brain Lab tab app/(student)/brain-lab.tsx, and upgraded profile.tsx with editable hobbies/interests & Post-10th Stream/Career Radar). Sub-Version v2.2 complete.
 - 2026-10-31: Completed v2.3-step-1 (Created MindCoolingBreakModal.tsx with Peak-Thinking Career Pulse + 4 calming break activities, and EarlyExitAndGradeModal.tsx with <25m guard, S-to-F scorecard, and S-Grade Leaderboard).
 - 2026-10-31: Completed v2.3-step-2 (Transformed app/(student)/study/index.tsx into the Duolingo-style Autonomous 2-Hour Daily Mission Flow with Compact Top Auto-Timer Pill, Time-of-Day Reminder Banners, Debt Mode Selector, 60s Idle Guard, and Weak Concept Explorer). Sub-Version v2.3 complete.
+- 2026-10-31: Completed v2.4-step-1 (Upgraded Stage 1 prereq-scoping.tsx to Colorful Prerequisite Carousel + 5/5 Shuffled Verification Gate & Stage 5 evidence-drill.tsx to 60-Second Deep Study Timer, 90s Context-Aware Idle Guard, and 2-Pass 100% Verification Loop).

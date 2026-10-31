@@ -1,961 +1,636 @@
-import React, { useEffect, useMemo, useState } from 'react';
+// File: app/(student)/curriculum/prereq-scoping.tsx
+import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radii, Shadows, Spacing, Typography } from '@/constants/theme';
+import { Colors, Radii, Shadows, Spacing } from '@/constants/theme';
+import { ThemedText } from '@/components/ui/ThemedText';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { ThemedText } from '@/components/ui/ThemedText';
 import {
-  batchUpdatePrerequisiteChecks,
-  ChapterFullStages,
-  CurriculumStagePrerequisite,
-  fetchChapterFullStages,
-  fetchStudentPrerequisiteChecks,
-  markUnitCompleted,
-  togglePrerequisiteCheck,
-} from '@/lib/api/curriculum';
-import {
-  applyVerificationOutcome,
-  buildVerificationQuiz,
-  evaluatePrerequisiteMcq,
-  PrerequisiteMcqQuestion,
-  PrerequisiteVerificationResult,
-  processVerificationResults,
-  VerificationProcessSummary,
-} from '@/lib/evaluation/prerequisite-mcq-verifier';
-import { useStudySessionContext } from '@/contexts/StudySessionContext';
+  evaluatePrerequisiteGateAttempt,
+  sampleShuffledPrerequisiteQuestions,
+  shuffleItems,
+} from '@/lib/evaluation/v2-question-evaluators';
 
-const DEFAULT_CHAPTER_ID = 'chap-laws-of-motion';
-const DEMO_STUDENT_ID = 'student-demo-1';
+interface PrerequisiteCarouselSlide {
+  slideNumber: number;
+  tag: string;
+  title: string;
+  formulaHighlight: string;
+  explanation: string;
+  workedMiniExample: string;
+}
 
-export default function PrereqScopingRunner() {
+interface PrerequisitePoolQuestion {
+  id: string;
+  prerequisite_id: string;
+  promptText: string;
+  options: string[];
+  correctAnswer: string;
+  conceptReminder: string;
+}
+
+const PREREQ_CAROUSEL_SLIDES: readonly PrerequisiteCarouselSlide[] = [
+  {
+    slideNumber: 1,
+    tag: 'FOUNDATION 1 OF 4 • TRIGONOMETRY VALUES',
+    title: 'Essential Sine & Cosine Angles (0°, 30°, 45°, 60°, 90°)',
+    formulaHighlight: 'sin 0° = 0  |  sin 30° = 1/2  |  cos 60° = 1/2  |  sin 90° = 1',
+    explanation:
+      'Whenever a force pulls at an angle or a block slides down a ramp, we split the force using sin θ (opposite side) and cos θ (adjacent side).',
+    workedMiniExample:
+      'If a 20 N force acts at 30° to the ground, its vertical upward pull is 20 × sin 30° = 20 × (1/2) = 10 N.',
+  },
+  {
+    slideNumber: 2,
+    tag: 'FOUNDATION 2 OF 4 • VECTOR COMPONENTS',
+    title: 'Splitting a Tilted Vector into Horizontal & Vertical Parts',
+    formulaHighlight: 'Adjacent to θ → F cos θ   |   Opposite to θ → F sin θ',
+    explanation:
+      'The side touching the angle θ always gets cos θ ("co-sign = close side"). The side across from θ gets sin θ.',
+    workedMiniExample:
+      'For a 10 N force at 60° with the horizontal X-axis: Fx = 10 cos 60° = 5 N, and Fy = 10 sin 60° = 8.66 N.',
+  },
+  {
+    slideNumber: 3,
+    tag: 'FOUNDATION 3 OF 4 • SI UNITS & CONVERSIONS',
+    title: 'Converting Grams to Kilograms & cm/s² to m/s²',
+    formulaHighlight: '1 kg = 1000 g   |   1 N = 1 kg·m/s²   |   500 g = 0.5 kg',
+    explanation:
+      'Newton’s laws only work in standard SI units (kilograms, meters, seconds). Always convert grams (g) to kilograms (kg) before multiplying!',
+    workedMiniExample:
+      'A 250 g ball has mass m = 250 / 1000 = 0.25 kg. If a = 4 m/s², Force F = 0.25 × 4 = 1 N.',
+  },
+  {
+    slideNumber: 4,
+    tag: 'FOUNDATION 4 OF 4 • NET FORCE & SIGNS',
+    title: 'Adding & Subtracting Forces Along a Straight Line',
+    formulaHighlight: 'Same Direction: F_net = F1 + F2   |   Opposite: F_net = F1 - F2',
+    explanation:
+      'Forces are vectors—direction matters! Tug-of-war forces in opposite directions subtract; forces pushing the same way add together.',
+    workedMiniExample:
+      'If 15 N pulls right and 6 N friction pulls left, Net Force = 15 - 6 = 9 N to the right.',
+  },
+];
+
+// Starter Prerequisite Question Pool (12 distinct questions; supports 50+ teacher-uploaded questions)
+const PREREQUISITE_QUESTION_POOL: readonly PrerequisitePoolQuestion[] = [
+  {
+    id: 'pq-1',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'What is the exact value of sin 30°?',
+    options: ['1/2 (0.5)', '√3 / 2', '1', '0'],
+    correctAnswer: '1/2 (0.5)',
+    conceptReminder: 'Slide 1: sin 30° = 1/2 (0.5).',
+  },
+  {
+    id: 'pq-2',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'What is the exact value of cos 60°?',
+    options: ['1/2 (0.5)', '0', '√2 / 2', '1'],
+    correctAnswer: '1/2 (0.5)',
+    conceptReminder: 'Slide 1: cos 60° equals sin 30° = 1/2.',
+  },
+  {
+    id: 'pq-3',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'Before using F = ma, what is 400 grams expressed in SI units (kilograms)?',
+    options: ['0.4 kg', '4 kg', '40 kg', '0.04 kg'],
+    correctAnswer: '0.4 kg',
+    conceptReminder: 'Slide 3: Divide grams by 1000 → 400 / 1000 = 0.4 kg.',
+  },
+  {
+    id: 'pq-4',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'If a force F makes an angle θ with the horizontal X-axis, which component lies along the X-axis (touching θ)?',
+    options: ['F cos θ', 'F sin θ', 'F tan θ', 'F / θ'],
+    correctAnswer: 'F cos θ',
+    conceptReminder: 'Slide 2: The side touching angle θ always gets cos θ.',
+  },
+  {
+    id: 'pq-5',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'A box is pulled right with 18 N while friction pulls left with 5 N. What is the Net Force?',
+    options: ['13 N to the right', '23 N to the right', '13 N to the left', '90 N'],
+    correctAnswer: '13 N to the right',
+    conceptReminder: 'Slide 4: Opposite forces subtract → 18 N - 5 N = 13 N right.',
+  },
+  {
+    id: 'pq-6',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'What is the value of sin 0° and cos 0° respectively?',
+    options: ['sin 0° = 0 and cos 0° = 1', 'sin 0° = 1 and cos 0° = 0', 'Both are 0', 'Both are 1/2'],
+    correctAnswer: 'sin 0° = 0 and cos 0° = 1',
+    conceptReminder: 'Slide 1: At 0°, sin 0° = 0 and cos 0° = 1.',
+  },
+  {
+    id: 'pq-7',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'A 30 N force acts at 30° above the horizontal. What is its vertical upward component (F sin 30°)?',
+    options: ['15 N', '30 N', '10 N', '60 N'],
+    correctAnswer: '15 N',
+    conceptReminder: 'Slide 1 & 2: 30 × sin 30° = 30 × (1/2) = 15 N.',
+  },
+  {
+    id: 'pq-8',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'Which combination of units equals 1 Newton (1 N)?',
+    options: ['1 kg · m/s²', '1 g · cm/s²', '1 kg · m/s', '1 kg / s²'],
+    correctAnswer: '1 kg · m/s²',
+    conceptReminder: 'Slide 3: 1 Newton is defined in SI units as 1 kg · m/s².',
+  },
+  {
+    id: 'pq-9',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'Two friends push a stalled car in the SAME direction with 120 N and 80 N. What is the net push force?',
+    options: ['200 N', '40 N', '9600 N', '100 N'],
+    correctAnswer: '200 N',
+    conceptReminder: 'Slide 4: Forces in the same direction add → 120 + 80 = 200 N.',
+  },
+  {
+    id: 'pq-10',
+    prerequisite_id: 'prereq-lom',
+    promptText: 'What is 2500 grams converted into kilograms (kg)?',
+    options: ['2.5 kg', '25 kg', '0.25 kg', '250 kg'],
+    correctAnswer: '2.5 kg',
+    conceptReminder: 'Slide 3: 2500 / 1000 = 2.5 kg.',
+  },
+];
+
+const CHAPTER_SCOPING_ROADMAP_STEPS = [
+  {
+    stage: 'Stage 1 (Current)',
+    title: 'Prerequisites & Big-Picture Scoping',
+    desc: 'Verify Trigonometry, Vectors, and SI Units before touching Newton’s Laws.',
+  },
+  {
+    stage: 'Stage 2',
+    title: 'Core Concepts + Model Questions + 1..N Cumulative Quizzes',
+    desc: 'Inertia → F = ma → Action-Reaction, each taught via bite-sized Sub-Notes and Model Question reveals.',
+  },
+  {
+    stage: 'Stage 3',
+    title: 'Step-by-Step Procedure Recipes',
+    desc: 'Algorithmic recipes for Free-Body Diagrams (FBD) and Inclined Plane numericals.',
+  },
+  {
+    stage: 'Stage 4',
+    title: 'Cross-Subject Analogies & Your 3D Mind-Map Canvas',
+    desc: 'Connect Force & Motion to Fluid Pressure and build your own 3D network map.',
+  },
+  {
+    stage: 'Stage 5',
+    title: '60-Second Evidence & Reference Vault',
+    desc: 'Lock in SI constants, friction coefficients, and angle values with 100% accuracy.',
+  },
+];
+
+export default function Stage1PrerequisiteAndScopingScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ step?: string }>();
 
-  // 4-Step Linear Workflow:
-  // Step 1: Self-Check (Student marks what they know)
-  // Step 2: Verification Quiz (MCQ gate for checked items)
-  // Step 3: Learn Unknowns (Remediation for unchecked & failed items)
-  // Step 4: Chapter Scoping (Bird's-eye video & chapter roadmap)
-  const initialStep = params.step === '2' ? 4 : 1;
-  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(initialStep);
+  // 3 Sequential Phases inside Stage 1:
+  // 1. 'carousel_study' -> Student reads colorful Prerequisite Carousel/PDF & clicks "Okay"
+  // 2. 'shuffled_5q_gate' -> 5 shuffled questions from pool (must get 5/5 = 100%, else back to carousel!)
+  // 3. 'chapter_scoping' -> Watch 7-10m Scoping Video & view Sequential Chapter Roadmap
+  const [phase, setPhase] = useState<
+    'carousel_study' | 'shuffled_5q_gate' | 'chapter_scoping'
+  >('carousel_study');
 
-  const [stagesData, setStagesData] = useState<ChapterFullStages | null>(null);
-  const [checkedIds, setCheckedIds] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [currentSlideIdx, setCurrentSlideIdx] = useState<number>(0);
+  const [shuffleRoundSeed, setShuffleRoundSeed] = useState<number>(1);
+  const [currentQIdx, setCurrentQIdx] = useState<number>(0);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [answersRecord, setAnswersRecord] = useState<
+    Array<{ question: PrerequisitePoolQuestion; chosen: string; isCorrect: boolean }>
+  >([]);
+  const [gateFinishedResult, setGateFinishedResult] = useState<
+    ReturnType<typeof evaluatePrerequisiteGateAttempt> | null
+  >(null);
 
-  // Micro-Page modal state for deep dive
-  const [selectedPrereq, setSelectedPrereq] = useState<CurriculumStagePrerequisite | null>(null);
-  const [isMicroModalVisible, setIsMicroModalVisible] = useState<boolean>(false);
-  const [showMicroAnswer, setShowMicroAnswer] = useState<boolean>(false);
-
-  // Step 2: Verification Quiz State
-  const [quizQuestions, setQuizQuestions] = useState<PrerequisiteMcqQuestion[]>([]);
-  const [currentQuizIdx, setCurrentQuizIdx] = useState<number>(0);
-  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
-  const [isAnswerChecked, setIsAnswerChecked] = useState<boolean>(false);
-  const [currentResult, setCurrentResult] = useState<PrerequisiteVerificationResult | null>(null);
-  const [quizResults, setQuizResults] = useState<PrerequisiteVerificationResult[]>([]);
-  const [verificationSummary, setVerificationSummary] = useState<VerificationProcessSummary | null>(null);
-  const [isQuizComplete, setIsQuizComplete] = useState<boolean>(false);
-
-  // Step 3: Quick check answer reveals in Learn Unknowns cards
-  const [revealedUnknownAnswers, setRevealedUnknownAnswers] = useState<Record<string, boolean>>({});
-  const { setScreenContext, recordInteraction } = useStudySessionContext();
-
-  useEffect(() => {
-    if (activeStep === 3 || isMicroModalVisible) {
-      setScreenContext({ type: 'reading' });
-    } else {
-      setScreenContext({ type: 'interactive' });
-    }
-  }, [activeStep, isMicroModalVisible, setScreenContext]);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const [full, checks] = await Promise.all([
-          fetchChapterFullStages(DEFAULT_CHAPTER_ID),
-          fetchStudentPrerequisiteChecks(DEMO_STUDENT_ID, DEFAULT_CHAPTER_ID),
-        ]);
-        setStagesData(full);
-        setCheckedIds(checks);
-      } catch (err) {
-        console.warn('[PrereqRunner] Load error:', err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    load();
-  }, []);
-
-  const prereqs = useMemo(
-    () => (stagesData ? stagesData.stage1.prerequisites : []),
-    [stagesData]
-  );
-  const knownCount = checkedIds.length;
-  const totalCount = prereqs.length;
-  const progressPct = totalCount > 0 ? (knownCount / totalCount) * 100 : 100;
-
-  // Unknown prerequisites for Step 3
-  const unknownPrereqs = useMemo(
-    () => prereqs.filter((p) => !checkedIds.includes(p.id)),
-    [prereqs, checkedIds]
-  );
-
-  // ---------------------------------------------------------------------------
-  // Step 1: Self-Check Actions
-  // ---------------------------------------------------------------------------
-  const handleToggleCheck = async (prereqId: string) => {
-    const isCurrentlyChecked = checkedIds.includes(prereqId);
-    const updated = await togglePrerequisiteCheck(
-      DEMO_STUDENT_ID,
-      DEFAULT_CHAPTER_ID,
-      prereqId,
-      !isCurrentlyChecked
+  // Sample 5 shuffled questions from the Prerequisite Pool whenever a new attempt starts
+  const activeFiveQuestions = useMemo(() => {
+    const sampled = sampleShuffledPrerequisiteQuestions(
+      PREREQUISITE_QUESTION_POOL,
+      'prereq-lom',
+      5
     );
-    setCheckedIds(updated);
-  };
-
-  const handleStartVerification = () => {
-    const quiz = buildVerificationQuiz(prereqs, checkedIds);
-    if (quiz.length > 0) {
-      setQuizQuestions(quiz);
-      setCurrentQuizIdx(0);
-      setSelectedOptionId(null);
-      setIsAnswerChecked(false);
-      setCurrentResult(null);
-      setQuizResults([]);
-      setIsQuizComplete(false);
-      setVerificationSummary(null);
-      setActiveStep(2);
-    } else {
-      // No MCQs to test; either all checked lack MCQs or 0 checked
-      if (checkedIds.length === prereqs.length && prereqs.length > 0) {
-        setActiveStep(4); // Straight to Chapter Scoping
-      } else {
-        setActiveStep(3); // Go to Learn Unknowns
-      }
-    }
-  };
-
-  // ---------------------------------------------------------------------------
-  // Step 2: Verification Quiz Actions
-  // ---------------------------------------------------------------------------
-  const currentQuestion = quizQuestions[currentQuizIdx];
-
-  const handleCheckQuizAnswer = () => {
-    if (!currentQuestion || !selectedOptionId) return;
-
-    const result = evaluatePrerequisiteMcq(currentQuestion, selectedOptionId);
-    setCurrentResult(result);
-    setIsAnswerChecked(true);
-
-    const updatedResults = [...quizResults, result];
-    setQuizResults(updatedResults);
-  };
-
-  const handleNextQuizQuestion = async () => {
-    if (currentQuizIdx < quizQuestions.length - 1) {
-      setCurrentQuizIdx((prev) => prev + 1);
-      setSelectedOptionId(null);
-      setIsAnswerChecked(false);
-      setCurrentResult(null);
-    } else {
-      // Quiz finished — aggregate and apply auto-uncheck failure rule
-      const summary = processVerificationResults(quizResults);
-      setVerificationSummary(summary);
-      setIsQuizComplete(true);
-
-      const outcome = applyVerificationOutcome(quizResults);
-      if (outcome.uncheckedIds.length > 0 || outcome.verifiedIds.length > 0) {
-        const updates: Array<{ prerequisiteId: string; isKnown: boolean; mcqVerified?: boolean }> = [
-          ...outcome.uncheckedIds.map((id) => ({
-            prerequisiteId: id,
-            isKnown: false,
-            mcqVerified: false,
-          })),
-          ...outcome.verifiedIds.map((id) => ({
-            prerequisiteId: id,
-            isKnown: true,
-            mcqVerified: true,
-          })),
-        ];
-
-        const updated = await batchUpdatePrerequisiteChecks(
-          DEMO_STUDENT_ID,
-          DEFAULT_CHAPTER_ID,
-          updates
-        );
-        setCheckedIds(updated);
-      }
-    }
-  };
-
-  const handleProceedAfterQuiz = () => {
-    // If all prerequisites are known and verified, go to Scoping (Step 4)
-    if (checkedIds.length === prereqs.length && prereqs.length > 0) {
-      setActiveStep(4);
-    } else {
-      // If any items are unchecked or failed, go to Learn Unknowns (Step 3)
-      setActiveStep(3);
-    }
-  };
-
-  // ---------------------------------------------------------------------------
-  // Step 3: Learn Unknowns Actions
-  // ---------------------------------------------------------------------------
-  const handleMarkUnknownLearned = async (prereqId: string) => {
-    const updated = await togglePrerequisiteCheck(
-      DEMO_STUDENT_ID,
-      DEFAULT_CHAPTER_ID,
-      prereqId,
-      true,
-      true
-    );
-    setCheckedIds(updated);
-  };
-
-  const toggleRevealUnknownAnswer = (id: string) => {
-    setRevealedUnknownAnswers((prev) => ({
-      ...prev,
-      [id]: !prev[id],
+    return sampled.map((q) => ({
+      ...q,
+      options: shuffleItems(q.options),
     }));
+  }, [shuffleRoundSeed]);
+
+  const activeSlide = PREREQ_CAROUSEL_SLIDES[currentSlideIdx];
+  const activeQuestion = activeFiveQuestions[currentQIdx];
+
+  const handleCloseCarouselAndStartGate = () => {
+    setShuffleRoundSeed((prev) => prev + 1);
+    setCurrentQIdx(0);
+    setSelectedOption(null);
+    setAnswersRecord([]);
+    setGateFinishedResult(null);
+    setPhase('shuffled_5q_gate');
   };
 
-  // ---------------------------------------------------------------------------
-  // Step 4: Scoping & Completion Actions
-  // ---------------------------------------------------------------------------
-  const handleFinishScoping = async () => {
-    await markUnitCompleted(
-      DEMO_STUDENT_ID,
-      DEFAULT_CHAPTER_ID,
-      'scoping-done',
-      'stage_1_scoping_completed'
-    );
-    if (Platform.OS === 'web') {
-      router.replace('/(student)/curriculum' as any);
-      return;
-    }
-    Alert.alert(
-      'Stage 1 Complete! 🎉',
-      'You have verified your foundational prerequisites and explored the chapter roadmap. Stage 2 Concepts are now unlocked!',
-      [
-        {
-          text: 'Go to Concepts →',
-          onPress: () => router.replace('/(student)/curriculum' as any),
-        },
-      ]
-    );
-  };
+  const handleSubmitQuestionAnswer = () => {
+    if (!activeQuestion || !selectedOption) return;
+    const isCorrect = selectedOption === activeQuestion.correctAnswer;
+    const nextRecord = [
+      ...answersRecord,
+      { question: activeQuestion, chosen: selectedOption, isCorrect },
+    ];
+    setAnswersRecord(nextRecord);
+    setSelectedOption(null);
 
-  const handleOpenMicroPage = (p: CurriculumStagePrerequisite) => {
-    setSelectedPrereq(p);
-    setShowMicroAnswer(false);
-    setIsMicroModalVisible(true);
-  };
-
-  const handleMicroPageSolve = async () => {
-    if (selectedPrereq) {
-      setShowMicroAnswer(true);
-      const updated = await togglePrerequisiteCheck(
-        DEMO_STUDENT_ID,
-        DEFAULT_CHAPTER_ID,
-        selectedPrereq.id,
-        true,
-        true
+    if (currentQIdx + 1 < activeFiveQuestions.length) {
+      setCurrentQIdx(currentQIdx + 1);
+    } else {
+      const correctTotal = nextRecord.filter((r) => r.isCorrect).length;
+      const evaluation = evaluatePrerequisiteGateAttempt(
+        correctTotal,
+        activeFiveQuestions.length
       );
-      setCheckedIds(updated);
+      setGateFinishedResult(evaluation);
     }
   };
 
-  if (isLoading || !stagesData) {
-    return (
-      <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={Colors.light.primary} />
-      </SafeAreaView>
-    );
-  }
+  const handleReturnToCarouselAfterMiss = () => {
+    setCurrentSlideIdx(0);
+    setGateFinishedResult(null);
+    setPhase('carousel_study');
+  };
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-      {/* Top Header Bar */}
+      {/* Top Stage 1 Progress Header */}
       <View style={styles.topHeader}>
-        <Pressable
-          onPress={() => {
-            if (activeStep === 1) {
-              router.back();
-            } else if (activeStep === 2) {
-              setActiveStep(1);
-            } else if (activeStep === 3) {
-              setActiveStep(1);
-            } else {
-              setActiveStep(3);
-            }
-          }}
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={24} color={Colors.light.textPrimary} />
+        <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <Ionicons
+            name="arrow-back"
+            size={22}
+            color={Colors.light.textPrimary}
+          />
         </Pressable>
-
-        <View style={{ flex: 1, marginHorizontal: Spacing.sm }}>
-          <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-            STAGE 1 • STEP {activeStep} OF 4
+        <View style={styles.headerCenter}>
+          <ThemedText variant="caption" style={styles.stageBadge}>
+            STAGE 1 OF 5 • PREREQUISITE 5/5 GATE & CHAPTER SCOPING
           </ThemedText>
-          <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary} numberOfLines={1}>
-            {activeStep === 1 && 'Prerequisite Self-Check'}
-            {activeStep === 2 && 'MCQ Verification Gate'}
-            {activeStep === 3 && 'Learn Missing Foundations'}
-            {activeStep === 4 && 'Full Chapter Scoping'}
-          </ThemedText>
-        </View>
-
-        {/* Step Pill */}
-        <View style={styles.stepPill}>
-          <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-            {activeStep}/4
+          <ThemedText variant="bodySemiBold">
+            {phase === 'carousel_study'
+              ? 'Step 1: Read Colorful Prerequisite Carousel'
+              : phase === 'shuffled_5q_gate'
+              ? 'Step 2: 5-Question Shuffled Gate (5/5 Required)'
+              : 'Step 3: Big-Picture Chapter Scoping'}
           </ThemedText>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* ============================================================= */}
-        {/* STEP 1: SELF-CHECK (Checklist) */}
-        {/* ============================================================= */}
-        {activeStep === 1 && (
-          <View>
-            <Card style={styles.introCard}>
-              <View style={styles.cardHeaderRow}>
-                <Ionicons name="checkbox-outline" size={22} color={Colors.light.primary} style={{ marginRight: 8 }} />
-                <ThemedText variant="sectionHeader" style={{ flex: 1 }}>
-                  Before-Class Prerequisite Check
-                </ThemedText>
+        {/* PHASE 1: COLORFUL PREREQUISITE CAROUSEL / PDF STUDY PAGE */}
+        {phase === 'carousel_study' ? (
+          <>
+            <Card style={styles.infoBanner}>
+              <View style={styles.bannerRow}>
+                <Ionicons
+                  name="layers-outline"
+                  size={24}
+                  color={Colors.light.primary}
+                />
+                <View style={styles.bannerTextCol}>
+                  <ThemedText variant="bodySemiBold" style={styles.primaryText}>
+                    2-Minute Foundation Carousel (Read Carefully!)
+                  </ThemedText>
+                  <ThemedText variant="caption" style={styles.secondaryText}>
+                    Study all {PREREQ_CAROUSEL_SLIDES.length} prerequisite
+                    slides below. When you click “Okay, I Understand”,
+                    this page will close and we will shuffle 5 questions from the
+                    prerequisite pool. You must score 5/5 (100%) to unlock
+                    Lesson 1!
+                  </ThemedText>
+                </View>
               </View>
-              <ThemedText variant="body" color={Colors.light.textSecondary} style={{ marginTop: 4 }}>
-                Tick off the foundations you already know. When ready, take a quick 1-question verification quiz to confirm your stronghold before starting the chapter!
-              </ThemedText>
-
-              {/* Progress bar */}
-              <View style={styles.progressBarTrack}>
-                <View style={[styles.progressBarFill, { width: `${progressPct}%` }]} />
-              </View>
-              <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ marginTop: 4 }}>
-                {knownCount} of {totalCount} prerequisites checked ({Math.round(progressPct)}%)
-              </ThemedText>
             </Card>
 
-            {/* List of prerequisites */}
-            <View style={styles.prereqList}>
-              {prereqs.map((item, idx) => {
-                const isChecked = checkedIds.includes(item.id);
-                return (
-                  <Card
-                    key={item.id}
-                    style={[
-                      styles.prereqCard,
-                      isChecked && styles.prereqCardChecked,
-                    ]}
+            {/* Slide Indicator Dots */}
+            <View style={styles.dotsRow}>
+              {PREREQ_CAROUSEL_SLIDES.map((s, idx) => (
+                <Pressable
+                  key={s.slideNumber}
+                  onPress={() => setCurrentSlideIdx(idx)}
+                  style={[
+                    styles.dotPill,
+                    idx === currentSlideIdx && styles.dotPillActive,
+                  ]}
+                >
+                  <ThemedText
+                    variant="caption"
+                    style={
+                      idx === currentSlideIdx
+                        ? styles.dotTextActive
+                        : styles.secondaryText
+                    }
                   >
-                    <View style={styles.prereqHeaderRow}>
-                      <Pressable
-                        onPress={() => handleToggleCheck(item.id)}
-                        style={styles.checkTouchArea}
-                      >
-                        <Ionicons
-                          name={isChecked ? 'checkbox' : 'square-outline'}
-                          size={26}
-                          color={isChecked ? Colors.light.success : Colors.light.textSubdued}
-                        />
-                      </Pressable>
-
-                      <View style={{ flex: 1, marginLeft: Spacing.sm }}>
-                        <ThemedText
-                          variant="bodySemiBold"
-                          color={Colors.light.textPrimary}
-                        >
-                          {idx + 1}. {item.title}
-                        </ThemedText>
-                        {item.worked_example && (
-                          <ThemedText variant="caption" color={Colors.light.textSubdued} numberOfLines={1} style={{ marginTop: 2 }}>
-                            e.g. {item.worked_example}
-                          </ThemedText>
-                        )}
-                      </View>
-                    </View>
-
-                    {/* Don't know this button */}
-                    <View style={styles.prereqActionRow}>
-                      <Pressable
-                        style={styles.learnMoreBtn}
-                        onPress={() => handleOpenMicroPage(item)}
-                      >
-                        <Ionicons name="book-outline" size={16} color={Colors.light.primary} style={{ marginRight: 4 }} />
-                        <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '600' }}>
-                          Preview 2-Min Micro-Page →
-                        </ThemedText>
-                      </Pressable>
-
-                      {isChecked && (
-                        <View style={styles.knownBadge}>
-                          <Ionicons name="checkmark" size={14} color={Colors.light.success} style={{ marginRight: 2 }} />
-                          <ThemedText variant="caption" color={Colors.light.success} style={{ fontWeight: '600' }}>
-                            Checked
-                          </ThemedText>
-                        </View>
-                      )}
-                    </View>
-                  </Card>
-                );
-              })}
-            </View>
-
-            {/* Bottom Action Button */}
-            <View style={{ marginTop: Spacing.lg, gap: Spacing.sm }}>
-              <Button
-                title={
-                  knownCount > 0
-                    ? `Verify ${knownCount} Checked Items (MCQ Quiz) →`
-                    : 'Study Missing Foundations (Learn First) →'
-                }
-                variant="primary"
-                size="lg"
-                onPress={handleStartVerification}
-              />
-              {knownCount === 0 && (
-                <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ textAlign: 'center' }}>
-                  No worries! You can study all prerequisites step-by-step in Step 3.
-                </ThemedText>
-              )}
-            </View>
-          </View>
-        )}
-
-        {/* ============================================================= */}
-        {/* STEP 2: MCQ VERIFICATION GATE */}
-        {/* ============================================================= */}
-        {activeStep === 2 && (
-          <View>
-            {!isQuizComplete && currentQuestion && (
-              <View>
-                {/* Progress Header */}
-                <View style={styles.quizProgressHeader}>
-                  <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-                    VERIFICATION QUESTION {currentQuizIdx + 1} OF {quizQuestions.length}
+                    Slide {s.slideNumber}
                   </ThemedText>
-                  <View style={styles.progressBarTrack}>
-                    <View
-                      style={[
-                        styles.progressBarFill,
-                        { width: `${((currentQuizIdx + 1) / quizQuestions.length) * 100}%` },
-                      ]}
-                    />
-                  </View>
-                </View>
+                </Pressable>
+              ))}
+            </View>
 
-                {/* Question Card */}
-                <Card style={styles.questionCard}>
-                  <View style={styles.prereqPillBadge}>
-                    <Ionicons name="shield-checkmark-outline" size={14} color={Colors.light.primary} style={{ marginRight: 4 }} />
-                    <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }} numberOfLines={1}>
-                      {currentQuestion.prerequisiteTitle}
+            {/* Colorful Carousel Card */}
+            <Card style={styles.carouselCard}>
+              <View style={styles.carouselTagPill}>
+                <ThemedText variant="caption" style={styles.carouselTagText}>
+                  {activeSlide.tag}
+                </ThemedText>
+              </View>
+
+              <ThemedText variant="screenTitle">{activeSlide.title}</ThemedText>
+
+              <View style={styles.formulaBox}>
+                <ThemedText variant="questionPrompt" style={styles.formulaText}>
+                  {activeSlide.formulaHighlight}
+                </ThemedText>
+              </View>
+
+              <ThemedText variant="body" style={styles.bodyText}>
+                {activeSlide.explanation}
+              </ThemedText>
+
+              <View style={styles.exampleBox}>
+                <ThemedText variant="caption" style={styles.primaryText}>
+                  💡 WORKED MINI-EXAMPLE
+                </ThemedText>
+                <ThemedText variant="bodySemiBold" style={styles.bodyText}>
+                  {activeSlide.workedMiniExample}
+                </ThemedText>
+              </View>
+
+              <View style={styles.carouselNavRow}>
+                <Button
+                  title="← Previous Slide"
+                  onPress={() =>
+                    setCurrentSlideIdx((prev) => Math.max(0, prev - 1))
+                  }
+                  disabled={currentSlideIdx === 0}
+                  variant="outline"
+                />
+                {currentSlideIdx < PREREQ_CAROUSEL_SLIDES.length - 1 ? (
+                  <Button
+                    title="Next Slide →"
+                    onPress={() =>
+                      setCurrentSlideIdx((prev) =>
+                        Math.min(PREREQ_CAROUSEL_SLIDES.length - 1, prev + 1)
+                      )
+                    }
+                    variant="primary"
+                  />
+                ) : (
+                  <Button
+                    title="✓ Okay, I Understand All — Start 5/5 Check"
+                    onPress={handleCloseCarouselAndStartGate}
+                    variant="secondary"
+                  />
+                )}
+              </View>
+            </Card>
+
+            <Card style={styles.readyFooterCard}>
+              <ThemedText variant="bodySemiBold">
+                Already know all 4 foundation slides thoroughly?
+              </ThemedText>
+              <Button
+                title="Close Prerequisite Page & Shuffle 5 Questions →"
+                onPress={handleCloseCarouselAndStartGate}
+                variant="primary"
+              />
+            </Card>
+          </>
+        ) : null}
+
+        {/* PHASE 2: SHUFFLED 5-QUESTION VERIFICATION GATE (5/5 = 100% REQUIRED) */}
+        {phase === 'shuffled_5q_gate' ? (
+          <>
+            {!gateFinishedResult ? (
+              <Card style={styles.quizCard}>
+                <View style={styles.quizTopRow}>
+                  <View style={styles.carouselTagPill}>
+                    <ThemedText variant="caption" style={styles.carouselTagText}>
+                      SHUFFLED QUESTION {currentQIdx + 1} OF{' '}
+                      {activeFiveQuestions.length} • 5/5 REQUIRED
                     </ThemedText>
                   </View>
-
-                  <ThemedText variant="sectionHeader" style={{ marginTop: Spacing.sm }}>
-                    {currentQuestion.question}
+                  <ThemedText variant="caption" style={styles.secondaryText}>
+                    Pool Size: {PREREQUISITE_QUESTION_POOL.length}+ Qs
                   </ThemedText>
-                </Card>
+                </View>
 
-                {/* Option Buttons */}
-                <View style={styles.optionsList}>
-                  {currentQuestion.options.map((opt, optIdx) => {
-                    const isSelected = selectedOptionId === opt.id;
-                    const letter = String.fromCharCode(65 + optIdx);
+                <ThemedText variant="questionPrompt">
+                  {activeQuestion.promptText}
+                </ThemedText>
 
+                <View style={styles.optionsCol}>
+                  {activeQuestion.options.map((opt) => {
+                    const isSelected = selectedOption === opt;
                     return (
                       <Pressable
-                        key={opt.id}
-                        disabled={isAnswerChecked}
-                        onPress={() => setSelectedOptionId(opt.id)}
+                        key={opt}
+                        onPress={() => setSelectedOption(opt)}
                         style={[
-                          styles.optionButton,
-                          isSelected && styles.optionButtonSelected,
-                          isAnswerChecked && opt.is_correct && styles.optionButtonCorrect,
-                          isAnswerChecked && isSelected && !opt.is_correct && styles.optionButtonIncorrect,
+                          styles.optionBtn,
+                          isSelected && styles.optionBtnSelected,
                         ]}
                       >
-                        <View
-                          style={[
-                            styles.optionLetterBadge,
-                            isSelected && styles.optionLetterBadgeSelected,
-                            isAnswerChecked && opt.is_correct && styles.optionLetterBadgeCorrect,
-                            isAnswerChecked && isSelected && !opt.is_correct && styles.optionLetterBadgeIncorrect,
-                          ]}
-                        >
-                          <ThemedText
-                            variant="caption"
-                            color={isSelected || isAnswerChecked ? Colors.light.card : Colors.light.textPrimary}
-                            style={{ fontWeight: '700' }}
-                          >
-                            {letter}
-                          </ThemedText>
-                        </View>
-
+                        <Ionicons
+                          name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                          size={20}
+                          color={
+                            isSelected
+                              ? Colors.light.primary
+                              : Colors.light.textSubdued
+                          }
+                        />
                         <ThemedText
-                          variant="body"
-                          color={Colors.light.textPrimary}
-                          style={{ flex: 1, marginLeft: Spacing.sm }}
+                          variant="bodySemiBold"
+                          style={
+                            isSelected
+                              ? styles.primaryText
+                              : styles.bodyText
+                          }
                         >
-                          {opt.text}
+                          {opt}
                         </ThemedText>
                       </Pressable>
                     );
                   })}
                 </View>
 
-                {/* Feedback Sheet (Slide-Up) */}
-                {isAnswerChecked && currentResult && (
-                  <Card
-                    style={[
-                      styles.feedbackCard,
-                      currentResult.passed ? styles.feedbackCardCorrect : styles.feedbackCardIncorrect,
-                    ]}
-                  >
-                    <View style={styles.feedbackHeaderRow}>
-                      <Ionicons
-                        name={currentResult.passed ? 'checkmark-circle' : 'alert-circle'}
-                        size={24}
-                        color={currentResult.passed ? Colors.light.success : Colors.light.error}
-                        style={{ marginRight: 8 }}
-                      />
-                      <ThemedText
-                        variant="sectionHeader"
-                        color={currentResult.passed ? Colors.light.success : Colors.light.error}
-                      >
-                        {currentResult.passed
-                          ? 'Foundation Verified! ✓'
-                          : 'Incorrect — Prerequisite Unchecked ❌'}
-                      </ThemedText>
-                    </View>
-
-                    {currentResult.explanation && (
-                      <ThemedText variant="body" color={Colors.light.textSecondary} style={{ marginTop: 6, lineHeight: 22 }}>
-                        {currentResult.explanation}
-                      </ThemedText>
-                    )}
-
-                    <Button
-                      title={
-                        currentQuizIdx < quizQuestions.length - 1
-                          ? 'Continue to Next Question →'
-                          : 'Complete Verification Quiz →'
-                      }
-                      variant="primary"
-                      onPress={handleNextQuizQuestion}
-                      style={{ marginTop: Spacing.md }}
-                    />
-                  </Card>
-                )}
-
-                {/* Verify Answer CTA */}
-                {!isAnswerChecked && (
-                  <Button
-                    title="Check Verification Answer"
-                    variant="primary"
-                    size="lg"
-                    disabled={!selectedOptionId}
-                    onPress={handleCheckQuizAnswer}
-                    style={{ marginTop: Spacing.lg }}
-                  />
-                )}
-              </View>
-            )}
-
-            {/* Quiz Summary Modal / Card */}
-            {isQuizComplete && verificationSummary && (
-              <Card style={styles.summaryCard}>
-                <View style={styles.summaryBadge}>
-                  <Ionicons
-                    name={verificationSummary.passRate === 100 ? 'trophy' : 'ribbon-outline'}
-                    size={36}
-                    color={Colors.light.primary}
-                  />
-                </View>
-
-                <ThemedText variant="screenTitle" style={{ textAlign: 'center', marginTop: Spacing.sm }}>
-                  Verification Complete
-                </ThemedText>
-
-                <View style={styles.scoreRow}>
-                  <ThemedText variant="sectionHeader" color={Colors.light.primary}>
-                    {verificationSummary.passed.length} / {quizQuestions.length} Verified
-                  </ThemedText>
-                  <ThemedText variant="bodySemiBold" color={Colors.light.textSecondary}>
-                    ({verificationSummary.passRate}% Pass Rate)
-                  </ThemedText>
-                </View>
-
-                {verificationSummary.failed.length > 0 ? (
-                  <View style={styles.uncheckWarningBox}>
-                    <Ionicons name="information-circle" size={20} color={Colors.light.error} style={{ marginRight: 6 }} />
-                    <ThemedText variant="caption" color={Colors.light.error} style={{ flex: 1, fontWeight: '600', lineHeight: 18 }}>
-                      {verificationSummary.failed.length} item(s) missed were automatically unchecked. Let's study them now in Step 3 so you are 100% prepared!
-                    </ThemedText>
-                  </View>
-                ) : (
-                  <View style={styles.successMessageBox}>
-                    <Ionicons name="checkmark-circle" size={20} color={Colors.light.success} style={{ marginRight: 6 }} />
-                    <ThemedText variant="caption" color={Colors.light.success} style={{ flex: 1, fontWeight: '600' }}>
-                      All checked foundations verified with 100% accuracy!
-                    </ThemedText>
-                  </View>
-                )}
-
                 <Button
                   title={
-                    checkedIds.length === prereqs.length && prereqs.length > 0
-                      ? 'Continue to Chapter Scoping 🎉 →'
-                      : 'Study Missing Foundations (Step 3) →'
+                    currentQIdx + 1 < activeFiveQuestions.length
+                      ? 'Submit & Next Prerequisite Question →'
+                      : 'Lock Answer & Check 5/5'
                   }
+                  onPress={handleSubmitQuestionAnswer}
+                  disabled={!selectedOption}
                   variant="primary"
-                  size="lg"
-                  onPress={handleProceedAfterQuiz}
-                  style={{ marginTop: Spacing.lg }}
                 />
               </Card>
-            )}
-          </View>
-        )}
-
-        {/* ============================================================= */}
-        {/* STEP 3: LEARN UNKNOWNS (Remediation) */}
-        {/* ============================================================= */}
-        {activeStep === 3 && (
-          <View>
-            <Card style={styles.introCard}>
-              <View style={styles.cardHeaderRow}>
-                <Ionicons name="book-outline" size={22} color={Colors.light.secondary} style={{ marginRight: 8 }} />
-                <ThemedText variant="sectionHeader" style={{ flex: 1 }}>
-                  Learn Foundation Material
-                </ThemedText>
-              </View>
-              <ThemedText variant="body" color={Colors.light.textSecondary} style={{ marginTop: 4 }}>
-                Review the core principles and worked examples below. Once you understand a concept, tap "✓ I've Learned This" to mark it ready.
-              </ThemedText>
-
-              <View style={styles.progressBarTrack}>
-                <View style={[styles.progressBarFill, { width: `${progressPct}%` }]} />
-              </View>
-              <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ marginTop: 4 }}>
-                {knownCount} of {totalCount} prerequisites ready ({Math.round(progressPct)}%)
-              </ThemedText>
-            </Card>
-
-            {/* List of Unknown / Unchecked Prerequisites */}
-            <View style={styles.unknownsList}>
-              {unknownPrereqs.length > 0 ? (
-                unknownPrereqs.map((item, idx) => {
-                  const isAnswerRevealed = Boolean(revealedUnknownAnswers[item.id]);
-
-                  return (
-                    <Card key={item.id} style={styles.learnCard}>
-                      {/* Card Title */}
-                      <View style={styles.learnCardHeader}>
-                        <View style={styles.learnCardIndexBadge}>
-                          <ThemedText variant="caption" color={Colors.light.card} style={{ fontWeight: '700' }}>
-                            {idx + 1}
-                          </ThemedText>
-                        </View>
-                        <ThemedText variant="sectionHeader" style={{ flex: 1, marginLeft: Spacing.sm }}>
-                          {item.title}
-                        </ThemedText>
-                      </View>
-
-                      {/* Explanation Markdown */}
-                      <View style={styles.learnExplanationBox}>
-                        <ThemedText variant="body" color={Colors.light.textPrimary} style={{ lineHeight: 22 }}>
-                          {item.explanation_markdown}
-                        </ThemedText>
-                      </View>
-
-                      {/* Worked Example */}
-                      {item.worked_example && (
-                        <View style={styles.exampleBox}>
-                          <View style={styles.exampleHeaderRow}>
-                            <Ionicons name="flash-outline" size={16} color={Colors.light.primary} style={{ marginRight: 4 }} />
-                            <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-                              WORKED EXAMPLE
-                            </ThemedText>
-                          </View>
-                          <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary} style={{ marginTop: 4, lineHeight: 20 }}>
-                            {item.worked_example}
-                          </ThemedText>
-                        </View>
-                      )}
-
-                      {/* Quick Check Question */}
-                      {item.quick_check_question && (
-                        <View style={styles.quickCheckBox}>
-                          <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ fontWeight: '700' }}>
-                            TEST YOURSELF:
-                          </ThemedText>
-                          <ThemedText variant="body" color={Colors.light.textPrimary} style={{ marginTop: 4 }}>
-                            {item.quick_check_question}
-                          </ThemedText>
-
-                          {isAnswerRevealed && item.quick_check_answer && (
-                            <View style={styles.answerRevealedBox}>
-                              <Ionicons name="checkmark-circle" size={16} color={Colors.light.success} style={{ marginRight: 6 }} />
-                              <ThemedText variant="bodySemiBold" color={Colors.light.success}>
-                                Answer: {item.quick_check_answer}
-                              </ThemedText>
-                            </View>
-                          )}
-
-                          <Pressable
-                            onPress={() => toggleRevealUnknownAnswer(item.id)}
-                            style={styles.revealAnswerBtn}
-                          >
-                            <Ionicons
-                              name={isAnswerRevealed ? 'eye-off-outline' : 'eye-outline'}
-                              size={16}
-                              color={Colors.light.primary}
-                              style={{ marginRight: 4 }}
-                            />
-                            <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '600' }}>
-                              {isAnswerRevealed ? 'Hide Answer' : 'Reveal Answer'}
-                            </ThemedText>
-                          </Pressable>
-                        </View>
-                      )}
-
-                      {/* Action: Mark Learned */}
-                      <Button
-                        title="✓ I've Learned This — Mark Ready"
-                        variant="primary"
-                        onPress={() => handleMarkUnknownLearned(item.id)}
-                        style={{ marginTop: Spacing.sm }}
-                      />
-                    </Card>
-                  );
-                })
-              ) : (
-                <Card style={styles.allReadyCard}>
-                  <Ionicons name="checkmark-circle" size={44} color={Colors.light.success} />
-                  <ThemedText variant="sectionHeader" style={{ marginTop: Spacing.sm, textAlign: 'center' }}>
-                    All Prerequisites Ready! 🎉
-                  </ThemedText>
-                  <ThemedText variant="body" color={Colors.light.textSecondary} style={{ textAlign: 'center', marginTop: 4 }}>
-                    You have mastered every foundation required for Laws of Motion. You are fully prepared to explore the chapter scoping.
-                  </ThemedText>
-                </Card>
-              )}
-            </View>
-
-            {/* Bottom Continue to Scoping */}
-            <View style={{ marginTop: Spacing.xl }}>
-              <Button
-                title={
-                  unknownPrereqs.length === 0
-                    ? 'Continue to Chapter Scoping (Step 4) →'
-                    : `Please Study Remaining (${unknownPrereqs.length}) Prerequisites`
-                }
-                variant="primary"
-                size="lg"
-                disabled={unknownPrereqs.length > 0}
-                onPress={() => setActiveStep(4)}
-              />
-            </View>
-          </View>
-        )}
-
-        {/* ============================================================= */}
-        {/* STEP 4: FULL CHAPTER SCOPING */}
-        {/* ============================================================= */}
-        {activeStep === 4 && (
-          <View>
-            <Card style={styles.introCard}>
-              <View style={styles.cardHeaderRow}>
-                <Ionicons name="map-outline" size={22} color={Colors.light.primary} style={{ marginRight: 8 }} />
-                <ThemedText variant="sectionHeader" style={{ flex: 1 }}>
-                  Full Chapter Big-Picture Scoping
-                </ThemedText>
-              </View>
-              <ThemedText variant="body" color={Colors.light.textSecondary} style={{ marginTop: 4 }}>
-                Get the bird's-eye view of how all 3 Newton's Laws, friction vectors, and free-body recipes fit together before diving into individual lessons.
-              </ThemedText>
-            </Card>
-
-            {/* Video Player Card */}
-            {stagesData.stage1.scopingVideoUrl && (
-              <Card style={styles.videoCard}>
-                <View style={styles.videoHeaderRow}>
-                  <Ionicons name="logo-youtube" size={24} color={Colors.light.error} style={{ marginRight: 8 }} />
-                  <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary} style={{ flex: 1 }}>
-                    7–10m Visual Overview: Laws of Motion
-                  </ThemedText>
-                </View>
-                <View style={styles.videoPlaceholder}>
-                  <Ionicons name="play-circle" size={54} color={Colors.light.primary} />
-                  <ThemedText variant="bodySemiBold" color={Colors.light.primary} style={{ marginTop: 8 }}>
-                    Watch Big-Picture Overview
-                  </ThemedText>
-                  <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ marginTop: 2 }}>
-                    {stagesData.stage1.scopingVideoUrl}
-                  </ThemedText>
-                </View>
-              </Card>
-            )}
-
-            {/* Scoping Notes */}
-            {stagesData.stage1.scopingNotesMarkdown && (
-              <Card style={styles.notesCard}>
-                <ThemedText variant="sectionHeader" style={{ marginBottom: Spacing.xs }}>
-                  Chapter Blueprint
-                </ThemedText>
-                <ThemedText variant="body" color={Colors.light.textPrimary} style={{ lineHeight: 22 }}>
-                  {stagesData.stage1.scopingNotesMarkdown}
-                </ThemedText>
-              </Card>
-            )}
-
-            {/* Big-Picture Roadmap Cards */}
-            <ThemedText variant="sectionHeader" style={{ marginTop: Spacing.md, marginBottom: Spacing.sm }}>
-              Sequential Chapter Roadmap
-            </ThemedText>
-            <View style={styles.mapItemsGrid}>
-              {stagesData.stage1.scopingMapItems.map((item, idx) => (
-                <Card key={item.id} style={styles.mapCard}>
-                  <View style={styles.mapCardNumberBadge}>
-                    <ThemedText variant="caption" color={Colors.light.card} style={{ fontWeight: '700' }}>
-                      {idx + 1}
+            ) : (
+              <Card
+                style={[
+                  styles.quizCard,
+                  gateFinishedResult.passedGate
+                    ? styles.resultCardPass
+                    : styles.resultCardFail,
+                ]}
+              >
+                <View style={styles.bannerRow}>
+                  <Ionicons
+                    name={
+                      gateFinishedResult.passedGate
+                        ? 'checkmark-done-circle'
+                        : 'refresh-circle'
+                    }
+                    size={34}
+                    color={
+                      gateFinishedResult.passedGate
+                        ? Colors.light.success
+                        : Colors.light.error
+                    }
+                  />
+                  <View style={styles.bannerTextCol}>
+                    <ThemedText variant="screenTitle">
+                      {gateFinishedResult.passedGate
+                        ? '5/5 Perfect Prerequisite Mastery!'
+                        : `Scored ${gateFinishedResult.correctCount}/${gateFinishedResult.totalRequired} — Re-Read Required`}
+                    </ThemedText>
+                    <ThemedText variant="body" style={styles.bodyText}>
+                      {gateFinishedResult.actionMessage}
                     </ThemedText>
                   </View>
-                  <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary} style={{ marginTop: 6 }}>
-                    {item.title}
-                  </ThemedText>
-                  <ThemedText variant="caption" color={Colors.light.textSecondary} style={{ marginTop: 2 }}>
-                    {item.description}
-                  </ThemedText>
-                </Card>
-              ))}
-            </View>
-
-            {/* Actions */}
-            <View style={{ marginTop: Spacing.xl, gap: Spacing.sm }}>
-              <Button
-                title="Complete Stage 1 & Unlock Concepts 🎉"
-                variant="primary"
-                size="lg"
-                onPress={handleFinishScoping}
-              />
-              <Button
-                title="← Back to Prerequisites Review"
-                variant="outline"
-                onPress={() => setActiveStep(3)}
-              />
-            </View>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* ============================================================= */}
-      {/* 2-MINUTE PREREQUISITE MICRO-PAGE MODAL */}
-      {/* ============================================================= */}
-      <Modal visible={isMicroModalVisible} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <View style={{ flex: 1 }}>
-                <ThemedText variant="caption" color={Colors.light.secondary} style={{ fontWeight: '700' }}>
-                  2-MINUTE MICRO-PAGE
-                </ThemedText>
-                <ThemedText variant="sectionHeader" style={{ marginTop: 2 }}>
-                  {selectedPrereq?.title}
-                </ThemedText>
-              </View>
-              <Pressable onPress={() => setIsMicroModalVisible(false)} style={styles.closeBtn}>
-                <Ionicons name="close" size={24} color={Colors.light.textSecondary} />
-              </Pressable>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 420 }}>
-              {/* Micro Explanation */}
-              <View style={styles.microSection}>
-                <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ fontWeight: '700' }}>
-                  CORE PRINCIPLE:
-                </ThemedText>
-                <ThemedText variant="body" color={Colors.light.textPrimary} style={{ marginTop: 4, lineHeight: 22 }}>
-                  {selectedPrereq?.explanation_markdown}
-                </ThemedText>
-              </View>
-
-              {/* Worked Example */}
-              {selectedPrereq?.worked_example && (
-                <View style={styles.exampleBox}>
-                  <ThemedText variant="caption" color={Colors.light.primary} style={{ fontWeight: '700' }}>
-                    WORKED EXAMPLE:
-                  </ThemedText>
-                  <ThemedText variant="bodySemiBold" color={Colors.light.textPrimary} style={{ marginTop: 2 }}>
-                    {selectedPrereq.worked_example}
-                  </ThemedText>
                 </View>
-              )}
 
-              {/* Quick-Check Verification */}
-              {selectedPrereq?.quick_check_question && (
-                <View style={styles.quickCheckBox}>
-                  <ThemedText variant="caption" color={Colors.light.textSubdued} style={{ fontWeight: '700' }}>
-                    QUICK CHECK (TEST YOURSELF):
-                  </ThemedText>
-                  <ThemedText variant="body" color={Colors.light.textPrimary} style={{ marginTop: 4 }}>
-                    {selectedPrereq.quick_check_question}
-                  </ThemedText>
+                {/* Show any missed prerequisite reminders so student knows what to re-read */}
+                {!gateFinishedResult.passedGate ? (
+                  <View style={styles.missedList}>
+                    {answersRecord
+                      .filter((r) => !r.isCorrect)
+                      .map((missed) => (
+                        <View key={missed.question.id} style={styles.missedItemBox}>
+                          <ThemedText variant="bodySemiBold" style={styles.errorText}>
+                            ✗ Missed: {missed.question.promptText}
+                          </ThemedText>
+                          <ThemedText variant="caption" style={styles.bodyText}>
+                            What to review in Carousel:{' '}
+                            {missed.question.conceptReminder}
+                          </ThemedText>
+                        </View>
+                      ))}
+                  </View>
+                ) : null}
 
-                  {showMicroAnswer && selectedPrereq.quick_check_answer && (
-                    <View style={styles.answerRevealedBox}>
-                      <Ionicons name="checkmark-circle" size={18} color={Colors.light.success} style={{ marginRight: 6 }} />
-                      <ThemedText variant="bodySemiBold" color={Colors.light.success}>
-                        {selectedPrereq.quick_check_answer}
+                {gateFinishedResult.passedGate ? (
+                  <Button
+                    title="Continue to Step 3: Chapter Scoping Video & Map →"
+                    onPress={() => setPhase('chapter_scoping')}
+                    variant="primary"
+                  />
+                ) : (
+                  <Button
+                    title="📖 Re-Read Prerequisite Carousel (Then Re-Shuffle 5 Qs)"
+                    onPress={handleReturnToCarouselAfterMiss}
+                    variant="primary"
+                  />
+                )}
+              </Card>
+            )}
+          </>
+        ) : null}
+
+        {/* PHASE 3: BIG-PICTURE CHAPTER SCOPING VIDEO & SEQUENTIAL ROADMAP */}
+        {phase === 'chapter_scoping' ? (
+          <>
+            <Card style={styles.videoScopingCard}>
+              <View style={styles.carouselTagPill}>
+                <ThemedText variant="caption" style={styles.carouselTagText}>
+                  STAGE 1.2 • 7–10 MIN BIG-PICTURE ORIENTATION VIDEO
+                </ThemedText>
+              </View>
+              <ThemedText variant="screenTitle">
+                🎥 Chapter Scoping: Why Laws of Motion Matter
+              </ThemedText>
+              <ThemedText variant="body" style={styles.secondaryText}>
+                Before learning individual formulas, watch how Inertia, Force,
+                Momentum, and Friction connect into one big-picture story.
+              </ThemedText>
+
+              <View style={styles.videoPlayerMock}>
+                <Ionicons
+                  name="play-circle"
+                  size={54}
+                  color={Colors.light.primary}
+                />
+                <ThemedText variant="bodySemiBold" style={styles.primaryText}>
+                  Inline Custom-Skinned Concept Player (08:30)
+                </ThemedText>
+                <ThemedText variant="caption" style={styles.secondaryText}>
+                  Distraction-free playback • Auto-pauses idle timer while playing
+                </ThemedText>
+              </View>
+            </Card>
+
+            <Card style={styles.quizCard}>
+              <ThemedText variant="sectionHeader">
+                🗺️ Sequential Chapter Structural Roadmap
+              </ThemedText>
+              <ThemedText variant="caption" style={styles.secondaryText}>
+                Here is the exact 5-Stage journey you will follow to master this
+                chapter:
+              </ThemedText>
+
+              <View style={styles.roadmapList}>
+                {CHAPTER_SCOPING_ROADMAP_STEPS.map((item, index) => (
+                  <View key={item.stage} style={styles.roadmapRow}>
+                    <View style={styles.roadmapBadgeCircle}>
+                      <ThemedText variant="bodySemiBold" style={styles.primaryText}>
+                        {index + 1}
                       </ThemedText>
                     </View>
-                  )}
-                </View>
-              )}
-            </ScrollView>
+                    <View style={styles.roadmapTextCol}>
+                      <ThemedText variant="caption" style={styles.stageBadge}>
+                        {item.stage}
+                      </ThemedText>
+                      <ThemedText variant="bodySemiBold">
+                        {item.title}
+                      </ThemedText>
+                      <ThemedText variant="caption" style={styles.secondaryText}>
+                        {item.desc}
+                      </ThemedText>
+                    </View>
+                  </View>
+                ))}
+              </View>
 
-            {/* Modal Bottom Actions */}
-            <View style={styles.modalActions}>
-              {!showMicroAnswer ? (
-                <Button
-                  title="Check Answer & Mark Ready [✓]"
-                  variant="primary"
-                  onPress={handleMicroPageSolve}
-                  style={{ width: '100%' }}
-                />
-              ) : (
-                <Button
-                  title="Done — Prerequisite Marked [✓]"
-                  variant="secondary"
-                  onPress={() => setIsMicroModalVisible(false)}
-                  style={{ width: '100%' }}
-                />
-              )}
-            </View>
-          </View>
-        </View>
-      </Modal>
+              <Button
+                title="🚀 Complete Stage 1 & Launch Concept 1 Sub-Notes →"
+                onPress={() => {
+                  (router.replace as (href: string) => void)(
+                    '/(student)/curriculum/lesson-unit'
+                  );
+                }}
+                variant="primary"
+              />
+            </Card>
+          </>
+        ) : null}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -965,334 +640,201 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.light.background,
   },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.light.background,
-  },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    backgroundColor: Colors.light.card,
     borderBottomWidth: 1,
     borderBottomColor: Colors.light.border,
-    backgroundColor: Colors.light.card,
+    gap: Spacing.sm,
   },
-  backButton: {
+  backBtn: {
     padding: Spacing.xs,
   },
-  stepPill: {
-    backgroundColor: Colors.light.primaryLight,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 4,
-    borderRadius: Radii.pill,
+  headerCenter: {
+    flex: 1,
+  },
+  stageBadge: {
+    color: Colors.light.secondary,
+    fontWeight: '700',
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: Spacing.xxl * 2,
-  },
-  introCard: {
-    padding: Spacing.md,
-    marginBottom: Spacing.lg,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  progressBarTrack: {
-    height: 8,
-    backgroundColor: Colors.light.border,
-    borderRadius: Radii.pill,
-    marginTop: Spacing.md,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: Colors.light.secondary,
-    borderRadius: Radii.pill,
-  },
-  prereqList: {
+    maxWidth: 700,
+    width: '100%',
+    alignSelf: 'center',
     gap: Spacing.md,
   },
-  prereqCard: {
+  infoBanner: {
     padding: Spacing.md,
+    backgroundColor: Colors.light.primaryLight,
     borderColor: Colors.light.border,
   },
-  prereqCardChecked: {
-    borderColor: Colors.light.success,
-    backgroundColor: Colors.light.successBg,
-  },
-  prereqHeaderRow: {
+  bannerRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: Spacing.sm,
   },
-  checkTouchArea: {
-    paddingTop: 2,
+  bannerTextCol: {
+    flex: 1,
+    gap: 4,
   },
-  prereqActionRow: {
+  primaryText: {
+    color: Colors.light.primary,
+  },
+  secondaryText: {
+    color: Colors.light.textSecondary,
+  },
+  bodyText: {
+    color: Colors.light.textPrimary,
+  },
+  errorText: {
+    color: Colors.light.error,
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+  dotPill: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.card,
+  },
+  dotPillActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  dotTextActive: {
+    color: Colors.light.card,
+    fontWeight: '700',
+  },
+  carouselCard: {
+    padding: Spacing.lg,
+    gap: Spacing.md,
+    ...Shadows.md,
+  },
+  carouselTagPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+  },
+  carouselTagText: {
+    color: Colors.light.secondary,
+    fontWeight: '700',
+  },
+  formulaBox: {
+    backgroundColor: Colors.light.primaryLight,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.light.primary,
+  },
+  formulaText: {
+    color: Colors.light.primary,
+  },
+  exampleBox: {
+    backgroundColor: Colors.light.surfaceMuted,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    gap: 4,
+  },
+  carouselNavRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
+  },
+  readyFooterCard: {
+    padding: Spacing.lg,
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  quizCard: {
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  quizTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: Spacing.sm,
-    paddingTop: Spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: Colors.light.border,
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
   },
-  learnMoreBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  knownBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.light.successBg,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.success,
-  },
-  quizProgressHeader: {
-    marginBottom: Spacing.md,
-  },
-  questionCard: {
-    padding: Spacing.lg,
-    marginBottom: Spacing.md,
-  },
-  prereqPillBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: Colors.light.primaryLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
-    borderRadius: Radii.pill,
-  },
-  optionsList: {
+  optionsCol: {
     gap: Spacing.sm,
   },
-  optionButton: {
+  optionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.light.card,
+    padding: Spacing.md,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Colors.light.border,
-    padding: Spacing.md,
-    ...Shadows.sm,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.background,
+    gap: Spacing.sm,
   },
-  optionButtonSelected: {
+  optionBtnSelected: {
     borderColor: Colors.light.primary,
     backgroundColor: Colors.light.primaryLight,
   },
-  optionButtonCorrect: {
+  resultCardPass: {
     borderColor: Colors.light.success,
     backgroundColor: Colors.light.successBg,
   },
-  optionButtonIncorrect: {
+  resultCardFail: {
     borderColor: Colors.light.error,
     backgroundColor: Colors.light.errorBg,
   },
-  optionLetterBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: Colors.light.surfaceMuted,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  optionLetterBadgeSelected: {
-    backgroundColor: Colors.light.primary,
-  },
-  optionLetterBadgeCorrect: {
-    backgroundColor: Colors.light.success,
-  },
-  optionLetterBadgeIncorrect: {
-    backgroundColor: Colors.light.error,
-  },
-  feedbackCard: {
-    padding: Spacing.md,
-    marginTop: Spacing.md,
-    borderWidth: 1,
-  },
-  feedbackCardCorrect: {
-    borderColor: Colors.light.success,
-    backgroundColor: Colors.light.successBg,
-  },
-  feedbackCardIncorrect: {
-    borderColor: Colors.light.error,
-    backgroundColor: Colors.light.errorBg,
-  },
-  feedbackHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  summaryCard: {
-    padding: Spacing.xl,
-    alignItems: 'center',
-  },
-  summaryBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.light.primaryLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  scoreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    marginTop: Spacing.xs,
-  },
-  uncheckWarningBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.light.errorBg,
-    borderRadius: Radii.sm,
-    padding: Spacing.md,
-    marginTop: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.light.error,
-  },
-  successMessageBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.light.successBg,
-    borderRadius: Radii.sm,
-    padding: Spacing.md,
-    marginTop: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.light.success,
-  },
-  unknownsList: {
-    gap: Spacing.lg,
-  },
-  learnCard: {
-    padding: Spacing.md,
-  },
-  learnCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  learnCardIndexBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.light.secondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  learnExplanationBox: {
-    marginBottom: Spacing.md,
-  },
-  exampleBox: {
-    backgroundColor: Colors.light.primaryLight,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    marginBottom: Spacing.md,
-  },
-  exampleHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  quickCheckBox: {
-    backgroundColor: Colors.light.surfaceMuted,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    marginBottom: Spacing.md,
-  },
-  answerRevealedBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.light.successBg,
-    padding: Spacing.sm,
-    borderRadius: Radii.sm,
-    marginTop: Spacing.sm,
-    borderWidth: 1,
-    borderColor: Colors.light.success,
-  },
-  revealAnswerBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: Spacing.sm,
-    paddingTop: 4,
-  },
-  allReadyCard: {
-    padding: Spacing.xl,
-    alignItems: 'center',
-    borderColor: Colors.light.success,
-    backgroundColor: Colors.light.successBg,
-  },
-  videoCard: {
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
-  },
-  videoHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  videoPlaceholder: {
-    height: 180,
-    backgroundColor: Colors.light.primaryLight,
-    borderRadius: Radii.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.light.borderStrong,
-  },
-  notesCard: {
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
-  },
-  mapItemsGrid: {
+  missedList: {
     gap: Spacing.sm,
   },
-  mapCard: {
-    padding: Spacing.md,
-  },
-  mapCardNumberBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.light.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
+  missedItemBox: {
     backgroundColor: Colors.light.card,
-    borderTopLeftRadius: Radii.lg,
-    borderTopRightRadius: Radii.lg,
+    padding: Spacing.md,
+    borderRadius: Radii.sm,
+    gap: 4,
+  },
+  videoScopingCard: {
     padding: Spacing.lg,
-    maxHeight: '85%',
-    ...Shadows.lg,
+    gap: Spacing.md,
   },
-  modalHeader: {
+  videoPlayerMock: {
+    backgroundColor: Colors.light.primaryLight,
+    padding: Spacing.xl,
+    borderRadius: Radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: Spacing.xs,
+  },
+  roadmapList: {
+    gap: Spacing.md,
+  },
+  roadmapRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.light.border,
-    paddingBottom: Spacing.sm,
+    gap: Spacing.sm,
   },
-  closeBtn: {
-    padding: Spacing.xs,
+  roadmapBadgeCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  microSection: {
-    marginBottom: Spacing.md,
-  },
-  modalActions: {
-    marginTop: Spacing.md,
+  roadmapTextCol: {
+    flex: 1,
+    gap: 2,
   },
 });
