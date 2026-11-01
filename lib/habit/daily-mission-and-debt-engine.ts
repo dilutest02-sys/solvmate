@@ -22,6 +22,27 @@ export type MindCoolingBreakActivityId =
   | 'eye_palming_reset'
   | 'calm_visual_riddle';
 
+export const HARD_DEBT_LOCK_THRESHOLD_MINUTES = 360; // 6 Hours max cap
+export const WARNING_DEBT_THRESHOLD_MINUTES = 120;   // 2 Hours warning cap
+
+export type AdminDebtUnlockResolution =
+  | 'medical_exam_reset_0m'       // Resets debt to 0m (Health / School Exam waiver)
+  | 'reduced_carryover_60m'       // Reduces debt to 60m (+10m/day over 6 days)
+  | 'two_day_prove_it_pass';      // Unlocks for 48 hours; wipes debt if 2 days completed
+
+export type StudentDebtLockReason =
+  | 'health_medical'
+  | 'school_exams'
+  | 'concept_difficulty'
+  | 'time_management';
+
+export interface ConsistencyEarnBackResult {
+  earnedBackMinutes: number;
+  updatedDebtMinutes: number;
+  applied: boolean;
+  message: string;
+}
+
 export interface MindCoolingBreakOption {
   id: MindCoolingBreakActivityId;
   title: string;
@@ -116,7 +137,12 @@ export interface DebtAndAbsenceEscalationResult {
   updatedConsecutiveAbsentDays: number;
   streakFreezeConsumed: boolean;
   shouldTriggerParentAndAdminAlert: boolean;
-  alertType: 'three_days_absent' | 'debt_exceeded_120m' | null;
+  isHardDebtLocked: boolean;
+  alertType:
+    | 'three_days_absent'
+    | 'debt_exceeded_120m'
+    | 'hard_debt_lock_360m'
+    | null;
   alertTitle: string | null;
   alertMessage: string | null;
 }
@@ -240,29 +266,21 @@ export function generateDailyTwoHourMissionBlueprint(params: {
     });
   }
 
-  // BLOCK 1 (25m Focus + Peak Thinking Career Card + 5m Mind-Cooling Break)
-  if (includesWeeklyHowToLearnClass) {
-    steps.push({
+  // BLOCK 1: 25-Min How to Learn (Brain Lab) 2+5 Weekly Skill Loop + 20s Career Card + 5m Break
+  const isMasterclassDay = dayOfWeek === 1 || dayOfWeek === 4;
+  steps.push(
+    {
       id: 'step-block1-meta-learning',
       blockNumber: 1,
       stepType: 'how_to_learn_weekly_class',
-      title: `Brain Lab: ${params.metaModuleTitle ?? 'How to Learn 2x Faster'}`,
-      subtitle: 'Weekly Meta-Learning Masterclass (Separate from FSRS — learn the tool, then apply it below!)',
-      estimatedMinutes: 10,
-      targetRoute: '/(student)/curriculum',
-      isCompleted: false,
-    });
-  }
-
-  steps.push(
-    {
-      id: 'step-block1-prereq-gate',
-      blockNumber: 1,
-      stepType: 'stage1_prereq_gate',
-      title: `Stage 1 Foundation Gate: ${params.activeChapterTitle}`,
-      subtitle: 'Read the colorful Prerequisite Carousel & score 5/5 on the shuffled check',
-      estimatedMinutes: includesWeeklyHowToLearnClass ? 15 : 25,
-      targetRoute: '/(student)/curriculum/prereq-scoping',
+      title: isMasterclassDay
+        ? `Brain Lab Masterclass (25m): ${params.metaModuleTitle ?? 'How to Learn 2x Faster'}`
+        : 'Brain Lab Skill Reinforcement (25m): Practice Study Skill on Entrance Concepts',
+      subtitle: isMasterclassDay
+        ? 'Session 1–2 of Week: Learn the cognitive technique & test it on entrance points (Excluded from FSRS)'
+        : 'Days 3–7 Reinforcement: Repeat & drill the learning technique using high-yield entrance questions',
+      estimatedMinutes: 25,
+      targetRoute: '/(student)/brain-lab',
       isCompleted: false,
     },
     {
@@ -287,8 +305,18 @@ export function generateDailyTwoHourMissionBlueprint(params: {
     }
   );
 
-  // BLOCK 2 (25m New Concept Sub-Notes + Model Q Reveal + 2 Clones + 5m Break)
+  // BLOCK 2 (Stage 1 Prereq Gate + Stage 2 Concept Sub-Notes & Model Q + Procedure & Analogy + 5m Break)
   steps.push(
+    {
+      id: 'step-block2-prereq-gate',
+      blockNumber: 2,
+      stepType: 'stage1_prereq_gate',
+      title: `Stage 1 Foundation Gate: ${params.activeChapterTitle}`,
+      subtitle: 'Read the colorful Prerequisite Carousel & score 5/5 on the shuffled check',
+      estimatedMinutes: 10,
+      targetRoute: '/(student)/curriculum/prereq-scoping',
+      isCompleted: false,
+    },
     {
       id: 'step-block2-concept-subnotes',
       blockNumber: 2,
@@ -534,9 +562,10 @@ export function calculateSessionEffectivenessAndGrade(params: {
 
 /**
  * Evaluates end-of-day study completion, updates carry-over debt, applies Streak Freeze,
- * and checks the two Red-Flag Escalation Triggers for Parent App & Admin WhatsApp follow-up:
- * 1. Student is absent / skips for 3 consecutive days (`consecutive_absent_days >= 3`)
- * 2. Unpaid study time debt exceeds 2 hours (`accumulated_debt_minutes > 120`)
+ * and checks the Red-Flag Escalation Triggers for Parent App & Admin WhatsApp follow-up:
+ * 1. 6-Hour Hard Debt Lockout: Unpaid debt reaches 360m (`accumulated_debt_minutes >= 360`)
+ * 2. 3 Consecutive Days Absent: Student skips/absent for 3 days (`consecutive_absent_days >= 3`)
+ * 3. 2-Hour Debt Warning Cap: Unpaid debt exceeds 120m (`accumulated_debt_minutes > 120`)
  */
 export function evaluateEndOfDayDebtAndEscalation(params: {
   studentName: string;
@@ -561,24 +590,42 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
 
   const updatedDebtMinutes = params.previousDebtMinutes + shortfall;
 
+  // 1. 6-Hour (360m) Hard Debt Lockout check (Max Cap)
+  if (updatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES) {
+    return {
+      updatedDebtMinutes,
+      updatedConsecutiveAbsentDays: nextAbsentDays,
+      streakFreezeConsumed,
+      shouldTriggerParentAndAdminAlert: true,
+      isHardDebtLocked: true,
+      alertType: 'hard_debt_lock_360m',
+      alertTitle: `CRITICAL: 6-Hour Hard Debt Lockout (${updatedDebtMinutes}m) for ${params.studentName}`,
+      alertMessage: `${params.studentName}'s study debt has reached ${updatedDebtMinutes} minutes (6 hours max cap). The study portal is hard-locked until an Admin unlocks it.`,
+    };
+  }
+
+  // 2. 3 Consecutive Days Absent check
   if (nextAbsentDays >= 3) {
     return {
       updatedDebtMinutes,
       updatedConsecutiveAbsentDays: nextAbsentDays,
       streakFreezeConsumed,
       shouldTriggerParentAndAdminAlert: true,
+      isHardDebtLocked: false,
       alertType: 'three_days_absent',
       alertTitle: `Action Needed: ${params.studentName} Has Missed ${nextAbsentDays} Study Days`,
       alertMessage: `${params.studentName} has not completed a 25-minute study block for ${nextAbsentDays} consecutive days (Current Study Debt: ${updatedDebtMinutes} mins). Admin & Parent intervention triggered.`,
     };
   }
 
-  if (updatedDebtMinutes > 120) {
+  // 3. 2-Hour (120m) Warning Cap check
+  if (updatedDebtMinutes > WARNING_DEBT_THRESHOLD_MINUTES) {
     return {
       updatedDebtMinutes,
       updatedConsecutiveAbsentDays: nextAbsentDays,
       streakFreezeConsumed,
       shouldTriggerParentAndAdminAlert: true,
+      isHardDebtLocked: false,
       alertType: 'debt_exceeded_120m',
       alertTitle: `Study Debt Alert: ${params.studentName} Exceeded 2 Hours (${updatedDebtMinutes}m)`,
       alertMessage: `${params.studentName}'s unfinished study backlog has reached ${updatedDebtMinutes} minutes (above the 120-minute weekend cap). Please review their Effective vs. Idle Time report.`,
@@ -590,8 +637,100 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
     updatedConsecutiveAbsentDays: nextAbsentDays,
     streakFreezeConsumed,
     shouldTriggerParentAndAdminAlert: false,
+    isHardDebtLocked: false,
     alertType: null,
     alertTitle: null,
     alertMessage: null,
   };
+}
+
+/**
+ * 75% 3-Day Consistency Earn-Back Rule:
+ * When a student demonstrates high consistency by hitting their daily 2-hour goal
+ * for 3 consecutive days (`consecutiveDaysGoalMet >= 3`) or achieving >= 75% consistency,
+ * they earn back up to 75% of their accumulated study debt,
+ * rewarding disciplined recovery and preventing demoralizing debt spirals.
+ */
+export function evaluateThreeDayConsistencyEarnBack(params: {
+  consecutiveDaysGoalMet: number;
+  currentDebtMinutes: number;
+  consistencyPercentage?: number;
+}): ConsistencyEarnBackResult {
+  const { consecutiveDaysGoalMet, currentDebtMinutes, consistencyPercentage = 100 } = params;
+
+  if (currentDebtMinutes <= 0) {
+    return {
+      earnedBackMinutes: 0,
+      updatedDebtMinutes: 0,
+      applied: false,
+      message: 'No accumulated study debt to earn back.',
+    };
+  }
+
+  const isEligible = consecutiveDaysGoalMet >= 3 || consistencyPercentage >= 75;
+
+  if (!isEligible) {
+    const daysNeeded = Math.max(1, 3 - consecutiveDaysGoalMet);
+    return {
+      earnedBackMinutes: 0,
+      updatedDebtMinutes: currentDebtMinutes,
+      applied: false,
+      message: `Complete ${daysNeeded} more day${daysNeeded === 1 ? '' : 's'} of 2-hour study to unlock 75% Debt Earn-Back!`,
+    };
+  }
+
+  const earnedBackMinutes = Math.min(
+    currentDebtMinutes,
+    Math.round(currentDebtMinutes * 0.75)
+  );
+  const updatedDebtMinutes = Math.max(0, currentDebtMinutes - earnedBackMinutes);
+
+  return {
+    earnedBackMinutes,
+    updatedDebtMinutes,
+    applied: true,
+    message: `🎉 3-Day Consistency Earn-Back Activated! ${earnedBackMinutes} minutes of study debt forgiven (${updatedDebtMinutes}m remaining). Keep up the momentum!`,
+  };
+}
+
+/**
+ * Resolves an Admin Debt Unlock request based on the selected resolution type:
+ * - 'medical_exam_reset_0m': Resets debt to 0m (Health / School Exam waiver)
+ * - 'reduced_carryover_60m': Reduces debt to 60m (+10m/day over 6 days)
+ * - 'two_day_prove_it_pass': Temporarily unlocks portal for 48 hours; wipes debt if 2 days completed
+ */
+export function resolveAdminDebtUnlock(params: {
+  currentDebtMinutes: number;
+  resolution: AdminDebtUnlockResolution;
+}): {
+  unlockedDebtMinutes: number;
+  isUnlocked: boolean;
+  notes: string;
+} {
+  switch (params.resolution) {
+    case 'medical_exam_reset_0m':
+      return {
+        unlockedDebtMinutes: 0,
+        isUnlocked: true,
+        notes: 'Full debt waiver approved for medical or school exams. Reset to 0 mins.',
+      };
+    case 'reduced_carryover_60m':
+      return {
+        unlockedDebtMinutes: Math.min(60, params.currentDebtMinutes),
+        isUnlocked: true,
+        notes: 'Reduced carryover granted: Debt capped to 60m (+10m/day over 6 days).',
+      };
+    case 'two_day_prove_it_pass':
+      return {
+        unlockedDebtMinutes: params.currentDebtMinutes,
+        isUnlocked: true,
+        notes: '48-Hour Prove-It Pass granted: Complete 2 full days to clear backlogged debt.',
+      };
+    default:
+      return {
+        unlockedDebtMinutes: params.currentDebtMinutes,
+        isUnlocked: false,
+        notes: 'Pending admin review.',
+      };
+  }
 }

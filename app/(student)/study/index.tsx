@@ -1,6 +1,7 @@
 // File: app/(student)/study/index.tsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -19,6 +20,8 @@ import { useAuth } from '@/lib/auth-context';
 import {
   DailyMissionStepItem,
   generateDailyTwoHourMissionBlueprint,
+  HARD_DEBT_LOCK_THRESHOLD_MINUTES,
+  StudentDebtLockReason,
 } from '@/lib/habit/daily-mission-and-debt-engine';
 import {
   buildDailyWeaknessAndFsrsReviewQueue,
@@ -38,6 +41,38 @@ import {
 
 const DAILY_MISSION_STORAGE_KEY = '@solvmate:v2_daily_mission_state';
 const CAREER_RESPONSES_STORAGE_KEY = '@solvmate:v2_career_responses';
+
+const DEBT_LOCK_REASONS: readonly {
+  reason: StudentDebtLockReason;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  description: string;
+}[] = [
+  {
+    reason: 'health_medical',
+    label: 'Health / Medical',
+    icon: 'medkit-outline',
+    description: 'Fell ill, medical emergency, or doctor advice to rest.',
+  },
+  {
+    reason: 'school_exams',
+    label: 'School Exams',
+    icon: 'school-outline',
+    description: 'School midterms, board exams, or practical exam schedules.',
+  },
+  {
+    reason: 'concept_difficulty',
+    label: 'Concept Difficulty',
+    icon: 'bulb-outline',
+    description: 'Got stuck on complex physics/maths concepts and need teacher guidance.',
+  },
+  {
+    reason: 'time_management',
+    label: 'Time Management',
+    icon: 'time-outline',
+    description: 'Fell behind schedule and need a manageable catch-up plan.',
+  },
+];
 
 const STARTER_CONCEPT_WEAKNESS_LIST: readonly ConceptWeaknessState[] = [
   {
@@ -121,7 +156,43 @@ function getWeaknessRankBadgeLabel(rank: WeaknessRankLevel): string {
 
 export default function StudentAutonomousStudyFlowScreen() {
   const router = useRouter();
-  const { profile, updateStudentOnboardingProfile } = useAuth();
+  const {
+    profile,
+    updateStudentOnboardingProfile,
+    isDebtLocked,
+    requestAdminDebtUnlock,
+    simulateDebtLock,
+  } = useAuth();
+
+  const isLocked = Boolean(
+    isDebtLocked ||
+      (profile?.role === 'student' &&
+        (profile?.accumulated_debt_minutes ?? 0) >=
+          HARD_DEBT_LOCK_THRESHOLD_MINUTES)
+  );
+
+  const [selectedLockReason, setSelectedLockReason] =
+    useState<StudentDebtLockReason>('concept_difficulty');
+  const [isSubmittingUnlock, setIsSubmittingUnlock] = useState<boolean>(false);
+  const [unlockSuccessMessage, setUnlockSuccessMessage] = useState<string | null>(
+    null
+  );
+
+  const handleRequestUnlock = async () => {
+    setIsSubmittingUnlock(true);
+    try {
+      await requestAdminDebtUnlock();
+      setUnlockSuccessMessage(
+        '✓ Admin permission request submitted. In Demo mode, your debt has been reduced to 120m so you can resume study!'
+      );
+    } catch {
+      setUnlockSuccessMessage(
+        'Failed to submit request. Please try contacting admin directly.'
+      );
+    } finally {
+      setIsSubmittingUnlock(false);
+    }
+  };
 
   // Automatic In-App vs. Effective Timer State (Starts automatically on screen mount)
   const [inAppSecondsToday, setInAppSecondsToday] = useState<number>(0);
@@ -184,6 +255,8 @@ export default function StudentAutonomousStudyFlowScreen() {
 
   // Automatic 1-Second Study & Idle Heartbeat
   useEffect(() => {
+    if (isLocked) return;
+
     const interval = setInterval(() => {
       setInAppSecondsToday((prev) => prev + 1);
 
@@ -222,6 +295,7 @@ export default function StudentAutonomousStudyFlowScreen() {
     breakModalVisible,
     exitGradeModalVisible,
     isIdleModalVisible,
+    isLocked,
     profile?.grade_level,
   ]);
 
@@ -415,6 +489,160 @@ export default function StudentAutonomousStudyFlowScreen() {
     });
   };
 
+  // If 6-Hour Hard Debt Lockout applies, block the entire study flow with the Lock Screen
+  if (isLocked) {
+    const currentDebtMinutes = profile?.accumulated_debt_minutes ?? 360;
+    return (
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.lockScrollContent}>
+          <Card style={styles.lockCard}>
+            <View style={styles.lockIconWrap}>
+              <Ionicons name="lock-closed" size={44} color={Colors.light.error} />
+            </View>
+
+            <View style={styles.lockBadge}>
+              <ThemedText variant="caption" style={styles.lockBadgeText}>
+                CRITICAL 6-HOUR HARD DEBT LOCKOUT
+              </ThemedText>
+            </View>
+
+            <ThemedText variant="screenTitle" style={styles.lockTitle}>
+              Study Portal Locked
+            </ThemedText>
+
+            <ThemedText variant="body" style={styles.lockDescription}>
+              Your accumulated study debt has reached{' '}
+              <ThemedText variant="bodySemiBold" style={{ color: Colors.light.error }}>
+                {currentDebtMinutes} minutes
+              </ThemedText>{' '}
+              (6-Hour Max Cap). Solvmate enforces this hard lockout to prevent
+              demoralizing backlog spirals and protect you from burnout.
+            </ThemedText>
+
+            {/* Debt Meter */}
+            <View style={styles.lockMeterBox}>
+              <View style={styles.lockMeterHeader}>
+                <ThemedText variant="caption" style={styles.secondaryText}>
+                  Current Backlog vs Max Cap
+                </ThemedText>
+                <ThemedText variant="caption" style={styles.lockCapText}>
+                  {currentDebtMinutes}m / {HARD_DEBT_LOCK_THRESHOLD_MINUTES}m
+                </ThemedText>
+              </View>
+              <View style={styles.lockMeterTrack}>
+                <View style={styles.lockMeterFill} />
+              </View>
+            </View>
+
+            {unlockSuccessMessage ? (
+              <View style={styles.lockSuccessBox}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={24}
+                  color={Colors.light.success}
+                />
+                <ThemedText variant="body" style={styles.lockSuccessText}>
+                  {unlockSuccessMessage}
+                </ThemedText>
+              </View>
+            ) : (
+              <>
+                <ThemedText variant="sectionHeader" style={styles.lockSectionHeader}>
+                  Why did you fall behind?
+                </ThemedText>
+                <ThemedText variant="caption" style={styles.secondaryText}>
+                  Select the reason to request an administrative waiver or catch-up adjustment:
+                </ThemedText>
+
+                <View style={styles.reasonsList}>
+                  {DEBT_LOCK_REASONS.map((item) => {
+                    const isSelected = selectedLockReason === item.reason;
+                    return (
+                      <Pressable
+                        key={item.reason}
+                        onPress={() => setSelectedLockReason(item.reason)}
+                        style={[
+                          styles.reasonCard,
+                          isSelected && styles.reasonCardSelected,
+                        ]}
+                      >
+                        <View style={styles.reasonTopRow}>
+                          <Ionicons
+                            name={item.icon}
+                            size={20}
+                            color={
+                              isSelected
+                                ? Colors.light.primary
+                                : Colors.light.textSecondary
+                            }
+                          />
+                          <ThemedText
+                            variant="bodySemiBold"
+                            style={
+                              isSelected
+                                ? styles.reasonLabelSelected
+                                : styles.reasonLabel
+                            }
+                          >
+                            {item.label}
+                          </ThemedText>
+                        </View>
+                        <ThemedText
+                          variant="caption"
+                          style={styles.reasonDescription}
+                        >
+                          {item.description}
+                        </ThemedText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <View style={styles.actionButtonsCol}>
+                  <Button
+                    title={
+                      isSubmittingUnlock
+                        ? 'Submitting Request...'
+                        : '📩 Request Admin Permission'
+                    }
+                    onPress={handleRequestUnlock}
+                    variant="primary"
+                    disabled={isSubmittingUnlock}
+                  />
+
+                  <Button
+                    title="💬 Message Founder / Teacher on WhatsApp"
+                    onPress={() => {
+                      const msg = encodeURIComponent(
+                        `Hi Solvmate Admin, my study portal is locked (Debt: ${currentDebtMinutes}m). Reason: ${selectedLockReason}. Please assist with unlocking.`
+                      );
+                      Linking.openURL(`https://wa.me/?text=${msg}`).catch(
+                        () => {}
+                      );
+                    }}
+                    variant="outline"
+                  />
+                </View>
+              </>
+            )}
+
+            {/* Developer / Demo Simulator Toggle */}
+            <View style={styles.simulatorBox}>
+              <ThemedText variant="caption" style={styles.simulatorLabel}>
+                🧪 DEV / DEMO TESTING CONTROLS
+              </ThemedText>
+              <Button
+                title="⚡ Instant Admin Unlock (Reset Debt to 20m)"
+                onPress={() => simulateDebtLock(false)}
+                variant="secondary"
+              />
+            </View>
+          </Card>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   // Find the first uncompleted mission step for the 1-Tap "Continue Flow" button
   const currentActiveStep =
     missionBlueprint.steps.find((s) => !completedStepIds.includes(s.id)) ??
@@ -541,7 +769,7 @@ export default function StudentAutonomousStudyFlowScreen() {
             <View style={styles.debtSelectorBox}>
               <ThemedText variant="caption" style={styles.debtHeaderLabel}>
                 ⏱️ Unfinished Time Debt ({profile?.accumulated_debt_minutes ?? 20}m
-                of 120m max cap) — Choose how to clear it:
+                of {HARD_DEBT_LOCK_THRESHOLD_MINUTES}m max cap) — Choose how to clear it:
               </ThemedText>
               <View style={styles.debtPillsRow}>
                 {(
@@ -577,8 +805,43 @@ export default function StudentAutonomousStudyFlowScreen() {
                   );
                 })}
               </View>
+
+              {/* 🧪 Developer / Demo Simulator Toggle */}
+              <View style={styles.simulatorBar}>
+                <ThemedText variant="caption" style={styles.simulatorBarText}>
+                  🧪 Testing: Study Debt is {profile?.accumulated_debt_minutes ?? 20}m
+                </ThemedText>
+                <Pressable
+                  onPress={() => simulateDebtLock(true)}
+                  style={styles.simulatorTriggerBtn}
+                >
+                  <ThemedText
+                    variant="caption"
+                    style={styles.simulatorTriggerText}
+                  >
+                    Simulate 6-Hour Lockout
+                  </ThemedText>
+                </Pressable>
+              </View>
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.simulatorBar}>
+              <ThemedText variant="caption" style={styles.simulatorBarText}>
+                🧪 Testing: 0m Debt
+              </ThemedText>
+              <Pressable
+                onPress={() => simulateDebtLock(true)}
+                style={styles.simulatorTriggerBtn}
+              >
+                <ThemedText
+                  variant="caption"
+                  style={styles.simulatorTriggerText}
+                >
+                  Simulate 6-Hour Lockout
+                </ThemedText>
+              </Pressable>
+            </View>
+          )}
         </Card>
 
         {/* 3. HERO "CURRENT FLOW STEP" LAUNCHER (Zero Decision Overwhelm) */}
@@ -1194,5 +1457,172 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: Spacing.xs,
+  },
+  lockScrollContent: {
+    padding: Spacing.lg,
+    maxWidth: 640,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  lockCard: {
+    padding: Spacing.xl,
+    alignItems: 'center',
+    gap: Spacing.md,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Colors.light.errorBg,
+  },
+  lockIconWrap: {
+    width: 80,
+    height: 80,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.errorBg,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockBadge: {
+    backgroundColor: Colors.light.errorBg,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radii.pill,
+  },
+  lockBadgeText: {
+    color: Colors.light.error,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  lockTitle: {
+    textAlign: 'center',
+    color: Colors.light.textPrimary,
+  },
+  lockDescription: {
+    textAlign: 'center',
+    color: Colors.light.textSecondary,
+    lineHeight: 22,
+  },
+  lockMeterBox: {
+    width: '100%',
+    backgroundColor: Colors.light.surfaceMuted,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    gap: Spacing.xs,
+  },
+  lockMeterHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  lockCapText: {
+    color: Colors.light.error,
+    fontWeight: '700',
+  },
+  lockMeterTrack: {
+    height: 8,
+    backgroundColor: Colors.light.border,
+    borderRadius: Radii.pill,
+    overflow: 'hidden',
+  },
+  lockMeterFill: {
+    height: '100%',
+    width: '100%',
+    backgroundColor: Colors.light.error,
+  },
+  lockSuccessBox: {
+    width: '100%',
+    backgroundColor: Colors.light.successBg,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  lockSuccessText: {
+    color: Colors.light.success,
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  lockSectionHeader: {
+    alignSelf: 'flex-start',
+    marginTop: Spacing.sm,
+  },
+  reasonsList: {
+    width: '100%',
+    gap: Spacing.sm,
+  },
+  reasonCard: {
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    backgroundColor: Colors.light.card,
+    gap: Spacing.xs,
+  },
+  reasonCardSelected: {
+    borderColor: Colors.light.primary,
+    backgroundColor: Colors.light.primaryLight,
+  },
+  reasonTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  reasonLabel: {
+    color: Colors.light.textPrimary,
+  },
+  reasonLabelSelected: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+  },
+  reasonDescription: {
+    color: Colors.light.textSecondary,
+    fontSize: 12,
+  },
+  actionButtonsCol: {
+    width: '100%',
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
+  },
+  simulatorBox: {
+    width: '100%',
+    marginTop: Spacing.lg,
+    padding: Spacing.md,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderRadius: Radii.md,
+    gap: Spacing.sm,
+    alignItems: 'center',
+  },
+  simulatorLabel: {
+    color: Colors.light.textSubdued,
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  simulatorBar: {
+    marginTop: Spacing.sm,
+    padding: Spacing.sm,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderRadius: Radii.sm,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+  simulatorBarText: {
+    color: Colors.light.textSubdued,
+    fontSize: 11,
+  },
+  simulatorTriggerBtn: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    backgroundColor: Colors.light.warningBg,
+    borderRadius: Radii.pill,
+  },
+  simulatorTriggerText: {
+    color: Colors.light.warning,
+    fontSize: 11,
+    fontWeight: '700',
   },
 });

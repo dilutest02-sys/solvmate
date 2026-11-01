@@ -38,7 +38,7 @@ const PORTAL_TABS: readonly PortalTabConfig[] = [
     headline: 'Class 8, 9 & 10 Super-Learner Portal',
     subheadline:
       'Master how to learn 2x faster, build your 3D Brain Map, and discover your ideal stream & career.',
-    deviceBadge: '📱 Optimized for Student Mobile App',
+    deviceBadge: '📱 Student Mobile & Web Portal',
   },
   {
     role: 'parent',
@@ -47,16 +47,7 @@ const PORTAL_TABS: readonly PortalTabConfig[] = [
     headline: 'Parent Live Progress & Career Portal',
     subheadline:
       'Track daily Effective vs. Idle study time, S–F focus grades, Post-10th stream fit, and instant alerts.',
-    deviceBadge: '📲 Optimized for Parent Mobile View',
-  },
-  {
-    role: 'teacher',
-    shortLabel: 'Teacher Studio',
-    icon: 'laptop-outline',
-    headline: 'Founder & Teacher Laptop Web Studio',
-    subheadline:
-      'Design 5-Stage curricula, import Opus 5.5 HTML & 30x clone pools, and monitor student escalations.',
-    deviceBadge: '💻 Optimized for Laptop Web Browser',
+    deviceBadge: '📲 Parent Live Monitoring Portal',
   },
 ];
 

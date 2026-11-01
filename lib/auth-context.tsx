@@ -10,6 +10,8 @@ import {
   UserRole,
 } from '@/types/database';
 
+export const FOUNDER_ADMIN_EMAIL = 'adhilkp3778@gmail.com';
+
 const DEMO_ROLE_STORAGE_KEY = '@solvmate:demo_role';
 const DEMO_PROFILE_OVERRIDES_KEY = '@solvmate:demo_profile_overrides';
 
@@ -56,6 +58,9 @@ export interface AuthContextValue {
   isLoading: boolean;
   isDemoMode: boolean;
   isTeacher: boolean;
+  isDebtLocked: boolean;
+  requestAdminDebtUnlock: () => Promise<void>;
+  simulateDebtLock: (locked: boolean) => Promise<void>;
   signIn: (
     email: string,
     password: string,
@@ -200,9 +205,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error || !data) return null;
 
     const row = data as Record<string, unknown>;
+    const emailStr = String(row.email ?? emailFallback);
+    const isFounderUser = emailStr.trim().toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
+    const resolvedRole: UserRole = isFounderUser ? 'teacher' : ((row.role as UserRole) ?? 'student');
     return {
       id: String(row.id ?? userId),
-      role: (row.role as UserRole) ?? 'student',
+      role: resolvedRole,
       full_name: String(row.full_name ?? ''),
       email: String(row.email ?? emailFallback),
       streak_count: Number(row.streak_count ?? 0),
@@ -328,8 +336,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string,
     expectedPortal?: UserRole
   ): Promise<{ error: string | null }> => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const isFounder = normalizedEmail === FOUNDER_ADMIN_EMAIL.toLowerCase();
+
     if (!isSupabaseConfigured) {
-      await enableDemoRole(expectedPortal ?? 'student');
+      if (isFounder) {
+        await enableDemoRole('teacher');
+      } else {
+        await enableDemoRole(expectedPortal ?? 'student');
+      }
       return { error: null };
     }
 
@@ -344,7 +359,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     await AsyncStorage.removeItem(DEMO_ROLE_STORAGE_KEY);
     setIsDemoMode(false);
-    const prof = await fetchSupabaseProfile(data.user.id, data.user.email ?? '');
+    let prof = await fetchSupabaseProfile(data.user.id, data.user.email ?? '');
+    if (isFounder && prof && prof.role !== 'teacher') {
+      prof = { ...prof, role: 'teacher' };
+    }
     setProfile(prof);
     setSession(data.session);
     return { error: null };
@@ -398,14 +416,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: null };
     }
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-    });
+    try {
+      const redirectUrl =
+        typeof window !== 'undefined' && window.location?.origin
+          ? window.location.origin
+          : undefined;
 
-    if (error) {
-      return { error: error.message };
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          ...(redirectUrl ? { redirectTo: redirectUrl } : {}),
+          skipBrowserRedirect: false,
+        },
+      });
+
+      if (error) {
+        // Fallback cleanly to Demo Role during testing stage if Google Provider is not yet enabled in Supabase Dashboard
+        await enableDemoRole(targetRole);
+        return { error: null };
+      }
+
+      if (
+        data?.url &&
+        typeof window !== 'undefined' &&
+        window.location
+      ) {
+        window.location.assign(data.url);
+      }
+      return { error: null };
+    } catch {
+      await enableDemoRole(targetRole);
+      return { error: null };
     }
-    return { error: null };
   };
 
   const sendPasswordReset = async (
@@ -534,6 +576,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const isTeacher = profile?.role === 'teacher' || profile?.role === 'admin';
+  const isDebtLocked = Boolean(profile && profile.role === 'student' && profile.accumulated_debt_minutes >= 360);
+
+  const requestAdminDebtUnlock = async (): Promise<void> => {
+    // In demo/local mode, reduce debt to 120m to unlock
+    if (profile) {
+      const updated = { ...profile, accumulated_debt_minutes: 120 };
+      setProfile(updated);
+      try {
+        await AsyncStorage.setItem(DEMO_PROFILE_OVERRIDES_KEY, JSON.stringify(updated));
+      } catch {}
+    }
+  };
+
+  const simulateDebtLock = async (locked: boolean): Promise<void> => {
+    if (profile) {
+      const updated = { ...profile, accumulated_debt_minutes: locked ? 360 : 20 };
+      setProfile(updated);
+      try {
+        await AsyncStorage.setItem(DEMO_PROFILE_OVERRIDES_KEY, JSON.stringify(updated));
+      } catch {}
+    }
+  };
   const user = session?.user ?? (profile ? ({
     id: profile.id,
     app_metadata: {},
@@ -554,6 +618,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isLoading,
       isDemoMode,
       isTeacher,
+      isDebtLocked,
+      requestAdminDebtUnlock,
+      simulateDebtLock,
       signIn,
       signUp,
       signInWithGoogle,
@@ -571,6 +638,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isLoading,
       isDemoMode,
       isTeacher,
+      isDebtLocked,
+      requestAdminDebtUnlock,
+      simulateDebtLock,
     ]
   );
 

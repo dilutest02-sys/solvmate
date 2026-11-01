@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Priority 1 & Priority 2 Complete (Sub-Versions v2.1 through v2.6 Complete)
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step v2.7-step-1 Complete
 - **In Progress Spec:** None (Sub-Version v2.6 Complete)
-- **Last Completed Spec:** Step `v2.6-step-2` — Upgraded Founder & Teacher Laptop Web Studio (`app/(teacher)/curriculum/index.tsx`) with 1440px 3-pane layout, 1-Click Opus 5.5 JSON+HTML Importer, Sub-Note/HTML Designer, Model & 30x Clone Vault, Brain Map Edges, and Live Mobile Preview; and upgraded Admin Student Roster & Parent Escalation Command Center (`app/(teacher)/students/index.tsx`) with 3-Day Absent / >2h Debt Red-Flag queue and 1-Click WhatsApp Parent Messaging.
+- **Last Completed Spec:** Step `v2.7-step-1` — Google Chrome Nested-Stack Loop Fix (`<Slot />`), Stealth Founder Email `adhilkp3778@gmail.com` Auth + Google Sign-In redirect/fallback, 25-Min Block 1 "How to Learn" Allocation, 75% 3-Day Consistency Earn-Back, and 6-Hour (360m) Hard Debt Admin Lock Screen with Simulator Toggle.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -209,3 +209,4 @@
 - 2026-11-01: Completed v2.6-step-2 (Upgraded app/(teacher)/curriculum/index.tsx into the 3-Pane Laptop Web Studio with 1-Click Opus 5.5 JSON+HTML Importer, Sub-Note Designer, Model Q + 30x Clone Vault, Obsidian Edge Connector, and Live Mobile Simulator; upgraded app/(teacher)/students/index.tsx with Automated Red-Flag Parent Escalation Queue and Class 8-10 Cohort Diagnostics). Solvmate V2.0 Core Transformation Complete!
 
 - 2026-11-01: Completed v2.6-hotfix-1 (Fixed Maximum update depth exceeded loop in RootNavigationGuard with primitive segment dependencies, redirect signature deduplication ref, empty bootstrapAuth useEffect dependency array, and memoized AuthContext value).
+- 2026-11-01: Completed v2.7-step-1 (Replaced app/(student)/study/_layout.tsx with <Slot /> to stop Chrome nested-stack loop; updated lib/auth-context.tsx with stealth founder adhilkp3778@gmail.com auth, Google OAuth redirect and fallback, and 6-hour debt lock helpers; updated app/(auth)/sign-in.tsx to show only Student & Parent tabs; upgraded lib/habit/daily-mission-and-debt-engine.ts with 25-Min Block 1 How to Learn allocation, 75% 3-Day Consistency Earn-Back, and 360m Hard Debt Lockout; updated app/(student)/study/index.tsx with full 6-Hour Debt Lock Screen, reason selection, admin permission request, and dev simulator toggles).
