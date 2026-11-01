@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Sub-Version `v2.5` Complete
-- **In Progress Spec:** Ready for Sub-Version `v2.6`
-- **Last Completed Spec:** Step `v2.5-step-2` — Upgraded app/(student)/curriculum/analogies.tsx (Eagle-Eye Analogies, 3D Mind-Map Canvas, 10m Timed Exam) and created app/(student)/topics/index.tsx (Obsidian Second-Brain Neural Network, Post-Lesson Reveal, Anki Visual Node Occlusion Recall). Sub-Version v2.5 complete.
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.6-step-1` Complete
+- **In Progress Spec:** Ready for Step `v2.6-step-2`
+- **Last Completed Spec:** Step `v2.6-step-1` — Created app/(parent)/_layout.tsx and app/(parent)/index.tsx (Parent Portal with In-App vs. Effective Time, S-to-F Grades, 3-Day Absent / >2h Debt Alerts, 5-Stage Scientific Mastery, and Post-10th Stream & Career Guidance Report) and updated app/_layout.tsx parent routing.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -205,3 +205,4 @@
 - 2026-10-31: Completed v2.4-step-2 (Created components/learning/V2EntranceQuestionRunner.tsx with 4 entrance formats and replaced app/(student)/curriculum/lesson-unit.tsx with 4-phase bite-sized Sub-Notes, Model Question step-by-step reveal, and clone runner with Amber/Red diagnostics). Sub-Version v2.4 complete.
 - 2026-10-31: Completed v2.5-step-1 (Upgraded app/(student)/study/session.tsx with Implicit Zero-Button FSRS Weakness Workout and End-of-Day AI Voice Retrieval Interviewer featuring 3-VPS zero-lag interactive micro-card buffer, keyword grill, passion chat, and Studied graduation gate).
 - 2026-11-01: Completed v2.5-step-2 (Upgraded Stage 4 analogies.tsx with Eagle-Eye Analogies, Student 2D-to-3D Mind-Map Canvas & 10-Min Timed Exam, and upgraded topics/index.tsx into the Obsidian Second-Brain Neural Network with Glowing/Lit/Dark nodes, Post-Lesson Reveal, and Anki Visual Node Occlusion Recall). Sub-Version v2.5 complete.
+- 2026-11-01: Completed v2.6-step-1 (Built dedicated Parent Mobile Portal in app/(parent)/_layout.tsx and app/(parent)/index.tsx with In-App vs. Effective Time Truth Card, Automated 3-Day Absent / >2h Debt Escalation Alerts, Redefined 5-Stage Scientific Mastery Breakdown, and Class 8–10 Stream & Career Guidance Report; updated app/_layout.tsx role navigation).

@@ -37,15 +37,8 @@ function RootNavigationGuard() {
         router.replace('/(teacher)/students');
       }
     } else if (role === 'parent') {
-      // Parent Portal: if (parent) route group exists, route there;
-      // otherwise safe fallback to /(student)/profile or allow /(teacher)/students without crashing.
-      const isAllowedParentRoute =
-        inParentGroup ||
-        inTeacherGroup ||
-        (inStudentGroup && secondSegment === 'profile');
-
-      if (!isAllowedParentRoute) {
-        router.replace('/(student)/profile');
+      if (!inParentGroup) {
+        (router.replace as (href: string) => void)('/(parent)');
       }
     } else {
       // Student Portal
