@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.5-step-1` Complete
-- **In Progress Spec:** Ready for Step `v2.5-step-2`
-- **Last Completed Spec:** Step `v2.5-step-1` — Transformed `app/(student)/study/session.tsx` with Implicit Zero-Button FSRS & Weakness Workout Runner and End-of-Day AI Voice Retrieval Interviewer with 3-VPS fallback simulation and graduation to Studied FSRS Vault.
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Sub-Version `v2.5` Complete
+- **In Progress Spec:** Ready for Sub-Version `v2.6`
+- **Last Completed Spec:** Step `v2.5-step-2` — Upgraded app/(student)/curriculum/analogies.tsx (Eagle-Eye Analogies, 3D Mind-Map Canvas, 10m Timed Exam) and created app/(student)/topics/index.tsx (Obsidian Second-Brain Neural Network, Post-Lesson Reveal, Anki Visual Node Occlusion Recall). Sub-Version v2.5 complete.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -204,3 +204,4 @@
 - 2026-10-31: Completed v2.4-step-1 (Upgraded Stage 1 prereq-scoping.tsx to Colorful Prerequisite Carousel + 5/5 Shuffled Pool Gate, and upgraded Stage 5 evidence-drill.tsx to 60-second deep encoding timer with 90s context-aware idle guard).
 - 2026-10-31: Completed v2.4-step-2 (Created components/learning/V2EntranceQuestionRunner.tsx with 4 entrance formats and replaced app/(student)/curriculum/lesson-unit.tsx with 4-phase bite-sized Sub-Notes, Model Question step-by-step reveal, and clone runner with Amber/Red diagnostics). Sub-Version v2.4 complete.
 - 2026-10-31: Completed v2.5-step-1 (Upgraded app/(student)/study/session.tsx with Implicit Zero-Button FSRS Weakness Workout and End-of-Day AI Voice Retrieval Interviewer featuring 3-VPS zero-lag interactive micro-card buffer, keyword grill, passion chat, and Studied graduation gate).
+- 2026-11-01: Completed v2.5-step-2 (Upgraded Stage 4 analogies.tsx with Eagle-Eye Analogies, 3D Canvas, and 10m Mind-Map Exam; created topics/index.tsx with Obsidian Second-Brain Neural Network, Post-Lesson Neural Reveal, and Anki Visual Node Occlusion Recall). Sub-Version v2.5 complete.
