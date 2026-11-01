@@ -28,6 +28,11 @@ import {
 } from '@/types/database';
 
 const STUDIO_SAVED_BUNDLES_KEY = '@solvmate:v2_studio_saved_bundles';
+const BRAIN_LAB_AUTHORING_STORAGE_KEY = '@solvmate:v2_brain_lab_authoring_modules';
+
+export type StudioCurriculumTrack =
+  | 'how_to_learn'
+  | 'entrance_curriculum';
 
 type StudioWorkstationTab =
   | 'opus_importer'
@@ -35,12 +40,140 @@ type StudioWorkstationTab =
   | 'model_clone_vault'
   | 'knowledge_graph_wiring';
 
+type BrainLabSubTab = 'masterclass' | 'reinforcement_drills';
+
 const STARTER_SUBJECTS = [
   { id: 'subj-phys', title: 'Physics', chapter1: 'Chapter 1: Units, Measurements & Motion' },
   { id: 'subj-chem', title: 'Chemistry', chapter1: 'Chapter 1: Basic Concepts of Matter & Atoms' },
   { id: 'subj-bio', title: 'Biology', chapter1: 'Chapter 1: The Living World & Cell Systems' },
   { id: 'subj-math', title: 'Mathematics', chapter1: 'Chapter 1: Sets, Relations & Trig Foundations' },
 ] as const;
+
+interface TeacherBrainLabDraftModule {
+  id: string;
+  weekNumber: number;
+  badgeTitle: string;
+  title: string;
+  summary: string;
+  youtubeUrl: string;
+  keyStep1: string;
+  keyStep2: string;
+  keyStep3: string;
+  quickCheckQuestion: string;
+  quickCheckOption0: string;
+  quickCheckOption1: string;
+  quickCheckOption2: string;
+  correctOptionIndex: number;
+  drills: Array<{
+    dayNumber: 1 | 2 | 3 | 4 | 5;
+    dayTitle: string;
+    entranceSubjectTag: string;
+    exerciseTypeLabel: string;
+    scenarioPrompt: string;
+    option0: string;
+    option1: string;
+    option2: string;
+    correctIndex: number;
+    skillReflexTakeaway: string;
+  }>;
+}
+
+const DEFAULT_BRAIN_LAB_MODULE: TeacherBrainLabDraftModule = {
+  id: 'meta-mod-1',
+  weekNumber: 1,
+  badgeTitle: '🧠 Skill #1: 2D-to-3D Mind Architect',
+  title: 'Turning 2D Textbook Paragraphs into a 3D Cause-Effect Network',
+  summary:
+    'Learn how to extract Cause → Mechanism → Effect nodes, then complete 5-Day Skill Reinforcement Drills using high-yield Entrance concepts!',
+  youtubeUrl: 'https://www.youtube.com/watch?v=5MgBikgcWnY',
+  keyStep1: 'Step 1: Strip away filler words and circle only the active physical or biological variables.',
+  keyStep2: 'Step 2: Wire directed arrows showing [Driving Cause] → [System Opposition] → [Net Effect].',
+  keyStep3: 'Step 3: Anchor the new 3D triangle to an everyday system you already know.',
+  quickCheckQuestion:
+    'Why do we convert a 2D textbook paragraph into a 3D node-and-arrow web before memorizing formulas?',
+  quickCheckOption0:
+    'Because long-term memory locks in cause-and-effect relationships between nodes, not page order',
+  quickCheckOption1: 'Because drawing boxes takes up more time',
+  quickCheckOption2: 'So we can memorize every word in the paragraph verbatim',
+  correctOptionIndex: 0,
+  drills: [
+    {
+      dayNumber: 1,
+      dayTitle: 'Day 1 Drill: Physics Force-Friction Node Extraction',
+      entranceSubjectTag: 'PHYSICS ENTRANCE POINT • NEWTON’S SECOND LAW',
+      exerciseTypeLabel: '2D-to-3D Node Extractor',
+      scenarioPrompt:
+        'Paragraph: "When a 30 N forward thrust acts on a 5 kg block across a rough surface with 10 N kinetic friction, the block accelerates at 4 m/s²." Which 3D causal chain correctly extracts this paragraph?',
+      option0:
+        '[Cause: 30N Pull - 10N Friction = 20N Net Force] → [Opposition: 5kg Mass] → [Effect: 4 m/s² Acceleration]',
+      option1: '[Cause: 5kg Mass] → [Opposition: 4 m/s²] → [Effect: 30N Pull]',
+      option2: '[Cause: 30N + 10N = 40N] → [Effect: 8 m/s² Acceleration]',
+      correctIndex: 0,
+      skillReflexTakeaway:
+        'Reflex Locked: Always group (Driving Push - Opposing Friction) as the single Net Cause node!',
+    },
+    {
+      dayNumber: 2,
+      dayTitle: 'Day 2 Drill: Biology Osmosis & Cell Turgor Chain',
+      entranceSubjectTag: 'BIOLOGY ENTRANCE POINT • CELL TRANSPORT',
+      exerciseTypeLabel: '2D-to-3D Node Extractor',
+      scenarioPrompt:
+        'Paragraph: "Placing a plant cell in a hypotonic solution causes water to enter across the semi-permeable membrane, building turgor pressure against the rigid cell wall." Pick the exact 3D causal web:',
+      option0:
+        '[Cause: Higher Water Potential Outside (Hypotonic)] → [Mechanism: Endosmosis Across Membrane] → [Effect: Turgor Pressure Against Cell Wall]',
+      option1: '[Cause: Cell Wall Breaks] → [Effect: Hypotonic Solution Forms]',
+      option2: '[Cause: Exosmosis] → [Effect: Plasmolysis Shrinkage]',
+      correctIndex: 0,
+      skillReflexTakeaway:
+        'Reflex Locked: In Biology, always wire [Concentration Gradient] → [Membrane Direction] → [Structural Pressure]!',
+    },
+    {
+      dayNumber: 3,
+      dayTitle: 'Day 3 Drill: Chemistry Atomic Radius Trend Web',
+      entranceSubjectTag: 'CHEMISTRY ENTRANCE POINT • PERIODIC TRENDS',
+      exerciseTypeLabel: '2D-to-3D Node Extractor',
+      scenarioPrompt:
+        'Moving left to right across a Period, atomic radius decreases. How do you wire the 3D cause-and-effect nodes in your head?',
+      option0:
+        '[Cause: +1 Proton Added to Same Shell] → [Mechanism: Higher Effective Nuclear Charge (Z_eff) Pull] → [Effect: Valence Electron Cloud Pulled Closer]',
+      option1: '[Cause: New Electron Shells Added] → [Effect: Atom Gets Larger]',
+      option2: '[Cause: Shielding Increases Rapidly] → [Effect: Radius Expands]',
+      correctIndex: 0,
+      skillReflexTakeaway:
+        'Reflex Locked: Never mug up periodic trends—wire [Nuclear Charge vs. Shell Count] → [Electrostatic Pull]!',
+    },
+    {
+      dayNumber: 4,
+      dayTitle: 'Day 4 Drill: Maths Trigonometric Component Split',
+      entranceSubjectTag: 'MATHS & PHYSICS POINT • VECTOR RESOLUTION',
+      exerciseTypeLabel: '20-Second Entrance Trap Spotter',
+      scenarioPrompt:
+        'A ramp makes angle θ with the horizontal floor. Gravity mg pulls straight down. Which 3D mental rule prevents swapping sin θ and cos θ?',
+      option0:
+        'Test θ = 0° (flat floor): at 0°, sliding pull down the ramp is 0, and sin 0° = 0 — so down-ramp MUST be mg sin θ!',
+      option1: 'Always guess mg cos θ for every ramp direction',
+      option2: 'Memorize page numbers from the textbook',
+      correctIndex: 0,
+      skillReflexTakeaway:
+        'Reflex Locked: Extreme-angle testing (θ = 0° or 90°) verifies any 3D physics diagram in 5 seconds!',
+    },
+    {
+      dayNumber: 5,
+      dayTitle: 'Day 5 Drill: Cross-Subject Master Synthesis',
+      entranceSubjectTag: 'HIGH-YIELD SYNTHESIS • FLUIDS, CIRCUITS & MOTION',
+      exerciseTypeLabel: 'Cross-Chapter 3D Bridge',
+      scenarioPrompt:
+        'Final Day 5 Skill Lock: What single 3D equation skeleton unites Acceleration (a = F_net/m), Electric Current (I = V/R), and Heat Flow?',
+      option0:
+        'Rate of Flow / Change = (Net Driving Potential or Push) ÷ (System Inertia or Resistance)',
+      option1: 'Every chapter uses a completely unrelated random rule',
+      option2: 'Flow = Resistance × Opposition',
+      correctIndex: 0,
+      skillReflexTakeaway:
+        '100% Skill Familiarity Achieved! You now automatically convert 2D text into 3D networks.',
+    },
+  ],
+};
 
 const SAMPLE_OPUS_BUNDLE_JSON = JSON.stringify(
   {
@@ -103,63 +236,6 @@ const SAMPLE_OPUS_BUNDLE_JSON = JSON.stringify(
             stepByStepReveal: [],
             parentModelTempId: null,
             explanation: '500 / 1000 = 0.5 kg',
-            hints: [],
-            interactiveHtmlPayload: '',
-            timeLimitSeconds: 45,
-            linkedConceptTempIds: ['concept-1'],
-          },
-          {
-            tempId: 'pq-3',
-            v2Format: 'single_mcq',
-            cognitiveLevel: 1,
-            promptText: 'What is cos 60°?',
-            correctAnswer: '1/2',
-            correctOptionIds: ['A'],
-            options: [{ id: 'A', text: '1/2' }, { id: 'B', text: '0' }],
-            assertionText: null,
-            reasonText: null,
-            matchPairs: [],
-            stepByStepReveal: [],
-            parentModelTempId: null,
-            explanation: 'cos 60° = 1/2',
-            hints: [],
-            interactiveHtmlPayload: '',
-            timeLimitSeconds: 45,
-            linkedConceptTempIds: ['concept-1'],
-          },
-          {
-            tempId: 'pq-4',
-            v2Format: 'single_mcq',
-            cognitiveLevel: 1,
-            promptText: '1 Newton equals:',
-            correctAnswer: '1 kg·m/s²',
-            correctOptionIds: ['A'],
-            options: [{ id: 'A', text: '1 kg·m/s²' }, { id: 'B', text: '1 g·cm/s²' }],
-            assertionText: null,
-            reasonText: null,
-            matchPairs: [],
-            stepByStepReveal: [],
-            parentModelTempId: null,
-            explanation: 'SI definition of Newton',
-            hints: [],
-            interactiveHtmlPayload: '',
-            timeLimitSeconds: 45,
-            linkedConceptTempIds: ['concept-1'],
-          },
-          {
-            tempId: 'pq-5',
-            v2Format: 'single_mcq',
-            cognitiveLevel: 1,
-            promptText: 'Net force of 20 N right and 5 N left is:',
-            correctAnswer: '15 N right',
-            correctOptionIds: ['A'],
-            options: [{ id: 'A', text: '15 N right' }, { id: 'B', text: '25 N right' }],
-            assertionText: null,
-            reasonText: null,
-            matchPairs: [],
-            stepByStepReveal: [],
-            parentModelTempId: null,
-            explanation: '20 - 5 = 15 N',
             hints: [],
             interactiveHtmlPayload: '',
             timeLimitSeconds: 45,
@@ -260,35 +336,6 @@ const SAMPLE_OPUS_BUNDLE_JSON = JSON.stringify(
             timeLimitSeconds: 60,
             linkedConceptTempIds: ['concept-1'],
           },
-          {
-            tempId: 'clone-2',
-            v2Format: 'multi_mcq',
-            cognitiveLevel: 3,
-            promptText:
-              'Which changes double acceleration a = F_net / m? (Select all that apply)',
-            correctAnswer: 'A,B',
-            correctOptionIds: ['A', 'B'],
-            options: [
-              { id: 'A', text: 'Doubling F_net', linked_concept_id: 'concept-1' },
-              { id: 'B', text: 'Halving mass m', linked_concept_id: 'concept-1' },
-              {
-                id: 'C',
-                text: 'Doubling both F_net and m',
-                linked_concept_id: 'concept-1',
-                misconception_note: '2F / 2m leaves acceleration unchanged!',
-              },
-            ],
-            assertionText: null,
-            reasonText: null,
-            matchPairs: [],
-            stepByStepReveal: [],
-            parentModelTempId: 'model-1',
-            explanation: 'Doubling F_net or halving m doubles a.',
-            hints: [],
-            interactiveHtmlPayload: '',
-            timeLimitSeconds: 60,
-            linkedConceptTempIds: ['concept-1'],
-          },
         ],
       },
     ],
@@ -311,7 +358,21 @@ export default function TeacherLaptopWebStudioScreen() {
   const { width } = useWindowDimensions();
   const isDesktopWide = width >= 1024;
 
-  // Left Pane State
+  // Track Selector: Track 1 (How to Learn) vs Track 2 (Entrance High-Yield Curriculum)
+  const [activeTrack, setActiveTrack] =
+    useState<StudioCurriculumTrack>('entrance_curriculum');
+
+  // Track 1 (How to Learn) State
+  const [brainLabSubTab, setBrainLabSubTab] =
+    useState<BrainLabSubTab>('masterclass');
+  const [brainLabModule, setBrainLabModule] =
+    useState<TeacherBrainLabDraftModule>(DEFAULT_BRAIN_LAB_MODULE);
+  const [selectedDrillDayIndex, setSelectedDrillDayIndex] =
+    useState<number>(0);
+  const [brainLabSaveFeedback, setBrainLabSaveFeedback] =
+    useState<string | null>(null);
+
+  // Track 2 (Entrance Curriculum) State
   const [selectedSubjectIdx, setSelectedSubjectIdx] = useState<number>(0);
   const [selectedGrade, setSelectedGrade] =
     useState<StudentGradeLevel>('class_9');
@@ -437,6 +498,23 @@ export default function TeacherLaptopWebStudioScreen() {
     );
   };
 
+  const handleSaveBrainLabModule = async () => {
+    try {
+      await AsyncStorage.setItem(
+        BRAIN_LAB_AUTHORING_STORAGE_KEY,
+        JSON.stringify({
+          savedAt: new Date().toISOString(),
+          module: brainLabModule,
+        })
+      );
+    } catch {
+      // Ignore demo storage error
+    }
+    setBrainLabSaveFeedback(
+      `✓ Saved Week ${brainLabModule.weekNumber} Masterclass + 5-Day Skill Drills (${brainLabModule.drills.length} Drills on Entrance Concepts) to Brain Lab Knowledge Base!`
+    );
+  };
+
   const toggleConceptTag = (conceptId: string) => {
     setTaggedConceptIds((prev) =>
       prev.includes(conceptId)
@@ -461,562 +539,1411 @@ export default function TeacherLaptopWebStudioScreen() {
     ]);
   };
 
+  const currentDrill = brainLabModule.drills[selectedDrillDayIndex];
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       {/* Top Laptop Studio Command Bar */}
       <View style={styles.studioTopBar}>
         <View style={styles.studioBrandRow}>
           <View style={styles.studioIconBadge}>
-            <Ionicons color={Colors.light.primary} name="laptop-outline" size={20}/>
+            <Ionicons color={Colors.light.primary} name="laptop-outline" size={20} />
           </View>
           <View>
             <ThemedText style={styles.studioBadgeText} variant="caption">
               SOLVMATE FOUNDER & TEACHER LAPTOP WEB STUDIO (1440PX WORKSTATION)
             </ThemedText>
             <ThemedText variant="sectionHeader">
-              Knowledge Graph, Sub-Note HTML & 30x Clone Vault
+              Dual-Track Learning & Curriculum Authoring Hub
             </ThemedText>
           </View>
         </View>
 
-        {/* Class 8 / 9 / 10 Target Selector Pills */}
-        <View style={styles.gradeSelectorRow}>
-          {(
-            [
-              { id: 'class_8', label: 'Class 8' },
-              { id: 'class_9', label: 'Class 9' },
-              { id: 'class_10', label: 'Class 10' },
-              { id: 'class_11', label: 'Plus-One' },
-            ] as const
-          ).map((g) => {
-            const active = selectedGrade === g.id;
-            return (
-              <Pressable key={g.id} onPress={() => setSelectedGrade(g.id)}
-                style={[styles.gradePill, active && styles.gradePillActive]}
-              >
-                <ThemedText style={active ? styles.gradePillTextActive : styles.secondaryText} variant="caption">
-                  {g.label}
-                </ThemedText>
-              </Pressable>
-            );
-          })}
+        {/* Dual Track Switcher */}
+        <View style={styles.trackSwitcherRow}>
+          <Pressable
+            onPress={() => setActiveTrack('how_to_learn')}
+            style={[
+              styles.trackSwitcherBtn,
+              activeTrack === 'how_to_learn' && styles.trackSwitcherBtnActive,
+            ]}
+          >
+            <Ionicons
+              color={
+                activeTrack === 'how_to_learn'
+                  ? Colors.light.card
+                  : Colors.light.secondary
+              }
+              name="bulb-outline"
+              size={16}
+            />
+            <ThemedText
+              style={
+                activeTrack === 'how_to_learn'
+                  ? styles.trackBtnTextActive
+                  : styles.secondaryAccent
+              }
+              variant="caption"
+            >
+              Track 1: 🧠 How to Learn (Brain Lab)
+            </ThemedText>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setActiveTrack('entrance_curriculum')}
+            style={[
+              styles.trackSwitcherBtn,
+              activeTrack === 'entrance_curriculum' &&
+                styles.trackSwitcherBtnActive,
+            ]}
+          >
+            <Ionicons
+              color={
+                activeTrack === 'entrance_curriculum'
+                  ? Colors.light.card
+                  : Colors.light.primary
+              }
+              name="school-outline"
+              size={16}
+            />
+            <ThemedText
+              style={
+                activeTrack === 'entrance_curriculum'
+                  ? styles.trackBtnTextActive
+                  : styles.primaryText
+              }
+              variant="caption"
+            >
+              Track 2: ⚡ Entrance High-Yield Curriculum
+            </ThemedText>
+          </Pressable>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.outerScroll}>
-        <View style={[styles.threePaneContainer, isDesktopWide && styles.threePaneDesktopRow]}>
-          {/* =============================================================== */}
-          {/* LEFT PANE (22%): SUBJECT, CHAPTER & 5-STAGE HIERARCHY NAVIGATOR */}
-          {/* =============================================================== */}
-          <Card style={[styles.leftPaneCard, isDesktopWide && styles.leftPaneDesktopWidth]}>
-            <ThemedText style={styles.paneSectionLabel} variant="caption">
-              1. SELECT SUBJECT (CHAPTER 1 SEED)
-            </ThemedText>
-            <View style={styles.subjectList}>
-              {STARTER_SUBJECTS.map((subj, idx) => {
-                const active = idx === selectedSubjectIdx;
-                return (
-                  <Pressable key={subj.id} onPress={() => setSelectedSubjectIdx(idx)}
-                    style={[
-                      styles.subjectItemBtn,
-                      active && styles.subjectItemBtnActive,
-                    ]}
-                  >
-                    <ThemedText style={active ? styles.primaryText : styles.defaultText} variant="bodySemiBold">
-                      {subj.title}
-                    </ThemedText>
-                    <ThemedText style={styles.secondaryText} variant="caption">
-                      {subj.chapter1}
-                    </ThemedText>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <ThemedText style={styles.paneSectionLabel} variant="caption">
-              2. CHAPTER KNOWLEDGE TREE NODES
-            </ThemedText>
-            <View style={styles.treeNodesList}>
-              <View style={styles.treeNodeItem}>
-                <Ionicons color={Colors.light.secondary} name="bulb-outline" size={16}/>
-                <ThemedText variant="caption">
-                  Brain Lab: How to Learn (Separate Track)
-                </ThemedText>
-              </View>
-              <View style={styles.treeNodeItem}>
-                <Ionicons color={Colors.light.primary} name="shield-checkmark-outline" size={16}/>
-                <ThemedText variant="caption">
-                  Stage 1: Prereq Carousel + 50-Q Pool (5/5 Gate)
-                </ThemedText>
-              </View>
-              <View style={styles.treeNodeItem}>
-                <Ionicons color={Colors.light.primary} name="layers-outline" size={16}/>
-                <ThemedText variant="caption">
-                  Stage 2: Bite-Sized Sub-Notes + Model Q + 30x Clones
-                </ThemedText>
-              </View>
-              <View style={styles.treeNodeItem}>
-                <Ionicons color={Colors.light.primary} name="construct-outline" size={16}/>
-                <ThemedText variant="caption">
-                  Stage 3: Step-by-Step Procedure Recipes
-                </ThemedText>
-              </View>
-              <View style={styles.treeNodeItem}>
-                <Ionicons color={Colors.light.secondary} name="git-network-outline" size={16}/>
-                <ThemedText variant="caption">
-                  Stage 4: Eagle-Eye Analogies + 3D Canvas
-                </ThemedText>
-              </View>
-              <View style={styles.treeNodeItem}>
-                <Ionicons color={Colors.light.warning} name="hourglass-outline" size={16}/>
-                <ThemedText variant="caption">
-                  Stage 5: Evidence & Reference Vault (60s Timer)
-                </ThemedText>
-              </View>
-            </View>
-          </Card>
-
-          {/* =============================================================== */}
-          {/* CENTER PANE (50%): 4-TAB AUTHORING & OPUS 5.5 WORKSTATION       */}
-          {/* =============================================================== */}
-          <Card style={[styles.centerPaneCard, isDesktopWide && styles.centerPaneDesktopWidth]}>
-            {/* 4 Workstation Tabs */}
-            <View style={styles.workstationTabsRow}>
-              {(
-                [
-                  { id: 'opus_importer', label: '⚡ 1. Opus 5.5 Importer' },
-                  { id: 'subnote_html_designer', label: '🎨 2. Sub-Note & HTML' },
-                  { id: 'model_clone_vault', label: '🔬 3. Model Q & Clones' },
-                  { id: 'knowledge_graph_wiring', label: '🕸️ 4. Brain Map Edges' },
-                ] as const
-              ).map((tab) => {
-                const active = activeTab === tab.id;
-                return (
-                  <Pressable key={tab.id} onPress={() => setActiveTab(tab.id)}
-                    style={[
-                      styles.workstationTabBtn,
-                      active && styles.workstationTabBtnActive,
-                    ]}
-                  >
-                    <ThemedText style={active ? styles.primaryText : styles.secondaryText} variant="caption">
-                      {tab.label}
-                    </ThemedText>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {/* TAB 1: 1-CLICK OPUS 5.5 JSON + INTERACTIVE HTML BUNDLE IMPORTER */}
-            {activeTab === 'opus_importer' ? (
-              <View style={styles.tabBodyStack}>
-                <View style={styles.rowBetween}>
-                  <View style={styles.flexOne}>
-                    <ThemedText variant="sectionHeader">
-                      ⚡ 1-Click Claude Opus 5.5 Chapter & 30x Clone Importer
-                    </ThemedText>
-                    <ThemedText style={styles.secondaryText} variant="caption">
-                      Generate entire chapters (Prerequisite 50-Q pools, HTML
-                      Sub-Notes, Model Question Step Reveals, and 30x Clones) in
-                      Opus 5.5 and import them here in 1 click!
-                    </ThemedText>
-                  </View>
-                  <Button onPress={() => setShowMasterPrompt((prev) => !prev)}
-                    title={
-                      showMasterPrompt
-                        ? 'Hide Opus 5.5 Master Prompt'
-                        : '📋 View Opus 5.5 Master Prompt'
-                    }
-                    variant="outline"
-                  />
-                </View>
-
-                {showMasterPrompt ? (
-                  <View style={styles.promptTemplateBox}>
-                    <ThemedText style={styles.primaryText} variant="caption">
-                      COPY & PASTE THIS PROMPT INTO CLAUDE OPUS 5.5:
-                    </ThemedText>
-                    <TextInput editable={false} multiline style={styles.codeTextAreaSmall} value={generatedOpusMasterPrompt}/>
-                  </View>
-                ) : null}
-
-                <View style={styles.rowBetween}>
-                  <ThemedText variant="bodySemiBold">
-                    Paste Opus 5.5 JSON + HTML Bundle Below:
-                  </ThemedText>
-                  <Button onPress={() => {
-                      setRawBundleJson(SAMPLE_OPUS_BUNDLE_JSON);
-                      setValidationResult(
-                        parseAndValidateOpusChapterBundle(SAMPLE_OPUS_BUNDLE_JSON)
-                      );
-                    }}
-                    title="Load Sample Class 9 Physics Bundle"
-                    variant="secondary"
-                  />
-                </View>
-
-                <TextInput multiline onChangeText={setRawBundleJson} placeholder="Paste SOLVMATE_OPUS_BUNDLE_V2 JSON here..." placeholderTextColor={Colors.light.textSubdued} style={styles.codeTextAreaLarge} value={rawBundleJson}/>
-
-                <View style={styles.rowBetween}>
-                  <Button onPress={handleValidateOpusBundle} title="🔍 Validate Opus 5.5 Bundle" variant="outline"/>
-                  <Button disabled={!validationResult?.isValid} onPress={handleSaveValidatedBundle} title="🚀 Import & Save Full Chapter to Knowledge Base" variant="primary"/>
-                </View>
-
-                {validationResult ? (
-                  <View style={[styles.validationBox, validationResult.isValid ? styles.validationPass : styles.validationFail]}>
-                    <ThemedText style={validationResult.isValid ? styles.successText : styles.errorText} variant="bodySemiBold">
-                      {validationResult.isValid
-                        ? '✓ Bundle Validated — Ready for 1-Click Import!'
-                        : `✗ Validation Failed (${validationResult.errors.length} error(s))`}
-                    </ThemedText>
-                    <ThemedText style={styles.secondaryText} variant="caption">
-                      Stats: {validationResult.stats.prerequisiteCount} Prereq(s) (
-                      {validationResult.stats.prerequisiteQuestionCount} Pool Qs)
-                      • {validationResult.stats.conceptUnitCount} Concept Unit(s)
-                      • {validationResult.stats.subNoteCount} Sub-Note(s) •{' '}
-                      {validationResult.stats.totalCloneQuestionCount} Clone Qs •{' '}
-                      {validationResult.stats.knowledgeEdgeCount} Brain Map Edge(s)
-                    </ThemedText>
-                    {validationResult.errors.map((err, i) => (
-                      <ThemedText key={i} style={styles.errorText} variant="caption">
-                        • {err}
-                      </ThemedText>
-                    ))}
-                  </View>
-                ) : null}
-
-                {bundleSaveFeedback ? (
-                  <View style={[styles.validationBox, styles.validationPass]}>
-                    <ThemedText style={styles.successText} variant="bodySemiBold">
-                      {bundleSaveFeedback}
-                    </ThemedText>
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
-
-            {/* TAB 2: BITE-SIZED SUB-NOTE, CAROUSEL & INTERACTIVE HTML DESIGNER */}
-            {activeTab === 'subnote_html_designer' ? (
-              <View style={styles.tabBodyStack}>
-                <ThemedText variant="sectionHeader">
-                  🎨 Bite-Sized Sub-Note, Carousel & Stage 5 (60s) Designer
-                </ThemedText>
-                <ThemedText style={styles.secondaryText} variant="caption">
-                  Every concept is broken into separate sequential Sub-Notes so
-                  students never see an overwhelming wall of text.
-                </ThemedText>
-
-                <View style={styles.gradeSelectorRow}>
-                  {(
-                    [
-                      { id: 'video_note', label: '🎥 Video Sub-Note' },
-                      { id: 'interactive_html', label: '⚡ Opus HTML5 Slide' },
-                      { id: 'carousel_pdf', label: '📑 Colorful Carousel/PDF' },
-                      { id: 'model_question_reveal', label: '🛡️ Stage 5 (60s Card)' },
-                    ] as const
-                  ).map((item) => {
-                    const active = subNoteType === item.id;
-                    return (
-                      <Pressable key={item.id} onPress={() => setSubNoteType(item.id)}
-                        style={[
-                          styles.gradePill,
-                          active && styles.gradePillActive,
-                        ]}
-                      >
-                        <ThemedText style={active ? styles.gradePillTextActive : styles.secondaryText} variant="caption">
-                          {item.label}
-                        </ThemedText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <ThemedText variant="bodySemiBold">Sub-Note Title</ThemedText>
-                <TextInput onChangeText={setSubNoteTitle} style={styles.singleInput} value={subNoteTitle}/>
-
-                {subNoteType === 'video_note' ? (
-                  <>
-                    <ThemedText variant="bodySemiBold">
-                      YouTube Lecture URL (Plays inside Solvmate Cinema Player)
-                    </ThemedText>
-                    <TextInput onChangeText={setSubNoteYoutubeUrl} style={styles.singleInput} value={subNoteYoutubeUrl}/>
-                  </>
-                ) : null}
-
-                {subNoteType === 'model_question_reveal' ? (
-                  <>
-                    <ThemedText variant="bodySemiBold">
-                      Stage 5 Reference Deep-Study Countdown (Minimum 60 Seconds)
-                    </ThemedText>
-                    <TextInput keyboardType="numeric" onChangeText={setStage5TimerSeconds} style={styles.singleInput} value={stage5TimerSeconds}/>
-                  </>
-                ) : null}
-
-                <ThemedText variant="bodySemiBold">
-                  Interactive HTML5 / SVG / Carousel Payload (Live Preview on
-                  Right →)
-                </ThemedText>
-                <TextInput multiline onChangeText={setSubNoteHtmlPayload} style={styles.codeTextAreaLarge} value={subNoteHtmlPayload}/>
-
-                <Button onPress={() =>
-                    setSubNoteSavedMsg(
-                      `✓ Saved "${subNoteTitle}" (${subNoteType}) to ${activeSubject.title}!`
-                    )
+        {/* ========================================================================= */}
+        {/* TRACK 1: 🧠 HOW TO LEARN (BRAIN LAB 2+5 SKILL LOOP AUTHORING STUDIO)     */}
+        {/* ========================================================================= */}
+        {activeTrack === 'how_to_learn' ? (
+          <View
+            style={[
+              styles.threePaneContainer,
+              isDesktopWide && styles.threePaneDesktopRow,
+            ]}
+          >
+            {/* Left Column: Weekly Skill Navigator */}
+            <Card
+              style={[
+                styles.leftPaneCard,
+                isDesktopWide && styles.leftPaneDesktopWidth,
+              ]}
+            >
+              <ThemedText style={styles.paneSectionLabel} variant="caption">
+                1. SELECT WEEKLY SKILL LOOP
+              </ThemedText>
+              <View style={styles.subjectList}>
+                <Pressable
+                  onPress={() =>
+                    setBrainLabModule((p) => ({
+                      ...p,
+                      id: 'meta-mod-1',
+                      weekNumber: 1,
+                      badgeTitle: '🧠 Skill #1: 2D-to-3D Mind Architect',
+                      title:
+                        'Turning 2D Textbook Paragraphs into a 3D Cause-Effect Network',
+                    }))
                   }
-                  title="💾 Save Sub-Note to Concept Flow"
-                  variant="primary"
-                />
-
-                {subNoteSavedMsg ? (
-                  <View style={[styles.validationBox, styles.validationPass]}>
-                    <ThemedText style={styles.successText} variant="bodySemiBold">
-                      {subNoteSavedMsg}
-                    </ThemedText>
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
-
-            {/* TAB 3: MODEL QUESTION + 30x CLONE VAULT & MULTI-CONCEPT MAPPER */}
-            {activeTab === 'model_clone_vault' ? (
-              <View style={styles.tabBodyStack}>
-                <ThemedText variant="sectionHeader">
-                  🔬 Model Question Reveal + 30x Clone Question Vault
-                </ThemedText>
-                <ThemedText style={styles.secondaryText} variant="caption">
-                  Map every question to 1 Concept (Concept Practice) or 2+
-                  Concepts (Cumulative 1..N Integration), and tag every wrong
-                  option with its Concept Crack note!
-                </ThemedText>
-
-                {/* Question Format Picker */}
-                <View style={styles.gradeSelectorRow}>
-                  {(
-                    [
-                      { id: 'model_archetype', label: '🔬 Model Q (Step Reveal)' },
-                      { id: 'single_mcq', label: 'Single MCQ' },
-                      { id: 'multi_mcq', label: 'Multi-Correct MCQ' },
-                      { id: 'assertion_reason', label: 'Assertion-Reason' },
-                      { id: 'match_nodes', label: 'Match Nodes' },
-                    ] as const
-                  ).map((f) => {
-                    const active = questionFormat === f.id;
-                    return (
-                      <Pressable key={f.id} onPress={() => setQuestionFormat(f.id)}
-                        style={[
-                          styles.gradePill,
-                          active && styles.gradePillActive,
-                        ]}
-                      >
-                        <ThemedText style={active ? styles.gradePillTextActive : styles.secondaryText} variant="caption">
-                          {f.label}
-                        </ThemedText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                {/* Root Concept Mapping Checkboxes (1 Concept vs. 2+ Cumulative) */}
-                <View style={styles.conceptRoutingBox}>
-                  <ThemedText style={styles.primaryText} variant="caption">
-                    ROOT CONCEPT MAPPING •{' '}
-                    {taggedConceptIds.length === 1
-                      ? 'AUTO-ROUTES TO: SINGLE-CONCEPT CLONE POOL'
-                      : `AUTO-ROUTES TO: CUMULATIVE INTEGRATION QUIZ (${taggedConceptIds.length} CONCEPTS COMBINED)`}
+                  style={[styles.subjectItemBtn, styles.subjectItemBtnActive]}
+                >
+                  <ThemedText style={styles.primaryText} variant="bodySemiBold">
+                    Week 1 • 2D-to-3D Mind Architect
                   </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Sessions 1–2 Class + 5-Day Entrance Drills
+                  </ThemedText>
+                </Pressable>
+
+                <Pressable
+                  onPress={() =>
+                    setBrainLabModule((p) => ({
+                      ...p,
+                      id: 'meta-mod-2',
+                      weekNumber: 2,
+                      badgeTitle: '⚡ Skill #2: Feynman First-Principles Simplifier',
+                      title:
+                        'Eliminating Jargon & Spotting Entrance Misconception Traps',
+                    }))
+                  }
+                  style={styles.subjectItemBtn}
+                >
+                  <ThemedText style={styles.defaultText} variant="bodySemiBold">
+                    Week 2 • Feynman Simplifier
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Sessions 1–2 Class + 5-Day Entrance Drills
+                  </ThemedText>
+                </Pressable>
+              </View>
+
+              <ThemedText style={styles.paneSectionLabel} variant="caption">
+                2. 2+5 WEEKLY PEDAGOGY LOOP
+              </ThemedText>
+              <View style={styles.treeNodesList}>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.secondary}
+                    name="videocam-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Days 1–2: 25m Weekly Masterclass
+                  </ThemedText>
+                </View>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.success}
+                    name="fitness-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Days 3–7: 5-Day Entrance Drills (Block 1)
+                  </ThemedText>
+                </View>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="speedometer-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    100% Reflex Meter (Excluded from FSRS)
+                  </ThemedText>
+                </View>
+              </View>
+            </Card>
+
+            {/* Center Column: Brain Lab Masterclass & 5-Day Drill Authoring */}
+            <Card
+              style={[
+                styles.centerPaneCard,
+                isDesktopWide && styles.centerPaneDesktopWidth,
+              ]}
+            >
+              {/* Sub-Tabs: Masterclass vs 5-Day Drills */}
+              <View style={styles.workstationTabsRow}>
+                <Pressable
+                  onPress={() => setBrainLabSubTab('masterclass')}
+                  style={[
+                    styles.workstationTabBtn,
+                    brainLabSubTab === 'masterclass' &&
+                      styles.workstationTabBtnActive,
+                  ]}
+                >
+                  <ThemedText
+                    style={
+                      brainLabSubTab === 'masterclass'
+                        ? styles.primaryText
+                        : styles.secondaryText
+                    }
+                    variant="caption"
+                  >
+                    🎥 1. Weekly Masterclass (Days 1–2)
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  onPress={() => setBrainLabSubTab('reinforcement_drills')}
+                  style={[
+                    styles.workstationTabBtn,
+                    brainLabSubTab === 'reinforcement_drills' &&
+                      styles.workstationTabBtnActive,
+                  ]}
+                >
+                  <ThemedText
+                    style={
+                      brainLabSubTab === 'reinforcement_drills'
+                        ? styles.primaryText
+                        : styles.secondaryText
+                    }
+                    variant="caption"
+                  >
+                    🏋️ 2. 5-Day Skill Drills on Entrance Points
+                  </ThemedText>
+                </Pressable>
+              </View>
+
+              {brainLabSubTab === 'masterclass' ? (
+                <View style={styles.tabBodyStack}>
+                  <ThemedText variant="sectionHeader">
+                    🎥 How-to-Learn Weekly Masterclass Authoring
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Taught in 1–2 classes per week during Block 1 (25 mins).
+                    Provides the cognitive formula that students practice for
+                    the next 5 days.
+                  </ThemedText>
+
+                  <ThemedText variant="bodySemiBold">Masterclass Title</ThemedText>
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, title: val }))
+                    }
+                    style={styles.singleInput}
+                    value={brainLabModule.title}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Badge Title (Emoji + Technique Name)
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, badgeTitle: val }))
+                    }
+                    style={styles.singleInput}
+                    value={brainLabModule.badgeTitle}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Summary & Cognitive Purpose
+                  </ThemedText>
+                  <TextInput
+                    multiline
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, summary: val }))
+                    }
+                    style={styles.codeTextAreaSmall}
+                    value={brainLabModule.summary}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    YouTube Masterclass Video URL
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, youtubeUrl: val }))
+                    }
+                    style={styles.singleInput}
+                    value={brainLabModule.youtubeUrl}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    The 3-Step Execution Formula
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, keyStep1: val }))
+                    }
+                    placeholder="Step 1: Strip away filler words..."
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.singleInput}
+                    value={brainLabModule.keyStep1}
+                  />
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, keyStep2: val }))
+                    }
+                    placeholder="Step 2: Wire directed arrows..."
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.singleInput}
+                    value={brainLabModule.keyStep2}
+                  />
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({ ...p, keyStep3: val }))
+                    }
+                    placeholder="Step 3: Anchor the triangle..."
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.singleInput}
+                    value={brainLabModule.keyStep3}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Quick Check Question (Unlocks 5-Day Drills)
+                  </ThemedText>
+                  <TextInput
+                    multiline
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({
+                        ...p,
+                        quickCheckQuestion: val,
+                      }))
+                    }
+                    style={styles.codeTextAreaSmall}
+                    value={brainLabModule.quickCheckQuestion}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Options (Select Option 0 as Correct Answer)
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({
+                        ...p,
+                        quickCheckOption0: val,
+                      }))
+                    }
+                    placeholder="Correct Option (Option 0)"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.singleInput}
+                    value={brainLabModule.quickCheckOption0}
+                  />
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({
+                        ...p,
+                        quickCheckOption1: val,
+                      }))
+                    }
+                    placeholder="Distractor Option 1"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.singleInput}
+                    value={brainLabModule.quickCheckOption1}
+                  />
+                  <TextInput
+                    onChangeText={(val) =>
+                      setBrainLabModule((p) => ({
+                        ...p,
+                        quickCheckOption2: val,
+                      }))
+                    }
+                    placeholder="Distractor Option 2"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.singleInput}
+                    value={brainLabModule.quickCheckOption2}
+                  />
+
+                  <Button
+                    onPress={handleSaveBrainLabModule}
+                    title="💾 Save Masterclass to Knowledge Base"
+                    variant="primary"
+                  />
+                </View>
+              ) : (
+                <View style={styles.tabBodyStack}>
+                  <ThemedText variant="sectionHeader">
+                    🏋️ 5-Day Skill-Reinforcement Drills (Entrance Concepts)
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Every day’s drill reinforces the learning technique using
+                    real Physics, Chemistry, Biology & Maths entrance exam
+                    questions.
+                  </ThemedText>
+
+                  {/* Day 1..5 Tabs */}
                   <View style={styles.gradeSelectorRow}>
-                    {[
-                      { id: 'concept-1', label: 'C1: Inertia & Frames' },
-                      { id: 'concept-2', label: 'C2: F_net = ma & Friction' },
-                      { id: 'concept-3', label: 'C3: Inclined Planes (mg sinθ)' },
-                    ].map((c) => {
-                      const checked = taggedConceptIds.includes(c.id);
+                    {brainLabModule.drills.map((drill, idx) => {
+                      const active = idx === selectedDrillDayIndex;
                       return (
-                        <Pressable key={c.id} onPress={() => toggleConceptTag(c.id)}
+                        <Pressable
+                          key={drill.dayNumber}
+                          onPress={() => setSelectedDrillDayIndex(idx)}
                           style={[
                             styles.gradePill,
-                            checked && styles.gradePillActive,
+                            active && styles.gradePillActive,
                           ]}
                         >
-                          <ThemedText style={checked ? styles.gradePillTextActive : styles.secondaryText} variant="caption">
-                            {checked ? '✓ ' : '+ '}
-                            {c.label}
+                          <ThemedText
+                            style={
+                              active
+                                ? styles.gradePillTextActive
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            Day {drill.dayNumber}
                           </ThemedText>
                         </Pressable>
                       );
                     })}
                   </View>
+
+                  {currentDrill ? (
+                    <>
+                      <ThemedText variant="bodySemiBold">
+                        Day {currentDrill.dayNumber} Drill Title
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.dayTitle = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.dayTitle}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Entrance Subject Tag (e.g., PHYSICS ENTRANCE POINT)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.entranceSubjectTag = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.entranceSubjectTag}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Exercise Type Label (e.g., 2D-to-3D Node Extractor)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.exerciseTypeLabel = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.exerciseTypeLabel}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Entrance Scenario Prompt (High-Yield Problem Statement)
+                      </ThemedText>
+                      <TextInput
+                        multiline
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.scenarioPrompt = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.codeTextAreaSmall}
+                        value={currentDrill.scenarioPrompt}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Option 0 (Correct 3D Causal Solution)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.option0 = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.option0}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Option 1 (Common 2D Memorization Trap)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.option1 = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.option1}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Option 2 (Formula Swap Distractor)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.option2 = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.option2}
+                      />
+
+                      <ThemedText variant="bodySemiBold">
+                        Skill Reflex Takeaway (Shown after solving)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={(val) => {
+                          const updated = [...brainLabModule.drills];
+                          const target = updated[selectedDrillDayIndex];
+                          if (target) {
+                            target.skillReflexTakeaway = val;
+                            setBrainLabModule((p) => ({
+                              ...p,
+                              drills: updated,
+                            }));
+                          }
+                        }}
+                        style={styles.singleInput}
+                        value={currentDrill.skillReflexTakeaway}
+                      />
+                    </>
+                  ) : null}
+
+                  <Button
+                    onPress={handleSaveBrainLabModule}
+                    title="💾 Save All 5-Day Drills to Knowledge Base"
+                    variant="primary"
+                  />
+                </View>
+              )}
+
+              {brainLabSaveFeedback ? (
+                <View style={[styles.validationBox, styles.validationPass]}>
+                  <ThemedText
+                    style={styles.successText}
+                    variant="bodySemiBold"
+                  >
+                    {brainLabSaveFeedback}
+                  </ThemedText>
+                </View>
+              ) : null}
+            </Card>
+
+            {/* Right Column: Live Mobile Preview of How-to-Learn Screen */}
+            <Card
+              style={[
+                styles.rightPaneCard,
+                isDesktopWide && styles.rightPaneDesktopWidth,
+              ]}
+            >
+              <View style={styles.rowBetween}>
+                <ThemedText style={styles.paneSectionLabel} variant="caption">
+                  📱 BRAIN LAB LIVE MOBILE PREVIEW
+                </ThemedText>
+                <View style={styles.liveBadge}>
+                  <ThemedText style={styles.liveBadgeText} variant="caption">
+                    WEEK {brainLabModule.weekNumber}
+                  </ThemedText>
+                </View>
+              </View>
+
+              <View style={styles.phoneSimulatorFrame}>
+                <View style={styles.simPhoneTopBar}>
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    25m Block 1 • Skill Lab
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryAccent} variant="caption">
+                    ⚡ 80% Reflex
+                  </ThemedText>
                 </View>
 
-                <ThemedText variant="bodySemiBold">Question Prompt</ThemedText>
-                <TextInput multiline onChangeText={setQuestionPromptText} style={styles.codeTextAreaSmall} value={questionPromptText}/>
-
-                <ThemedText variant="bodySemiBold">
-                  Model Question Step-by-Step Reveal Lines
-                </ThemedText>
-                <TextInput onChangeText={setStep1RevealText} style={styles.singleInput} value={step1RevealText}/>
-                <TextInput onChangeText={setStep2RevealText} style={styles.singleInput} value={step2RevealText}/>
-
-                <ThemedText variant="bodySemiBold">
-                  Pre-Seeded Wrong Option &ldquo;Concept Crack&rdquo; Diagnostic
-                  Note
-                </ThemedText>
-                <TextInput onChangeText={setWrongOptionTrapNote} style={styles.singleInput} value={wrongOptionTrapNote}/>
-
-                <Button onPress={() => setVaultSavedMsg(
-                      `✓ Registered Question (${questionFormat}) mapped to [${taggedConceptIds.join(
-                        ', '
-                      )}] in Knowledge Vault!`
-                    )
-                  }
-                  title="➕ Register Question in Knowledge Vault"
-                  variant="primary"
-                />
-
-                {vaultSavedMsg ? (
-                  <View style={[styles.validationBox, styles.validationPass]}>
-                    <ThemedText style={styles.successText} variant="bodySemiBold">
-                      {vaultSavedMsg}
+                <View style={styles.simPhoneBody}>
+                  <View style={styles.simHtmlRenderBox}>
+                    <ThemedText
+                      style={styles.secondaryAccent}
+                      variant="caption"
+                    >
+                      {brainLabModule.badgeTitle}
+                    </ThemedText>
+                    <ThemedText variant="bodySemiBold">
+                      {brainLabModule.title}
                     </ThemedText>
                   </View>
-                ) : null}
-              </View>
-            ) : null}
 
-            {/* TAB 4: OBSIDIAN SECOND-BRAIN KNOWLEDGE GRAPH WIRING */}
-            {activeTab === 'knowledge_graph_wiring' ? (
-              <View style={styles.tabBodyStack}>
-                <ThemedText variant="sectionHeader">
-                  🕸️ Obsidian Second-Brain Neural Edge Connector
-                </ThemedText>
-                <ThemedText style={styles.secondaryText} variant="caption">
-                  Wire directed connections between concepts so when a student
-                  finishes a lesson, their Second-Brain Neural Graph animates how
-                  the new topic connects to old concepts!
-                </ThemedText>
-
-                <ThemedText variant="bodySemiBold">
-                  Upstream / Source Concept Node
-                </ThemedText>
-                <TextInput onChangeText={setEdgeSourceConcept} style={styles.singleInput} value={edgeSourceConcept}/>
-
-                <ThemedText variant="bodySemiBold">
-                  Connection Relationship Type
-                </ThemedText>
-                <View style={styles.gradeSelectorRow}>
-                  {(
-                    [
-                      { id: 'prerequisite_of', label: 'Prerequisite Of →' },
-                      { id: 'builds_on', label: 'Builds On →' },
-                      { id: 'analogy_to', label: 'Analogy To ↔' },
-                      { id: 'cross_subject_link', label: 'Cross-Subject Link ↔' },
-                    ] as const
-                  ).map((rel) => {
-                    const active = edgeRelationType === rel.id;
-                    return (
-                      <Pressable key={rel.id} onPress={() => setEdgeRelationType(rel.id)}
-                        style={[
-                          styles.gradePill,
-                          active && styles.gradePillActive,
-                        ]}
-                      >
-                        <ThemedText style={active ? styles.gradePillTextActive : styles.secondaryText} variant="caption">
-                          {rel.label}
-                        </ThemedText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <ThemedText variant="bodySemiBold">
-                  Downstream / Target Concept Node
-                </ThemedText>
-                <TextInput onChangeText={setEdgeTargetConcept} style={styles.singleInput} value={edgeTargetConcept}/>
-
-                <ThemedText variant="bodySemiBold">
-                  3D Synthesis Explanation Shown to Student
-                </ThemedText>
-                <TextInput onChangeText={setEdgeExplanation} style={styles.singleInput} value={edgeExplanation}/>
-
-                <Button onPress={handleAddKnowledgeEdge} title="🔗 Wire Neural Edge into Second-Brain Graph" variant="primary"/>
-
-                <View style={styles.edgesList}>
-                  {wiredEdgesList.map((edge) => (
-                    <View key={edge.id} style={styles.edgeCardItem}>
+                  {currentDrill ? (
+                    <View style={styles.simModelStepBox}>
                       <ThemedText style={styles.primaryText} variant="caption">
-                        {edge.type.toUpperCase()}
+                        {currentDrill.entranceSubjectTag}
                       </ThemedText>
                       <ThemedText variant="bodySemiBold">
-                        {edge.source} ⟶ {edge.target}
+                        {currentDrill.dayTitle}
                       </ThemedText>
-                      <ThemedText style={styles.secondaryText} variant="caption">
-                        {edge.note}
+                      <ThemedText variant="caption">
+                        {currentDrill.scenarioPrompt}
+                      </ThemedText>
+                      <View style={styles.simCrackBox}>
+                        <ThemedText
+                          style={styles.successText}
+                          variant="caption"
+                        >
+                          ✓ Correct: {currentDrill.option0}
+                        </ThemedText>
+                      </View>
+                      <ThemedText
+                        style={styles.secondaryAccent}
+                        variant="caption"
+                      >
+                        💡 {currentDrill.skillReflexTakeaway}
                       </ThemedText>
                     </View>
-                  ))}
+                  ) : null}
                 </View>
               </View>
-            ) : null}
-          </Card>
-
-          {/* =============================================================== */}
-          {/* RIGHT PANE (28%): LIVE STUDENT MOBILE PHONE SIMULATOR PREVIEW   */}
-          {/* =============================================================== */}
-          <Card style={[styles.rightPaneCard, isDesktopWide && styles.rightPaneDesktopWidth]}>
-            <View style={styles.rowBetween}>
+            </Card>
+          </View>
+        ) : (
+          /* ========================================================================= */
+          /* TRACK 2: ⚡ ENTRANCE HIGH-YIELD CURRICULUM (OPUS 5.5 + 30X CLONE STUDIO) */
+          /* ========================================================================= */
+          <View
+            style={[
+              styles.threePaneContainer,
+              isDesktopWide && styles.threePaneDesktopRow,
+            ]}
+          >
+            {/* LEFT PANE (22%): SUBJECT, CHAPTER & 5-STAGE HIERARCHY NAVIGATOR */}
+            <Card
+              style={[
+                styles.leftPaneCard,
+                isDesktopWide && styles.leftPaneDesktopWidth,
+              ]}
+            >
               <ThemedText style={styles.paneSectionLabel} variant="caption">
-                📱 LIVE STUDENT MOBILE PREVIEW
+                1. SELECT SUBJECT (CHAPTER 1 SEED)
               </ThemedText>
-              <View style={styles.liveBadge}>
-                <ThemedText style={styles.liveBadgeText} variant="caption">
-                  {selectedGrade.replace('_', ' ').toUpperCase()}
-                </ThemedText>
+              <View style={styles.subjectList}>
+                {STARTER_SUBJECTS.map((subj, idx) => {
+                  const active = idx === selectedSubjectIdx;
+                  return (
+                    <Pressable
+                      key={subj.id}
+                      onPress={() => setSelectedSubjectIdx(idx)}
+                      style={[
+                        styles.subjectItemBtn,
+                        active && styles.subjectItemBtnActive,
+                      ]}
+                    >
+                      <ThemedText
+                        style={active ? styles.primaryText : styles.defaultText}
+                        variant="bodySemiBold"
+                      >
+                        {subj.title}
+                      </ThemedText>
+                      <ThemedText
+                        style={styles.secondaryText}
+                        variant="caption"
+                      >
+                        {subj.chapter1}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
               </View>
-            </View>
 
-            {/* Simulated Mobile Phone Screen Frame */}
-            <View style={styles.phoneSimulatorFrame}>
-              {/* Simulated Student Compact Top Bar */}
-              <View style={styles.simPhoneTopBar}>
-                <ThemedText style={styles.primaryText} variant="caption">
-                  2h 00m Goal • 65%
-                </ThemedText>
-                <ThemedText style={styles.secondaryAccent} variant="caption">
-                  25m: 18:40 🔥12
-                </ThemedText>
-              </View>
-
-              <View style={styles.simPhoneBody}>
-                <ThemedText style={styles.secondaryAccent} variant="caption">
-                  {activeSubject.title.toUpperCase()} • LIVE PREVIEW
-                </ThemedText>
-                <ThemedText variant="bodySemiBold">{subNoteTitle}</ThemedText>
-
-                <View style={styles.simHtmlRenderBox}>
-                  <ThemedText style={styles.primaryText} variant="caption">
-                    ⚡ Interactive HTML / Formula Preview:
-                  </ThemedText>
+              <ThemedText style={styles.paneSectionLabel} variant="caption">
+                2. CHAPTER KNOWLEDGE TREE NODES
+              </ThemedText>
+              <View style={styles.treeNodesList}>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.secondary}
+                    name="bulb-outline"
+                    size={16}
+                  />
                   <ThemedText variant="caption">
-                    {subNoteHtmlPayload.replace(/<[^>]+>/g, ' ').trim()}
+                    Brain Lab: How to Learn (Track 1)
                   </ThemedText>
                 </View>
-
-                <View style={styles.simModelStepBox}>
-                  <ThemedText style={styles.secondaryAccent} variant="caption">
-                    🔬 Model Question Step-by-Step Reveal:
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="shield-checkmark-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Stage 1: Prereq Carousel + 50-Q Pool (5/5 Gate)
                   </ThemedText>
-                  <ThemedText variant="caption">{step1RevealText}</ThemedText>
-                  <ThemedText variant="caption">{step2RevealText}</ThemedText>
                 </View>
-
-                <View style={styles.simCrackBox}>
-                  <ThemedText style={styles.errorText} variant="caption">
-                    🚨 {wrongOptionTrapNote}
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="layers-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Stage 2: Bite-Sized Sub-Notes + Model Q + 30x Clones
+                  </ThemedText>
+                </View>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="construct-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Stage 3: Step-by-Step Procedure Recipes
+                  </ThemedText>
+                </View>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.secondary}
+                    name="git-network-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Stage 4: Eagle-Eye Analogies + 3D Canvas
+                  </ThemedText>
+                </View>
+                <View style={styles.treeNodeItem}>
+                  <Ionicons
+                    color={Colors.light.warning}
+                    name="hourglass-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="caption">
+                    Stage 5: Evidence & Reference Vault (60s Timer)
                   </ThemedText>
                 </View>
               </View>
-            </View>
-          </Card>
-        </View>
+            </Card>
+
+            {/* CENTER PANE (50%): 4-TAB AUTHORING & OPUS 5.5 WORKSTATION */}
+            <Card
+              style={[
+                styles.centerPaneCard,
+                isDesktopWide && styles.centerPaneDesktopWidth,
+              ]}
+            >
+              {/* 4 Workstation Tabs */}
+              <View style={styles.workstationTabsRow}>
+                {(
+                  [
+                    { id: 'opus_importer', label: '⚡ 1. Opus 5.5 Importer' },
+                    { id: 'subnote_html_designer', label: '🎨 2. Sub-Note & HTML' },
+                    { id: 'model_clone_vault', label: '🔬 3. Model Q & Clones' },
+                    { id: 'knowledge_graph_wiring', label: '🕸️ 4. Brain Map Edges' },
+                  ] as const
+                ).map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <Pressable
+                      key={tab.id}
+                      onPress={() => setActiveTab(tab.id)}
+                      style={[
+                        styles.workstationTabBtn,
+                        active && styles.workstationTabBtnActive,
+                      ]}
+                    >
+                      <ThemedText
+                        style={
+                          active ? styles.primaryText : styles.secondaryText
+                        }
+                        variant="caption"
+                      >
+                        {tab.label}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {/* TAB 1: 1-CLICK OPUS 5.5 JSON + INTERACTIVE HTML BUNDLE IMPORTER */}
+              {activeTab === 'opus_importer' ? (
+                <View style={styles.tabBodyStack}>
+                  <View style={styles.rowBetween}>
+                    <View style={styles.flexOne}>
+                      <ThemedText variant="sectionHeader">
+                        ⚡ 1-Click Claude Opus 5.5 Chapter & 30x Clone Importer
+                      </ThemedText>
+                      <ThemedText style={styles.secondaryText} variant="caption">
+                        Generate entire chapters (Prerequisite 50-Q pools, HTML
+                        Sub-Notes, Model Question Step Reveals, and 30x Clones)
+                        in Opus 5.5 and import them here in 1 click!
+                      </ThemedText>
+                    </View>
+                    <Button
+                      onPress={() => setShowMasterPrompt((prev) => !prev)}
+                      title={
+                        showMasterPrompt
+                          ? 'Hide Opus 5.5 Master Prompt'
+                          : '📋 View Opus 5.5 Master Prompt'
+                      }
+                      variant="outline"
+                    />
+                  </View>
+
+                  {showMasterPrompt ? (
+                    <View style={styles.promptTemplateBox}>
+                      <ThemedText style={styles.primaryText} variant="caption">
+                        COPY & PASTE THIS PROMPT INTO CLAUDE OPUS 5.5:
+                      </ThemedText>
+                      <TextInput
+                        editable={false}
+                        multiline
+                        style={styles.codeTextAreaSmall}
+                        value={generatedOpusMasterPrompt}
+                      />
+                    </View>
+                  ) : null}
+
+                  <View style={styles.rowBetween}>
+                    <ThemedText variant="bodySemiBold">
+                      Paste Opus 5.5 JSON + HTML Bundle Below:
+                    </ThemedText>
+                    <Button
+                      onPress={() => {
+                        setRawBundleJson(SAMPLE_OPUS_BUNDLE_JSON);
+                        setValidationResult(
+                          parseAndValidateOpusChapterBundle(
+                            SAMPLE_OPUS_BUNDLE_JSON
+                          )
+                        );
+                      }}
+                      title="Load Sample Class 9 Physics Bundle"
+                      variant="secondary"
+                    />
+                  </View>
+
+                  <TextInput
+                    multiline
+                    onChangeText={setRawBundleJson}
+                    placeholder="Paste SOLVMATE_OPUS_BUNDLE_V2 JSON here..."
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.codeTextAreaLarge}
+                    value={rawBundleJson}
+                  />
+
+                  <View style={styles.rowBetween}>
+                    <Button
+                      onPress={handleValidateOpusBundle}
+                      title="🔍 Validate Opus 5.5 Bundle"
+                      variant="outline"
+                    />
+                    <Button
+                      disabled={!validationResult?.isValid}
+                      onPress={handleSaveValidatedBundle}
+                      title="🚀 Import & Save Full Chapter to Knowledge Base"
+                      variant="primary"
+                    />
+                  </View>
+
+                  {validationResult ? (
+                    <View
+                      style={[
+                        styles.validationBox,
+                        validationResult.isValid
+                          ? styles.validationPass
+                          : styles.validationFail,
+                      ]}
+                    >
+                      <ThemedText
+                        style={
+                          validationResult.isValid
+                            ? styles.successText
+                            : styles.errorText
+                        }
+                        variant="bodySemiBold"
+                      >
+                        {validationResult.isValid
+                          ? '✓ Bundle Validated — Ready for 1-Click Import!'
+                          : `✗ Validation Failed (${validationResult.errors.length} error(s))`}
+                      </ThemedText>
+                      <ThemedText style={styles.secondaryText} variant="caption">
+                        Stats: {validationResult.stats.prerequisiteCount}{' '}
+                        Prereq(s) (
+                        {validationResult.stats.prerequisiteQuestionCount} Pool
+                        Qs) • {validationResult.stats.conceptUnitCount} Concept
+                        Unit(s) • {validationResult.stats.subNoteCount}{' '}
+                        Sub-Note(s) •{' '}
+                        {validationResult.stats.totalCloneQuestionCount} Clone
+                        Qs • {validationResult.stats.knowledgeEdgeCount} Brain
+                        Map Edge(s)
+                      </ThemedText>
+                      {validationResult.errors.map((err, i) => (
+                        <ThemedText
+                          key={i}
+                          style={styles.errorText}
+                          variant="caption"
+                        >
+                          • {err}
+                        </ThemedText>
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {bundleSaveFeedback ? (
+                    <View style={[styles.validationBox, styles.validationPass]}>
+                      <ThemedText
+                        style={styles.successText}
+                        variant="bodySemiBold"
+                      >
+                        {bundleSaveFeedback}
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
+
+              {/* TAB 2: BITE-SIZED SUB-NOTE, CAROUSEL & INTERACTIVE HTML DESIGNER */}
+              {activeTab === 'subnote_html_designer' ? (
+                <View style={styles.tabBodyStack}>
+                  <ThemedText variant="sectionHeader">
+                    🎨 Bite-Sized Sub-Note, Carousel & Stage 5 (60s) Designer
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Every concept is broken into separate sequential Sub-Notes
+                    so students never see an overwhelming wall of text.
+                  </ThemedText>
+
+                  <View style={styles.gradeSelectorRow}>
+                    {(
+                      [
+                        { id: 'video_note', label: '🎥 Video Sub-Note' },
+                        { id: 'interactive_html', label: '⚡ Opus HTML5 Slide' },
+                        { id: 'carousel_pdf', label: '📑 Colorful Carousel/PDF' },
+                        {
+                          id: 'model_question_reveal',
+                          label: '🛡️ Stage 5 (60s Card)',
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const active = subNoteType === item.id;
+                      return (
+                        <Pressable
+                          key={item.id}
+                          onPress={() => setSubNoteType(item.id)}
+                          style={[
+                            styles.gradePill,
+                            active && styles.gradePillActive,
+                          ]}
+                        >
+                          <ThemedText
+                            style={
+                              active
+                                ? styles.gradePillTextActive
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            {item.label}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  <ThemedText variant="bodySemiBold">Sub-Note Title</ThemedText>
+                  <TextInput
+                    onChangeText={setSubNoteTitle}
+                    style={styles.singleInput}
+                    value={subNoteTitle}
+                  />
+
+                  {subNoteType === 'video_note' ? (
+                    <>
+                      <ThemedText variant="bodySemiBold">
+                        YouTube Lecture URL (Plays inside Solvmate Cinema
+                        Player)
+                      </ThemedText>
+                      <TextInput
+                        onChangeText={setSubNoteYoutubeUrl}
+                        style={styles.singleInput}
+                        value={subNoteYoutubeUrl}
+                      />
+                    </>
+                  ) : null}
+
+                  {subNoteType === 'model_question_reveal' ? (
+                    <>
+                      <ThemedText variant="bodySemiBold">
+                        Stage 5 Reference Deep-Study Countdown (Minimum 60
+                        Seconds)
+                      </ThemedText>
+                      <TextInput
+                        keyboardType="numeric"
+                        onChangeText={setStage5TimerSeconds}
+                        style={styles.singleInput}
+                        value={stage5TimerSeconds}
+                      />
+                    </>
+                  ) : null}
+
+                  <ThemedText variant="bodySemiBold">
+                    Interactive HTML5 / SVG / Carousel Payload (Live Preview on
+                    Right →)
+                  </ThemedText>
+                  <TextInput
+                    multiline
+                    onChangeText={setSubNoteHtmlPayload}
+                    style={styles.codeTextAreaLarge}
+                    value={subNoteHtmlPayload}
+                  />
+
+                  <Button
+                    onPress={() =>
+                      setSubNoteSavedMsg(
+                        `✓ Saved "${subNoteTitle}" (${subNoteType}) to ${activeSubject.title}!`
+                      )
+                    }
+                    title="💾 Save Sub-Note to Concept Flow"
+                    variant="primary"
+                  />
+
+                  {subNoteSavedMsg ? (
+                    <View style={[styles.validationBox, styles.validationPass]}>
+                      <ThemedText
+                        style={styles.successText}
+                        variant="bodySemiBold"
+                      >
+                        {subNoteSavedMsg}
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
+
+              {/* TAB 3: MODEL QUESTION + 30x CLONE VAULT & MULTI-CONCEPT MAPPER */}
+              {activeTab === 'model_clone_vault' ? (
+                <View style={styles.tabBodyStack}>
+                  <ThemedText variant="sectionHeader">
+                    🔬 Model Question Reveal + 30x Clone Question Vault
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Map every question to 1 Concept (Concept Practice) or 2+
+                    Concepts (Cumulative 1..N Integration), and tag every wrong
+                    option with its Concept Crack note!
+                  </ThemedText>
+
+                  {/* Question Format Picker */}
+                  <View style={styles.gradeSelectorRow}>
+                    {(
+                      [
+                        {
+                          id: 'model_archetype',
+                          label: '🔬 Model Q (Step Reveal)',
+                        },
+                        { id: 'single_mcq', label: 'Single MCQ' },
+                        { id: 'multi_mcq', label: 'Multi-Correct MCQ' },
+                        { id: 'assertion_reason', label: 'Assertion-Reason' },
+                        { id: 'match_nodes', label: 'Match Nodes' },
+                      ] as const
+                    ).map((f) => {
+                      const active = questionFormat === f.id;
+                      return (
+                        <Pressable
+                          key={f.id}
+                          onPress={() => setQuestionFormat(f.id)}
+                          style={[
+                            styles.gradePill,
+                            active && styles.gradePillActive,
+                          ]}
+                        >
+                          <ThemedText
+                            style={
+                              active
+                                ? styles.gradePillTextActive
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            {f.label}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  {/* Root Concept Mapping Checkboxes */}
+                  <View style={styles.conceptRoutingBox}>
+                    <ThemedText style={styles.primaryText} variant="caption">
+                      ROOT CONCEPT MAPPING •{' '}
+                      {taggedConceptIds.length === 1
+                        ? 'AUTO-ROUTES TO: SINGLE-CONCEPT CLONE POOL'
+                        : `AUTO-ROUTES TO: CUMULATIVE INTEGRATION QUIZ (${taggedConceptIds.length} CONCEPTS COMBINED)`}
+                    </ThemedText>
+                    <View style={styles.gradeSelectorRow}>
+                      {[
+                        { id: 'concept-1', label: 'C1: Inertia & Frames' },
+                        { id: 'concept-2', label: 'C2: F_net = ma & Friction' },
+                        {
+                          id: 'concept-3',
+                          label: 'C3: Inclined Planes (mg sinθ)',
+                        },
+                      ].map((c) => {
+                        const checked = taggedConceptIds.includes(c.id);
+                        return (
+                          <Pressable
+                            key={c.id}
+                            onPress={() => toggleConceptTag(c.id)}
+                            style={[
+                              styles.gradePill,
+                              checked && styles.gradePillActive,
+                            ]}
+                          >
+                            <ThemedText
+                              style={
+                                checked
+                                  ? styles.gradePillTextActive
+                                  : styles.secondaryText
+                              }
+                              variant="caption"
+                            >
+                              {checked ? '✓ ' : '+ '}
+                              {c.label}
+                            </ThemedText>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </View>
+
+                  <ThemedText variant="bodySemiBold">
+                    Question Prompt
+                  </ThemedText>
+                  <TextInput
+                    multiline
+                    onChangeText={setQuestionPromptText}
+                    style={styles.codeTextAreaSmall}
+                    value={questionPromptText}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Model Question Step-by-Step Reveal Lines
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setStep1RevealText}
+                    style={styles.singleInput}
+                    value={step1RevealText}
+                  />
+                  <TextInput
+                    onChangeText={setStep2RevealText}
+                    style={styles.singleInput}
+                    value={step2RevealText}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Pre-Seeded Wrong Option &ldquo;Concept Crack&rdquo; Diagnostic
+                    Note
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setWrongOptionTrapNote}
+                    style={styles.singleInput}
+                    value={wrongOptionTrapNote}
+                  />
+
+                  <Button
+                    onPress={() =>
+                      setVaultSavedMsg(
+                        `✓ Registered Question (${questionFormat}) mapped to [${taggedConceptIds.join(
+                          ', '
+                        )}] in Knowledge Vault!`
+                      )
+                    }
+                    title="➕ Register Question in Knowledge Vault"
+                    variant="primary"
+                  />
+
+                  {vaultSavedMsg ? (
+                    <View style={[styles.validationBox, styles.validationPass]}>
+                      <ThemedText
+                        style={styles.successText}
+                        variant="bodySemiBold"
+                      >
+                        {vaultSavedMsg}
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
+
+              {/* TAB 4: OBSIDIAN SECOND-BRAIN KNOWLEDGE GRAPH WIRING */}
+              {activeTab === 'knowledge_graph_wiring' ? (
+                <View style={styles.tabBodyStack}>
+                  <ThemedText variant="sectionHeader">
+                    🕸️ Obsidian Second-Brain Neural Edge Connector
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Wire directed connections between concepts so when a student
+                    finishes a lesson, their Second-Brain Neural Graph animates
+                    how the new topic connects to old concepts!
+                  </ThemedText>
+
+                  <ThemedText variant="bodySemiBold">
+                    Upstream / Source Concept Node
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setEdgeSourceConcept}
+                    style={styles.singleInput}
+                    value={edgeSourceConcept}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    Connection Relationship Type
+                  </ThemedText>
+                  <View style={styles.gradeSelectorRow}>
+                    {(
+                      [
+                        { id: 'prerequisite_of', label: 'Prerequisite Of →' },
+                        { id: 'builds_on', label: 'Builds On →' },
+                        { id: 'analogy_to', label: 'Analogy To ↔' },
+                        {
+                          id: 'cross_subject_link',
+                          label: 'Cross-Subject Link ↔',
+                        },
+                      ] as const
+                    ).map((rel) => {
+                      const active = edgeRelationType === rel.id;
+                      return (
+                        <Pressable
+                          key={rel.id}
+                          onPress={() => setEdgeRelationType(rel.id)}
+                          style={[
+                            styles.gradePill,
+                            active && styles.gradePillActive,
+                          ]}
+                        >
+                          <ThemedText
+                            style={
+                              active
+                                ? styles.gradePillTextActive
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            {rel.label}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  <ThemedText variant="bodySemiBold">
+                    Downstream / Target Concept Node
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setEdgeTargetConcept}
+                    style={styles.singleInput}
+                    value={edgeTargetConcept}
+                  />
+
+                  <ThemedText variant="bodySemiBold">
+                    3D Synthesis Explanation Shown to Student
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setEdgeExplanation}
+                    style={styles.singleInput}
+                    value={edgeExplanation}
+                  />
+
+                  <Button
+                    onPress={handleAddKnowledgeEdge}
+                    title="🔗 Wire Neural Edge into Second-Brain Graph"
+                    variant="primary"
+                  />
+
+                  <View style={styles.edgesList}>
+                    {wiredEdgesList.map((edge) => (
+                      <View key={edge.id} style={styles.edgeCardItem}>
+                        <ThemedText
+                          style={styles.primaryText}
+                          variant="caption"
+                        >
+                          {edge.type.toUpperCase()}
+                        </ThemedText>
+                        <ThemedText variant="bodySemiBold">
+                          {edge.source} ⟶ {edge.target}
+                        </ThemedText>
+                        <ThemedText
+                          style={styles.secondaryText}
+                          variant="caption"
+                        >
+                          {edge.note}
+                        </ThemedText>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+            </Card>
+
+            {/* RIGHT PANE (28%): LIVE STUDENT MOBILE PHONE SIMULATOR PREVIEW */}
+            <Card
+              style={[
+                styles.rightPaneCard,
+                isDesktopWide && styles.rightPaneDesktopWidth,
+              ]}
+            >
+              <View style={styles.rowBetween}>
+                <ThemedText style={styles.paneSectionLabel} variant="caption">
+                  📱 LIVE STUDENT MOBILE PREVIEW
+                </ThemedText>
+                <View style={styles.liveBadge}>
+                  <ThemedText style={styles.liveBadgeText} variant="caption">
+                    {selectedGrade.replace('_', ' ').toUpperCase()}
+                  </ThemedText>
+                </View>
+              </View>
+
+              <View style={styles.phoneSimulatorFrame}>
+                <View style={styles.simPhoneTopBar}>
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    2h 00m Goal • 65%
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryAccent} variant="caption">
+                    25m: 18:40 🔥12
+                  </ThemedText>
+                </View>
+
+                <View style={styles.simPhoneBody}>
+                  <ThemedText style={styles.secondaryAccent} variant="caption">
+                    {activeSubject.title.toUpperCase()} • LIVE PREVIEW
+                  </ThemedText>
+                  <ThemedText variant="bodySemiBold">{subNoteTitle}</ThemedText>
+
+                  <View style={styles.simHtmlRenderBox}>
+                    <ThemedText style={styles.primaryText} variant="caption">
+                      ⚡ Interactive HTML / Formula Preview:
+                    </ThemedText>
+                    <ThemedText variant="caption">
+                      {subNoteHtmlPayload.replace(/<[^>]+>/g, ' ').trim()}
+                    </ThemedText>
+                  </View>
+
+                  <View style={styles.simModelStepBox}>
+                    <ThemedText
+                      style={styles.secondaryAccent}
+                      variant="caption"
+                    >
+                      🔬 Model Question Step-by-Step Reveal:
+                    </ThemedText>
+                    <ThemedText variant="caption">{step1RevealText}</ThemedText>
+                    <ThemedText variant="caption">{step2RevealText}</ThemedText>
+                  </View>
+
+                  <View style={styles.simCrackBox}>
+                    <ThemedText style={styles.errorText} variant="caption">
+                      🚨 {wrongOptionTrapNote}
+                    </ThemedText>
+                  </View>
+                </View>
+              </View>
+            </Card>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -1057,6 +1984,29 @@ const styles = StyleSheet.create({
   },
   studioBadgeText: {
     color: Colors.light.secondary,
+    fontWeight: '700',
+  },
+  trackSwitcherRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    backgroundColor: Colors.light.surfaceMuted,
+    padding: 4,
+    borderRadius: Radii.pill,
+  },
+  trackSwitcherBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+  },
+  trackSwitcherBtnActive: {
+    backgroundColor: Colors.light.primary,
+  },
+  trackBtnTextActive: {
+    color: Colors.light.card,
     fontWeight: '700',
   },
   gradeSelectorRow: {

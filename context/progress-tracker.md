@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step v2.7-step-1 Complete
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step v2.7-step-2 Complete
 - **In Progress Spec:** None (Sub-Version v2.6 Complete)
-- **Last Completed Spec:** Step `v2.7-step-1` — Google Chrome Nested-Stack Loop Fix (`<Slot />`), Stealth Founder Email `adhilkp3778@gmail.com` Auth + Google Sign-In redirect/fallback, 25-Min Block 1 "How to Learn" Allocation, 75% 3-Day Consistency Earn-Back, and 6-Hour (360m) Hard Debt Admin Lock Screen with Simulator Toggle.
+- **Last Completed Spec:** Step `v2.7-step-2` — 2+5 Weekly "How to Learn" Skill-Reinforcement Exercise Runner (`app/(student)/brain-lab.tsx`), Dual-Track Teacher Studio (`app/(teacher)/curriculum/index.tsx`), and 6-Hour [360m] Hard Debt Freeze Admin Queue (`app/(teacher)/students/index.tsx`).
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -210,3 +210,4 @@
 
 - 2026-11-01: Completed v2.6-hotfix-1 (Fixed Maximum update depth exceeded loop in RootNavigationGuard with primitive segment dependencies, redirect signature deduplication ref, empty bootstrapAuth useEffect dependency array, and memoized AuthContext value).
 - 2026-11-01: Completed v2.7-step-1 (Fixed Google Chrome nested Stack loop via Slot in study/_layout.tsx, wired stealth Founder email adhilkp3778@gmail.com + Google OAuth fallback, allocated 25m Block 1 to How-to-Learn skill loop, and added 6-Hour [360m] Hard Debt Admin Lock with 75% Consistency Earn-Back).
+- 2026-11-01: Completed v2.7-step-2 (Implemented 2+5 weekly How-to-Learn skill-reinforcement runner with 100% reflex meter in app/(student)/brain-lab.tsx, Dual-Track Teacher Studio for How-to-Learn + Entrance High-Yield authoring in app/(teacher)/curriculum/index.tsx, and 6-Hour [360m] Hard Debt Freeze Admin Permission Queue with 3 unlock resolutions in app/(teacher)/students/index.tsx).
