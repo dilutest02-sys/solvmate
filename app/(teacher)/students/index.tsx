@@ -52,40 +52,16 @@ interface AdminRosterStudent {
   topWeakestConcept: string;
   recommendedStreamAfter10th: string;
   isLockedBy360mDebt?: boolean;
+  lockReason?: StudentDebtLockReason;
+  lockNote?: string;
 }
 
-interface HardDebtUnlockRequest {
+interface ResolvedActionLog {
   id: string;
-  studentId: string;
   studentName: string;
-  gradeLevel: StudentGradeLevel;
-  parentName: string;
-  parentPhoneWhatsapp: string;
-  reason: StudentDebtLockReason;
-  debtMinutes: number;
-  studentNote: string;
-  submittedTimeAgo: string;
-  resolutionStatus: 'pending' | 'resolved';
-  resolvedAction?: AdminDebtUnlockResolution;
-  resolvedMessage?: string;
+  message: string;
+  timestamp: string;
 }
-
-const INITIAL_HARD_DEBT_REQUESTS: readonly HardDebtUnlockRequest[] = [
-  {
-    id: 'req-arjun-360',
-    studentId: 'student-arjun-9',
-    studentName: 'Arjun V. (360m Ceiling Reached)',
-    gradeLevel: 'class_9',
-    parentName: 'Venugopal V.',
-    parentPhoneWhatsapp: '919876500004',
-    reason: 'school_exams',
-    debtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES,
-    studentNote:
-      'Term terminal school exams took place this whole week. Requesting an unlock pass so I can resume Solvmate preparation without account freeze.',
-    submittedTimeAgo: '15 mins ago',
-    resolutionStatus: 'pending',
-  },
-];
 
 const INITIAL_ADMIN_COHORT_ROSTER: readonly AdminRosterStudent[] = [
   {
@@ -107,8 +83,29 @@ const INITIAL_ADMIN_COHORT_ROSTER: readonly AdminRosterStudent[] = [
     isLockedBy360mDebt: false,
   },
   {
+    id: 'student-ananya-8',
+    fullName: 'Ananya Nair (🔒 6h Debt Freeze: 360m Reached)',
+    gradeLevel: 'class_8',
+    planTier: 'normal',
+    parentName: 'Suresh Nair',
+    parentPhoneWhatsapp: '919876500002',
+    streakDays: 0,
+    inAppMinutesToday: 0,
+    effectiveMinutesToday: 0,
+    effectivenessGrade: 'F',
+    sGradesCount: 2,
+    accumulatedDebtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES, // 360m Reached — Account Frozen!
+    consecutiveAbsentDays: 3,
+    topWeakestConcept: 'SI Unit Conversions & Cellular Transport (42%)',
+    recommendedStreamAfter10th: 'Biology Science (PCMB / Medical • 88% Fit)',
+    isLockedBy360mDebt: true,
+    lockReason: 'health_medical',
+    lockNote:
+      'Doctor prescribed 3 days of complete bed rest due to high fever and eye strain. Requesting medical waiver and permission to resume study.',
+  },
+  {
     id: 'student-arjun-9',
-    fullName: 'Arjun V. (🔒 360m Max Debt Freeze)',
+    fullName: 'Arjun V. (🔒 6h Debt Freeze: 360m Reached)',
     gradeLevel: 'class_9',
     planTier: 'premium',
     parentName: 'Venugopal V.',
@@ -118,11 +115,14 @@ const INITIAL_ADMIN_COHORT_ROSTER: readonly AdminRosterStudent[] = [
     effectiveMinutesToday: 10,
     effectivenessGrade: 'D',
     sGradesCount: 0,
-    accumulatedDebtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES,
+    accumulatedDebtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES, // 360m Reached — Account Frozen!
     consecutiveAbsentDays: 2,
     topWeakestConcept: 'Pulley Tension Constraints & Free Body Diagrams (29%)',
     recommendedStreamAfter10th: 'Pure Science & Research (PCMB • 85% Fit)',
     isLockedBy360mDebt: true,
+    lockReason: 'school_exams',
+    lockNote:
+      'Term terminal school exams took place this whole week. Requesting an unlock pass so I can resume Solvmate preparation without account freeze.',
   },
   {
     id: 'student-nihal-9',
@@ -140,24 +140,6 @@ const INITIAL_ADMIN_COHORT_ROSTER: readonly AdminRosterStudent[] = [
     consecutiveAbsentDays: 1,
     topWeakestConcept: 'Splitting Vector Components F cos θ (38%)',
     recommendedStreamAfter10th: 'Core Engineering & Design (PCM • 82% Fit)',
-    isLockedBy360mDebt: false,
-  },
-  {
-    id: 'student-ananya-8',
-    fullName: 'Ananya Nair (Red-Flag: 3 Days Absent)',
-    gradeLevel: 'class_8',
-    planTier: 'normal',
-    parentName: 'Suresh Nair',
-    parentPhoneWhatsapp: '919876500002',
-    streakDays: 0,
-    inAppMinutesToday: 0,
-    effectiveMinutesToday: 0,
-    effectivenessGrade: 'F',
-    sGradesCount: 2,
-    accumulatedDebtMinutes: 180,
-    consecutiveAbsentDays: 3, // 3 Consecutive Days Absent -> Red Flag!
-    topWeakestConcept: 'SI Unit Conversions & Cellular Transport (42%)',
-    recommendedStreamAfter10th: 'Biology Science (PCMB / Medical • 88% Fit)',
     isLockedBy360mDebt: false,
   },
   {
@@ -190,22 +172,18 @@ export default function TeacherAdminStudentRosterScreen() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [resolvedAlertIds, setResolvedAlertIds] = useState<string[]>([]);
+  const [resolvedLogs, setResolvedLogs] = useState<ResolvedActionLog[]>([]);
 
-  // 6-Hour (360m) Hard Debt Admin Queue State
-  const [hardDebtRequests, setHardDebtRequests] = useState<
-    HardDebtUnlockRequest[]
-  >([...INITIAL_HARD_DEBT_REQUESTS]);
-
-  const pendingHardDebtRequests = useMemo(() => {
-    return hardDebtRequests.filter((r) => r.resolutionStatus === 'pending');
-  }, [hardDebtRequests]);
-
-  const redFlagStudents = useMemo(() => {
+  // Students requiring admin attention in the top Escalation Queue:
+  // (3-Day Absent, >120m Warning, or 360m Hard Debt Lock)
+  const escalationStudents = useMemo(() => {
     return roster.filter(
       (s) =>
         !resolvedAlertIds.includes(s.id) &&
-        (s.consecutiveAbsentDays >= 3 || s.accumulatedDebtMinutes > 120) &&
-        !s.isLockedBy360mDebt
+        (s.isLockedBy360mDebt ||
+          s.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES ||
+          s.accumulatedDebtMinutes > 120 ||
+          s.consecutiveAbsentDays >= 3)
     );
   }, [roster, resolvedAlertIds]);
 
@@ -220,7 +198,10 @@ export default function TeacherAdminStudentRosterScreen() {
         return false;
       }
       if (filter === 'hard_debt_locked') {
-        return Boolean(student.isLockedBy360mDebt);
+        return (
+          Boolean(student.isLockedBy360mDebt) ||
+          student.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES
+        );
       }
       if (filter === 'red_flags') {
         return (
@@ -242,78 +223,81 @@ export default function TeacherAdminStudentRosterScreen() {
 
   // Execute 1 of the 3 Admin Unlock Resolutions
   const handleResolveHardDebtLock = (
-    requestId: string,
+    studentId: string,
     resolution: AdminDebtUnlockResolution
   ) => {
-    let actionMessage = '';
+    const targetStudent = roster.find((s) => s.id === studentId);
+    if (!targetStudent) return;
+
     let newDebt = 0;
+    let actionSummary = '';
 
     if (resolution === 'medical_exam_reset_0m') {
-      actionMessage =
-        '✓ Full Waiver Granted: Debt reset to 0m (Health / School Exam pass). Account fully unlocked!';
       newDebt = 0;
+      actionSummary = `Full Medical/Exam Waiver: Debt reset from 360m to 0m (0h). Account fully unlocked.`;
     } else if (resolution === 'reduced_carryover_60m') {
-      actionMessage =
-        '✓ Soft Restructure Granted: Debt reduced from 360m to 60m (+10m/day carryover). Account unlocked!';
       newDebt = 60;
+      actionSummary = `Soft Restructure: Debt reduced from 360m to 60m (1h at +10m/day over 6 days). Account unlocked.`;
     } else {
-      actionMessage =
-        '✓ 48-Hour Prove-It Pass Granted: Account unlocked for 48h! If student completes 2 consecutive days, all remaining debt is forgiven.';
       newDebt = 60;
+      actionSummary = `48-Hour "Prove It" Pass: Account unlocked for 48h! Debt will be forgiven upon completing 2 consecutive study days.`;
     }
 
-    setHardDebtRequests((prev) =>
-      prev.map((r) =>
-        r.id === requestId
+    setRoster((prev) =>
+      prev.map((s) =>
+        s.id === studentId
           ? {
-              ...r,
-              resolutionStatus: 'resolved',
-              resolvedAction: resolution,
-              resolvedMessage: actionMessage,
+              ...s,
+              accumulatedDebtMinutes: newDebt,
+              isLockedBy360mDebt: false,
+              fullName: s.fullName.replace(
+                ' (🔒 6h Debt Freeze: 360m Reached)',
+                ''
+              ),
             }
-          : r
+          : s
       )
     );
 
-    // Also unfreeze and update the student in the local cohort roster
-    const targetReq = hardDebtRequests.find((r) => r.id === requestId);
-    if (targetReq) {
-      setRoster((prev) =>
-        prev.map((s) =>
-          s.id === targetReq.studentId
-            ? {
-                ...s,
-                accumulatedDebtMinutes: newDebt,
-                isLockedBy360mDebt: false,
-                fullName: s.fullName.replace(' (🔒 360m Max Debt Freeze)', ''),
-              }
-            : s
-        )
-      );
-    }
+    setResolvedLogs((prev) => [
+      {
+        id: `log-${Date.now()}`,
+        studentName: targetStudent.fullName.split(' (')[0],
+        message: actionSummary,
+        timestamp: 'Just now',
+      },
+      ...prev.slice(0, 4),
+    ]);
   };
 
   const handleSimulateNewLockRequest = () => {
-    const newReqId = `req-sim-${Date.now()}`;
-    const newRequest: HardDebtUnlockRequest = {
-      id: newReqId,
-      studentId: 'student-sim-locked',
-      studentName: 'Nihal K. (Ceiling Limit Reached)',
+    const simStudentId = `student-sim-${Date.now()}`;
+    const newStudent: AdminRosterStudent = {
+      id: simStudentId,
+      fullName: 'Diya Sharma (🔒 6h Debt Freeze: 360m Reached)',
       gradeLevel: 'class_9',
-      parentName: 'Abdul Kareem',
-      parentPhoneWhatsapp: '919876500001',
-      reason: 'health_medical',
-      debtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES,
-      studentNote:
-        'Doctor prescribed 3 days complete rest due to high fever and eye strain. Requesting medical waiver.',
-      submittedTimeAgo: 'Just now',
-      resolutionStatus: 'pending',
+      planTier: 'premium',
+      parentName: 'Mohan Sharma',
+      parentPhoneWhatsapp: '919876500005',
+      streakDays: 0,
+      inAppMinutesToday: 0,
+      effectiveMinutesToday: 0,
+      effectivenessGrade: 'F',
+      sGradesCount: 3,
+      accumulatedDebtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES,
+      consecutiveAbsentDays: 3,
+      topWeakestConcept: 'Ohm’s Law & Resistance in Series/Parallel (35%)',
+      recommendedStreamAfter10th: 'Core Engineering & Technology (PCM • 88% Fit)',
+      isLockedBy360mDebt: true,
+      lockReason: 'school_exams',
+      lockNote:
+        'Board preparatory practical exams this week. Requesting 48h pass to catch up over the weekend.',
     };
 
-    setHardDebtRequests((prev) => [newRequest, ...prev]);
+    setRoster((prev) => [newStudent, ...prev]);
   };
 
-  const getReasonBadgeLabel = (reason: StudentDebtLockReason) => {
+  const getReasonBadgeLabel = (reason?: StudentDebtLockReason) => {
     switch (reason) {
       case 'health_medical':
         return '🏥 Health / Medical Issue';
@@ -324,11 +308,15 @@ export default function TeacherAdminStudentRosterScreen() {
       case 'time_management':
         return '⏳ Time Management / Scheduling';
       default:
-        return '📋 General Waiver';
+        return '📋 Admin Permission Waiver';
     }
   };
 
   const handleOpenWhatsAppToParent = (student: AdminRosterStudent) => {
+    const isHardLocked =
+      student.isLockedBy360mDebt ||
+      student.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES;
+
     const ratio =
       student.inAppMinutesToday > 0
         ? Math.round(
@@ -336,14 +324,20 @@ export default function TeacherAdminStudentRosterScreen() {
           )
         : 0;
 
-    const message =
-      `Hello ${student.parentName}, this is Adil from Solvmate Coaching regarding ${student.fullName} (${student.gradeLevel.replace('_', ' ').toUpperCase()}).\n\n` +
-      `📊 Today's Study Truth:\n` +
-      `• App Open Time: ${student.inAppMinutesToday} mins\n` +
-      `• Genuine Effective Study: ${student.effectiveMinutesToday} mins (${ratio}% Focus • Grade ${student.effectivenessGrade})\n` +
-      `• Unfinished Study Debt: ${student.accumulatedDebtMinutes} mins\n` +
-      `• Absent Days: ${student.consecutiveAbsentDays} day(s)\n\n` +
-      `Let's connect briefly today to help ${student.fullName.split(' ')[0]} get back on track!`;
+    const message = isHardLocked
+      ? `Hello ${student.parentName}, this is Adil from Solvmate Coaching regarding ${student.fullName.split(' (')[0]} (${student.gradeLevel.replace('_', ' ').toUpperCase()}).\n\n` +
+        `🔒 6-Hour Debt Lock Notice:\n` +
+        `• Accumulated Study Debt has reached the 360-minute (6-hour) maximum limit.\n` +
+        `• Reason Submitted: ${getReasonBadgeLabel(student.lockReason)}\n` +
+        `• Study progression is currently paused until we grant unlock permission.\n\n` +
+        `Let's connect right now to arrange a Medical/Exam waiver or a 48-hour Prove-It Pass!`
+      : `Hello ${student.parentName}, this is Adil from Solvmate Coaching regarding ${student.fullName} (${student.gradeLevel.replace('_', ' ').toUpperCase()}).\n\n` +
+        `📊 Today's Study Truth:\n` +
+        `• App Open Time: ${student.inAppMinutesToday} mins\n` +
+        `• Genuine Effective Study: ${student.effectiveMinutesToday} mins (${ratio}% Focus • Grade ${student.effectivenessGrade})\n` +
+        `• Unfinished Study Debt: ${student.accumulatedDebtMinutes} mins\n` +
+        `• Absent Days: ${student.consecutiveAbsentDays} day(s)\n\n` +
+        `Let's connect briefly today to help ${student.fullName.split(' ')[0]} get back on track!`;
 
     const url = `https://wa.me/${student.parentPhoneWhatsapp}?text=${encodeURIComponent(
       message
@@ -360,14 +354,14 @@ export default function TeacherAdminStudentRosterScreen() {
             FOUNDER & ADMIN COMMAND CENTER • CLASS 8, 9 & 10 COHORT
           </ThemedText>
           <ThemedText variant="screenTitle">
-            Student Roster & Admin Debt Permission Hub
+            Student Roster & Parent Escalation Hub
           </ThemedText>
         </View>
 
         <View style={styles.headerActionsRow}>
           <Button
             onPress={handleSimulateNewLockRequest}
-            title="🧪 + Test Lock Request"
+            title="🧪 + Test 360m Lock"
             variant="secondary"
           />
           <Button
@@ -385,220 +379,218 @@ export default function TeacherAdminStudentRosterScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* ========================================================================= */}
-        {/* 1. 6-HOUR (360M) HARD DEBT FREEZE ADMIN PERMISSION QUEUE                   */}
+        {/* 1. 🚨 AUTOMATED PARENT & ADMIN ESCALATION QUEUE (360M DEBT + 120M/ABSENCE) */}
         {/* ========================================================================= */}
-        {pendingHardDebtRequests.length > 0 ? (
-          <Card style={styles.hardLockQueueCard}>
+        {escalationStudents.length > 0 ? (
+          <Card style={styles.escalationQueueCard}>
             <View style={styles.rowBetween}>
               <View style={styles.rowCenter}>
-                <View style={styles.hardLockIconBadge}>
-                  <Ionicons
-                    color={Colors.light.error}
-                    name="lock-closed"
-                    size={22}
-                  />
-                </View>
+                <Ionicons
+                  color={Colors.light.error}
+                  name="alert-circle"
+                  size={24}
+                />
                 <View>
                   <ThemedText style={styles.errorText} variant="sectionHeader">
-                    🔒 6-Hour (360m) Hard Debt Freeze Admin Queue (
-                    {pendingHardDebtRequests.length} Pending Review)
+                    🚨 Automated Parent & Admin Escalation Queue (
+                    {escalationStudents.length} Action Required)
                   </ThemedText>
                   <ThemedText style={styles.secondaryText} variant="caption">
-                    Study progression is frozen for these students until Admin (
-                    adhilkp3778@gmail.com) reviews their reason and unlocks
-                    their account.
+                    Triggers on 6-Hour (360m) Hard Lock, Absent ≥ 3 Days, or
+                    Debt &gt; 120 Mins
                   </ThemedText>
                 </View>
               </View>
             </View>
 
-            {pendingHardDebtRequests.map((req) => (
-              <View key={req.id} style={styles.hardLockTicketBox}>
-                <View style={styles.rowBetween}>
-                  <View style={styles.flexOne}>
-                    <View style={styles.rowCenter}>
-                      <ThemedText variant="bodySemiBold">
-                        {req.studentName}
-                      </ThemedText>
-                      <View style={styles.gradeTagPill}>
+            {escalationStudents.map((st) => {
+              const isHardLocked =
+                st.isLockedBy360mDebt ||
+                st.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES;
+
+              if (isHardLocked) {
+                return (
+                  <View key={st.id} style={styles.hardLockTicketBox}>
+                    {/* 6-HOUR (360M) DEBT FREEZE BADGE */}
+                    <View style={styles.rowBetween}>
+                      <View style={styles.hardLockBadgeContainer}>
+                        <Ionicons
+                          color={Colors.light.card}
+                          name="lock-closed"
+                          size={14}
+                        />
+                        <ThemedText
+                          style={styles.hardLockBadgeText}
+                          variant="caption"
+                        >
+                          🔒 6-HOUR (360M) DEBT FREEZE — STUDENT REQUESTING
+                          ADMIN PERMISSION TO RESUME
+                        </ThemedText>
+                      </View>
+
+                      <View style={styles.reasonBadgeBox}>
                         <ThemedText
                           style={styles.primaryText}
                           variant="caption"
                         >
-                          {req.gradeLevel.replace('_', ' ').toUpperCase()}
-                        </ThemedText>
-                      </View>
-                      <View style={styles.hardLockCeilingBadge}>
-                        <ThemedText
-                          style={styles.errorText}
-                          variant="caption"
-                        >
-                          ⛔ 360m Max Cap Reached
+                          {getReasonBadgeLabel(st.lockReason)}
                         </ThemedText>
                       </View>
                     </View>
-                    <ThemedText style={styles.secondaryText} variant="caption">
-                      Parent: {req.parentName} (+{req.parentPhoneWhatsapp}) •
-                      Requested: {req.submittedTimeAgo}
-                    </ThemedText>
-                  </View>
 
-                  <View style={styles.reasonBadgeBox}>
+                    <View style={styles.studentInfoRow}>
+                      <View style={styles.flexOne}>
+                        <View style={styles.rowCenter}>
+                          <ThemedText variant="bodySemiBold">
+                            {st.fullName}
+                          </ThemedText>
+                          <View style={styles.gradeTagPill}>
+                            <ThemedText
+                              style={styles.primaryText}
+                              variant="caption"
+                            >
+                              {st.gradeLevel.replace('_', ' ').toUpperCase()}
+                            </ThemedText>
+                          </View>
+                          <View style={styles.planTagPill}>
+                            <ThemedText
+                              style={styles.secondaryAccent}
+                              variant="caption"
+                            >
+                              {st.planTier === 'premium'
+                                ? '🌟 Premium AI'
+                                : '⚡ Normal'}
+                            </ThemedText>
+                          </View>
+                        </View>
+                        <ThemedText style={styles.secondaryText} variant="caption">
+                          Parent: {st.parentName} (+{st.parentPhoneWhatsapp}) •
+                          Accumulated Debt: {st.accumulatedDebtMinutes} mins (Max
+                          Ceiling)
+                        </ThemedText>
+                      </View>
+                    </View>
+
+                    {/* Student Reason Explanation */}
+                    {st.lockNote ? (
+                      <View style={styles.studentNoteBox}>
+                        <ThemedText style={styles.secondaryText} variant="caption">
+                          📝 Student Reason Note: &ldquo;{st.lockNote}&rdquo;
+                        </ThemedText>
+                      </View>
+                    ) : null}
+
+                    {/* The 3 Admin Permission Unlock Buttons */}
                     <ThemedText
-                      style={styles.primaryText}
+                      style={styles.resolutionHeaderLabel}
                       variant="caption"
                     >
-                      {getReasonBadgeLabel(req.reason)}
+                      ⚡ ADMIN PERMISSION ACTIONS:
+                    </ThemedText>
+                    <View style={styles.ticketButtonsRow}>
+                      <Button
+                        onPress={() =>
+                          handleResolveHardDebtLock(
+                            st.id,
+                            'medical_exam_reset_0m'
+                          )
+                        }
+                        title="🏥 Medical/Exam Waiver (Reset to 0h & Unlock)"
+                        variant="primary"
+                      />
+                      <Button
+                        onPress={() =>
+                          handleResolveHardDebtLock(
+                            st.id,
+                            'reduced_carryover_60m'
+                          )
+                        }
+                        title="⚡ Cut to 1h (+10m/day) & Unlock"
+                        variant="secondary"
+                      />
+                      <Button
+                        onPress={() =>
+                          handleResolveHardDebtLock(
+                            st.id,
+                            'two_day_prove_it_pass'
+                          )
+                        }
+                        title="🔓 2-Day &ldquo;Prove It&rdquo; Pass"
+                        variant="outline"
+                      />
+                      <Button
+                        onPress={() => handleOpenWhatsAppToParent(st)}
+                        title="💬 WhatsApp Parent Now"
+                        variant="outline"
+                      />
+                    </View>
+                  </View>
+                );
+              }
+
+              // Standard Red-Flag Ticket (Absent >= 3 Days or Debt > 120m)
+              return (
+                <View key={st.id} style={styles.standardEscalationTicketBox}>
+                  <View style={styles.flexOne}>
+                    <ThemedText variant="bodySemiBold">
+                      {st.fullName} (
+                      {st.gradeLevel.replace('_', ' ').toUpperCase()}) • Parent:{' '}
+                      {st.parentName}
+                    </ThemedText>
+                    <ThemedText style={styles.warningText} variant="caption">
+                      • Reason:{' '}
+                      {st.consecutiveAbsentDays >= 3
+                        ? `Missed ${st.consecutiveAbsentDays} consecutive days`
+                        : `Accumulated ${st.accumulatedDebtMinutes}m of unpaid study debt (exceeds 2h cap)`}{' '}
+                      | Today: {st.effectiveMinutesToday}m Effective of{' '}
+                      {st.inAppMinutesToday}m In-App (Grade{' '}
+                      {st.effectivenessGrade})
                     </ThemedText>
                   </View>
-                </View>
 
-                {/* Student's Reason Explanation Box */}
-                <View style={styles.studentNoteBox}>
-                  <ThemedText style={styles.secondaryText} variant="caption">
-                    📝 Student Statement: &ldquo;{req.studentNote}&rdquo;
-                  </ThemedText>
+                  <View style={styles.ticketButtonsRow}>
+                    <Button
+                      onPress={() => handleOpenWhatsAppToParent(st)}
+                      title="💬 WhatsApp Parent Now"
+                      variant="primary"
+                    />
+                    <Button
+                      onPress={() =>
+                        setResolvedAlertIds((prev) => [...prev, st.id])
+                      }
+                      title="✓ Mark Resolved"
+                      variant="outline"
+                    />
+                  </View>
                 </View>
-
-                {/* 3 Admin Unlock Resolution Action Buttons */}
-                <ThemedText style={styles.resolutionHeaderLabel} variant="caption">
-                  ⚡ SELECT ADMIN UNLOCK RESOLUTION:
-                </ThemedText>
-                <View style={styles.resolutionButtonsRow}>
-                  <Button
-                    onPress={() =>
-                      handleResolveHardDebtLock(
-                        req.id,
-                        'medical_exam_reset_0m'
-                      )
-                    }
-                    title="🏥 Full Waiver (0m Debt)"
-                    variant="primary"
-                  />
-                  <Button
-                    onPress={() =>
-                      handleResolveHardDebtLock(
-                        req.id,
-                        'reduced_carryover_60m'
-                      )
-                    }
-                    title="📉 Soft Restructure (60m Debt)"
-                    variant="secondary"
-                  />
-                  <Button
-                    onPress={() =>
-                      handleResolveHardDebtLock(
-                        req.id,
-                        'two_day_prove_it_pass'
-                      )
-                    }
-                    title="⏳ 48h Prove-It Pass"
-                    variant="outline"
-                  />
-                  <Button
-                    onPress={() => {
-                      const msg = `Hello ${req.parentName}, this is Adil from Solvmate regarding ${req.studentName}'s 6-hour study freeze. Let's discuss an unlock resolution.`;
-                      Linking.openURL(
-                        `https://wa.me/${req.parentPhoneWhatsapp}?text=${encodeURIComponent(
-                          msg
-                        )}`
-                      ).catch(() => {});
-                    }}
-                    title="💬 WhatsApp Parent"
-                    variant="outline"
-                  />
-                </View>
-              </View>
-            ))}
+              );
+            })}
           </Card>
         ) : null}
 
-        {/* Resolved Action Feedback Cards */}
-        {hardDebtRequests
-          .filter((r) => r.resolutionStatus === 'resolved')
-          .slice(0, 2)
-          .map((r) => (
-            <Card key={`resolved-${r.id}`} style={styles.resolvedCard}>
-              <View style={styles.rowBetween}>
-                <View style={styles.rowCenter}>
-                  <Ionicons
-                    color={Colors.light.success}
-                    name="checkmark-circle"
-                    size={20}
-                  />
-                  <ThemedText style={styles.successText} variant="bodySemiBold">
-                    {r.studentName} Unlocked: {r.resolvedMessage}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.secondaryText} variant="caption">
-                  Admin Action Recorded
-                </ThemedText>
-              </View>
-            </Card>
-          ))}
-
-        {/* ========================================================================= */}
-        {/* 2. AUTOMATED 2-HOUR WARNING / 3-DAY ABSENT RED-FLAG ESCALATION QUEUE      */}
-        {/* ========================================================================= */}
-        {redFlagStudents.length > 0 ? (
-          <Card style={styles.redQueueCard}>
+        {/* Resolved Action Logs */}
+        {resolvedLogs.map((log) => (
+          <Card key={log.id} style={styles.resolvedCard}>
             <View style={styles.rowBetween}>
               <View style={styles.rowCenter}>
                 <Ionicons
-                  color={Colors.light.warning}
-                  name="alert-circle"
-                  size={24}
+                  color={Colors.light.success}
+                  name="checkmark-circle"
+                  size={20}
                 />
-                <ThemedText style={styles.warningText} variant="sectionHeader">
-                  ⚠️ 2-Hour Warning & Absence Queue ({redFlagStudents.length}{' '}
-                  Action Required)
+                <ThemedText style={styles.successText} variant="bodySemiBold">
+                  {log.studentName}: {log.message}
                 </ThemedText>
               </View>
               <ThemedText style={styles.secondaryText} variant="caption">
-                Triggers when Absent ≥ 3 Days OR Study Debt &gt; 120 Mins
+                {log.timestamp}
               </ThemedText>
             </View>
-
-            {redFlagStudents.map((st) => (
-              <View key={st.id} style={styles.escalationTicketBox}>
-                <View style={styles.flexOne}>
-                  <ThemedText variant="bodySemiBold">
-                    {st.fullName} (
-                    {st.gradeLevel.replace('_', ' ').toUpperCase()}) • Parent:{' '}
-                    {st.parentName}
-                  </ThemedText>
-                  <ThemedText style={styles.warningText} variant="caption">
-                    • Reason:{' '}
-                    {st.consecutiveAbsentDays >= 3
-                      ? `Missed ${st.consecutiveAbsentDays} consecutive days`
-                      : `Accumulated ${st.accumulatedDebtMinutes}m of unpaid study debt (exceeds 2h cap)`}{' '}
-                    | Today: {st.effectiveMinutesToday}m Effective of{' '}
-                    {st.inAppMinutesToday}m In-App (Grade{' '}
-                    {st.effectivenessGrade})
-                  </ThemedText>
-                </View>
-
-                <View style={styles.ticketButtonsRow}>
-                  <Button
-                    onPress={() => handleOpenWhatsAppToParent(st)}
-                    title="💬 WhatsApp Parent Now"
-                    variant="primary"
-                  />
-                  <Button
-                    onPress={() =>
-                      setResolvedAlertIds((prev) => [...prev, st.id])
-                    }
-                    title="✓ Mark Resolved"
-                    variant="outline"
-                  />
-                </View>
-              </View>
-            ))}
           </Card>
-        ) : null}
+        ))}
 
         {/* ========================================================================= */}
-        {/* 3. SEARCH & CLASS 8 / 9 / 10 FILTER BAR                                    */}
+        {/* 2. SEARCH & CLASS 8 / 9 / 10 FILTER BAR                                    */}
         {/* ========================================================================= */}
         <Card style={styles.filterCard}>
           <View style={styles.rowBetween}>
@@ -649,7 +641,7 @@ export default function TeacherAdminStudentRosterScreen() {
         </Card>
 
         {/* ========================================================================= */}
-        {/* 4. STUDENT COHORT DIAGNOSTIC CARDS                                         */}
+        {/* 3. STUDENT COHORT DIAGNOSTIC CARDS                                         */}
         {/* ========================================================================= */}
         <View style={styles.rosterGrid}>
           {filteredStudents.map((student) => {
@@ -661,19 +653,21 @@ export default function TeacherAdminStudentRosterScreen() {
                       100
                   )
                 : 0;
-            const isRedFlag =
+            const isHardLocked =
+              student.isLockedBy360mDebt ||
+              student.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES;
+            const isWarning =
               student.consecutiveAbsentDays >= 3 ||
-              student.accumulatedDebtMinutes > 120 ||
-              student.isLockedBy360mDebt;
+              student.accumulatedDebtMinutes > 120;
 
             return (
               <Card
                 key={student.id}
                 style={[
                   styles.studentCard,
-                  student.isLockedBy360mDebt
+                  isHardLocked
                     ? styles.studentCardHardLocked
-                    : isRedFlag
+                    : isWarning
                     ? styles.studentCardRedFlag
                     : undefined,
                 ]}
@@ -699,7 +693,7 @@ export default function TeacherAdminStudentRosterScreen() {
                             : '⚡ Normal'}
                         </ThemedText>
                       </View>
-                      {student.isLockedBy360mDebt ? (
+                      {isHardLocked ? (
                         <View style={styles.hardLockCeilingBadge}>
                           <ThemedText
                             style={styles.errorText}
@@ -749,8 +743,7 @@ export default function TeacherAdminStudentRosterScreen() {
                     </ThemedText>
                     <ThemedText
                       style={
-                        student.accumulatedDebtMinutes >=
-                        HARD_DEBT_LOCK_THRESHOLD_MINUTES
+                        isHardLocked
                           ? styles.errorText
                           : student.accumulatedDebtMinutes > 120
                           ? styles.warningText
@@ -848,7 +841,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: Spacing.md,
   },
-  hardLockQueueCard: {
+  escalationQueueCard: {
     padding: Spacing.lg,
     gap: Spacing.md,
     backgroundColor: Colors.light.card,
@@ -856,21 +849,30 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.error,
     ...Shadows.md,
   },
-  hardLockIconBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.light.errorBg,
+  hardLockBadgeContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Spacing.sm,
+    gap: 6,
+    backgroundColor: Colors.light.error,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    alignSelf: 'flex-start',
+  },
+  hardLockBadgeText: {
+    color: Colors.light.card,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  studentInfoRow: {
+    gap: Spacing.xs,
   },
   hardLockTicketBox: {
     padding: Spacing.md,
     borderRadius: Radii.md,
     backgroundColor: Colors.light.background,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
+    borderWidth: 1.5,
+    borderColor: Colors.light.error,
     gap: Spacing.sm,
   },
   hardLockCeilingBadge: {
@@ -894,49 +896,36 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radii.sm,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.light.primary,
+    borderLeftColor: Colors.light.error,
   },
   resolutionHeaderLabel: {
     color: Colors.light.textSecondary,
     fontWeight: '700',
     marginTop: 4,
   },
-  resolutionButtonsRow: {
+  ticketButtonsRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flexWrap: 'wrap',
+  },
+  standardEscalationTicketBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.background,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
     flexWrap: 'wrap',
     gap: Spacing.sm,
-    alignItems: 'center',
   },
   resolvedCard: {
     padding: Spacing.md,
     backgroundColor: Colors.light.successBg,
     borderWidth: 1,
     borderColor: Colors.light.success,
-  },
-  redQueueCard: {
-    padding: Spacing.lg,
-    gap: Spacing.md,
-    backgroundColor: Colors.light.warningBg,
-    borderWidth: 1,
-    borderColor: Colors.light.warning,
-  },
-  escalationTicketBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.light.card,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  ticketButtonsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flexWrap: 'wrap',
   },
   filterCard: {
     padding: Spacing.md,
