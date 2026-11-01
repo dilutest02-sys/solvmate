@@ -19,6 +19,7 @@ export const Colors = {
     textPrimary: '#0F172A',      // Deep Slate (High contrast for questions & formulas)
     textSecondary: '#475569',    // Muted Slate (Explanations, subtitles, metadata)
     textSubdued: '#64748B',      // Supporting labels, timestamps, hints
+    tabIconDefault: '#64748B',   // Inactive tab bar icons
     textInverse: '#FFFFFF',      // White text for primary/destructive buttons
 
     // Semantic Feedback

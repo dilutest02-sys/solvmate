@@ -1,5 +1,5 @@
 // File: lib/auth-context.tsx
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from './supabase';
@@ -168,6 +168,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
+  const isDemoModeRef = useRef<boolean>(isDemoMode);
+  isDemoModeRef.current = isDemoMode;
 
   const loadDemoProfileWithOverrides = async (
     role: UserRole
@@ -305,7 +307,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               nextSession.user.email ?? ''
             );
             setProfile(prof);
-          } else if (!isDemoMode) {
+          } else if (!isDemoModeRef.current) {
             setProfile(null);
           }
         }
@@ -319,7 +321,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       isMounted = false;
     };
-  }, [isDemoMode]);
+  }, []);
 
   const signIn = async (
     email: string,
@@ -544,26 +546,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     updated_at: new Date().toISOString(),
   } as User) : null);
 
+  const contextValue = useMemo<AuthContextValue>(
+    () => ({
+      session,
+      user,
+      profile,
+      isLoading,
+      isDemoMode,
+      isTeacher,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      sendPasswordReset,
+      updateStudentOnboardingProfile,
+      signOut,
+      enableDemoRole,
+      signInWithDemoRole,
+      refreshProfile,
+    }),
+    [
+      session,
+      user,
+      profile,
+      isLoading,
+      isDemoMode,
+      isTeacher,
+    ]
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        session,
-        user,
-        profile,
-        isLoading,
-        isDemoMode,
-        isTeacher,
-        signIn,
-        signUp,
-        signInWithGoogle,
-        sendPasswordReset,
-        updateStudentOnboardingProfile,
-        signOut,
-        enableDemoRole,
-        signInWithDemoRole,
-        refreshProfile,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );
