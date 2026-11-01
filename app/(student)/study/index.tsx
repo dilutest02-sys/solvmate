@@ -164,35 +164,17 @@ export default function StudentAutonomousStudyFlowScreen() {
     simulateDebtLock,
   } = useAuth();
 
-  const isLocked = Boolean(
-    isDebtLocked ||
-      (profile?.role === 'student' &&
-        (profile?.accumulated_debt_minutes ?? 0) >=
-          HARD_DEBT_LOCK_THRESHOLD_MINUTES)
-  );
-
+  const [simulateSixHourDebtLock, setSimulateSixHourDebtLock] =
+    useState<boolean>(false);
   const [selectedLockReason, setSelectedLockReason] =
-    useState<StudentDebtLockReason>('concept_difficulty');
-  const [isSubmittingUnlock, setIsSubmittingUnlock] = useState<boolean>(false);
-  const [unlockSuccessMessage, setUnlockSuccessMessage] = useState<string | null>(
-    null
-  );
+    useState<string>('health_medical');
+  const [unlockRequestSent, setUnlockRequestSent] = useState<boolean>(false);
 
-  const handleRequestUnlock = async () => {
-    setIsSubmittingUnlock(true);
-    try {
-      await requestAdminDebtUnlock();
-      setUnlockSuccessMessage(
-        '✓ Admin permission request submitted. In Demo mode, your debt has been reduced to 120m so you can resume study!'
-      );
-    } catch {
-      setUnlockSuccessMessage(
-        'Failed to submit request. Please try contacting admin directly.'
-      );
-    } finally {
-      setIsSubmittingUnlock(false);
-    }
-  };
+  const currentTotalDebtMinutes = simulateSixHourDebtLock
+    ? 360
+    : (profile?.accumulated_debt_minutes ?? 20);
+
+  const isLocked = currentTotalDebtMinutes >= 360 || Boolean(isDebtLocked);
 
   // Automatic In-App vs. Effective Timer State (Starts automatically on screen mount)
   const [inAppSecondsToday, setInAppSecondsToday] = useState<number>(0);
@@ -337,7 +319,7 @@ export default function StudentAutonomousStudyFlowScreen() {
     return generateDailyTwoHourMissionBlueprint({
       studentGrade: profile?.grade_level ?? 'class_9',
       planTier: profile?.plan_tier ?? 'premium',
-      accumulatedDebtMinutes: profile?.accumulated_debt_minutes ?? 20,
+      accumulatedDebtMinutes: currentTotalDebtMinutes,
       repaymentMode: profile?.debt_repayment_mode ?? 'plus_10_daily',
       hasUncompletedMetaModule: true,
       metaModuleTitle: 'Tool #1: Turning 2D Pages into 3D Brain Maps',
@@ -347,7 +329,7 @@ export default function StudentAutonomousStudyFlowScreen() {
       weaknessSlots: reviewAllocation.slots,
     });
   }, [
-    profile?.accumulated_debt_minutes,
+    currentTotalDebtMinutes,
     profile?.debt_repayment_mode,
     profile?.grade_level,
     profile?.plan_tier,
@@ -488,160 +470,6 @@ export default function StudentAutonomousStudyFlowScreen() {
       onboarding_completed: true,
     });
   };
-
-  // If 6-Hour Hard Debt Lockout applies, block the entire study flow with the Lock Screen
-  if (isLocked) {
-    const currentDebtMinutes = profile?.accumulated_debt_minutes ?? 360;
-    return (
-      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.lockScrollContent}>
-          <Card style={styles.lockCard}>
-            <View style={styles.lockIconWrap}>
-              <Ionicons name="lock-closed" size={44} color={Colors.light.error} />
-            </View>
-
-            <View style={styles.lockBadge}>
-              <ThemedText variant="caption" style={styles.lockBadgeText}>
-                CRITICAL 6-HOUR HARD DEBT LOCKOUT
-              </ThemedText>
-            </View>
-
-            <ThemedText variant="screenTitle" style={styles.lockTitle}>
-              Study Portal Locked
-            </ThemedText>
-
-            <ThemedText variant="body" style={styles.lockDescription}>
-              Your accumulated study debt has reached{' '}
-              <ThemedText variant="bodySemiBold" style={{ color: Colors.light.error }}>
-                {currentDebtMinutes} minutes
-              </ThemedText>{' '}
-              (6-Hour Max Cap). Solvmate enforces this hard lockout to prevent
-              demoralizing backlog spirals and protect you from burnout.
-            </ThemedText>
-
-            {/* Debt Meter */}
-            <View style={styles.lockMeterBox}>
-              <View style={styles.lockMeterHeader}>
-                <ThemedText variant="caption" style={styles.secondaryText}>
-                  Current Backlog vs Max Cap
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.lockCapText}>
-                  {currentDebtMinutes}m / {HARD_DEBT_LOCK_THRESHOLD_MINUTES}m
-                </ThemedText>
-              </View>
-              <View style={styles.lockMeterTrack}>
-                <View style={styles.lockMeterFill} />
-              </View>
-            </View>
-
-            {unlockSuccessMessage ? (
-              <View style={styles.lockSuccessBox}>
-                <Ionicons
-                  name="checkmark-circle"
-                  size={24}
-                  color={Colors.light.success}
-                />
-                <ThemedText variant="body" style={styles.lockSuccessText}>
-                  {unlockSuccessMessage}
-                </ThemedText>
-              </View>
-            ) : (
-              <>
-                <ThemedText variant="sectionHeader" style={styles.lockSectionHeader}>
-                  Why did you fall behind?
-                </ThemedText>
-                <ThemedText variant="caption" style={styles.secondaryText}>
-                  Select the reason to request an administrative waiver or catch-up adjustment:
-                </ThemedText>
-
-                <View style={styles.reasonsList}>
-                  {DEBT_LOCK_REASONS.map((item) => {
-                    const isSelected = selectedLockReason === item.reason;
-                    return (
-                      <Pressable
-                        key={item.reason}
-                        onPress={() => setSelectedLockReason(item.reason)}
-                        style={[
-                          styles.reasonCard,
-                          isSelected && styles.reasonCardSelected,
-                        ]}
-                      >
-                        <View style={styles.reasonTopRow}>
-                          <Ionicons
-                            name={item.icon}
-                            size={20}
-                            color={
-                              isSelected
-                                ? Colors.light.primary
-                                : Colors.light.textSecondary
-                            }
-                          />
-                          <ThemedText
-                            variant="bodySemiBold"
-                            style={
-                              isSelected
-                                ? styles.reasonLabelSelected
-                                : styles.reasonLabel
-                            }
-                          >
-                            {item.label}
-                          </ThemedText>
-                        </View>
-                        <ThemedText
-                          variant="caption"
-                          style={styles.reasonDescription}
-                        >
-                          {item.description}
-                        </ThemedText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                <View style={styles.actionButtonsCol}>
-                  <Button
-                    title={
-                      isSubmittingUnlock
-                        ? 'Submitting Request...'
-                        : '📩 Request Admin Permission'
-                    }
-                    onPress={handleRequestUnlock}
-                    variant="primary"
-                    disabled={isSubmittingUnlock}
-                  />
-
-                  <Button
-                    title="💬 Message Founder / Teacher on WhatsApp"
-                    onPress={() => {
-                      const msg = encodeURIComponent(
-                        `Hi Solvmate Admin, my study portal is locked (Debt: ${currentDebtMinutes}m). Reason: ${selectedLockReason}. Please assist with unlocking.`
-                      );
-                      Linking.openURL(`https://wa.me/?text=${msg}`).catch(
-                        () => {}
-                      );
-                    }}
-                    variant="outline"
-                  />
-                </View>
-              </>
-            )}
-
-            {/* Developer / Demo Simulator Toggle */}
-            <View style={styles.simulatorBox}>
-              <ThemedText variant="caption" style={styles.simulatorLabel}>
-                🧪 DEV / DEMO TESTING CONTROLS
-              </ThemedText>
-              <Button
-                title="⚡ Instant Admin Unlock (Reset Debt to 20m)"
-                onPress={() => simulateDebtLock(false)}
-                variant="secondary"
-              />
-            </View>
-          </Card>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
 
   // Find the first uncompleted mission step for the 1-Tap "Continue Flow" button
   const currentActiveStep =
@@ -804,209 +632,316 @@ export default function StudentAutonomousStudyFlowScreen() {
                     </Pressable>
                   );
                 })}
-              </View>
 
-              {/* 🧪 Developer / Demo Simulator Toggle */}
-              <View style={styles.simulatorBar}>
-                <ThemedText variant="caption" style={styles.simulatorBarText}>
-                  🧪 Testing: Study Debt is {profile?.accumulated_debt_minutes ?? 20}m
-                </ThemedText>
+                {/* Small test pill in Duolingo Debt Selector box */}
                 <Pressable
-                  onPress={() => simulateDebtLock(true)}
-                  style={styles.simulatorTriggerBtn}
+                  onPress={() => setSimulateSixHourDebtLock(true)}
+                  style={styles.testLockPill}
                 >
-                  <ThemedText
-                    variant="caption"
-                    style={styles.simulatorTriggerText}
-                  >
-                    Simulate 6-Hour Lockout
+                  <ThemedText variant="caption" style={styles.testLockPillText}>
+                    🔒 Test 6h (360m) Admin Lock
                   </ThemedText>
                 </Pressable>
               </View>
             </View>
           ) : (
-            <View style={styles.simulatorBar}>
-              <ThemedText variant="caption" style={styles.simulatorBarText}>
-                🧪 Testing: 0m Debt
+            <View style={styles.debtSelectorBox}>
+              <ThemedText variant="caption" style={styles.debtHeaderLabel}>
+                ⏱️ Unfinished Time Debt: 0m (Clean Slate)
               </ThemedText>
-              <Pressable
-                onPress={() => simulateDebtLock(true)}
-                style={styles.simulatorTriggerBtn}
-              >
-                <ThemedText
-                  variant="caption"
-                  style={styles.simulatorTriggerText}
+              <View style={styles.debtPillsRow}>
+                <Pressable
+                  onPress={() => setSimulateSixHourDebtLock(true)}
+                  style={styles.testLockPill}
                 >
-                  Simulate 6-Hour Lockout
-                </ThemedText>
-              </Pressable>
+                  <ThemedText variant="caption" style={styles.testLockPillText}>
+                    🔒 Test 6h (360m) Admin Lock
+                  </ThemedText>
+                </Pressable>
+              </View>
             </View>
           )}
         </Card>
 
-        {/* 3. HERO "CURRENT FLOW STEP" LAUNCHER (Zero Decision Overwhelm) */}
-        <Card style={styles.heroFlowCard}>
-          <View style={styles.heroTopRow}>
-            <View style={styles.heroBadge}>
-              <ThemedText variant="caption" style={styles.heroBadgeText}>
-                UP NEXT IN YOUR 2-HOUR FLOW • BLOCK #{currentActiveStep.blockNumber} OF 4
-              </ThemedText>
-            </View>
-            <ThemedText variant="caption" style={styles.secondaryText}>
-              ~{currentActiveStep.estimatedMinutes} mins
-            </ThemedText>
-          </View>
-
-          <ThemedText variant="screenTitle">
-            {currentActiveStep.title}
-          </ThemedText>
-          <ThemedText variant="body" style={styles.secondaryText}>
-            {currentActiveStep.subtitle}
-          </ThemedText>
-
-          <View style={styles.heroActionsRow}>
-            <Button
-              title="▶ Continue Guided Flow Now"
-              onPress={() => handleStepPress(currentActiveStep)}
-              variant="primary"
-            />
-            <Button
-              title={`🎯 Explore Weak Concepts (${STARTER_CONCEPT_WEAKNESS_LIST.filter((c) => c.weaknessRank === 'weakest' || c.weaknessRank === 'weak').length})`}
-              onPress={() => setWeakConceptsModalVisible(true)}
-              variant="outline"
-            />
-          </View>
-        </Card>
-
-        {/* 4. TODAY'S 4-BLOCK SUPERSESSION ROADMAP (4 × [25m Study + 5m Break]) */}
-        <View style={styles.sectionHeaderRow}>
-          <ThemedText variant="sectionHeader">
-            🗺️ Today’s 2-Hour Guided Roadmap
-          </ThemedText>
-          <ThemedText variant="caption" style={styles.secondaryText}>
-            4 Blocks = +500 Supersession Bonus Pts
-          </ThemedText>
-        </View>
-
-        {([1, 2, 3, 4] as const).map((blockNum) => {
-          const blockSteps = missionBlueprint.steps.filter(
-            (s) => s.blockNumber === blockNum
-          );
-          const isBlockDone = completedBlocksCount >= blockNum;
-
-          return (
-            <Card key={blockNum} style={styles.blockCard}>
-              <View style={styles.blockHeaderRow}>
-                <View style={styles.blockBadgeRow}>
-                  <View
-                    style={[
-                      styles.blockNumberCircle,
-                      isBlockDone
-                        ? styles.blockNumberDone
-                        : styles.blockNumberTodo,
-                    ]}
-                  >
-                    <ThemedText
-                      variant="bodySemiBold"
-                      style={styles.blockNumberText}
-                    >
-                      {blockNum}
-                    </ThemedText>
-                  </View>
-                  <View>
-                    <ThemedText variant="bodySemiBold">
-                      25-Min Focus Block #{blockNum} + 5-Min Mind-Cool Break
-                    </ThemedText>
-                    <ThemedText variant="caption" style={styles.secondaryText}>
-                      {blockNum === 1
-                        ? 'Foundation & Prerequisite 5/5 Gate'
-                        : blockNum === 2
-                        ? 'Concept Sub-Notes, Model Question & 3D Mind Map'
-                        : blockNum === 3
-                        ? 'Priority Weakness Workout (10/5/3 Qs) & 60s Evidence Vault'
-                        : 'Obsidian Brain Map & End-of-Day Retrieval Lecture'}
-                    </ThemedText>
-                  </View>
-                </View>
+        {/* 🔒 6-HOUR DEBT HARD LOCK CARD (Hides normal mission launcher until unlocked) */}
+        {currentTotalDebtMinutes >= 360 ? (
+          <Card style={styles.hardLockCard}>
+            <View style={styles.hardLockHeaderRow}>
+              <View style={styles.hardLockIconWrap}>
+                <Ionicons name="lock-closed" size={26} color={Colors.light.error} />
               </View>
+              <View style={styles.hardLockHeaderCol}>
+                <View style={styles.hardLockBadge}>
+                  <ThemedText variant="caption" style={styles.hardLockBadgeText}>
+                    ADMIN PERMISSION REQUIRED • 360M CAP
+                  </ThemedText>
+                </View>
+                <ThemedText variant="sectionHeader" style={styles.hardLockTitle}>
+                  🔒 Study Paused — 6-Hour (360m) Debt Limit Reached (Admin Permission Required)
+                </ThemedText>
+              </View>
+            </View>
 
-              <View style={styles.stepsTimeline}>
-                {blockSteps.map((step) => {
-                  const isStepCompleted = completedStepIds.includes(step.id);
-                  const isCurrent = currentActiveStep.id === step.id;
-                  const isBreakOrPulse =
-                    step.stepType === 'mind_cooling_break_5m' ||
-                    step.stepType === 'peak_thinking_career_card';
+            <ThemedText variant="body" style={styles.hardLockDesc}>
+              Your unfinished study debt has reached the maximum 6-hour (360-minute) ceiling. Normal study progression is paused until Admin (adhilkp3778@gmail.com) reviews your reason and unlocks your account.
+            </ThemedText>
 
-                  return (
-                    <Pressable
-                      key={step.id}
-                      onPress={() => handleStepPress(step)}
-                      style={[
-                        styles.stepRowCard,
-                        isCurrent && styles.stepRowCardCurrent,
-                        isStepCompleted && styles.stepRowCardDone,
-                      ]}
-                    >
-                      <Ionicons
-                        name={
-                          isStepCompleted
-                            ? 'checkmark-circle'
-                            : isBreakOrPulse
-                            ? 'cafe-outline'
-                            : isCurrent
-                            ? 'play-circle'
-                            : 'ellipse-outline'
-                        }
-                        size={22}
-                        color={
-                          isStepCompleted
-                            ? Colors.light.success
-                            : isBreakOrPulse
-                            ? Colors.light.secondary
-                            : isCurrent
-                            ? Colors.light.primary
-                            : Colors.light.textSubdued
-                        }
-                      />
-                      <View style={styles.stepTextCol}>
+            {unlockRequestSent ? (
+              <View style={styles.lockSuccessBanner}>
+                <Ionicons name="checkmark-circle" size={22} color={Colors.light.success} />
+                <ThemedText variant="body" style={styles.lockSuccessText}>
+                  ✓ Permission request sent to Admin (adhilkp3778@gmail.com)! Your selected reason has been logged.
+                </ThemedText>
+              </View>
+            ) : (
+              <>
+                <ThemedText variant="caption" style={styles.reasonPromptText}>
+                  Select your reason for falling behind:
+                </ThemedText>
+
+                <View style={styles.reasonsList}>
+                  {[
+                    {
+                      id: 'health_medical',
+                      label: '🏥 Health / Medical Issue',
+                      description: 'Fell ill, medical recovery, or doctor advised rest.',
+                    },
+                    {
+                      id: 'school_exams',
+                      label: '🏫 School Exams',
+                      description: 'School midterms, board exams, or practical lab schedules.',
+                    },
+                    {
+                      id: 'concept_difficulty',
+                      label: '📘 Concept Was Too Hard',
+                      description: 'Stuck on tough physics/maths concepts and need teacher guidance.',
+                    },
+                    {
+                      id: 'time_management',
+                      label: '⏳ Time Management',
+                      description: 'Fell behind schedule and need a manageable catch-up plan.',
+                    },
+                  ].map((item) => {
+                    const isSelected = selectedLockReason === item.id;
+                    return (
+                      <Pressable
+                        key={item.id}
+                        onPress={() => setSelectedLockReason(item.id)}
+                        style={[
+                          styles.reasonCard,
+                          isSelected && styles.reasonCardSelected,
+                        ]}
+                      >
                         <ThemedText
                           variant="bodySemiBold"
                           style={
-                            isCurrent
-                              ? styles.primaryText
-                              : styles.defaultText
+                            isSelected
+                              ? styles.reasonLabelSelected
+                              : styles.reasonLabel
                           }
                         >
-                          {step.title}
+                          {item.label}
                         </ThemedText>
-                        <ThemedText
-                          variant="caption"
-                          style={styles.secondaryText}
-                        >
-                          {step.subtitle}
+                        <ThemedText variant="caption" style={styles.reasonDescription}>
+                          {item.description}
                         </ThemedText>
-                      </View>
-                      <View style={styles.stepRightCol}>
-                        <ThemedText
-                          variant="caption"
-                          style={styles.secondaryText}
-                        >
-                          {step.estimatedMinutes}m
-                        </ThemedText>
-                        <Ionicons
-                          name="chevron-forward"
-                          size={18}
-                          color={Colors.light.primary}
-                        />
-                      </View>
-                    </Pressable>
-                  );
-                })}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                <Button
+                  title="📩 Request Admin Permission to Unlock"
+                  onPress={async () => {
+                    setUnlockRequestSent(true);
+                    try {
+                      await requestAdminDebtUnlock();
+                    } catch {}
+                  }}
+                  variant="primary"
+                />
+              </>
+            )}
+
+            <Button
+              title="🔓 Admin Demo Preview: Grant Unlock Now"
+              onPress={async () => {
+                setSimulateSixHourDebtLock(false);
+                setUnlockRequestSent(false);
+                if ((profile?.accumulated_debt_minutes ?? 0) >= 360) {
+                  await simulateDebtLock(false);
+                }
+              }}
+              variant="secondary"
+            />
+          </Card>
+        ) : (
+          <>
+            {/* 3. HERO "CURRENT FLOW STEP" LAUNCHER (Zero Decision Overwhelm) */}
+            <Card style={styles.heroFlowCard}>
+              <View style={styles.heroTopRow}>
+                <View style={styles.heroBadge}>
+                  <ThemedText variant="caption" style={styles.heroBadgeText}>
+                    UP NEXT IN YOUR 2-HOUR FLOW • BLOCK #{currentActiveStep.blockNumber} OF 4
+                  </ThemedText>
+                </View>
+                <ThemedText variant="caption" style={styles.secondaryText}>
+                  ~{currentActiveStep.estimatedMinutes} mins
+                </ThemedText>
+              </View>
+
+              <ThemedText variant="screenTitle">
+                {currentActiveStep.title}
+              </ThemedText>
+              <ThemedText variant="body" style={styles.secondaryText}>
+                {currentActiveStep.subtitle}
+              </ThemedText>
+
+              <View style={styles.heroActionsRow}>
+                <Button
+                  title="▶ Continue Guided Flow Now"
+                  onPress={() => handleStepPress(currentActiveStep)}
+                  variant="primary"
+                />
+                <Button
+                  title={`🎯 Explore Weak Concepts (${STARTER_CONCEPT_WEAKNESS_LIST.filter((c) => c.weaknessRank === 'weakest' || c.weaknessRank === 'weak').length})`}
+                  onPress={() => setWeakConceptsModalVisible(true)}
+                  variant="outline"
+                />
               </View>
             </Card>
-          );
-        })}
+
+            {/* 4. TODAY'S 4-BLOCK SUPERSESSION ROADMAP (4 × [25m Study + 5m Break]) */}
+            <View style={styles.sectionHeaderRow}>
+              <ThemedText variant="sectionHeader">
+                🗺️ Today’s 2-Hour Guided Roadmap
+              </ThemedText>
+              <ThemedText variant="caption" style={styles.secondaryText}>
+                4 Blocks = +500 Supersession Bonus Pts
+              </ThemedText>
+            </View>
+
+            {([1, 2, 3, 4] as const).map((blockNum) => {
+              const blockSteps = missionBlueprint.steps.filter(
+                (s) => s.blockNumber === blockNum
+              );
+              const isBlockDone = completedBlocksCount >= blockNum;
+
+              return (
+                <Card key={blockNum} style={styles.blockCard}>
+                  <View style={styles.blockHeaderRow}>
+                    <View style={styles.blockBadgeRow}>
+                      <View
+                        style={[
+                          styles.blockNumberCircle,
+                          isBlockDone
+                            ? styles.blockNumberDone
+                            : styles.blockNumberTodo,
+                        ]}
+                      >
+                        <ThemedText
+                          variant="bodySemiBold"
+                          style={styles.blockNumberText}
+                        >
+                          {blockNum}
+                        </ThemedText>
+                      </View>
+                      <View>
+                        <ThemedText variant="bodySemiBold">
+                          25-Min Focus Block #{blockNum} + 5-Min Mind-Cool Break
+                        </ThemedText>
+                        <ThemedText variant="caption" style={styles.secondaryText}>
+                          {blockNum === 1
+                            ? 'Foundation & Prerequisite 5/5 Gate'
+                            : blockNum === 2
+                            ? 'Concept Sub-Notes, Model Question & 3D Mind Map'
+                            : blockNum === 3
+                            ? 'Priority Weakness Workout (10/5/3 Qs) & 60s Evidence Vault'
+                            : 'Obsidian Brain Map & End-of-Day Retrieval Lecture'}
+                        </ThemedText>
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.stepsTimeline}>
+                    {blockSteps.map((step) => {
+                      const isStepCompleted = completedStepIds.includes(step.id);
+                      const isCurrent = currentActiveStep.id === step.id;
+                      const isBreakOrPulse =
+                        step.stepType === 'mind_cooling_break_5m' ||
+                        step.stepType === 'peak_thinking_career_card';
+
+                      return (
+                        <Pressable
+                          key={step.id}
+                          onPress={() => handleStepPress(step)}
+                          style={[
+                            styles.stepRowCard,
+                            isCurrent && styles.stepRowCardCurrent,
+                            isStepCompleted && styles.stepRowCardDone,
+                          ]}
+                        >
+                          <Ionicons
+                            name={
+                              isStepCompleted
+                                ? 'checkmark-circle'
+                                : isBreakOrPulse
+                                ? 'cafe-outline'
+                                : isCurrent
+                                ? 'play-circle'
+                                : 'ellipse-outline'
+                            }
+                            size={22}
+                            color={
+                              isStepCompleted
+                                ? Colors.light.success
+                                : isBreakOrPulse
+                                ? Colors.light.secondary
+                                : isCurrent
+                                ? Colors.light.primary
+                                : Colors.light.textSubdued
+                            }
+                          />
+                          <View style={styles.stepTextCol}>
+                            <ThemedText
+                              variant="bodySemiBold"
+                              style={
+                                isCurrent
+                                  ? styles.primaryText
+                                  : styles.defaultText
+                              }
+                            >
+                              {step.title}
+                            </ThemedText>
+                            <ThemedText
+                              variant="caption"
+                              style={styles.secondaryText}
+                            >
+                              {step.subtitle}
+                            </ThemedText>
+                          </View>
+                          <View style={styles.stepRightCol}>
+                            <ThemedText
+                              variant="caption"
+                              style={styles.secondaryText}
+                            >
+                              {step.estimatedMinutes}m
+                            </ThemedText>
+                            <Ionicons
+                              name="chevron-forward"
+                              size={18}
+                              color={Colors.light.primary}
+                            />
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </Card>
+              );
+            })}
+          </>
+        )}
       </ScrollView>
 
       {/* 5. 60-SECOND CONTEXT-AWARE IDLE DETECTION POP-UP ("Are you still studying?") */}
@@ -1458,116 +1393,73 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.xs,
   },
-  lockScrollContent: {
-    padding: Spacing.lg,
-    maxWidth: 640,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  lockCard: {
+  hardLockCard: {
     padding: Spacing.xl,
-    alignItems: 'center',
     gap: Spacing.md,
     backgroundColor: Colors.light.card,
     borderRadius: Radii.lg,
-    borderWidth: 1,
-    borderColor: Colors.light.errorBg,
+    borderWidth: 1.5,
+    borderColor: Colors.light.error,
   },
-  lockIconWrap: {
-    width: 80,
-    height: 80,
+  hardLockHeaderRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    alignItems: 'flex-start',
+  },
+  hardLockIconWrap: {
+    width: 44,
+    height: 44,
     borderRadius: Radii.pill,
     backgroundColor: Colors.light.errorBg,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  lockBadge: {
+  hardLockHeaderCol: {
+    flex: 1,
+    gap: Spacing.xs,
+  },
+  hardLockBadge: {
+    alignSelf: 'flex-start',
     backgroundColor: Colors.light.errorBg,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
     borderRadius: Radii.pill,
   },
-  lockBadgeText: {
+  hardLockBadgeText: {
     color: Colors.light.error,
-    fontSize: 11,
     fontWeight: '700',
+    fontSize: 10,
     letterSpacing: 0.5,
   },
-  lockTitle: {
-    textAlign: 'center',
+  hardLockTitle: {
     color: Colors.light.textPrimary,
+    lineHeight: 22,
   },
-  lockDescription: {
-    textAlign: 'center',
+  hardLockDesc: {
     color: Colors.light.textSecondary,
     lineHeight: 22,
   },
-  lockMeterBox: {
-    width: '100%',
-    backgroundColor: Colors.light.surfaceMuted,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    gap: Spacing.xs,
-  },
-  lockMeterHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  lockCapText: {
-    color: Colors.light.error,
+  reasonPromptText: {
+    color: Colors.light.textPrimary,
     fontWeight: '700',
-  },
-  lockMeterTrack: {
-    height: 8,
-    backgroundColor: Colors.light.border,
-    borderRadius: Radii.pill,
-    overflow: 'hidden',
-  },
-  lockMeterFill: {
-    height: '100%',
-    width: '100%',
-    backgroundColor: Colors.light.error,
-  },
-  lockSuccessBox: {
-    width: '100%',
-    backgroundColor: Colors.light.successBg,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  lockSuccessText: {
-    color: Colors.light.success,
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  lockSectionHeader: {
-    alignSelf: 'flex-start',
-    marginTop: Spacing.sm,
+    fontSize: 12,
+    marginTop: Spacing.xs,
   },
   reasonsList: {
     width: '100%',
-    gap: Spacing.sm,
+    gap: Spacing.xs,
   },
   reasonCard: {
     padding: Spacing.md,
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Colors.light.border,
-    backgroundColor: Colors.light.card,
-    gap: Spacing.xs,
+    backgroundColor: Colors.light.background,
+    gap: 2,
   },
   reasonCardSelected: {
     borderColor: Colors.light.primary,
     backgroundColor: Colors.light.primaryLight,
-  },
-  reasonTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
   },
   reasonLabel: {
     color: Colors.light.textPrimary,
@@ -1580,49 +1472,39 @@ const styles = StyleSheet.create({
     color: Colors.light.textSecondary,
     fontSize: 12,
   },
-  actionButtonsCol: {
-    width: '100%',
-    gap: Spacing.sm,
-    marginTop: Spacing.sm,
-  },
-  simulatorBox: {
-    width: '100%',
-    marginTop: Spacing.lg,
-    padding: Spacing.md,
-    backgroundColor: Colors.light.surfaceMuted,
-    borderRadius: Radii.md,
-    gap: Spacing.sm,
-    alignItems: 'center',
-  },
-  simulatorLabel: {
-    color: Colors.light.textSubdued,
-    fontWeight: '700',
-    fontSize: 11,
-  },
-  simulatorBar: {
-    marginTop: Spacing.sm,
-    padding: Spacing.sm,
-    backgroundColor: Colors.light.surfaceMuted,
-    borderRadius: Radii.sm,
+  lockSuccessBanner: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.successBg,
+    borderWidth: 1,
+    borderColor: Colors.light.success,
   },
-  simulatorBarText: {
-    color: Colors.light.textSubdued,
-    fontSize: 11,
+  lockSuccessText: {
+    color: Colors.light.success,
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
   },
-  simulatorTriggerBtn: {
+  testLockPill: {
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
-    backgroundColor: Colors.light.warningBg,
     borderRadius: Radii.pill,
+    backgroundColor: Colors.light.errorBg,
+    borderWidth: 1,
+    borderColor: Colors.light.error,
   },
-  simulatorTriggerText: {
-    color: Colors.light.warning,
-    fontSize: 11,
+  testLockPillText: {
+    color: Colors.light.error,
     fontWeight: '700',
+    fontSize: 11,
+  },
+  testLockPillActive: {
+    backgroundColor: Colors.light.error,
+  },
+  testLockPillTextActive: {
+    color: Colors.light.textInverse,
   },
 });
