@@ -20,6 +20,11 @@ import {
 import {
   generateLongitudinalCareerAndStreamReport,
 } from '@/lib/career/career-discovery-engine';
+import {
+  buildDeterministicVivaFeedback,
+  formatVivaSectionForParentWhatsappReport,
+} from '@/lib/mastery/viva-mastery-bridge';
+import { VivaCategoryScore } from '@/types/viva';
 
 type ParentTabSection = 'daily_truth' | 'mastery_weakness' | 'stream_career';
 
@@ -101,6 +106,58 @@ export default function ParentPortalDashboardScreen() {
   const [alertAcknowledged, setAlertAcknowledged] = useState<boolean>(false);
 
   const studentChildName = 'Aarav Menon (Class 9 Foundation)';
+
+  const vivaEvaluation = useMemo(() => {
+    return buildDeterministicVivaFeedback({
+      vivaSessionId: 'parent-viva-session-today',
+      studentId: profile?.id ?? 'student-aarav-id',
+      studentName: 'Aarav Menon',
+      grade: 9,
+      examAmbition: 'NEET',
+      transcript: [],
+      concepts: [
+        {
+          conceptId: 'concept-lom-2',
+          conceptTitle: "Newton's Second Law & Net Force",
+          chapterId: 'chapter-laws-of-motion',
+          coreFormulaOrLaw: 'F_net = m * a',
+          requiredKeywords: ['net force', 'acceleration', 'mass'],
+          diagnosedAmberCrack:
+            'Confusing applied force with net force by forgetting to subtract opposing friction.',
+          crossChapterAnalogy: 'Bank account deposits minus deductions',
+          socraticLayer1Prompt: "State Newton's Second Law.",
+          socraticLayer2Prompt:
+            'What happens when mass decreases under constant thrust?',
+          socraticLayer3Prompt: 'What is net force at constant velocity?',
+        },
+        {
+          conceptId: 'concept-lom-inclined',
+          conceptTitle: 'Inclined Plane Component Resolution',
+          chapterId: 'chapter-laws-of-motion',
+          coreFormulaOrLaw:
+            'F_parallel = m * g * sin(theta); N = m * g * cos(theta)',
+          requiredKeywords: ['component', 'normal force', 'sine'],
+          diagnosedAmberCrack: null,
+          crossChapterAnalogy: 'Splitting walking vector into north and east',
+          socraticLayer1Prompt: 'Which component pulls down the ramp?',
+          socraticLayer2Prompt:
+            'What happens to normal force as angle increases?',
+          socraticLayer3Prompt: 'Why is normal force not always m*g?',
+        },
+      ],
+      verifiedConceptIds: simulateRedFlagState
+        ? ['concept-lom-2']
+        : ['concept-lom-2', 'concept-lom-inclined'],
+    });
+  }, [profile?.id, simulateRedFlagState]);
+
+  const parentWhatsappText = useMemo(() => {
+    return formatVivaSectionForParentWhatsappReport({
+      studentName: 'Aarav Menon',
+      evaluation: vivaEvaluation,
+      sessionGrade: simulateRedFlagState ? 'D' : 'S',
+    });
+  }, [vivaEvaluation, simulateRedFlagState]);
 
   const simulatedMetrics = useMemo(() => {
     if (simulateRedFlagState) {
@@ -458,6 +515,84 @@ export default function ParentPortalDashboardScreen() {
                     </ThemedText>
                   </View>
                 ))}
+              </View>
+            </Card>
+
+            {/* 🎙️ END-OF-DAY SOCRATIC AI ORAL VIVA REPORT */}
+            <Card style={styles.mainCard}>
+              <View style={styles.rowBetween}>
+                <ThemedText variant="sectionHeader">
+                  🎙️ End-of-Day Socratic AI Oral Viva Report
+                </ThemedText>
+                <View
+                  style={[
+                    styles.vivaBadgePill,
+                    vivaEvaluation.graduatedToday
+                      ? styles.badgePillSuccess
+                      : styles.badgePillWarning,
+                  ]}
+                >
+                  <ThemedText
+                    style={
+                      vivaEvaluation.graduatedToday
+                        ? styles.successText
+                        : styles.warningText
+                    }
+                    variant="caption"
+                  >
+                    {vivaEvaluation.graduatedToday
+                      ? '🎓 GRADUATED (Studied)'
+                      : '⚠️ REINFORCEMENT QUEUED'}
+                  </ThemedText>
+                </View>
+              </View>
+
+              <View style={styles.vivaScoreRow}>
+                <View style={styles.vivaScoreCol}>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Oral Viva Score
+                  </ThemedText>
+                  <ThemedText style={styles.primaryText} variant="screenTitle">
+                    {vivaEvaluation.overallVivaScore}%
+                  </ThemedText>
+                </View>
+                <View style={styles.vivaSummaryCol}>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    AI Socratic Teacher Verdict
+                  </ThemedText>
+                  <ThemedText variant="body">{vivaEvaluation.parentSummaryNote}</ThemedText>
+                </View>
+              </View>
+
+              {/* 5-Pillar Cognitive Rubric Breakdown */}
+              <View style={styles.rubricPreviewList}>
+                {vivaEvaluation.categoryScores.map(
+                  (cat: VivaCategoryScore, idx: number) => (
+                    <View key={cat.name} style={styles.rubricPreviewRow}>
+                      <ThemedText style={styles.secondaryText} variant="caption">
+                        {idx + 1}. {cat.name}
+                      </ThemedText>
+                      <ThemedText style={styles.primaryText} variant="caption">
+                        {cat.score}/100
+                      </ThemedText>
+                    </View>
+                  )
+                )}
+              </View>
+
+              {/* WhatsApp Report Snippet Preview */}
+              <View style={styles.whatsappPreviewBox}>
+                <View style={styles.rowBetween}>
+                  <ThemedText style={styles.whatsappPreviewHeader} variant="caption">
+                    💬 WhatsApp Parent Progress Snippet
+                  </ThemedText>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    1-Tap Auto-Shared
+                  </ThemedText>
+                </View>
+                <ThemedText style={styles.whatsappCodeText} variant="caption">
+                  {parentWhatsappText}
+                </ThemedText>
               </View>
             </Card>
           </>
@@ -877,6 +1012,63 @@ const styles = StyleSheet.create({
   warningText: {
     color: Colors.light.warning,
     fontWeight: '700',
+  },
+  vivaBadgePill: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+  },
+  badgePillSuccess: {
+    backgroundColor: Colors.light.successBg,
+    borderColor: Colors.light.success,
+  },
+  badgePillWarning: {
+    backgroundColor: Colors.light.warningBg,
+    borderColor: Colors.light.warning,
+  },
+  vivaScoreRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    alignItems: 'center',
+    backgroundColor: Colors.light.surfaceMuted,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+  },
+  vivaScoreCol: {
+    alignItems: 'center',
+    paddingRight: Spacing.md,
+    borderRightWidth: 1,
+    borderRightColor: Colors.light.border,
+    minWidth: 85,
+  },
+  vivaSummaryCol: {
+    flex: 1,
+    gap: 2,
+  },
+  rubricPreviewList: {
+    gap: 4,
+  },
+  rubricPreviewRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+  },
+  whatsappPreviewBox: {
+    marginTop: Spacing.xs,
+    padding: Spacing.md,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderRadius: Radii.md,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.light.success,
+    gap: 4,
+  },
+  whatsappPreviewHeader: {
+    color: Colors.light.success,
+    fontWeight: '700',
+  },
+  whatsappCodeText: {
+    color: Colors.light.textPrimary,
   },
   errorText: {
     color: Colors.light.error,

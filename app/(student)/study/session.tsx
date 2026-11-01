@@ -31,6 +31,14 @@ import {
   extractDefaultAnchorsFromExpectedAnswer,
 } from '@/lib/evaluation/higher-order-matcher';
 import { WeaknessRankLevel } from '@/types/database';
+import { VivaAgentModal } from '@/components/learning/VivaAgentModal';
+import { VivaScorecardView } from '@/components/learning/VivaScorecardView';
+import {
+  VivaConceptAnchor,
+  VivaEvaluationResult,
+  VivaTranscriptMessage,
+} from '@/types/viva';
+import { applyVivaToConceptMasteryAndFSRS } from '@/lib/mastery/viva-mastery-bridge';
 
 function evaluateHigherOrderResponse(input: {
   studentInput: string;
@@ -44,6 +52,44 @@ function evaluateHigherOrderResponse(input: {
     previouslyMatchedAnchorIds: input.previouslyMatchedAnchorIds,
   });
 }
+
+
+const DAILY_VIVA_CONCEPTS: readonly VivaConceptAnchor[] = [
+  {
+    conceptId: 'concept-lom-2',
+    conceptTitle: "Newton's Second Law & Net Force",
+    chapterId: 'chapter-laws-of-motion',
+    coreFormulaOrLaw: 'F_net = m * a',
+    requiredKeywords: ['net force', 'acceleration', 'mass'],
+    diagnosedAmberCrack:
+      'Confusing applied force with net force by forgetting to subtract opposing friction.',
+    crossChapterAnalogy:
+      'Like a bank account balance where net growth equals deposits minus bank fees.',
+    socraticLayer1Prompt:
+      "State Newton's Second Law. How does net force differ from simply adding all applied forces?",
+    socraticLayer2Prompt:
+      'What happens to a rocket acceleration as it burns fuel and its mass decreases while engine thrust remains constant?',
+    socraticLayer3Prompt:
+      'Common exam trap: If a block slides at a constant velocity on a rough table, what is the net force acting on it?',
+  },
+  {
+    conceptId: 'concept-lom-inclined',
+    conceptTitle: 'Inclined Plane Component Resolution',
+    chapterId: 'chapter-laws-of-motion',
+    coreFormulaOrLaw: 'F_parallel = m * g * sin(theta); N = m * g * cos(theta)',
+    requiredKeywords: ['component', 'normal force', 'sine'],
+    diagnosedAmberCrack:
+      'Swapping sine and cosine when resolving gravity along versus perpendicular to the incline.',
+    crossChapterAnalogy:
+      'Like splitting your walking pace into northward and eastward components on a diagonal street.',
+    socraticLayer1Prompt:
+      'On an incline of angle theta, which component of gravity pulls the block down the ramp?',
+    socraticLayer2Prompt:
+      'If the incline angle increases towards 90 degrees, what happens to the normal force and why?',
+    socraticLayer3Prompt:
+      'Misconception check: Why is normal force not always equal to m * g on an inclined surface?',
+  },
+];
 
 type SessionMode = 'weakness_fsrs' | 'ai_interviewer';
 
@@ -186,6 +232,78 @@ export default function V2ImplicitFsrsAndAiInterviewerScreen() {
   }>({ visible: false, noteText: '' });
 
   // Mode 2: End-of-Day AI Voice Retrieval Interviewer State
+    // Socratic Viva Modal & Scorecard State
+  const [isVivaModalVisible, setIsVivaModalVisible] = useState<boolean>(false);
+  const [activeVivaConcepts, setActiveVivaConcepts] = useState<
+    readonly VivaConceptAnchor[]
+  >(DAILY_VIVA_CONCEPTS);
+  const [latestVivaEval, setLatestVivaEval] =
+    useState<VivaEvaluationResult | null>(null);
+
+  React.useEffect(() => {
+    AsyncStorage.getItem('@solvmate:v2_latest_viva_eval')
+      .then((raw) => {
+        if (raw) {
+          try {
+            setLatestVivaEval(JSON.parse(raw) as VivaEvaluationResult);
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleCompleteViva = async (
+    evaluation: VivaEvaluationResult,
+    _transcript: readonly VivaTranscriptMessage[]
+  ) => {
+    setIsVivaModalVisible(false);
+    setLatestVivaEval(evaluation);
+    try {
+      await AsyncStorage.setItem(
+        '@solvmate:v2_latest_viva_eval',
+        JSON.stringify(evaluation)
+      );
+    } catch (err) {
+      console.error('Failed to save viva evaluation to storage:', err);
+    }
+
+    const currentCards = [
+      {
+        conceptId: 'concept-lom-2',
+        stabilityDays: conceptState.fsrsCard?.stability ?? 1.5,
+        difficulty: conceptState.fsrsCard?.difficulty ?? 5.0,
+        consecutiveSpacedSuccesses: evaluation.graduatedToday ? 3 : 1,
+        masteryState: evaluation.graduatedToday
+          ? ('retained_mastery' as const)
+          : ('needs_reinforcement' as const),
+      },
+      {
+        conceptId: 'concept-lom-inclined',
+        stabilityDays: 1.8,
+        difficulty: 4.8,
+        consecutiveSpacedSuccesses: evaluation.graduatedToday ? 3 : 1,
+        masteryState: evaluation.graduatedToday
+          ? ('retained_mastery' as const)
+          : ('needs_reinforcement' as const),
+      },
+    ];
+    applyVivaToConceptMasteryAndFSRS(currentCards, evaluation);
+
+    if (evaluation.graduatedToday) {
+      setConceptState((prev) => ({
+        ...prev,
+        isGraduatedToStudied: true,
+        weaknessRank: 'very_good',
+      }));
+      try {
+        await AsyncStorage.setItem(
+          GRADUATED_CONCEPTS_STORAGE_KEY,
+          JSON.stringify(['concept-lom-2', 'concept-lom-inclined'])
+        );
+      } catch {}
+    }
+  };
+
   const [interviewStep, setInterviewStep] = useState<
     'lecture_prompt' | 'vps_fallback_loading' | 'keyword_grill' | 'passion_chat' | 'graduated'
   >('lecture_prompt');
@@ -542,6 +660,63 @@ export default function V2ImplicitFsrsAndAiInterviewerScreen() {
               </ThemedText>
             </Card>
 
+            {/* Primary 3-Layer Socratic Oral Viva Launcher */}
+            <Card style={styles.launchVivaCard}>
+              <View style={styles.rowBetween}>
+                <ThemedText variant="bodySemiBold">
+                  🎙️ 3-Layer Socratic Oral Retrieval Viva
+                </ThemedText>
+                <View style={styles.badgePill}>
+                  <ThemedText style={styles.badgePillText} variant="caption">
+                    {profile?.plan_tier === 'premium'
+                      ? '🌟 Live AI Voice'
+                      : '⚡ $0 Voice Dictation'}
+                  </ThemedText>
+                </View>
+              </View>
+              <ThemedText style={styles.secondaryText} variant="caption">
+                Engage in oral Socratic dialogue with the AI teacher across 3 layers (Recall, Edge Cases, Misconception Traps) to graduate today&apos;s concepts into your FSRS Vault!
+              </ThemedText>
+              <Button
+                onPress={() => {
+                  setActiveVivaConcepts(DAILY_VIVA_CONCEPTS);
+                  setIsVivaModalVisible(true);
+                }}
+                title="🎙️ Launch 3-Layer Socratic Oral Viva"
+                variant="primary"
+              />
+            </Card>
+
+            {/* Viva Scorecard View if an evaluation exists */}
+            {latestVivaEval ? (
+              <Card style={styles.scorecardWrapperCard}>
+                <ThemedText variant="sectionHeader">
+                  📊 Latest Oral Viva Scorecard &amp; 5 Rubrics
+                </ThemedText>
+                <VivaScorecardView
+                  allConcepts={DAILY_VIVA_CONCEPTS}
+                  evaluation={latestVivaEval}
+                  onOpenMistakeReasoningSheet={(
+                    conceptId,
+                    conceptTitle,
+                    detectedCrack
+                  ) => {
+                    setSubNoteModal({
+                      visible: true,
+                      noteText: `Concept: ${conceptTitle} (${conceptId})\n\n🚨 Diagnosed Reasoning Crack:\n${detectedCrack}\n\nRemediation Guide:\nReview F_net = m * a and resolve inclined forces carefully. Normal force = m*g*cos(theta), accelerating force = m*g*sin(theta).`,
+                    });
+                  }}
+                  onOpenNeuralGraphReveal={() => {
+                    router.push('/(student)/topics');
+                  }}
+                  onRetakeUnmastered={(unmastered) => {
+                    setActiveVivaConcepts(unmastered);
+                    setIsVivaModalVisible(true);
+                  }}
+                />
+              </Card>
+            ) : null}
+
             {/* Conversation History */}
             <View style={styles.chatStack}>
               {interviewTurns.map((turn, idx) => (
@@ -729,6 +904,33 @@ export default function V2ImplicitFsrsAndAiInterviewerScreen() {
           </Card>
         </View>
       </Modal>
+          <VivaAgentModal
+        concepts={activeVivaConcepts}
+        examAmbition={
+          (profile?.ambitions?.[0] as 'NEET' | 'JEE' | 'OLYMPIAD' | undefined) ?? 'NEET'
+        }
+        grade={
+          profile?.grade_level === 'class_8'
+            ? 8
+            : profile?.grade_level === 'class_9'
+            ? 9
+            : profile?.grade_level === 'class_11'
+            ? 11
+            : profile?.grade_level === 'class_12'
+            ? 12
+            : 10
+        }
+        hobbies={profile?.hobbies ?? ['Physics', 'Coding']}
+        onClose={() => setIsVivaModalVisible(false)}
+        onCompleteViva={handleCompleteViva}
+        planTier={
+          profile?.plan_tier === 'premium' ? 'premium' : 'normal'
+        }
+        studentId={profile?.id ?? 'student-demo-id'}
+        studentName={profile?.full_name ?? 'Adhil'}
+        visible={isVivaModalVisible}
+        vivaSessionId={`viva-session-${Date.now()}`}
+      />
     </SafeAreaView>
   );
 }
@@ -908,6 +1110,21 @@ const styles = StyleSheet.create({
     backgroundColor: `${Colors.light.textPrimary}8C`,
     justifyContent: 'center',
     padding: Spacing.lg,
+  },
+  launchVivaCard: {
+    padding: Spacing.lg,
+    gap: Spacing.sm,
+    backgroundColor: Colors.light.card,
+    borderWidth: 1,
+    borderColor: Colors.light.primary,
+    ...Shadows.sm,
+  },
+  scorecardWrapperCard: {
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    backgroundColor: Colors.light.card,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   modalCard: {
     padding: Spacing.lg,
