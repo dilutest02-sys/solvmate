@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V2.0 Transformation (Active) — Step `v2.6-step-1` Complete
-- **In Progress Spec:** Ready for Step `v2.6-step-2`
-- **Last Completed Spec:** Step `v2.6-step-1` — Created app/(parent)/_layout.tsx and app/(parent)/index.tsx (Parent Portal with In-App vs. Effective Time, S-to-F Grades, 3-Day Absent / >2h Debt Alerts, 5-Stage Scientific Mastery, and Post-10th Stream & Career Guidance Report) and updated app/_layout.tsx parent routing.
+- **Current Phase:** Solvmate V2.0 Transformation (Active) — Priority 1 & Priority 2 Complete (Sub-Versions v2.1 through v2.6 Complete)
+- **In Progress Spec:** None (Sub-Version v2.6 Complete)
+- **Last Completed Spec:** Step `v2.6-step-2` — Upgraded Founder & Teacher Laptop Web Studio (`app/(teacher)/curriculum/index.tsx`) with 1440px 3-pane layout, 1-Click Opus 5.5 JSON+HTML Importer, Sub-Note/HTML Designer, Model & 30x Clone Vault, Brain Map Edges, and Live Mobile Preview; and upgraded Admin Student Roster & Parent Escalation Command Center (`app/(teacher)/students/index.tsx`) with 3-Day Absent / >2h Debt Red-Flag queue and 1-Click WhatsApp Parent Messaging.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -206,3 +206,4 @@
 - 2026-10-31: Completed v2.5-step-1 (Upgraded app/(student)/study/session.tsx with Implicit Zero-Button FSRS Weakness Workout and End-of-Day AI Voice Retrieval Interviewer featuring 3-VPS zero-lag interactive micro-card buffer, keyword grill, passion chat, and Studied graduation gate).
 - 2026-11-01: Completed v2.5-step-2 (Upgraded Stage 4 analogies.tsx with Eagle-Eye Analogies, Student 2D-to-3D Mind-Map Canvas & 10-Min Timed Exam, and upgraded topics/index.tsx into the Obsidian Second-Brain Neural Network with Glowing/Lit/Dark nodes, Post-Lesson Reveal, and Anki Visual Node Occlusion Recall). Sub-Version v2.5 complete.
 - 2026-11-01: Completed v2.6-step-1 (Created dedicated Parent Mobile Portal app/(parent)/index.tsx with In-App vs. Effective Time Truth Card, Automated 3-Day Absent / >2h Debt Red-Flag Escalation Alerts, Redefined 5-Stage Mastery Breakdown, and Class 8-10 Post-10th Stream & Career Report).
+- 2026-11-01: Completed v2.6-step-2 (Upgraded Founder & Teacher Laptop Web Studio app/(teacher)/curriculum/index.tsx with 1440px 3-pane layout, 1-Click Opus 5.5 JSON+HTML Importer, Sub-Note/HTML Designer, Model & 30x Clone Vault, Brain Map Edges, and Live Mobile Preview; and upgraded Admin Student Roster & Parent Escalation Command Center app/(teacher)/students/index.tsx with 3-Day Absent / >2h Debt Red-Flag queue and 1-Click WhatsApp Parent Messaging). Sub-Version v2.6 complete.
