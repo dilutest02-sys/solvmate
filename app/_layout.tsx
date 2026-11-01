@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Slot, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
@@ -44,7 +44,6 @@ function RootNavigationGuard() {
       // Student Portal
       if (!profile?.onboarding_completed) {
         if (!isOnboarding) {
-          // Dynamic route cast until app/(student)/onboarding.tsx is created in v2.2-step-2
           (router.replace as (href: string) => void)('/(student)/onboarding');
         }
       } else {
@@ -63,7 +62,14 @@ function RootNavigationGuard() {
     );
   }
 
-  return <Slot />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(student)" options={{ headerShown: false }} />
+      <Stack.Screen name="(teacher)" options={{ headerShown: false }} />
+      <Stack.Screen name="(parent)" options={{ headerShown: false }} />
+    </Stack>
+  );
 }
 
 export default function RootLayout() {
