@@ -135,13 +135,17 @@ export interface SessionEffectivenessReport {
 export interface DebtAndAbsenceEscalationResult {
   updatedDebtMinutes: number;
   updatedConsecutiveAbsentDays: number;
+  updatedConsecutiveSeventyFivePctDays: number;
+  debtForgivenMinutes: number;
   streakFreezeConsumed: boolean;
   shouldTriggerParentAndAdminAlert: boolean;
   isHardDebtLocked: boolean;
+  isAccountFrozenBySixHourDebt: boolean;
   alertType:
     | 'three_days_absent'
     | 'debt_exceeded_120m'
     | 'hard_debt_lock_360m'
+    | 'six_hour_debt_locked'
     | null;
   alertTitle: string | null;
   alertMessage: string | null;
@@ -562,10 +566,17 @@ export function calculateSessionEffectivenessAndGrade(params: {
 
 /**
  * Evaluates end-of-day study completion, updates carry-over debt, applies Streak Freeze,
- * and checks the Red-Flag Escalation Triggers for Parent App & Admin WhatsApp follow-up:
- * 1. 6-Hour Hard Debt Lockout: Unpaid debt reaches 360m (`accumulated_debt_minutes >= 360`)
- * 2. 3 Consecutive Days Absent: Student skips/absent for 3 days (`consecutive_absent_days >= 3`)
- * 3. 2-Hour Debt Warning Cap: Unpaid debt exceeds 120m (`accumulated_debt_minutes > 120`)
+ * applies the 75% Consistency Earn-Back Rule, and clamps debt at the 6-Hour Hard Freeze Cap:
+ *
+ * 1. The 75% Consistency Earn-Back Rule:
+ *    If effectiveMinutesStudiedToday >= targetMinutesToday * 0.75 (at least 90 mins / 3 blocks completed)
+ *    and consecutiveSeventyFivePctDays >= 3, automatically forgive 30 minutes of old partial debt so
+ *    hardworking 75% students never accidentally hit the 6-hour wall!
+ *
+ * 2. The 6-Hour (360m) Hard Freeze Check:
+ *    Clamps updatedDebtMinutes at a maximum of 360 minutes (HARD_DEBT_LOCK_THRESHOLD_MINUTES).
+ *    When updatedDebtMinutes >= 360, sets isAccountFrozenBySixHourDebt: true and alertType: 'six_hour_debt_locked',
+ *    stopping further study until Admin (adhilkp3778@gmail.com) grants permission!
  */
 export function evaluateEndOfDayDebtAndEscalation(params: {
   studentName: string;
@@ -574,6 +585,7 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
   previousDebtMinutes: number;
   previousConsecutiveAbsentDays: number;
   streakFreezeAvailable: boolean;
+  consecutiveSeventyFivePctDays?: number;
 }): DebtAndAbsenceEscalationResult {
   const studied = Math.max(0, Math.round(params.effectiveMinutesStudiedToday));
   const shortfall = Math.max(0, params.targetMinutesToday - studied);
@@ -588,19 +600,55 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
     params.previousConsecutiveAbsentDays === 0 &&
     params.streakFreezeAvailable;
 
-  const updatedDebtMinutes = params.previousDebtMinutes + shortfall;
+  // Track consecutive 75% consistency days
+  const isSeventyFivePctToday =
+    params.targetMinutesToday > 0 &&
+    studied >= params.targetMinutesToday * 0.75;
+  const prev75Days = params.consecutiveSeventyFivePctDays ?? 0;
+  const nextConsecutiveSeventyFivePctDays = isSeventyFivePctToday
+    ? prev75Days + 1
+    : 0;
 
-  // 1. 6-Hour (360m) Hard Debt Lockout check (Max Cap)
-  if (updatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES) {
+  let currentDebt = params.previousDebtMinutes + shortfall;
+  let debtForgivenMinutes = 0;
+
+  // The 75% Consistency Earn-Back Rule:
+  // If effectiveMinutesStudiedToday >= targetMinutesToday * 0.75 (at least 90 mins / 3 blocks completed)
+  // and consecutiveSeventyFivePctDays >= 3, automatically forgive 30 minutes of old partial debt
+  // so hardworking 75% students never accidentally hit the 6-hour wall!
+  if (
+    isSeventyFivePctToday &&
+    (prev75Days >= 3 || nextConsecutiveSeventyFivePctDays >= 3) &&
+    currentDebt > 0
+  ) {
+    debtForgivenMinutes = Math.min(currentDebt, 30);
+    currentDebt = Math.max(0, currentDebt - debtForgivenMinutes);
+  }
+
+  // The 6-Hour (360m) Hard Freeze Check:
+  // Clamps updatedDebtMinutes at a maximum of 360 minutes (HARD_DEBT_LOCK_THRESHOLD_MINUTES).
+  // When updatedDebtMinutes >= 360, sets isAccountFrozenBySixHourDebt: true and alertType: 'six_hour_debt_locked',
+  // stopping further study until Admin (adhilkp3778@gmail.com) grants permission!
+  const updatedDebtMinutes = Math.min(
+    HARD_DEBT_LOCK_THRESHOLD_MINUTES,
+    currentDebt
+  );
+  const isAccountFrozen = updatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES;
+
+  // 1. 6-Hour Hard Freeze Check (360m max cap)
+  if (isAccountFrozen) {
     return {
       updatedDebtMinutes,
       updatedConsecutiveAbsentDays: nextAbsentDays,
+      updatedConsecutiveSeventyFivePctDays: nextConsecutiveSeventyFivePctDays,
+      debtForgivenMinutes,
       streakFreezeConsumed,
       shouldTriggerParentAndAdminAlert: true,
       isHardDebtLocked: true,
-      alertType: 'hard_debt_lock_360m',
+      isAccountFrozenBySixHourDebt: true,
+      alertType: 'six_hour_debt_locked',
       alertTitle: `CRITICAL: 6-Hour Hard Debt Lockout (${updatedDebtMinutes}m) for ${params.studentName}`,
-      alertMessage: `${params.studentName}'s study debt has reached ${updatedDebtMinutes} minutes (6 hours max cap). The study portal is hard-locked until an Admin unlocks it.`,
+      alertMessage: `${params.studentName}'s study debt has reached 360 minutes (6 hours max cap). Further study is stopped until Admin (adhilkp3778@gmail.com) grants permission.`,
     };
   }
 
@@ -609,9 +657,12 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
     return {
       updatedDebtMinutes,
       updatedConsecutiveAbsentDays: nextAbsentDays,
+      updatedConsecutiveSeventyFivePctDays: nextConsecutiveSeventyFivePctDays,
+      debtForgivenMinutes,
       streakFreezeConsumed,
       shouldTriggerParentAndAdminAlert: true,
       isHardDebtLocked: false,
+      isAccountFrozenBySixHourDebt: false,
       alertType: 'three_days_absent',
       alertTitle: `Action Needed: ${params.studentName} Has Missed ${nextAbsentDays} Study Days`,
       alertMessage: `${params.studentName} has not completed a 25-minute study block for ${nextAbsentDays} consecutive days (Current Study Debt: ${updatedDebtMinutes} mins). Admin & Parent intervention triggered.`,
@@ -623,9 +674,12 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
     return {
       updatedDebtMinutes,
       updatedConsecutiveAbsentDays: nextAbsentDays,
+      updatedConsecutiveSeventyFivePctDays: nextConsecutiveSeventyFivePctDays,
+      debtForgivenMinutes,
       streakFreezeConsumed,
       shouldTriggerParentAndAdminAlert: true,
       isHardDebtLocked: false,
+      isAccountFrozenBySixHourDebt: false,
       alertType: 'debt_exceeded_120m',
       alertTitle: `Study Debt Alert: ${params.studentName} Exceeded 2 Hours (${updatedDebtMinutes}m)`,
       alertMessage: `${params.studentName}'s unfinished study backlog has reached ${updatedDebtMinutes} minutes (above the 120-minute weekend cap). Please review their Effective vs. Idle Time report.`,
@@ -635,9 +689,12 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
   return {
     updatedDebtMinutes,
     updatedConsecutiveAbsentDays: nextAbsentDays,
+    updatedConsecutiveSeventyFivePctDays: nextConsecutiveSeventyFivePctDays,
+    debtForgivenMinutes,
     streakFreezeConsumed,
     shouldTriggerParentAndAdminAlert: false,
     isHardDebtLocked: false,
+    isAccountFrozenBySixHourDebt: false,
     alertType: null,
     alertTitle: null,
     alertMessage: null,
