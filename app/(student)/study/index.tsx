@@ -68,9 +68,6 @@ const LOCK_REASON_OPTIONS: ReadonlyArray<{
 function resolveVectorIconName(
   rawName: CompiledStudentSteppingStone['vectorIconName']
 ): keyof typeof Ionicons.glyphMap {
-  if (rawName === 'Sparkles-outline') {
-    return 'sparkles-outline';
-  }
   return rawName;
 }
 

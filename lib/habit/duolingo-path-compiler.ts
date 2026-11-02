@@ -1,3 +1,4 @@
+// File: lib/habit/duolingo-path-compiler.ts
 import {
   DebtRepaymentMode,
   PlanTier,
@@ -40,7 +41,7 @@ export interface TeacherStickyNoteAttachment {
   id: string;
   attachedToMasterNodeId: string;
   targetGrade: StudentGradeLevel | 'all';
-  targetStudentId: string | null; // null = Class-wide default; string = 1-on-1 personal student note
+  targetStudentId: string | null;
   noteType: StickyNoteVisualType;
   authorLabel: string;
   title: string;
@@ -78,7 +79,7 @@ export interface MasterCurriculumPathNode {
     | 'git-network-outline'
     | 'hourglass-outline'
     | 'mic-outline'
-    | 'Sparkles-outline';
+    | 'sparkles-outline';
   isSideQuest: boolean;
 }
 
@@ -326,13 +327,6 @@ export const DEFAULT_TEACHER_STICKY_NOTES: readonly TeacherStickyNoteAttachment[
   },
 ];
 
-/**
- * Compiles a student's unique daily Duolingo-style winding path by merging:
- * 1. The Teacher's Class Master Path
- * 2. Yesterday's Exact Unfinished Resume Node (`resumeMasterNodeId`)
- * 3. Personal FSRS & Weakest Concept Injection
- * 4. Class-wide + 1-on-1 Personal Teacher Sticky Notes
- */
 export function compilePersonalizedStudentDailyPath(params: {
   studentId: string;
   studentGrade: StudentGradeLevel;
@@ -353,7 +347,6 @@ export function compilePersonalizedStudentDailyPath(params: {
 
   const completedSet = new Set(params.completedMasterNodeIds);
 
-  // Determine the exact active stepping stone (either yesterday's resume cursor or first uncompleted node)
   const firstUncompletedNode =
     sortedNodes.find((n) => !completedSet.has(n.id)) ??
     sortedNodes[sortedNodes.length - 1];
@@ -381,12 +374,10 @@ export function compilePersonalizedStudentDailyPath(params: {
         visualStatus = 'boss_locked';
       }
 
-      // Compute S-Curve Horizontal Offset (Left / Center / Right)
       const horizontalOffset: SteppingStoneHorizontalOffset = node.isSideQuest
         ? 'right'
         : S_CURVE_PATTERN[index % S_CURVE_PATTERN.length];
 
-      // Attach Class Sticky Notes + 1-on-1 Personal Student Sticky Notes for this node
       const matchingStickyNotes = params.stickyNotes.filter(
         (note) =>
           note.attachedToMasterNodeId === node.id &&
@@ -396,20 +387,17 @@ export function compilePersonalizedStudentDailyPath(params: {
             note.targetStudentId === params.studentId)
       );
 
-      // Show Block Gateway Header before the first node of each 25m block
       let blockGatewayBanner: BlockGatewayBannerInfo | null = null;
       if (!seenBlockNumbers.has(node.blockNumber)) {
         seenBlockNumbers.add(node.blockNumber);
         blockGatewayBanner = BLOCK_GATEWAY_METADATA[node.blockNumber];
       }
 
-      // Check if the next node belongs to a different 25-minute block -> trigger 5m Mind-Cooling Oasis
       const nextNode = sortedNodes[index + 1];
       const triggersMindCoolingBreakAfter = Boolean(
         nextNode && nextNode.blockNumber !== node.blockNumber
       );
 
-      // Build Dynamic Chameleon Summary for personal weakness / resume state
       let dynamicChameleonSummary = node.subtitle;
       if (node.nodeType === 'weakness_chameleon') {
         dynamicChameleonSummary = `Personal Queue: 10 Qs on "${params.topWeakestConceptTitle}" + 5 Qs on "${params.secondWeakConceptTitle}" + ${params.fsrsDueCardsCount} FSRS Due Cards`;
@@ -435,7 +423,6 @@ export function compilePersonalizedStudentDailyPath(params: {
     }
   );
 
-  // Calculate today's debt slice
   let todayCarryOverDebtMinutes = 0;
   const cappedDebt = Math.min(
     HARD_DEBT_LOCK_THRESHOLD_MINUTES,
@@ -467,10 +454,6 @@ export function compilePersonalizedStudentDailyPath(params: {
   };
 }
 
-/**
- * Pure helper allowing the Teacher Laptop Studio to move any node Up or Down
- * along the Duolingo S-Curve Master Path and re-index sequence numbers cleanly.
- */
 export function reorderMasterPathNodes(
   nodes: readonly MasterCurriculumPathNode[],
   nodeId: string,
