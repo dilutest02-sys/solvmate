@@ -2,7 +2,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   Linking,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,13 +21,11 @@ import {
   HARD_DEBT_LOCK_THRESHOLD_MINUTES,
   StudentDebtLockReason,
 } from '@/lib/habit/daily-mission-and-debt-engine';
-import { useSolvmateLiveStore } from '@/lib/store/solvmate-live-store';
-import { StickyNoteVisualType } from '@/lib/habit/duolingo-path-compiler';
 import {
-  EffectivenessGrade,
-  PlanTier,
-  StudentGradeLevel,
-} from '@/types/database';
+  LiveStudentTelemetryRecord,
+  useSolvmateLiveStore,
+} from '@/lib/store/solvmate-live-store';
+import { StickyNoteVisualType } from '@/lib/habit/duolingo-path-compiler';
 
 type RosterFilter =
   | 'all'
@@ -38,144 +35,12 @@ type RosterFilter =
   | 'class_9'
   | 'class_10';
 
-interface AdminRosterStudent {
-  id: string;
-  fullName: string;
-  gradeLevel: StudentGradeLevel;
-  planTier: PlanTier;
-  parentName: string;
-  parentPhoneWhatsapp: string;
-  streakDays: number;
-  inAppMinutesToday: number;
-  effectiveMinutesToday: number;
-  effectivenessGrade: EffectivenessGrade;
-  sGradesCount: number;
-  accumulatedDebtMinutes: number;
-  consecutiveAbsentDays: number;
-  topWeakestConcept: string;
-  recommendedStreamAfter10th: string;
-  isLockedBy360mDebt?: boolean;
-  lockReason?: StudentDebtLockReason;
-  lockNote?: string;
-  isWindowCurrentlyFocused?: boolean;
-  tabSwitchDistractionCount?: number;
-}
-
 interface ResolvedActionLog {
   id: string;
   studentName: string;
   message: string;
   timestamp: string;
 }
-
-const INITIAL_ADMIN_COHORT_ROSTER: readonly AdminRosterStudent[] = [
-  {
-    id: 'demo-student-aarav',
-    fullName: 'Aarav Menon',
-    gradeLevel: 'class_9',
-    planTier: 'premium',
-    parentName: 'Rajesh Menon',
-    parentPhoneWhatsapp: '919876543210',
-    streakDays: 12,
-    inAppMinutesToday: 52,
-    effectiveMinutesToday: 49,
-    effectivenessGrade: 'S',
-    sGradesCount: 8,
-    accumulatedDebtMinutes: 20,
-    consecutiveAbsentDays: 0,
-    topWeakestConcept: 'Newton’s Second Law with Opposing Friction (48%)',
-    recommendedStreamAfter10th: 'Computer Science & Maths (PCM + CS • 91% Fit)',
-    isLockedBy360mDebt: false,
-    isWindowCurrentlyFocused: true,
-    tabSwitchDistractionCount: 0,
-  },
-  {
-    id: 'student-ananya-8',
-    fullName: 'Ananya Nair',
-    gradeLevel: 'class_8',
-    planTier: 'normal',
-    parentName: 'Suresh Nair',
-    parentPhoneWhatsapp: '919876500002',
-    streakDays: 0,
-    inAppMinutesToday: 0,
-    effectiveMinutesToday: 0,
-    effectivenessGrade: 'F',
-    sGradesCount: 2,
-    accumulatedDebtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES, // 360m Reached — Account Frozen!
-    consecutiveAbsentDays: 3,
-    topWeakestConcept: 'SI Unit Conversions & Cellular Transport (42%)',
-    recommendedStreamAfter10th: 'Biology Science (PCMB / Medical • 88% Fit)',
-    isLockedBy360mDebt: true,
-    lockReason: 'health_medical',
-    lockNote:
-      'Doctor prescribed 3 days of complete bed rest due to high fever and eye strain. Requesting medical waiver and permission to resume study.',
-    isWindowCurrentlyFocused: true,
-    tabSwitchDistractionCount: 0,
-  },
-  {
-    id: 'student-arjun-9',
-    fullName: 'Arjun V.',
-    gradeLevel: 'class_9',
-    planTier: 'premium',
-    parentName: 'Venugopal V.',
-    parentPhoneWhatsapp: '919876500004',
-    streakDays: 0,
-    inAppMinutesToday: 40,
-    effectiveMinutesToday: 10,
-    effectivenessGrade: 'D',
-    sGradesCount: 0,
-    accumulatedDebtMinutes: HARD_DEBT_LOCK_THRESHOLD_MINUTES, // 360m Reached — Account Frozen!
-    consecutiveAbsentDays: 2,
-    topWeakestConcept: 'Pulley Tension Constraints & Free Body Diagrams (29%)',
-    recommendedStreamAfter10th: 'Pure Science & Research (PCMB • 85% Fit)',
-    isLockedBy360mDebt: true,
-    lockReason: 'school_exams',
-    lockNote:
-      'Term terminal school exams took place this whole week. Requesting an unlock pass so I can resume Solvmate preparation without account freeze.',
-    isWindowCurrentlyFocused: false,
-    tabSwitchDistractionCount: 2,
-  },
-  {
-    id: 'student-nihal-9',
-    fullName: 'Nihal K.',
-    gradeLevel: 'class_9',
-    planTier: 'premium',
-    parentName: 'Abdul Kareem',
-    parentPhoneWhatsapp: '919876500001',
-    streakDays: 0,
-    inAppMinutesToday: 75,
-    effectiveMinutesToday: 24,
-    effectivenessGrade: 'D',
-    sGradesCount: 1,
-    accumulatedDebtMinutes: 145, // Exceeds 120m cap -> Red Flag!
-    consecutiveAbsentDays: 1,
-    topWeakestConcept: 'Splitting Vector Components F cos θ (38%)',
-    recommendedStreamAfter10th: 'Core Engineering & Design (PCM • 82% Fit)',
-    isLockedBy360mDebt: false,
-    isWindowCurrentlyFocused: true,
-    tabSwitchDistractionCount: 6,
-  },
-  {
-    id: 'student-devika-10',
-    fullName: 'Devika Krishnan',
-    gradeLevel: 'class_10',
-    planTier: 'premium',
-    parentName: 'Dr. Murali Krishnan',
-    parentPhoneWhatsapp: '919876500003',
-    streakDays: 24,
-    inAppMinutesToday: 125,
-    effectiveMinutesToday: 120,
-    effectivenessGrade: 'S',
-    sGradesCount: 14,
-    accumulatedDebtMinutes: 0,
-    consecutiveAbsentDays: 0,
-    topWeakestConcept: 'Inclined Pulley Constraint Equations (72%)',
-    recommendedStreamAfter10th: 'Biology Science (PCMB • 94% Fit)',
-    isLockedBy360mDebt: false,
-    isWindowCurrentlyFocused: true,
-    tabSwitchDistractionCount: 0,
-  },
-];
 
 export default function TeacherAdminStudentRosterScreen() {
   const router = useRouter();
@@ -187,88 +52,35 @@ export default function TeacherAdminStudentRosterScreen() {
   const [resolvedAlertIds, setResolvedAlertIds] = useState<string[]>([]);
   const [resolvedLogs, setResolvedLogs] = useState<ResolvedActionLog[]>([]);
 
-  // 1-on-1 Personal Sticky Note Modal State
-  const [personalNoteStudent, setPersonalNoteStudent] =
-    useState<AdminRosterStudent | null>(null);
-  const [personalTargetNodeId, setPersonalTargetNodeId] = useState<string>(
-    liveStore.masterPathNodes[0]?.id ?? 'node-b1-skill-loop'
-  );
-  const [personalNoteType, setPersonalNoteType] =
-    useState<StickyNoteVisualType>('yellow_tip');
-  const [personalNoteTitle, setPersonalNoteTitle] = useState<string>('');
-  const [personalNoteBody, setPersonalNoteBody] = useState<string>('');
-  const [personalNoteFormula, setPersonalNoteFormula] = useState<string>('');
-  const [personalNoteFeedback, setPersonalNoteFeedback] = useState<
-    string | null
-  >(null);
+  // Quick 1-on-1 Note Input State by Student ID
+  const [quickNoteTextByStudentId, setQuickNoteTextByStudentId] = useState<
+    Record<string, string>
+  >({});
+  const [quickNoteTypeByStudentId, setQuickNoteTypeByStudentId] = useState<
+    Record<string, StickyNoteVisualType>
+  >({});
+  const [quickNoteFeedbackByStudentId, setQuickNoteFeedbackByStudentId] =
+    useState<Record<string, string>>({});
 
-  // Derive reactive student roster merging liveStore.studentsById
-  const roster = useMemo<AdminRosterStudent[]>(() => {
-    const liveKeys = Object.keys(liveStore.studentsById);
-    const result: AdminRosterStudent[] = [];
-
-    // Add all students currently active in liveStore
-    liveKeys.forEach((key) => {
-      const s = liveStore.studentsById[key];
-      if (!s) return;
-      result.push({
-        id: s.studentId,
-        fullName: s.fullName,
-        gradeLevel: s.gradeLevel,
-        planTier: s.planTier,
-        parentName: s.parentName,
-        parentPhoneWhatsapp: s.parentPhoneWhatsapp,
-        streakDays: s.streakDays,
-        inAppMinutesToday: Math.round(s.inAppSecondsToday / 60),
-        effectiveMinutesToday: Math.round(s.effectiveSecondsToday / 60),
-        effectivenessGrade: s.effectivenessGrade,
-        sGradesCount: s.sGradesCount,
-        accumulatedDebtMinutes: s.accumulatedDebtMinutes,
-        consecutiveAbsentDays: s.consecutiveAbsentDays,
-        topWeakestConcept: s.topWeakestConcept,
-        recommendedStreamAfter10th: s.recommendedStreamAfter10th,
-        isLockedBy360mDebt: s.isFrozenBySixHourDebt,
-        lockReason:
-          s.debtLockReason ??
-          (s.isFrozenBySixHourDebt ? 'health_medical' : undefined),
-        lockNote:
-          s.debtLockReason === 'health_medical'
-            ? 'Doctor prescribed complete rest. Requesting medical waiver and permission to resume.'
-            : s.debtLockReason === 'school_exams'
-            ? 'Terminal school practical exams this week. Requesting an unlock pass.'
-            : s.isFrozenBySixHourDebt
-            ? '6-Hour Debt ceiling reached (360m). Requesting admin permission to resume study.'
-            : undefined,
-        isWindowCurrentlyFocused: s.isWindowCurrentlyFocused,
-        tabSwitchDistractionCount: s.tabSwitchDistractionCount,
-      });
-    });
-
-    // Merge any static students not present in live keys (e.g. Arjun)
-    INITIAL_ADMIN_COHORT_ROSTER.forEach((st) => {
-      if (!liveKeys.includes(st.id) && !result.some((r) => r.id === st.id)) {
-        result.push(st);
-      }
-    });
-
-    return result;
+  // 1. Read student cohort directly from liveStore.studentsById
+  const cohort = useMemo<LiveStudentTelemetryRecord[]>(() => {
+    return Object.values(liveStore.studentsById);
   }, [liveStore.studentsById]);
 
-  // Students requiring admin attention in the top Escalation Queue:
-  // (3-Day Absent, >120m Warning, or 360m Hard Debt Lock)
+  // Students requiring admin attention in the top Escalation Queue
   const escalationStudents = useMemo(() => {
-    return roster.filter(
+    return cohort.filter(
       (s) =>
-        !resolvedAlertIds.includes(s.id) &&
-        (s.isLockedBy360mDebt ||
+        !resolvedAlertIds.includes(s.studentId) &&
+        (s.isFrozenBySixHourDebt ||
           s.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES ||
           s.accumulatedDebtMinutes > 120 ||
           s.consecutiveAbsentDays >= 3)
     );
-  }, [roster, resolvedAlertIds]);
+  }, [cohort, resolvedAlertIds]);
 
   const filteredStudents = useMemo(() => {
-    return roster.filter((student) => {
+    return cohort.filter((student) => {
       if (
         searchQuery.trim() &&
         !student.fullName
@@ -279,7 +91,7 @@ export default function TeacherAdminStudentRosterScreen() {
       }
       if (filter === 'hard_debt_locked') {
         return (
-          Boolean(student.isLockedBy360mDebt) ||
+          student.isFrozenBySixHourDebt ||
           student.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES
         );
       }
@@ -287,7 +99,7 @@ export default function TeacherAdminStudentRosterScreen() {
         return (
           student.consecutiveAbsentDays >= 3 ||
           student.accumulatedDebtMinutes > 120 ||
-          student.isLockedBy360mDebt
+          student.isFrozenBySixHourDebt
         );
       }
       if (
@@ -299,17 +111,16 @@ export default function TeacherAdminStudentRosterScreen() {
       }
       return true;
     });
-  }, [roster, filter, searchQuery]);
+  }, [cohort, filter, searchQuery]);
 
-  // Execute 1 of the 3 Admin Unlock Resolutions
+  // 2. Wire the 3 Admin 6-Hour Debt Unlock Buttons directly to liveStore.actions.resolveAdminSixHourDebtUnlock
   const handleResolveHardDebtLock = (
     studentId: string,
     resolution: AdminDebtUnlockResolution
   ) => {
-    const targetStudent = roster.find((s) => s.id === studentId);
+    const targetStudent = cohort.find((s) => s.studentId === studentId);
     if (!targetStudent) return;
 
-    // Reactively unlock student in live store
     liveStore.actions.resolveAdminSixHourDebtUnlock(studentId, resolution);
 
     let actionSummary = '';
@@ -335,6 +146,51 @@ export default function TeacherAdminStudentRosterScreen() {
     ]);
   };
 
+  // 3. Pin 1-on-1 Personal Sticky Note to Student's Path
+  const handlePinQuickPersonalStickyNote = (
+    student: LiveStudentTelemetryRecord
+  ) => {
+    const text = (quickNoteTextByStudentId[student.studentId] ?? '').trim();
+    if (!text) return;
+
+    const noteType =
+      quickNoteTypeByStudentId[student.studentId] ?? 'yellow_tip';
+    const targetNodeId =
+      student.resumeMasterNodeId ?? 'node-b2-prereq-gate';
+
+    liveStore.actions.addTeacherStickyNote({
+      id: `sticky-p-${Date.now()}`,
+      attachedToMasterNodeId: targetNodeId,
+      targetGrade: student.gradeLevel,
+      targetStudentId: student.studentId,
+      noteType: noteType,
+      authorLabel: 'Teacher (1-on-1 Mentor)',
+      title: `Personal Tip for ${student.fullName.split(' ')[0]}`,
+      bodyText: text,
+      diagramFormulaOrSvgText: null,
+      audioDurationSeconds:
+        noteType === 'audio_15s_voice' ? 15 : null,
+      audioTranscriptPreview: null,
+      createdAt: new Date().toISOString(),
+    });
+
+    setQuickNoteTextByStudentId((prev) => ({
+      ...prev,
+      [student.studentId]: '',
+    }));
+    setQuickNoteFeedbackByStudentId((prev) => ({
+      ...prev,
+      [student.studentId]: `✓ Pinned to next stepping stone (${targetNodeId})!`,
+    }));
+    setTimeout(() => {
+      setQuickNoteFeedbackByStudentId((prev) => {
+        const next = { ...prev };
+        delete next[student.studentId];
+        return next;
+      });
+    }, 3500);
+  };
+
   const handleSimulateNewLockRequest = () => {
     liveStore.actions.triggerSixHourDebtFreezeForTesting(
       'student-ananya-8',
@@ -342,53 +198,7 @@ export default function TeacherAdminStudentRosterScreen() {
     );
   };
 
-  const handleOpenPersonalNoteModal = (student: AdminRosterStudent) => {
-    setPersonalNoteStudent(student);
-    setPersonalTargetNodeId(
-      liveStore.masterPathNodes[0]?.id ?? 'node-b1-skill-loop'
-    );
-    setPersonalNoteType('yellow_tip');
-    setPersonalNoteTitle(`Mentor Note for ${student.fullName.split(' ')[0]}`);
-    setPersonalNoteBody('');
-    setPersonalNoteFormula('');
-    setPersonalNoteFeedback(null);
-  };
-
-  const handleSavePersonalStickyNote = () => {
-    if (!personalNoteStudent) return;
-    if (!personalNoteTitle.trim() || !personalNoteBody.trim()) {
-      setPersonalNoteFeedback('Please enter both a title and guidance text.');
-      return;
-    }
-
-    liveStore.actions.addTeacherStickyNote({
-      id: `sticky-p-${Date.now()}`,
-      attachedToMasterNodeId: personalTargetNodeId,
-      targetGrade: personalNoteStudent.gradeLevel,
-      targetStudentId: personalNoteStudent.id,
-      noteType: personalNoteType,
-      authorLabel: 'Adil Sir (Mentor)',
-      title: personalNoteTitle.trim(),
-      bodyText: personalNoteBody.trim(),
-      diagramFormulaOrSvgText: personalNoteFormula.trim() || null,
-      audioDurationSeconds:
-        personalNoteType === 'audio_15s_voice' ? 15 : null,
-      audioTranscriptPreview: null,
-      createdAt: new Date().toISOString(),
-    });
-
-    setPersonalNoteFeedback(
-      `Personal note pinned to ${
-        personalNoteStudent.fullName.split(' ')[0]
-      }'s stepping stone!`
-    );
-    setTimeout(() => {
-      setPersonalNoteFeedback(null);
-      setPersonalNoteStudent(null);
-    }, 1500);
-  };
-
-  const getReasonBadgeLabel = (reason?: StudentDebtLockReason) => {
+  const getReasonBadgeLabel = (reason?: StudentDebtLockReason | null) => {
     switch (reason) {
       case 'health_medical':
         return '🏥 Health / Medical Issue';
@@ -403,15 +213,32 @@ export default function TeacherAdminStudentRosterScreen() {
     }
   };
 
-  const handleOpenWhatsAppToParent = (student: AdminRosterStudent) => {
+  const getLockNote = (student: LiveStudentTelemetryRecord) => {
+    if (student.debtLockReason === 'health_medical') {
+      return 'Doctor prescribed 3 days of complete bed rest due to high fever. Requesting medical waiver and permission to resume study.';
+    }
+    if (student.debtLockReason === 'school_exams') {
+      return 'Terminal school exams took place this week. Requesting an unlock pass so I can resume Solvmate preparation without account freeze.';
+    }
+    if (student.isFrozenBySixHourDebt) {
+      return 'Accumulated Study Debt reached 360m (6 hours) ceiling. Requesting admin permission to resume study.';
+    }
+    return null;
+  };
+
+  const handleOpenWhatsAppToParent = (
+    student: LiveStudentTelemetryRecord
+  ) => {
     const isHardLocked =
-      student.isLockedBy360mDebt ||
+      student.isFrozenBySixHourDebt ||
       student.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES;
 
+    const inAppMinutes = Math.round(student.inAppSecondsToday / 60);
+    const effectiveMinutes = Math.round(student.effectiveSecondsToday / 60);
     const ratio =
-      student.inAppMinutesToday > 0
+      student.inAppSecondsToday > 0
         ? Math.round(
-            (student.effectiveMinutesToday / student.inAppMinutesToday) * 100
+            (student.effectiveSecondsToday / student.inAppSecondsToday) * 100
           )
         : 0;
 
@@ -421,13 +248,13 @@ export default function TeacherAdminStudentRosterScreen() {
         } (${student.gradeLevel.replace('_', ' ').toUpperCase()}).\n\n` +
         `🔒 6-Hour Debt Lock Notice:\n` +
         `• Accumulated Study Debt has reached the 360-minute (6-hour) maximum limit.\n` +
-        `• Reason Submitted: ${getReasonBadgeLabel(student.lockReason)}\n` +
+        `• Reason Submitted: ${getReasonBadgeLabel(student.debtLockReason)}\n` +
         `• Study progression is currently paused until we grant unlock permission.\n\n` +
         `Let's connect right now to arrange a Medical/Exam waiver or a 48-hour Prove-It Pass!`
       : `Hello ${student.parentName}, this is Adil from Solvmate Coaching regarding ${student.fullName} (${student.gradeLevel.replace('_', ' ').toUpperCase()}).\n\n` +
         `📊 Today's Study Truth:\n` +
-        `• App Open Time: ${student.inAppMinutesToday} mins\n` +
-        `• Genuine Effective Study: ${student.effectiveMinutesToday} mins (${ratio}% Focus • Grade ${student.effectivenessGrade})\n` +
+        `• App Open Time: ${inAppMinutes} mins\n` +
+        `• Genuine Effective Study: ${effectiveMinutes} mins (${ratio}% Focus • Grade ${student.effectivenessGrade})\n` +
         `• Unfinished Study Debt: ${student.accumulatedDebtMinutes} mins\n` +
         `• Absent Days: ${student.consecutiveAbsentDays} day(s)\n\n` +
         `Let's connect briefly today to help ${
@@ -500,12 +327,13 @@ export default function TeacherAdminStudentRosterScreen() {
 
             {escalationStudents.map((st) => {
               const isHardLocked =
-                st.isLockedBy360mDebt ||
+                st.isFrozenBySixHourDebt ||
                 st.accumulatedDebtMinutes >= HARD_DEBT_LOCK_THRESHOLD_MINUTES;
 
               if (isHardLocked) {
+                const lockNote = getLockNote(st);
                 return (
-                  <View key={st.id} style={styles.hardLockTicketBox}>
+                  <View key={st.studentId} style={styles.hardLockTicketBox}>
                     {/* 6-HOUR (360M) DEBT FREEZE BADGE */}
                     <View style={styles.rowBetween}>
                       <View style={styles.hardLockBadgeContainer}>
@@ -528,7 +356,7 @@ export default function TeacherAdminStudentRosterScreen() {
                           style={styles.primaryText}
                           variant="caption"
                         >
-                          {getReasonBadgeLabel(st.lockReason)}
+                          {getReasonBadgeLabel(st.debtLockReason)}
                         </ThemedText>
                       </View>
                     </View>
@@ -570,13 +398,13 @@ export default function TeacherAdminStudentRosterScreen() {
                     </View>
 
                     {/* Student Reason Explanation */}
-                    {st.lockNote ? (
+                    {lockNote ? (
                       <View style={styles.studentNoteBox}>
                         <ThemedText
                           style={styles.secondaryText}
                           variant="caption"
                         >
-                          📝 Student Reason Note: &ldquo;{st.lockNote}&rdquo;
+                          📝 Student Reason Note: &ldquo;{lockNote}&rdquo;
                         </ThemedText>
                       </View>
                     ) : null}
@@ -592,7 +420,7 @@ export default function TeacherAdminStudentRosterScreen() {
                       <Button
                         onPress={() =>
                           handleResolveHardDebtLock(
-                            st.id,
+                            st.studentId,
                             'medical_exam_reset_0m'
                           )
                         }
@@ -602,7 +430,7 @@ export default function TeacherAdminStudentRosterScreen() {
                       <Button
                         onPress={() =>
                           handleResolveHardDebtLock(
-                            st.id,
+                            st.studentId,
                             'reduced_carryover_60m'
                           )
                         }
@@ -612,7 +440,7 @@ export default function TeacherAdminStudentRosterScreen() {
                       <Button
                         onPress={() =>
                           handleResolveHardDebtLock(
-                            st.id,
+                            st.studentId,
                             'two_day_prove_it_pass'
                           )
                         }
@@ -630,8 +458,16 @@ export default function TeacherAdminStudentRosterScreen() {
               }
 
               // Standard Red-Flag Ticket (Absent >= 3 Days or Debt > 120m)
+              const inAppMinutes = Math.round(st.inAppSecondsToday / 60);
+              const effectiveMinutes = Math.round(
+                st.effectiveSecondsToday / 60
+              );
+
               return (
-                <View key={st.id} style={styles.standardEscalationTicketBox}>
+                <View
+                  key={st.studentId}
+                  style={styles.standardEscalationTicketBox}
+                >
                   <View style={styles.flexOne}>
                     <ThemedText variant="bodySemiBold">
                       {st.fullName} (
@@ -643,9 +479,8 @@ export default function TeacherAdminStudentRosterScreen() {
                       {st.consecutiveAbsentDays >= 3
                         ? `Missed ${st.consecutiveAbsentDays} consecutive days`
                         : `Accumulated ${st.accumulatedDebtMinutes}m of unpaid study debt (exceeds 2h cap)`}{' '}
-                      | Today: {st.effectiveMinutesToday}m Effective of{' '}
-                      {st.inAppMinutesToday}m In-App (Grade{' '}
-                      {st.effectivenessGrade})
+                      | Today: {effectiveMinutes}m Effective of {inAppMinutes}m
+                      In-App (Grade {st.effectivenessGrade})
                     </ThemedText>
                   </View>
 
@@ -657,7 +492,7 @@ export default function TeacherAdminStudentRosterScreen() {
                     />
                     <Button
                       onPress={() =>
-                        setResolvedAlertIds((prev) => [...prev, st.id])
+                        setResolvedAlertIds((prev) => [...prev, st.studentId])
                       }
                       title="✓ Mark Resolved"
                       variant="outline"
@@ -746,16 +581,22 @@ export default function TeacherAdminStudentRosterScreen() {
         {/* ========================================================================= */}
         <View style={styles.rosterGrid}>
           {filteredStudents.map((student) => {
+            const inAppMinutes = Math.round(
+              student.inAppSecondsToday / 60
+            );
+            const effectiveMinutes = Math.round(
+              student.effectiveSecondsToday / 60
+            );
             const focusRatioPct =
-              student.inAppMinutesToday > 0
+              student.inAppSecondsToday > 0
                 ? Math.round(
-                    (student.effectiveMinutesToday /
-                      student.inAppMinutesToday) *
+                    (student.effectiveSecondsToday /
+                      student.inAppSecondsToday) *
                       100
                   )
                 : 0;
             const isHardLocked =
-              student.isLockedBy360mDebt ||
+              student.isFrozenBySixHourDebt ||
               student.accumulatedDebtMinutes >=
                 HARD_DEBT_LOCK_THRESHOLD_MINUTES;
             const isWarning =
@@ -763,12 +604,19 @@ export default function TeacherAdminStudentRosterScreen() {
               student.accumulatedDebtMinutes > 120;
 
             const personalNotesForStudent = liveStore.stickyNotes.filter(
-              (n) => n.targetStudentId === student.id
+              (n) => n.targetStudentId === student.studentId
             );
+
+            const quickText =
+              quickNoteTextByStudentId[student.studentId] ?? '';
+            const quickType =
+              quickNoteTypeByStudentId[student.studentId] ?? 'yellow_tip';
+            const quickFeedback =
+              quickNoteFeedbackByStudentId[student.studentId];
 
             return (
               <Card
-                key={student.id}
+                key={student.studentId}
                 style={[
                   styles.studentCard,
                   isHardLocked
@@ -864,7 +712,7 @@ export default function TeacherAdminStudentRosterScreen() {
                     </ThemedText>
                   </View>
 
-                  {(student.tabSwitchDistractionCount ?? 0) > 0 ? (
+                  {student.tabSwitchDistractionCount > 0 ? (
                     <View style={styles.distractionPill}>
                       <Ionicons
                         color={Colors.light.error}
@@ -901,8 +749,7 @@ export default function TeacherAdminStudentRosterScreen() {
                       Effective / In-App
                     </ThemedText>
                     <ThemedText variant="bodySemiBold">
-                      {student.effectiveMinutesToday}m /{' '}
-                      {student.inAppMinutesToday}m ({focusRatioPct}%)
+                      {effectiveMinutes}m / {inAppMinutes}m ({focusRatioPct}%)
                     </ThemedText>
                   </View>
 
@@ -973,16 +820,96 @@ export default function TeacherAdminStudentRosterScreen() {
                   </View>
                 ) : null}
 
+                {/* ===================================================================== */}
+                {/* 4. PIN 1-ON-1 PERSONAL STICKY NOTE TO STUDENT'S PATH (QUICK ROW)       */}
+                {/* ===================================================================== */}
+                <View style={styles.quickNoteSection}>
+                  <ThemedText style={styles.quickNoteLabel} variant="caption">
+                    📌 PIN 1-ON-1 PERSONAL STICKY NOTE TO STUDENT&apos;S PATH (NEXT STONE:{' '}
+                    {student.resumeMasterNodeId ?? 'node-b2-prereq-gate'})
+                  </ThemedText>
+
+                  {/* Visual Type Mini Pills */}
+                  <View style={styles.quickTypePillsRow}>
+                    {(
+                      [
+                        { id: 'yellow_tip', label: '💡 Tip' },
+                        { id: 'teal_shortcut', label: '⚡ Shortcut' },
+                        { id: 'red_trap_warning', label: '⚠️ Trap' },
+                        { id: 'diagram_card', label: '📐 Formula' },
+                        { id: 'audio_15s_voice', label: '🎙️ 15s Audio' },
+                      ] as const
+                    ).map((t) => {
+                      const isSelected = quickType === t.id;
+                      return (
+                        <Pressable
+                          key={t.id}
+                          onPress={() =>
+                            setQuickNoteTypeByStudentId((prev) => ({
+                              ...prev,
+                              [student.studentId]: t.id,
+                            }))
+                          }
+                          style={[
+                            styles.quickTypePill,
+                            isSelected && styles.quickTypePillActive,
+                          ]}
+                        >
+                          <ThemedText
+                            style={
+                              isSelected
+                                ? styles.secondaryAccent
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            {t.label}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  <View style={styles.quickNoteInputRow}>
+                    <TextInput
+                      onChangeText={(txt) =>
+                        setQuickNoteTextByStudentId((prev) => ({
+                          ...prev,
+                          [student.studentId]: txt,
+                        }))
+                      }
+                      placeholder={`Write personal tip/hint for ${student.fullName.split(' ')[0]}...`}
+                      placeholderTextColor={Colors.light.textSubdued}
+                      style={styles.quickNoteInput}
+                      value={quickText}
+                    />
+                    <Button
+                      onPress={() => handlePinQuickPersonalStickyNote(student)}
+                      title="📌 Pin Note"
+                      variant="secondary"
+                    />
+                  </View>
+
+                  {quickFeedback ? (
+                    <View style={styles.quickFeedbackBox}>
+                      <Ionicons
+                        color={Colors.light.success}
+                        name="checkmark-circle-outline"
+                        size={14}
+                      />
+                      <ThemedText style={styles.successText} variant="caption">
+                        {quickFeedback}
+                      </ThemedText>
+                    </View>
+                  ) : null}
+                </View>
+
+                {/* Bottom Action Buttons */}
                 <View style={styles.cardActionsRow}>
-                  <Button
-                    onPress={() => handleOpenPersonalNoteModal(student)}
-                    title="📝 Pin 1-on-1 Note"
-                    variant="secondary"
-                  />
                   <Button
                     onPress={() =>
                       router.push(
-                        `/(teacher)/students/${student.id}/analytics` as Parameters<
+                        `/(teacher)/students/${student.studentId}/analytics` as Parameters<
                           typeof router.push
                         >[0]
                       )
@@ -993,7 +920,7 @@ export default function TeacherAdminStudentRosterScreen() {
                   <Button
                     onPress={() =>
                       router.push(
-                        `/(teacher)/students/${student.id}/mind-map` as Parameters<
+                        `/(teacher)/students/${student.studentId}/mind-map` as Parameters<
                           typeof router.push
                         >[0]
                       )
@@ -1012,192 +939,6 @@ export default function TeacherAdminStudentRosterScreen() {
           })}
         </View>
       </ScrollView>
-
-      {/* ========================================================================= */}
-      {/* 4. MODAL: 1-ON-1 PERSONAL STUDENT STICKY NOTE COMPOSER                     */}
-      {/* ========================================================================= */}
-      <Modal
-        animationType="fade"
-        onRequestClose={() => setPersonalNoteStudent(null)}
-        transparent
-        visible={Boolean(personalNoteStudent)}
-      >
-        <View style={styles.modalBackdrop}>
-          <Card style={styles.modalCard}>
-            <View style={styles.rowBetween}>
-              <View style={styles.rowCenter}>
-                <Ionicons
-                  color={Colors.light.secondary}
-                  name="chatbox-ellipses-outline"
-                  size={22}
-                />
-                <View>
-                  <ThemedText variant="sectionHeader">
-                    Pin 1-on-1 Note for{' '}
-                    {personalNoteStudent?.fullName.split(' ')[0]}
-                  </ThemedText>
-                  <ThemedText style={styles.secondaryText} variant="caption">
-                    Attached directly to their personalized 2-hour daily path
-                  </ThemedText>
-                </View>
-              </View>
-              <Pressable
-                onPress={() => setPersonalNoteStudent(null)}
-                style={styles.closeModalBtn}
-              >
-                <Ionicons
-                  color={Colors.light.textSubdued}
-                  name="close"
-                  size={20}
-                />
-              </Pressable>
-            </View>
-
-            {/* Stepping stone target selector */}
-            <View style={styles.formGroup}>
-              <ThemedText style={styles.formLabel} variant="caption">
-                TARGET STEPPING STONE ON THEIR PATH
-              </ThemedText>
-              <ScrollView
-                contentContainerStyle={styles.horizontalPillsScroll}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-              >
-                {liveStore.masterPathNodes.map((node, idx) => {
-                  const isSelected = personalTargetNodeId === node.id;
-                  return (
-                    <Pressable
-                      key={node.id}
-                      onPress={() => setPersonalTargetNodeId(node.id)}
-                      style={[
-                        styles.targetNodePill,
-                        isSelected && styles.targetNodePillActive,
-                      ]}
-                    >
-                      <ThemedText
-                        style={
-                          isSelected
-                            ? styles.primaryText
-                            : styles.secondaryText
-                        }
-                        variant="caption"
-                      >
-                        #{idx + 1} {node.title}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
-
-            {/* Visual Type selector */}
-            <View style={styles.formGroup}>
-              <ThemedText style={styles.formLabel} variant="caption">
-                VISUAL THEME & TYPE
-              </ThemedText>
-              <View style={styles.visualTypePillsRow}>
-                {(
-                  [
-                    { id: 'yellow_tip', label: '💡 Tip' },
-                    { id: 'teal_shortcut', label: '⚡ Shortcut' },
-                    { id: 'red_trap_warning', label: '⚠️ Trap' },
-                    { id: 'diagram_card', label: '📐 Formula' },
-                    { id: 'audio_15s_voice', label: '🎙️ 15s Audio' },
-                  ] as const
-                ).map((t) => {
-                  const isSelected = personalNoteType === t.id;
-                  return (
-                    <Pressable
-                      key={t.id}
-                      onPress={() => setPersonalNoteType(t.id)}
-                      style={[
-                        styles.visualTypePill,
-                        isSelected && styles.visualTypePillActive,
-                      ]}
-                    >
-                      <ThemedText
-                        style={
-                          isSelected
-                            ? styles.secondaryAccent
-                            : styles.secondaryText
-                        }
-                        variant="caption"
-                      >
-                        {t.label}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Title */}
-            <View style={styles.formGroup}>
-              <ThemedText style={styles.formLabel} variant="caption">
-                NOTE TITLE
-              </ThemedText>
-              <TextInput
-                onChangeText={setPersonalNoteTitle}
-                placeholder="e.g., Focus on Friction Opposing Motion"
-                placeholderTextColor={Colors.light.textSubdued}
-                style={styles.modalInput}
-                value={personalNoteTitle}
-              />
-            </View>
-
-            {/* Guidance Text */}
-            <View style={styles.formGroup}>
-              <ThemedText style={styles.formLabel} variant="caption">
-                PERSONALIZED MENTOR GUIDANCE
-              </ThemedText>
-              <TextInput
-                multiline
-                numberOfLines={3}
-                onChangeText={setPersonalNoteBody}
-                placeholder="Enter personal feedback, encouragement, or specific hints..."
-                placeholderTextColor={Colors.light.textSubdued}
-                style={styles.modalMultilineInput}
-                value={personalNoteBody}
-              />
-            </View>
-
-            {/* Optional Formula */}
-            <View style={styles.formGroup}>
-              <ThemedText style={styles.formLabel} variant="caption">
-                FORMULA / DIAGRAM (OPTIONAL)
-              </ThemedText>
-              <TextInput
-                onChangeText={setPersonalNoteFormula}
-                placeholder="e.g., f_k = mu_k * N"
-                placeholderTextColor={Colors.light.textSubdued}
-                style={styles.modalInput}
-                value={personalNoteFormula}
-              />
-            </View>
-
-            {personalNoteFeedback ? (
-              <View style={styles.feedbackBox}>
-                <ThemedText style={styles.successText} variant="caption">
-                  {personalNoteFeedback}
-                </ThemedText>
-              </View>
-            ) : null}
-
-            <View style={styles.modalActionsRow}>
-              <Button
-                onPress={() => setPersonalNoteStudent(null)}
-                title="Cancel"
-                variant="outline"
-              />
-              <Button
-                onPress={handleSavePersonalStickyNote}
-                title="📌 Pin Note to Student Path"
-                variant="secondary"
-              />
-            </View>
-          </Card>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -1460,100 +1201,62 @@ const styles = StyleSheet.create({
   deleteNoteBtn: {
     padding: 4,
   },
-  cardActionsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
+  quickNoteSection: {
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.background,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: Spacing.xs,
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.lg,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 540,
-    padding: Spacing.xl,
-    gap: Spacing.md,
-    backgroundColor: Colors.light.card,
-    borderRadius: Radii.lg,
-    ...Shadows.md,
-  },
-  closeModalBtn: {
-    padding: 4,
-  },
-  formGroup: {
-    gap: 6,
-  },
-  formLabel: {
-    color: Colors.light.textSecondary,
+  quickNoteLabel: {
+    color: Colors.light.primary,
     fontWeight: '700',
+    letterSpacing: 0.3,
   },
-  horizontalPillsScroll: {
-    flexDirection: 'row',
-    gap: Spacing.xs,
-    paddingVertical: 4,
-  },
-  targetNodePill: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.borderStrong,
-    backgroundColor: Colors.light.background,
-  },
-  targetNodePillActive: {
-    backgroundColor: Colors.light.primaryLight,
-    borderColor: Colors.light.primary,
-  },
-  visualTypePillsRow: {
+  quickTypePillsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.xs,
+    marginVertical: 2,
   },
-  visualTypePill: {
+  quickTypePill: {
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 6,
+    paddingVertical: 4,
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: Colors.light.borderStrong,
-    backgroundColor: Colors.light.background,
+    backgroundColor: Colors.light.card,
   },
-  visualTypePillActive: {
+  quickTypePillActive: {
     backgroundColor: Colors.light.secondaryLight,
     borderColor: Colors.light.secondary,
   },
-  modalInput: {
+  quickNoteInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  quickNoteInput: {
+    flex: 1,
     borderWidth: 1,
     borderColor: Colors.light.borderStrong,
     borderRadius: Radii.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: 8,
     color: Colors.light.textPrimary,
-    backgroundColor: Colors.light.background,
+    backgroundColor: Colors.light.card,
   },
-  modalMultilineInput: {
-    borderWidth: 1,
-    borderColor: Colors.light.borderStrong,
-    borderRadius: Radii.md,
-    padding: Spacing.md,
-    color: Colors.light.textPrimary,
-    backgroundColor: Colors.light.background,
-    minHeight: 70,
-  },
-  feedbackBox: {
-    padding: Spacing.sm,
-    backgroundColor: Colors.light.successBg,
-    borderRadius: Radii.sm,
-  },
-  modalActionsRow: {
+  quickFeedbackBox: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
     alignItems: 'center',
+    gap: 4,
+    paddingVertical: 2,
+  },
+  cardActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.sm,
-    marginTop: Spacing.sm,
   },
   rowBetween: {
     flexDirection: 'row',
