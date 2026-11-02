@@ -21,7 +21,10 @@ import {
   VivaPlanTier,
   VivaTranscriptMessage,
 } from '@/types/viva';
-import { SolvmateVivaController } from '@/lib/voice/vapi-client';
+import {
+  SolvmateVivaController,
+  startNativeMicSpeechRecognition,
+} from '@/lib/voice/vapi-client';
 import { buildDeterministicVivaFeedback } from '@/lib/mastery/viva-mastery-bridge';
 
 export interface VivaAgentModalProps {
@@ -59,9 +62,8 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
   const [callStatus, setCallStatus] = useState<CallStatus>(CallStatus.INACTIVE);
   const [messages, setMessages] = useState<VivaTranscriptMessage[]>([]);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
-  const [isListening, setIsListening] = useState<boolean>(false);
-  const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [interimTranscript, setInterimTranscript] = useState<string>('');
+  const [isListeningMic, setIsListeningMic] = useState<boolean>(false);
+  const [isAudioMuted, setIsAudioMuted] = useState<boolean>(false);
   const [verifiedIds, setVerifiedIds] = useState<string[]>([]);
   const [reinforceIds, setReinforceIds] = useState<string[]>([]);
   const [draftResponse, setDraftResponse] = useState<string>('');
@@ -70,6 +72,7 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const micPulseAnim = useRef(new Animated.Value(1)).current;
   const controllerRef = useRef<SolvmateVivaController | null>(null);
+  const micSessionRef = useRef<{ stop: () => void } | null>(null);
 
   // Pulse animation for AI teacher avatar when speaking
   useEffect(() => {
@@ -97,7 +100,7 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
 
   // Pulse animation for live mic dictation button when actively recording
   useEffect(() => {
-    if (isListening) {
+    if (isListeningMic) {
       const loop = Animated.loop(
         Animated.sequence([
           Animated.timing(micPulseAnim, {
@@ -117,7 +120,7 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
     } else {
       micPulseAnim.setValue(1);
     }
-  }, [isListening, micPulseAnim]);
+  }, [isListeningMic, micPulseAnim]);
 
   const handleFinalizeEvaluation = useCallback(
     (
@@ -170,19 +173,26 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
         );
       },
       onError: (errText) => setErrorBanner(errText),
-      onInterimTranscript: (text) => setInterimTranscript(text),
-      onListeningStateChange: (listening) => setIsListening(listening),
     });
 
     controllerRef.current = controller;
 
     return () => {
+      if (micSessionRef.current) {
+        micSessionRef.current.stop();
+        micSessionRef.current = null;
+      }
       controller.stopSession();
     };
   }, [visible]);
 
   useEffect(() => {
     if (callStatus === CallStatus.FINISHED && messages.length > 0) {
+      if (micSessionRef.current) {
+        micSessionRef.current.stop();
+        micSessionRef.current = null;
+      }
+      setIsListeningMic(false);
       handleFinalizeEvaluation(messages, verifiedIds);
     }
   }, [callStatus, handleFinalizeEvaluation, messages, verifiedIds]);
@@ -192,7 +202,12 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
     setMessages([]);
     setVerifiedIds([]);
     setReinforceIds([]);
-    setInterimTranscript('');
+    if (micSessionRef.current) {
+      micSessionRef.current.stop();
+      micSessionRef.current = null;
+    }
+    setIsListeningMic(false);
+
     await controllerRef.current?.startSession({
       studentName,
       grade,
@@ -204,12 +219,44 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
     });
   };
 
+  const handleToggleMic = () => {
+    if (isListeningMic) {
+      micSessionRef.current?.stop();
+      micSessionRef.current = null;
+      setIsListeningMic(false);
+    } else {
+      setIsListeningMic(true);
+      setErrorBanner(null);
+
+      const session = startNativeMicSpeechRecognition({
+        onTranscript: (spokenText) => {
+          setDraftResponse(spokenText);
+        },
+        onEnd: () => {
+          setIsListeningMic(false);
+          micSessionRef.current = null;
+        },
+        onError: (errMessage) => {
+          setErrorBanner(errMessage);
+          setIsListeningMic(false);
+          micSessionRef.current = null;
+        },
+      });
+
+      micSessionRef.current = session;
+    }
+  };
+
   const handleSendAnswer = () => {
     const trimmed = draftResponse.trim();
     if (!trimmed) return;
+    if (isListeningMic) {
+      micSessionRef.current?.stop();
+      micSessionRef.current = null;
+      setIsListeningMic(false);
+    }
     controllerRef.current?.submitStudentResponse(trimmed);
     setDraftResponse('');
-    setInterimTranscript('');
   };
 
   const handleAppendKeywordPill = (keyword: string) => {
@@ -244,24 +291,24 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
             </View>
 
             <View style={styles.headerRightActions}>
-              {/* Audio Mute / Unmute Toggle */}
+              {/* Speaker Mute/Unmute toggle button */}
               <Pressable
-                accessibilityLabel={isMuted ? 'Unmute AI Voice' : 'Mute AI Voice'}
+                accessibilityLabel={isAudioMuted ? 'Unmute AI Voice' : 'Mute AI Voice'}
                 onPress={() => {
-                  const nextMuted = !isMuted;
-                  setIsMuted(nextMuted);
+                  const nextMuted = !isAudioMuted;
+                  setIsAudioMuted(nextMuted);
                   controllerRef.current?.setMuted(nextMuted);
                 }}
                 style={[
                   styles.headerIconBtn,
-                  isMuted && styles.headerIconBtnActive,
+                  isAudioMuted && styles.headerIconBtnActive,
                 ]}
               >
                 <Ionicons
                   color={
-                    isMuted ? Colors.light.error : Colors.light.textPrimary
+                    isAudioMuted ? Colors.light.error : Colors.light.textPrimary
                   }
-                  name={isMuted ? 'volume-mute-outline' : 'volume-high-outline'}
+                  name={isAudioMuted ? 'volume-mute-outline' : 'volume-high-outline'}
                   size={18}
                 />
               </Pressable>
@@ -311,22 +358,41 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
                     >
                       {concept.conceptTitle}
                     </ThemedText>
-                    <ThemedText
-                      style={
-                        isVerified
-                          ? styles.successText
+                    <View style={styles.cardStatusRow}>
+                      <Ionicons
+                        color={
+                          isVerified
+                            ? Colors.light.success
+                            : isFlagged
+                            ? Colors.light.warning
+                            : Colors.light.secondary
+                        }
+                        name={
+                          isVerified
+                            ? 'checkmark-circle-outline'
+                            : isFlagged
+                            ? 'alert-circle-outline'
+                            : 'radio-button-on-outline'
+                        }
+                        size={13}
+                      />
+                      <ThemedText
+                        style={
+                          isVerified
+                            ? styles.successText
+                            : isFlagged
+                            ? styles.warningText
+                            : styles.headerSubtitle
+                        }
+                        variant="caption"
+                      >
+                        {isVerified
+                          ? 'VERIFIED'
                           : isFlagged
-                          ? styles.warningText
-                          : styles.headerSubtitle
-                      }
-                      variant="caption"
-                    >
-                      {isVerified
-                        ? '✓ VERIFIED'
-                        : isFlagged
-                        ? 'REVIEW QUEUED'
-                        : 'PROBING...'}
-                    </ThemedText>
+                          ? 'REVIEW QUEUED'
+                          : 'PROBING...'}
+                      </ThemedText>
+                    </View>
                   </View>
                 );
               })}
@@ -438,41 +504,18 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
           {/* Voice Dictation / Spoken Response Input Bar */}
           {callStatus === CallStatus.ACTIVE ? (
             <View style={styles.inputSection}>
-              {interimTranscript ? (
-                <View style={styles.interimBanner}>
-                  <Ionicons
-                    color={Colors.light.secondary}
-                    name="mic"
-                    size={14}
-                  />
-                  <ThemedText
-                    numberOfLines={2}
-                    style={styles.interimText}
-                    variant="caption"
-                  >
-                    Hearing: &ldquo;{interimTranscript}...&rdquo;
-                  </ThemedText>
-                </View>
-              ) : null}
-
               <View style={styles.inputRow}>
-                {/* Live Mic Dictation Button with Audio Pulse */}
+                {/* Live Mic Dictation Button */}
                 <Pressable
                   accessibilityLabel={
-                    isListening
+                    isListeningMic
                       ? 'Stop microphone listening'
                       : 'Start microphone dictation'
                   }
-                  onPress={() => {
-                    if (isListening) {
-                      controllerRef.current?.stopLiveListening();
-                    } else {
-                      controllerRef.current?.startLiveListening();
-                    }
-                  }}
+                  onPress={handleToggleMic}
                   style={[
                     styles.micButton,
-                    isListening && styles.micButtonActive,
+                    isListeningMic && styles.micButtonActive,
                   ]}
                 >
                   <Animated.View
@@ -480,9 +523,9 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
                   >
                     <Ionicons
                       color={
-                        isListening ? Colors.light.card : Colors.light.primary
+                        isListeningMic ? Colors.light.card : Colors.light.primary
                       }
-                      name={isListening ? 'mic' : 'mic-outline'}
+                      name={isListeningMic ? 'mic' : 'mic-outline'}
                       size={20}
                     />
                   </Animated.View>
@@ -491,7 +534,11 @@ export const VivaAgentModal: React.FC<VivaAgentModalProps> = ({
                 <TextInput
                   multiline
                   onChangeText={setDraftResponse}
-                  placeholder="Speak via mic or type explanation..."
+                  placeholder={
+                    isListeningMic
+                      ? 'Listening to your microphone...'
+                      : 'Tap mic to dictate or type explanation...'
+                  }
                   placeholderTextColor={Colors.light.textSubdued}
                   style={styles.textInput}
                   value={draftResponse}
@@ -628,6 +675,12 @@ const styles = StyleSheet.create({
   microCardTitle: {
     color: Colors.light.textPrimary,
   },
+  cardStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
   successText: {
     color: Colors.light.success,
     fontWeight: '700',
@@ -733,20 +786,6 @@ const styles = StyleSheet.create({
   },
   inputSection: {
     gap: Spacing.xs,
-  },
-  interimBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
-    backgroundColor: Colors.light.secondaryLight,
-    borderRadius: Radii.md,
-  },
-  interimText: {
-    color: Colors.light.secondary,
-    fontStyle: 'italic',
-    flex: 1,
   },
   inputRow: {
     flexDirection: 'row',
