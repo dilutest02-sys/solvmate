@@ -31,9 +31,13 @@ const STUDIO_SAVED_BUNDLES_KEY = '@solvmate:v2_studio_saved_bundles';
 const BRAIN_LAB_AUTHORING_STORAGE_KEY =
   '@solvmate:v2_brain_lab_authoring_modules';
 
+import { useSolvmateLiveStore } from '@/lib/store/solvmate-live-store';
+import { StickyNoteVisualType } from '@/lib/habit/duolingo-path-compiler';
+
 export type StudioCurriculumTrack =
   | 'track_a_entrance_curriculum'
-  | 'track_b_how_to_learn';
+  | 'track_b_how_to_learn'
+  | 'track_c_duolingo_path';
 
 type StudioWorkstationTab =
   | 'opus_importer'
@@ -385,10 +389,68 @@ export default function TeacherLaptopWebStudioScreen() {
   const { width } = useWindowDimensions();
   const isDesktopWide = width >= 1024;
 
-  // Track Selector: Track A (Entrance Curriculum) vs Track B (How to Learn)
+  // Track Selector: Track A vs Track B vs Track C
   const [activeTrack, setActiveTrack] = useState<StudioCurriculumTrack>(
     'track_a_entrance_curriculum'
   );
+
+  // Solvmate Live Store Connection
+  const liveStore = useSolvmateLiveStore();
+
+  // Track C (Duolingo Path & Sticky-Note Visual Composer) State
+  const [globalBannerDraft, setGlobalBannerDraft] = useState<string>(
+    liveStore.globalFounderAnnouncement
+  );
+  const [bannerFeedback, setBannerFeedback] = useState<string | null>(null);
+
+  const [stickyTargetNodeId, setStickyTargetNodeId] = useState<string>(
+    liveStore.masterPathNodes[0]?.id ?? 'node-b1-skill-loop'
+  );
+  const [stickyVisualType, setStickyVisualType] =
+    useState<StickyNoteVisualType>('yellow_tip');
+  const [stickyTitle, setStickyTitle] = useState<string>('');
+  const [stickyBody, setStickyBody] = useState<string>('');
+  const [stickyDiagramFormula, setStickyDiagramFormula] = useState<string>('');
+  const [stickyFeedback, setStickyFeedback] = useState<string | null>(null);
+
+  const handleUpdateGlobalBanner = () => {
+    liveStore.actions.setGlobalFounderAnnouncement(globalBannerDraft);
+    setBannerFeedback(
+      'Global announcement banner published live to all student screens!'
+    );
+    setTimeout(() => setBannerFeedback(null), 3000);
+  };
+
+  const handlePinStickyNote = () => {
+    if (!stickyTitle.trim() || !stickyBody.trim()) {
+      setStickyFeedback(
+        'Please enter both a title and body text for the sticky note.'
+      );
+      return;
+    }
+
+    liveStore.actions.addTeacherStickyNote({
+      id: `sticky-${Date.now()}`,
+      attachedToMasterNodeId: stickyTargetNodeId,
+      targetGrade: 'all',
+      targetStudentId: null,
+      noteType: stickyVisualType,
+      authorLabel: 'Dr. Anand (Academic Director)',
+      title: stickyTitle.trim(),
+      bodyText: stickyBody.trim(),
+      diagramFormulaOrSvgText: stickyDiagramFormula.trim() || null,
+      audioDurationSeconds:
+        stickyVisualType === 'audio_15s_voice' ? 15 : null,
+      audioTranscriptPreview: null,
+      createdAt: new Date().toISOString(),
+    });
+
+    setStickyTitle('');
+    setStickyBody('');
+    setStickyDiagramFormula('');
+    setStickyFeedback('Sticky note pinned to stepping stone successfully!');
+    setTimeout(() => setStickyFeedback(null), 3500);
+  };
 
   // Track B ("How to Learn" Studio) State
   const [brainLabSubTab, setBrainLabSubTab] =
@@ -652,6 +714,35 @@ export default function TeacherLaptopWebStudioScreen() {
               variant="caption"
             >
               🧠 Track B: &ldquo;How to Learn&rdquo; Skill & 5-Day Exercise Studio
+            </ThemedText>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setActiveTrack('track_c_duolingo_path')}
+            style={[
+              styles.trackSwitcherBtn,
+              activeTrack === 'track_c_duolingo_path' &&
+                styles.trackSwitcherBtnActive,
+            ]}
+          >
+            <Ionicons
+              color={
+                activeTrack === 'track_c_duolingo_path'
+                  ? Colors.light.card
+                  : Colors.light.info
+              }
+              name="map-outline"
+              size={16}
+            />
+            <ThemedText
+              style={
+                activeTrack === 'track_c_duolingo_path'
+                  ? styles.trackBtnTextActive
+                  : styles.infoText
+              }
+              variant="caption"
+            >
+              🗺️ Track C: Duolingo Path & Sticky-Note Builder
             </ThemedText>
           </Pressable>
         </View>
@@ -1420,7 +1511,7 @@ export default function TeacherLaptopWebStudioScreen() {
               </View>
             </Card>
           </View>
-        ) : (
+        ) : activeTrack === 'track_b_how_to_learn' ? (
           /* ========================================================================= */
           /* TRACK B: 🧠 "HOW TO LEARN" SKILL & 5-DAY EXERCISE STUDIO                   */
           /* ========================================================================= */
@@ -2036,6 +2127,560 @@ export default function TeacherLaptopWebStudioScreen() {
               </View>
             </Card>
           </View>
+        ) : (
+          /* ========================================================================= */
+          /* TRACK C: 🗺️ DUOLINGO PATH & STICKY-NOTE VISUAL COMPOSER                    */
+          /* ========================================================================= */
+          <View
+            style={[
+              styles.threePaneContainer,
+              isDesktopWide && styles.threePaneDesktopRow,
+            ]}
+          >
+            {/* LEFT COLUMN: Section 1 (Banner Editor) + Section 3 (Sticky Note Form) */}
+            <View
+              style={[
+                styles.leftPaneCard,
+                isDesktopWide && styles.trackCPaneLeftDesktop,
+              ]}
+            >
+              {/* SECTION 1: GLOBAL PINNED STUDENT BANNER EDITOR */}
+              <Card style={styles.trackCSectionCard}>
+                <View style={styles.trackCHeaderRow}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="megaphone-outline"
+                    size={20}
+                  />
+                  <View style={styles.flexOne}>
+                    <ThemedText variant="sectionHeader">
+                      Global Pinned Student Banner
+                    </ThemedText>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      Broadcasts live on all student 2-hour winding paths
+                    </ThemedText>
+                  </View>
+                </View>
+
+                <TextInput
+                  multiline
+                  numberOfLines={3}
+                  onChangeText={setGlobalBannerDraft}
+                  placeholder="Enter broadcast announcement banner for students..."
+                  placeholderTextColor={Colors.light.textSubdued}
+                  style={styles.trackCMultilineInput}
+                  value={globalBannerDraft}
+                />
+
+                <Button
+                  onPress={handleUpdateGlobalBanner}
+                  title="📢 Update Global Banner on All Student Screens"
+                  variant="primary"
+                />
+
+                {bannerFeedback ? (
+                  <View style={styles.feedbackSuccessBox}>
+                    <Ionicons
+                      color={Colors.light.success}
+                      name="checkmark-circle-outline"
+                      size={16}
+                    />
+                    <ThemedText style={styles.successText} variant="caption">
+                      {bannerFeedback}
+                    </ThemedText>
+                  </View>
+                ) : null}
+              </Card>
+
+              {/* SECTION 3: PIN A TEACHER STICKY NOTE, DIAGRAM FORMULA, OR 15S VOICE TIP */}
+              <Card style={styles.trackCSectionCard}>
+                <View style={styles.trackCHeaderRow}>
+                  <Ionicons
+                    color={Colors.light.secondary}
+                    name="bookmark-outline"
+                    size={20}
+                  />
+                  <View style={styles.flexOne}>
+                    <ThemedText variant="sectionHeader">
+                      Pin Teacher Sticky Note
+                    </ThemedText>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      Attach pedagogical tips, formulas, or 15s audio directly to a stepping stone
+                    </ThemedText>
+                  </View>
+                </View>
+
+                {/* Target Node Selector */}
+                <View style={styles.formGroup}>
+                  <ThemedText style={styles.formLabel} variant="caption">
+                    1. SELECT TARGET STEPPING STONE ON THE PATH
+                  </ThemedText>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.horizontalPillsScroll}
+                  >
+                    {liveStore.masterPathNodes.map((node, idx) => {
+                      const isSelected = stickyTargetNodeId === node.id;
+                      return (
+                        <Pressable
+                          key={node.id}
+                          onPress={() => setStickyTargetNodeId(node.id)}
+                          style={[
+                            styles.targetNodePill,
+                            isSelected && styles.targetNodePillActive,
+                          ]}
+                        >
+                          <ThemedText
+                            style={
+                              isSelected
+                                ? styles.primaryText
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            #{idx + 1} {node.title}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+
+                {/* Sticky Note Visual Type Selector */}
+                <View style={styles.formGroup}>
+                  <ThemedText style={styles.formLabel} variant="caption">
+                    2. STICKY NOTE TYPE & VISUAL THEME
+                  </ThemedText>
+                  <View style={styles.visualTypePillsRow}>
+                    {(
+                      [
+                        { id: 'yellow_tip', label: '💡 Amber Tip' },
+                        { id: 'teal_shortcut', label: '⚡ Teal Shortcut' },
+                        { id: 'red_trap_warning', label: '⚠️ Trap Warning' },
+                        { id: 'diagram_card', label: '📐 Diagram Card' },
+                        { id: 'audio_15s_voice', label: '🎙️ 15s Voice Note' },
+                      ] as const
+                    ).map((t) => {
+                      const isSelected = stickyVisualType === t.id;
+                      return (
+                        <Pressable
+                          key={t.id}
+                          onPress={() => setStickyVisualType(t.id)}
+                          style={[
+                            styles.visualTypePill,
+                            isSelected && styles.visualTypePillActive,
+                          ]}
+                        >
+                          <ThemedText
+                            style={
+                              isSelected
+                                ? styles.secondaryAccent
+                                : styles.secondaryText
+                            }
+                            variant="caption"
+                          >
+                            {t.label}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                {/* Title */}
+                <View style={styles.formGroup}>
+                  <ThemedText style={styles.formLabel} variant="caption">
+                    3. NOTE TITLE
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setStickyTitle}
+                    placeholder="e.g., Opposing Friction Trap"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.trackCInput}
+                    value={stickyTitle}
+                  />
+                </View>
+
+                {/* Body Text */}
+                <View style={styles.formGroup}>
+                  <ThemedText style={styles.formLabel} variant="caption">
+                    4. PEDAGOGICAL GUIDANCE BODY
+                  </ThemedText>
+                  <TextInput
+                    multiline
+                    numberOfLines={3}
+                    onChangeText={setStickyBody}
+                    placeholder="e.g., Friction always opposes relative surface motion, never blindly oppose applied force!"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.trackCMultilineInput}
+                    value={stickyBody}
+                  />
+                </View>
+
+                {/* Optional Diagram Formula */}
+                <View style={styles.formGroup}>
+                  <ThemedText style={styles.formLabel} variant="caption">
+                    5. FORMULA OR DIAGRAM / SVG / LATEX (OPTIONAL)
+                  </ThemedText>
+                  <TextInput
+                    multiline
+                    numberOfLines={2}
+                    onChangeText={setStickyDiagramFormula}
+                    placeholder="e.g., F_net = F_pull - f_k = m * a"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.trackCMultilineInput}
+                    value={stickyDiagramFormula}
+                  />
+                </View>
+
+                {/* Audio 15s notice */}
+                {stickyVisualType === 'audio_15s_voice' ? (
+                  <View style={styles.voiceNoteInfoBanner}>
+                    <Ionicons
+                      color={Colors.light.secondary}
+                      name="mic-outline"
+                      size={18}
+                    />
+                    <ThemedText style={styles.secondaryAccent} variant="caption">
+                      🎙️ 15-Second Audio Tip will be enabled for this stepping stone.
+                    </ThemedText>
+                  </View>
+                ) : null}
+
+                <Button
+                  onPress={handlePinStickyNote}
+                  title="📌 Pin Sticky Note to Stepping Stone"
+                  variant="secondary"
+                />
+
+                {stickyFeedback ? (
+                  <View style={styles.feedbackSuccessBox}>
+                    <Ionicons
+                      color={Colors.light.secondary}
+                      name="checkmark-circle-outline"
+                      size={16}
+                    />
+                    <ThemedText style={styles.secondaryAccent} variant="caption">
+                      {stickyFeedback}
+                    </ThemedText>
+                  </View>
+                ) : null}
+              </Card>
+            </View>
+
+            {/* RIGHT COLUMN: Section 2 (Order Controller) + Existing Sticky Notes */}
+            <View
+              style={[
+                styles.centerPaneCard,
+                isDesktopWide && styles.trackCPaneRightDesktop,
+              ]}
+            >
+              {/* SECTION 2: VISUAL STEPPING-STONE ORDER & LOCK CONTROLLER */}
+              <Card style={styles.trackCSectionCard}>
+                <View style={styles.trackCHeaderRow}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="trail-sign-outline"
+                    size={22}
+                  />
+                  <View style={styles.flexOne}>
+                    <ThemedText variant="sectionHeader">
+                      Visual Stepping-Stone Order & Lock Controller
+                    </ThemedText>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      Sequence of {liveStore.masterPathNodes.length} stepping stones (#1 to #{liveStore.masterPathNodes.length}). Moves reflect instantly across student apps.
+                    </ThemedText>
+                  </View>
+                </View>
+
+                <View style={styles.steppingStonesList}>
+                  {liveStore.masterPathNodes.map((node, index) => {
+                    const isFirst = index === 0;
+                    const isLast = index === liveStore.masterPathNodes.length - 1;
+                    const attachedNotes = liveStore.stickyNotes.filter(
+                      (n) => n.attachedToMasterNodeId === node.id
+                    );
+
+                    return (
+                      <View key={node.id} style={styles.steppingStoneRow}>
+                        <View style={styles.stoneLeftGroup}>
+                          <View style={styles.orderBadge}>
+                            <ThemedText
+                              style={styles.primaryText}
+                              variant="caption"
+                            >
+                              #{index + 1}
+                            </ThemedText>
+                          </View>
+
+                          <View style={styles.stoneInfoGroup}>
+                            <View style={styles.rowCenter}>
+                              <ThemedText variant="bodySemiBold">
+                                {node.title}
+                              </ThemedText>
+                              <View style={styles.stageTagPill}>
+                                <ThemedText
+                                  style={styles.primaryText}
+                                  variant="caption"
+                                >
+                                  {node.entranceHighYieldTag}
+                                </ThemedText>
+                              </View>
+                            </View>
+
+                            <ThemedText
+                              style={styles.secondaryText}
+                              variant="caption"
+                            >
+                              {node.subtitle} • Block {node.blockNumber} • {node.estimatedMinutes}m
+                            </ThemedText>
+
+                            {/* Attached Sticky Note Badges */}
+                            {attachedNotes.length > 0 ? (
+                              <View style={styles.attachedNotesRow}>
+                                {attachedNotes.map((an) => (
+                                  <View
+                                    key={an.id}
+                                    style={styles.attachedNoteChip}
+                                  >
+                                    <Ionicons
+                                      color={Colors.light.secondary}
+                                      name="bookmark"
+                                      size={12}
+                                    />
+                                    <ThemedText
+                                      style={styles.secondaryAccent}
+                                      variant="caption"
+                                    >
+                                      {an.title}
+                                    </ThemedText>
+                                  </View>
+                                ))}
+                              </View>
+                            ) : null}
+                          </View>
+                        </View>
+
+                        {/* Reorder Buttons */}
+                        <View style={styles.stoneReorderBtns}>
+                          <Pressable
+                            disabled={isFirst}
+                            onPress={() =>
+                              liveStore.actions.moveMasterPathNode(
+                                node.id,
+                                'up'
+                              )
+                            }
+                            style={[
+                              styles.reorderBtn,
+                              isFirst && styles.reorderBtnDisabled,
+                            ]}
+                          >
+                            <Ionicons
+                              color={
+                                isFirst
+                                  ? Colors.light.textSubdued
+                                  : Colors.light.primary
+                              }
+                              name="arrow-up"
+                              size={16}
+                            />
+                            <ThemedText
+                              style={
+                                isFirst
+                                  ? styles.secondaryText
+                                  : styles.primaryText
+                              }
+                              variant="caption"
+                            >
+                              Up
+                            </ThemedText>
+                          </Pressable>
+
+                          <Pressable
+                            disabled={isLast}
+                            onPress={() =>
+                              liveStore.actions.moveMasterPathNode(
+                                node.id,
+                                'down'
+                              )
+                            }
+                            style={[
+                              styles.reorderBtn,
+                              isLast && styles.reorderBtnDisabled,
+                            ]}
+                          >
+                            <Ionicons
+                              color={
+                                isLast
+                                  ? Colors.light.textSubdued
+                                  : Colors.light.primary
+                              }
+                              name="arrow-down"
+                              size={16}
+                            />
+                            <ThemedText
+                              style={
+                                isLast
+                                  ? styles.secondaryText
+                                  : styles.primaryText
+                              }
+                              variant="caption"
+                            >
+                              Down
+                            </ThemedText>
+                          </Pressable>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              </Card>
+
+              {/* LIST EXISTING STICKY NOTES WITH 1-TAP DELETE */}
+              <Card style={styles.trackCSectionCard}>
+                <View style={styles.trackCHeaderRow}>
+                  <Ionicons
+                    color={Colors.light.textPrimary}
+                    name="chatbox-ellipses-outline"
+                    size={20}
+                  />
+                  <View style={styles.flexOne}>
+                    <ThemedText variant="sectionHeader">
+                      Live Pinned Sticky Notes ({liveStore.stickyNotes.length})
+                    </ThemedText>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      Active teacher notes, formulas, and voice reminders on the path
+                    </ThemedText>
+                  </View>
+                </View>
+
+                {liveStore.stickyNotes.length === 0 ? (
+                  <View style={styles.emptyNotesBox}>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      No sticky notes currently pinned. Use the composer on the left to add one!
+                    </ThemedText>
+                  </View>
+                ) : (
+                  <View style={styles.stickyNotesList}>
+                    {liveStore.stickyNotes.map((note) => {
+                      const targetNode = liveStore.masterPathNodes.find((n) => n.id === note.attachedToMasterNodeId);
+
+                      const isTip = note.noteType === 'yellow_tip';
+                      const isShortcut = note.noteType === 'teal_shortcut';
+                      const isWarning = note.noteType === 'red_trap_warning';
+
+                      return (
+                        <View
+                          key={note.id}
+                          style={[
+                            styles.stickyNoteItemCard,
+                            isTip && styles.stickyNoteTip,
+                            isShortcut && styles.stickyNoteShortcut,
+                            isWarning && styles.stickyNoteWarning,
+                          ]}
+                        >
+                          <View style={styles.rowBetween}>
+                            <View style={styles.rowCenter}>
+                              <Ionicons
+                                color={
+                                  isWarning
+                                    ? Colors.light.error
+                                    : isShortcut
+                                    ? Colors.light.secondary
+                                    : Colors.light.warning
+                                }
+                                name={
+                                  note.noteType === 'audio_15s_voice'
+                                    ? 'mic-outline'
+                                    : note.noteType === 'diagram_card'
+                                    ? 'calculator-outline'
+                                    : isWarning
+                                    ? 'warning-outline'
+                                    : 'bulb-outline'
+                                }
+                                size={18}
+                              />
+                              <ThemedText variant="bodySemiBold">
+                                {note.title}
+                              </ThemedText>
+                            </View>
+
+                            <Pressable
+                              onPress={() =>
+                                liveStore.actions.removeTeacherStickyNote(
+                                  note.id
+                                )
+                              }
+                              style={styles.deleteNoteBtn}
+                            >
+                              <Ionicons
+                                color={Colors.light.error}
+                                name="trash-outline"
+                                size={16}
+                              />
+                              <ThemedText
+                                style={styles.errorText}
+                                variant="caption"
+                              >
+                                Delete
+                              </ThemedText>
+                            </Pressable>
+                          </View>
+
+                          <ThemedText
+                            style={styles.primaryText}
+                            variant="caption"
+                          >
+                            📍 Attached to:{' '}
+                            {targetNode
+                              ? `#${targetNode.sequenceOrder} ${targetNode.title}`
+                              : note.attachedToMasterNodeId}{' '}
+                            • by {note.authorLabel}
+                          </ThemedText>
+
+                          <ThemedText
+                            style={styles.defaultText}
+                            variant="caption"
+                          >
+                            {note.bodyText}
+                          </ThemedText>
+
+                          {note.diagramFormulaOrSvgText ? (
+                            <View style={styles.diagramFormulaPreviewBox}>
+                              <ThemedText
+                                style={styles.formulaPreviewText}
+                                variant="caption"
+                              >
+                                📐 {note.diagramFormulaOrSvgText}
+                              </ThemedText>
+                            </View>
+                          ) : null}
+
+                          {note.audioDurationSeconds ? (
+                            <View style={styles.rowCenter}>
+                              <Ionicons
+                                color={Colors.light.secondary}
+                                name="play-circle-outline"
+                                size={14}
+                              />
+                              <ThemedText
+                                style={styles.secondaryAccent}
+                                variant="caption"
+                              >
+                                🎙️ 15-Second Voice Guidance Attached
+                              </ThemedText>
+                            </View>
+                          ) : null}
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+              </Card>
+            </View>
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -2365,6 +3010,234 @@ const styles = StyleSheet.create({
   },
   successText: {
     color: Colors.light.success,
+    fontWeight: '700',
+  },
+  rowCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  trackCPaneLeftDesktop: {
+    width: '38%',
+    gap: Spacing.md,
+  },
+  trackCPaneRightDesktop: {
+    width: '60%',
+    gap: Spacing.md,
+  },
+  trackCSectionCard: {
+    padding: Spacing.lg,
+    gap: Spacing.md,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+  },
+  trackCHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  trackCInput: {
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+    color: Colors.light.textPrimary,
+    backgroundColor: Colors.light.background,
+  },
+  trackCMultilineInput: {
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.md,
+    padding: Spacing.md,
+    color: Colors.light.textPrimary,
+    backgroundColor: Colors.light.background,
+    minHeight: 64,
+  },
+  feedbackSuccessBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    padding: Spacing.sm,
+    backgroundColor: Colors.light.successBg,
+    borderRadius: Radii.sm,
+  },
+  formGroup: {
+    gap: 6,
+  },
+  formLabel: {
+    color: Colors.light.textSecondary,
+    fontWeight: '700',
+  },
+  horizontalPillsScroll: {
+    flexDirection: 'row',
+    gap: Spacing.xs,
+    paddingVertical: 4,
+  },
+  targetNodePill: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.background,
+  },
+  targetNodePillActive: {
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.primary,
+  },
+  visualTypePillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+  visualTypePill: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.background,
+  },
+  visualTypePillActive: {
+    backgroundColor: Colors.light.secondaryLight,
+    borderColor: Colors.light.secondary,
+  },
+  voiceNoteInfoBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    padding: Spacing.sm,
+    backgroundColor: Colors.light.secondaryLight,
+    borderRadius: Radii.sm,
+  },
+  steppingStonesList: {
+    gap: Spacing.sm,
+  },
+  steppingStoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.background,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  stoneLeftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+    minWidth: 260,
+  },
+  orderBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stoneInfoGroup: {
+    flex: 1,
+    gap: 2,
+  },
+  stageTagPill: {
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.primaryLight,
+  },
+  chameleonTagPill: {
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.secondaryLight,
+  },
+  attachedNotesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginTop: 4,
+  },
+  attachedNoteChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.secondaryLight,
+  },
+  stoneReorderBtns: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  reorderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 6,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    backgroundColor: Colors.light.card,
+  },
+  reorderBtnDisabled: {
+    opacity: 0.4,
+  },
+  emptyNotesBox: {
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.surfaceMuted,
+  },
+  stickyNotesList: {
+    gap: Spacing.sm,
+  },
+  stickyNoteItemCard: {
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    backgroundColor: Colors.light.background,
+    gap: 6,
+  },
+  stickyNoteTip: {
+    borderColor: Colors.light.warning,
+    backgroundColor: Colors.light.warningBg,
+  },
+  stickyNoteShortcut: {
+    borderColor: Colors.light.secondary,
+    backgroundColor: Colors.light.secondaryLight,
+  },
+  stickyNoteWarning: {
+    borderColor: Colors.light.error,
+    backgroundColor: Colors.light.errorBg,
+  },
+  deleteNoteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+  },
+  diagramFormulaPreviewBox: {
+    padding: Spacing.sm,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderLeftWidth: 3,
+    borderLeftColor: Colors.light.primary,
+  },
+  formulaPreviewText: { letterSpacing: 0.5, color: Colors.light.textPrimary },
+  infoText: {
+    color: Colors.light.info,
     fontWeight: '700',
   },
   errorText: {

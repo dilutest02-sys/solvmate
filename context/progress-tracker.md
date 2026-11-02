@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V3.0 Transformation (Active) — Step `v3.0-step-2` Complete
-- **In Progress Spec:** Step `v3.0-step-3` — UI/UX Pro Max Bento Grid Parent Dashboard (`app/(parent)/index.tsx`) + Swiss Minimalist Teacher Studio
-- **Last Completed Spec:** Step `v3.0-step-2` — UI/UX Pro Max Claymorphism + Soft UI Student 2-Hour Winding Path (`app/(student)/study/index.tsx`) & Zero-Distraction 3-Tab Student Layout (`app/(student)/_layout.tsx`).
+- **Current Phase:** Solvmate V3.0 Transformation (Active) — Step `v3.0-step-3` Complete
+- **In Progress Spec:** Step `v3.0-step-4` — Shielded SolvmateVideoPlayer.tsx, Interactive HTML5/KaTeX Math Renderer, SVG Glowing Neural Wires in the 3D Brain Vault, and $0 Native Voice STT/TTS in VivaAgentModal.tsx
+- **Last Completed Spec:** Step `v3.0-step-3` — UI/UX Pro Max Bento Grid Parent Dashboard (`app/(parent)/index.tsx`), Teacher Track C Duolingo Path & Sticky-Note Builder (`app/(teacher)/curriculum/index.tsx`), and Live Admin Debt-Unlock & 1-on-1 Sticky-Note Roster (`app/(teacher)/students/index.tsx`).
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -221,3 +221,4 @@
   - Created pure TypeScript `lib/habit/duolingo-path-compiler.ts` (zero `react-native` UI imports, zero `any` types) with S-curve stepping stones, yesterday's exact unfinished resume point calculation, dynamic chameleon weakness & FSRS injection, teacher sticky note attachments (text, formula/diagram, 15s audio), 4-block gateway banners, 5m Mind-Cooling break triggers, and UI/UX Pro Max vector icon names (`vectorIconName`).
   - Created `lib/store/solvmate-live-store.ts` with unified reactive cross-portal store (`SolvmateLiveStoreState`, `solvmateLiveActions`, `useSolvmateLiveStore`), multi-student live telemetry records, 25m block second ticking, 6-hour debt freeze simulation & admin unlock resolutions, and `useAntiCheatFocusTelemetry` pausing effective learning time on window blur/tab switch.
   - Verified with `npx tsc --noEmit` (0 errors) and `npm test` (159/159 unit tests passing across all 14 test suites).
+- 2026-11-02: Completed v3.0-step-3 (Engineered Bento Grid Parent Dashboard in app/(parent)/index.tsx with dual focus ring and post-10th stream radar; built Track C Duolingo Path & Sticky-Note Builder in app/(teacher)/curriculum/index.tsx; upgraded app/(teacher)/students/index.tsx with reactive 6-hour debt unlock and 1-on-1 student sticky note pinning).
