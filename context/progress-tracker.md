@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V3.0 Transformation (Active) — Step `v3.0-step-1` Complete
-- **In Progress Spec:** Step `v3.0-step-2` — UI/UX Pro Max Claymorphism + Soft UI Student 2-Hour Winding Path (`app/(student)/study/index.tsx`)
-- **Last Completed Spec:** Step `v3.0-step-1` — Unified Live Cross-Portal Store (`lib/store/solvmate-live-store.ts`) + Dynamic Duolingo Path Compiler (`lib/habit/duolingo-path-compiler.ts`) + Anti-Cheat Window-Blur Focus Telemetry.
+- **Current Phase:** Solvmate V3.0 Transformation (Active) — Step `v3.0-step-2` Complete
+- **In Progress Spec:** Step `v3.0-step-3` — UI/UX Pro Max Bento Grid Parent Dashboard (`app/(parent)/index.tsx`) + Swiss Minimalist Teacher Studio
+- **Last Completed Spec:** Step `v3.0-step-2` — UI/UX Pro Max Claymorphism + Soft UI Student 2-Hour Winding Path (`app/(student)/study/index.tsx`) & Zero-Distraction 3-Tab Student Layout (`app/(student)/_layout.tsx`).
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -216,6 +216,7 @@
 
 ## V3.0 Transformation Execution Log
 - 2026-11-02: Completed v3.0-step-1 (Created pure TS duolingo-path-compiler.ts with yesterday's resume cursor, FSRS/weakness chameleon injection, and Teacher Sticky Notes; created solvmate-live-store.ts with cross-portal reactive sync and anti-cheat window-blur telemetry).
+- 2026-11-02: Completed v3.0-step-2 (Implemented Claymorphic 3D Duolingo Winding Path in app/(student)/study/index.tsx with S-curve stepping stones, floating Teacher Sticky Notes with text, diagram formula, and 15s audio note playback, 60s idle detection, 6h debt lockout screen, and Zero-Distraction 3-Tab Student Navigation in app/(student)/_layout.tsx).
 - **2026-11-02:** Step `v3.0-step-1` COMPLETE (Solvmate V3.0 Transformation — Dynamic Duolingo Path & Sticky-Note Compiler + Unified Cross-Portal Reactive Store + Anti-Cheat Window-Blur Focus Telemetry):
   - Created pure TypeScript `lib/habit/duolingo-path-compiler.ts` (zero `react-native` UI imports, zero `any` types) with S-curve stepping stones, yesterday's exact unfinished resume point calculation, dynamic chameleon weakness & FSRS injection, teacher sticky note attachments (text, formula/diagram, 15s audio), 4-block gateway banners, 5m Mind-Cooling break triggers, and UI/UX Pro Max vector icon names (`vectorIconName`).
   - Created `lib/store/solvmate-live-store.ts` with unified reactive cross-portal store (`SolvmateLiveStoreState`, `solvmateLiveActions`, `useSolvmateLiveStore`), multi-student live telemetry records, 25m block second ticking, 6-hour debt freeze simulation & admin unlock resolutions, and `useAntiCheatFocusTelemetry` pausing effective learning time on window blur/tab switch.
