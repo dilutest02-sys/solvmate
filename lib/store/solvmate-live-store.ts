@@ -1,3 +1,4 @@
+// File: lib/store/solvmate-live-store.ts
 import { useEffect, useState } from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -71,8 +72,8 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     parentName: 'Rajesh Menon',
     parentPhoneWhatsapp: '919876543210',
     streakDays: 12,
-    inAppSecondsToday: 3120, // 52 mins open so far
-    effectiveSecondsToday: 2940, // 49 mins genuine focus (94%)
+    inAppSecondsToday: 3120,
+    effectiveSecondsToday: 2940,
     elapsedSecondsInCurrentBlock: 540,
     completedBlocksToday: 1,
     tabSwitchDistractionCount: 0,
@@ -86,7 +87,7 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     debtLockReason: null,
     unlockRequestedByStudent: false,
     adminUnlockResolution: null,
-    resumeMasterNodeId: 'node-b2-prereq-gate', // Completed Block 1 yesterday/earlier; resumes at Node #2!
+    resumeMasterNodeId: 'node-b2-prereq-gate',
     completedMasterNodeIds: ['node-b1-skill-loop'],
     topWeakestConcept: 'Newton’s Second Law with Opposing Friction (48%)',
     secondWeakConcept: 'Inclined Plane Resolution mg sin θ (62%)',
@@ -110,7 +111,7 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     isWindowCurrentlyFocused: true,
     effectivenessGrade: 'D',
     sGradesCount: 1,
-    accumulatedDebtMinutes: 145, // > 120m Warning Cap
+    accumulatedDebtMinutes: 145,
     debtRepaymentMode: 'plus_10_daily',
     consecutiveAbsentDays: 1,
     isFrozenBySixHourDebt: false,
@@ -141,7 +142,7 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     isWindowCurrentlyFocused: true,
     effectivenessGrade: 'F',
     sGradesCount: 2,
-    accumulatedDebtMinutes: 360, // 6-Hour (360m) Ceiling Reached -> Frozen until Admin Unlocks!
+    accumulatedDebtMinutes: 360,
     debtRepaymentMode: 'plus_10_daily',
     consecutiveAbsentDays: 3,
     isFrozenBySixHourDebt: true,
@@ -193,37 +194,6 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     secondWeakConcept: 'Refractive Index Critical Angle (76%)',
     fsrsDueCardsCount: 2,
     recommendedStreamAfter10th: 'Biology Science (PCMB • 94% Fit)',
-    latestVivaEvaluation: null,
-  },
-  'student-arjun-9': {
-    studentId: 'student-arjun-9',
-    fullName: 'Arjun V.',
-    gradeLevel: 'class_9',
-    planTier: 'premium',
-    parentName: 'Venugopal V.',
-    parentPhoneWhatsapp: '919876500004',
-    streakDays: 0,
-    inAppSecondsToday: 2400,
-    effectiveSecondsToday: 600,
-    elapsedSecondsInCurrentBlock: 0,
-    completedBlocksToday: 0,
-    tabSwitchDistractionCount: 2,
-    isWindowCurrentlyFocused: false,
-    effectivenessGrade: 'D',
-    sGradesCount: 0,
-    accumulatedDebtMinutes: 360,
-    debtRepaymentMode: 'plus_10_daily',
-    consecutiveAbsentDays: 2,
-    isFrozenBySixHourDebt: true,
-    debtLockReason: 'school_exams',
-    unlockRequestedByStudent: true,
-    adminUnlockResolution: null,
-    resumeMasterNodeId: 'node-b1-skill-loop',
-    completedMasterNodeIds: [],
-    topWeakestConcept: 'Pulley Tension Constraints & Free Body Diagrams (29%)',
-    secondWeakConcept: 'Vector Parallelogram Law (45%)',
-    fsrsDueCardsCount: 6,
-    recommendedStreamAfter10th: 'Pure Science & Research (PCMB • 85% Fit)',
     latestVivaEvaluation: null,
   },
 };
@@ -431,7 +401,6 @@ export const solvmateLiveActions = {
       },
     };
 
-    // Persist every 10 seconds to avoid excessive disk I/O
     if (nextInApp % 10 === 0 || completedTwentyFiveMinBlockNow) {
       emitChange();
     } else {
@@ -579,10 +548,6 @@ export const solvmateLiveActions = {
   },
 };
 
-/**
- * React Hook connecting any Student, Parent, or Teacher Studio screen
- * to the Unified Solvmate V3.0 Reactive Store.
- */
 export function useSolvmateLiveStore(): SolvmateLiveStoreState & {
   actions: typeof solvmateLiveActions;
 } {
@@ -603,10 +568,6 @@ export function useSolvmateLiveStore(): SolvmateLiveStoreState & {
   };
 }
 
-/**
- * Anti-Cheat Window-Blur & Tab-Switch Telemetry Hook.
- * Pauses Effective Learning Time the instant the student switches browser tabs or background apps.
- */
 export function useAntiCheatFocusTelemetry(studentId: string): void {
   useEffect(() => {
     const handleAppStateChange = (nextState: AppStateStatus) => {
