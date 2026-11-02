@@ -15,6 +15,7 @@ import { Colors, Radii, Shadows, Spacing } from '@/constants/theme';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { SolvmateVideoPlayer } from '@/components/media/SolvmateVideoPlayer';
 
 const BRAIN_LAB_STATE_STORAGE_KEY = '@solvmate:v2_brain_lab_skill_progress';
 
@@ -565,12 +566,11 @@ export default function BrainLabSkillLoopScreen() {
                 {activeMasterclassMod.title}
               </ThemedText>
 
-              <Card style={styles.videoCard}>
-                <Ionicons color={Colors.light.primary} name="videocam" size={34} />
-                <ThemedText style={styles.primaryText} variant="bodySemiBold">
-                  🎥 How-to-Learn Weekly Class ({activeMasterclassMod.youtubeUrl})
-                </ThemedText>
-              </Card>
+              <SolvmateVideoPlayer
+                conceptTakeawayNote={activeMasterclassMod.summary}
+                title={activeMasterclassMod.title}
+                videoUrl={activeMasterclassMod.youtubeUrl}
+              />
 
               <Card style={styles.moduleCard}>
                 <ThemedText variant="sectionHeader">

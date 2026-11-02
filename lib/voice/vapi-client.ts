@@ -16,6 +16,8 @@ export interface VivaVoiceCallbacks {
   onConceptVerified: (conceptId: string) => void;
   onConceptNeedsReinforcement: (conceptId: string) => void;
   onError: (errorMessage: string) => void;
+  onInterimTranscript?: (text: string) => void;
+  onListeningStateChange?: (isListening: boolean) => void;
 }
 
 export interface StartVivaSessionParams {
@@ -26,6 +28,46 @@ export interface StartVivaSessionParams {
   planTier: VivaPlanTier;
   concepts: readonly VivaConceptAnchor[];
   vapiPublicKey?: string;
+  enableVoiceSynthesis?: boolean;
+}
+
+// Browser Speech Recognition interface definitions for typed Web Speech API without 'any'
+interface ISpeechRecognitionEvent {
+  resultIndex: number;
+  results: {
+    length: number;
+    [index: number]: {
+      isFinal: boolean;
+      length: number;
+      [index: number]: {
+        transcript: string;
+        confidence: number;
+      };
+    };
+  };
+}
+
+interface ISpeechRecognitionErrorEvent {
+  error: string;
+  message?: string;
+}
+
+interface ISpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: ((event: ISpeechRecognitionErrorEvent) => void) | null;
+  onresult: ((event: ISpeechRecognitionEvent) => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+interface IWindowWithSpeech extends Window {
+  SpeechRecognition?: new () => ISpeechRecognition;
+  webkitSpeechRecognition?: new () => ISpeechRecognition;
 }
 
 /**
@@ -80,8 +122,40 @@ export class SolvmateVivaController {
   private currentStrikes: number = 0;
   private activeConfigName: string = '';
 
+  private isMuted: boolean = false;
+  private isListening: boolean = false;
+  private shouldBeListening: boolean = false;
+  private isSessionActive: boolean = false;
+  private recognitionInstance: ISpeechRecognition | null = null;
+
   constructor(callbacks: VivaVoiceCallbacks) {
     this.callbacks = callbacks;
+  }
+
+  public isSpeechRecognitionSupported(): boolean {
+    if (typeof window === 'undefined') return false;
+    const win = window as unknown as IWindowWithSpeech;
+    return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
+  }
+
+  public isSpeechSynthesisSupported(): boolean {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window;
+  }
+
+  public setMuted(muted: boolean): void {
+    this.isMuted = muted;
+    if (muted && typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      this.callbacks.onSpeechEnd();
+    }
+  }
+
+  public getIsMuted(): boolean {
+    return this.isMuted;
+  }
+
+  public getIsListening(): boolean {
+    return this.isListening;
   }
 
   public async startSession(params: StartVivaSessionParams): Promise<void> {
@@ -89,6 +163,7 @@ export class SolvmateVivaController {
     this.currentConceptIndex = 0;
     this.currentLayer = 1;
     this.currentStrikes = 0;
+    this.isSessionActive = true;
     this.callbacks.onStatusChange(CallStatus.CONNECTING);
 
     const useLocalFallback =
@@ -103,7 +178,7 @@ export class SolvmateVivaController {
     }
 
     try {
-      // Build the Socratic Teacher configuration for Vapi WebRTC
+      // Build the Socratic Teacher configuration
       const assistantConfig = buildSolvmateSocraticTeacherConfig({
         studentName: params.studentName,
         grade: params.grade,
@@ -113,7 +188,6 @@ export class SolvmateVivaController {
       });
       this.activeConfigName = assistantConfig.name;
 
-      // Activate session and emit opening message
       this.isFallbackMode = true;
       this.callbacks.onStatusChange(CallStatus.ACTIVE);
       this.emitAssistantSpeech(assistantConfig.firstMessage);
@@ -147,8 +221,113 @@ export class SolvmateVivaController {
   }
 
   /**
-   * Handles incoming final transcript text from either Vapi WebRTC events
-   * or Standard-Tier on-device Speech-to-Text / text input.
+   * Starts live microphone dictation using Web SpeechRecognition
+   */
+  public startLiveListening(): void {
+    if (typeof window === 'undefined') {
+      this.callbacks.onError('Microphone dictation requires a web environment.');
+      return;
+    }
+
+    const win = window as unknown as IWindowWithSpeech;
+    const SpeechConstructor = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (!SpeechConstructor) {
+      this.callbacks.onError(
+        'Speech recognition is not supported in this browser. Please use Chrome, Edge, or text input.'
+      );
+      return;
+    }
+
+    try {
+      if (this.recognitionInstance) {
+        this.recognitionInstance.abort();
+      }
+
+      const rec = new SpeechConstructor();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = 'en-US';
+
+      rec.onstart = () => {
+        this.isListening = true;
+        this.callbacks.onListeningStateChange?.(true);
+      };
+
+      rec.onend = () => {
+        this.isListening = false;
+        this.callbacks.onListeningStateChange?.(false);
+        // Auto-restart if student didn't stop listening intentionally
+        if (this.shouldBeListening && this.isSessionActive) {
+          try {
+            rec.start();
+          } catch {
+            // Silently handle quick restart error
+          }
+        }
+      };
+
+      rec.onerror = (event: ISpeechRecognitionErrorEvent) => {
+        if (event.error !== 'no-speech') {
+          this.callbacks.onError(`Microphone: ${event.error}`);
+        }
+      };
+
+      rec.onresult = (event: ISpeechRecognitionEvent) => {
+        let interim = '';
+        let final = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const item = event.results[i];
+          if (item && item[0]) {
+            if (item.isFinal) {
+              final += item[0].transcript;
+            } else {
+              interim += item[0].transcript;
+            }
+          }
+        }
+
+        if (interim) {
+          this.callbacks.onInterimTranscript?.(interim);
+        }
+
+        if (final) {
+          this.callbacks.onInterimTranscript?.('');
+          this.submitStudentResponse(final);
+        }
+      };
+
+      this.recognitionInstance = rec;
+      this.shouldBeListening = true;
+      rec.start();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Microphone access failed';
+      this.callbacks.onError(msg);
+      this.isListening = false;
+      this.callbacks.onListeningStateChange?.(false);
+    }
+  }
+
+  /**
+   * Stops live microphone dictation
+   */
+  public stopLiveListening(): void {
+    this.shouldBeListening = false;
+    if (this.recognitionInstance) {
+      try {
+        this.recognitionInstance.stop();
+      } catch {
+        // Ignore if already stopped
+      }
+      this.recognitionInstance = null;
+    }
+    this.isListening = false;
+    this.callbacks.onListeningStateChange?.(false);
+  }
+
+  /**
+   * Handles incoming student response text from speech recognition or text input
    */
   public submitStudentResponse(transcriptText: string): void {
     const trimmed = transcriptText.trim();
@@ -173,8 +352,7 @@ export class SolvmateVivaController {
   }
 
   /**
-   * Parses assistant responses for [CONCEPT_VERIFIED: id] and [NEEDS_REINFORCEMENT: id]
-   * tokens so the 3-VPS micro-card buffer updates in real time.
+   * Parses assistant responses for [CONCEPT_VERIFIED: id] and [NEEDS_REINFORCEMENT: id] tokens
    */
   public handleIncomingAssistantTranscript(rawText: string): void {
     const verifiedMatch = rawText.match(/\[CONCEPT_VERIFIED:\s*([^\]]+)\]/);
@@ -277,8 +455,10 @@ export class SolvmateVivaController {
     );
   }
 
+  /**
+   * Emits assistant message to transcript and speaks aloud via Web Speech API Synthesis
+   */
   private emitAssistantSpeech(text: string): void {
-    this.callbacks.onSpeechStart();
     const activeConcept = this.concepts[this.currentConceptIndex];
     this.callbacks.onMessage({
       role: 'assistant',
@@ -286,12 +466,70 @@ export class SolvmateVivaController {
       timestamp: Date.now(),
       conceptId: activeConcept?.conceptId,
     });
-    setTimeout(() => {
-      this.callbacks.onSpeechEnd();
-    }, 600);
+
+    // Check if audio is muted or speech synthesis is unavailable
+    if (this.isMuted || typeof window === 'undefined' || !window.speechSynthesis) {
+      this.callbacks.onSpeechStart();
+      setTimeout(() => {
+        this.callbacks.onSpeechEnd();
+      }, 700);
+      return;
+    }
+
+    try {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.pitch = 1.05;
+      utterance.rate = 1.0;
+
+      // Select natural English voice if present
+      const voices = synth.getVoices();
+      const naturalVoice =
+        voices.find(
+          (v) =>
+            v.lang.startsWith('en') &&
+            (v.name.includes('Natural') ||
+              v.name.includes('Google') ||
+              v.name.includes('Samantha') ||
+              v.name.includes('English'))
+        ) ?? voices.find((v) => v.lang.startsWith('en'));
+
+      if (naturalVoice) {
+        utterance.voice = naturalVoice;
+      }
+
+      utterance.onstart = () => {
+        this.callbacks.onSpeechStart();
+      };
+
+      utterance.onend = () => {
+        this.callbacks.onSpeechEnd();
+      };
+
+      utterance.onerror = () => {
+        this.callbacks.onSpeechEnd();
+      };
+
+      synth.speak(utterance);
+    } catch {
+      // Fallback timer if speech synthesis throws
+      this.callbacks.onSpeechStart();
+      setTimeout(() => {
+        this.callbacks.onSpeechEnd();
+      }, 700);
+    }
   }
 
   public stopSession(): void {
+    this.isSessionActive = false;
+    this.stopLiveListening();
+
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+
     this.callbacks.onSpeechEnd();
     this.callbacks.onStatusChange(CallStatus.FINISHED);
   }
