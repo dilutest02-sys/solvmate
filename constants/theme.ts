@@ -43,6 +43,44 @@ export const Colors = {
     masteryProvisionalBg: '#FFFBEB',
     masteryRetained: '#0D9488',      // Retained Mastery (Deep Teal/Emerald)
     masteryRetainedBg: '#F0FDFA',
+
+    // Duolingo-Style Learning Path
+    duoPath: {
+      // Node States
+      activeGreen: '#58CC02',
+      activeGreenShadow: '#46A302',
+      activeGreenLight: '#E5F8D0',
+      completedCheck: '#FFFFFF',
+      lockedGrey: '#E5E5E5',
+      lockedGreyShadow: '#AFAFAF',
+      lockedIcon: '#AFAFAF',
+
+      // Boss / Gold
+      bossGold: '#FFC800',
+      bossGoldShadow: '#CC9F00',
+
+      // Per-Unit Accent Colors
+      unitGreen: '#58CC02',
+      unitGreenShadow: '#46A302',
+      unitGreenLight: '#E5F8D0',
+      unitBlue: '#1CB0F6',
+      unitBlueShadow: '#1899D6',
+      unitBlueLight: '#CEF0FF',
+      unitPurple: '#CE82FF',
+      unitPurpleShadow: '#8549BA',
+      unitPurpleLight: '#F2D3FF',
+      unitOrange: '#FF9600',
+      unitOrangeShadow: '#CC7A00',
+      unitOrangeLight: '#FFF0D6',
+
+      // Path Chrome
+      canvasWhite: '#FFFFFF',
+      trailDot: '#E5E5E5',
+      trailDotCompleted: '#58CC02',
+      popoverBorder: '#E5E5E5',
+      startCtaGreen: '#58CC02',
+      startCtaShadow: '#46A302',
+    },
   },
 } as const;
 
