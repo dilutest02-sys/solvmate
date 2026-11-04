@@ -116,6 +116,11 @@ export default function StudentTrueDuolingoPathScreen() {
   const [breakModalVisible, setBreakModalVisible] = useState<boolean>(false);
   const [exitGradeModalVisible, setExitGradeModalVisible] =
     useState<boolean>(false);
+  const [claimedChestCelebration, setClaimedChestCelebration] = useState<{
+    title: string;
+    message: string;
+    icon: keyof typeof Ionicons.glyphMap;
+  } | null>(null);
   const [playingAudioStickyId, setPlayingAudioStickyId] = useState<
     string | null
   >(null);
@@ -296,8 +301,22 @@ export default function StudentTrueDuolingoPathScreen() {
       notesSummary: `Started stepping stone "${stone.title}" (${stone.nodeType}) in ${studentCaseFile?.preferredModality ?? 'VISUAL_GEOMETRIC'} mode.`,
     });
 
-    liveStore.actions.markSteppingStoneCompleted(activeStudentId, stone.id);
-    router.push(stone.targetRoute as Parameters<typeof router.push>[0]);
+    const hasNodePackage = Boolean(liveStore.nodePackagesById?.[stone.id]);
+    const isSpecialArena =
+      stone.nodeType === 'socratic_viva_boss' ||
+      stone.nodeType === 'reference_vault_60s' ||
+      stone.nodeType === 'how_to_learn_skill';
+
+    if (hasNodePackage && !isSpecialArena) {
+      router.push(
+        `/(student)/curriculum/lesson-unit?nodeId=${encodeURIComponent(
+          stone.id
+        )}` as Parameters<typeof router.push>[0]
+      );
+    } else {
+      liveStore.actions.markSteppingStoneCompleted(activeStudentId, stone.id);
+      router.push(stone.targetRoute as Parameters<typeof router.push>[0]);
+    }
   };
 
   const handleTriggerMindCoolingOasis = () => {
@@ -457,6 +476,13 @@ export default function StudentTrueDuolingoPathScreen() {
         </View>
 
         <View style={styles.topBarRight}>
+          <View style={styles.xpHeaderPill}>
+            <Ionicons color={Colors.light.secondary} name="flash" size={14} />
+            <ThemedText style={styles.secondaryAccentText} variant="caption">
+              +{studentTelemetry.earnedXpToday ?? 120} XP
+            </ThemedText>
+          </View>
+
           <Pressable
             onPress={handleTriggerMindCoolingOasis}
             style={styles.blockTimerPill}
@@ -642,6 +668,10 @@ export default function StudentTrueDuolingoPathScreen() {
               const isPopoverOpen = selectedPopoverNodeId === stone.id;
               const iconName = resolveVectorIconName(stone.vectorIconName);
 
+              const nodePkg = liveStore.nodePackagesById?.[stone.id];
+              const xpReward = nodePkg?.xpReward ?? 25;
+              const xpMult = nodePkg?.xpMultiplierLabel ?? '1x';
+
               const curveOffsetPx =
                 DUOLINGO_S_CURVE_MARGINS[
                   index % DUOLINGO_S_CURVE_MARGINS.length
@@ -708,6 +738,16 @@ export default function StudentTrueDuolingoPathScreen() {
                       { transform: [{ translateX: curveOffsetPx }] },
                     ]}
                   >
+                    {/* Per-Node Floating XP Reward Badge */}
+                    <View style={styles.nodeXpFloatingBadge}>
+                      <ThemedText
+                        style={styles.secondaryAccentText}
+                        variant="caption"
+                      >
+                        +{xpReward} XP ({xpMult})
+                      </ThemedText>
+                    </View>
+
                     {/* Floating Bouncing "START" Pill above Current Active Circle */}
                     {isCurrent && !isPopoverOpen ? (
                       <Pressable
@@ -788,6 +828,80 @@ export default function StudentTrueDuolingoPathScreen() {
                     >
                       {stone.title}
                     </ThemedText>
+
+                    {/* Interactive Mystery Reward Chest on the S-Curve Trail */}
+                    {nodePkg && nodePkg.rewardChestAfterNode !== 'none' ? (
+                      <View style={styles.chestNodeContainer}>
+                        {(() => {
+                          const isClaimed = (
+                            studentTelemetry.claimedRewardChestNodeIds ?? []
+                          ).includes(stone.id);
+                          const chestType = nodePkg.rewardChestAfterNode;
+                          const chestLabel =
+                            chestType === 'streak_freeze_shield'
+                              ? 'Streak Freeze Shield'
+                              : chestType === 'debt_waiver_15m'
+                              ? '-15m Debt Waiver'
+                              : 'Shortcut Card Chest';
+
+                          return (
+                            <Pressable
+                              disabled={isClaimed}
+                              onPress={() => {
+                                registerUserTouch();
+                                liveStore.actions.claimStudentRewardChest(
+                                  activeStudentId,
+                                  stone.id,
+                                  chestType
+                                );
+                                setClaimedChestCelebration({
+                                  title: 'Mystery Chest Unlocked! 🎁',
+                                  message:
+                                    chestType === 'debt_waiver_15m'
+                                      ? 'Applied -15m Debt Waiver to your study clock!'
+                                      : chestType === 'streak_freeze_shield'
+                                      ? '+1 Streak Freeze Shield added to your profile!'
+                                      : 'Adil Sir’s Shortcut Card Unlocked for this unit!',
+                                  icon:
+                                    chestType === 'streak_freeze_shield'
+                                      ? 'shield-checkmark'
+                                      : chestType === 'debt_waiver_15m'
+                                      ? 'gift'
+                                      : 'flash',
+                                });
+                              }}
+                              style={({ pressed }) => [
+                                styles.chestInteractiveButton,
+                                isClaimed && styles.chestButtonClaimed,
+                                pressed && !isClaimed && styles.chestButtonPressed,
+                              ]}
+                            >
+                              <Ionicons
+                                color={
+                                  isClaimed
+                                    ? Colors.light.textSecondary
+                                    : Colors.light.warning
+                                }
+                                name={isClaimed ? 'checkmark-circle' : 'gift'}
+                                size={20}
+                              />
+                              <ThemedText
+                                style={
+                                  isClaimed
+                                    ? styles.secondaryText
+                                    : styles.warningText
+                                }
+                                variant="caption"
+                              >
+                                {isClaimed
+                                  ? `Claimed: ${chestLabel}`
+                                  : `Open: ${chestLabel}`}
+                              </ThemedText>
+                            </Pressable>
+                          );
+                        })()}
+                      </View>
+                    ) : null}
 
                     {/* Winding S-Curve Trail Dots Connecting to Next Stone */}
                     {index < compiledPath.steppingStones.length - 1 &&
@@ -912,7 +1026,7 @@ export default function StudentTrueDuolingoPathScreen() {
                           >
                             {isCompleted
                               ? `PRACTICE AGAIN (+10 XP)`
-                              : `START LESSON (+25 XP • ${stone.estimatedMinutes}M)`}
+                              : `START LESSON (+${xpReward} XP • ${stone.estimatedMinutes}M)`}
                           </ThemedText>
                         </Pressable>
                       </View>
@@ -1101,6 +1215,49 @@ export default function StudentTrueDuolingoPathScreen() {
             <Button
               onPress={registerUserTouch}
               title="Yes — Resume Effective Timer"
+              variant="primary"
+            />
+          </Card>
+        </View>
+      </Modal>
+
+      {/* =================================================================== */}
+      {/* REWARD CHEST CELEBRATION MODAL                                     */}
+      {/* =================================================================== */}
+      <Modal
+        animationType="fade"
+        onRequestClose={() => setClaimedChestCelebration(null)}
+        transparent
+        visible={Boolean(claimedChestCelebration)}
+      >
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.chestModalCard}>
+            <View style={styles.chestCelebrationIconCircle}>
+              <Ionicons
+                color={Colors.light.warning}
+                name={claimedChestCelebration?.icon ?? 'gift'}
+                size={36}
+              />
+            </View>
+
+            <ThemedText style={styles.centeredText} variant="sectionHeader">
+              {claimedChestCelebration?.title}
+            </ThemedText>
+
+            <ThemedText style={styles.centeredSub} variant="body">
+              {claimedChestCelebration?.message}
+            </ThemedText>
+
+            <View style={styles.chestXpBonusPill}>
+              <Ionicons color={Colors.light.secondary} name="flash" size={16} />
+              <ThemedText style={styles.secondaryAccentText} variant="bodySemiBold">
+                +50 BONUS XP CLAIMED!
+              </ThemedText>
+            </View>
+
+            <Button
+              onPress={() => setClaimedChestCelebration(null)}
+              title="Awesome! Keep Going"
               variant="primary"
             />
           </Card>
@@ -1718,5 +1875,81 @@ const styles = StyleSheet.create({
   centeredSub: {
     textAlign: 'center',
     color: Colors.light.textSecondary,
+  },
+  xpHeaderPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  nodeXpFloatingBadge: {
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.secondary,
+    marginBottom: 4,
+  },
+  chestNodeContainer: {
+    alignItems: 'center',
+    marginVertical: Spacing.xs,
+  },
+  chestInteractiveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 8,
+    borderRadius: Radii.pill,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderColor: Colors.light.warning,
+    gap: 6,
+    ...Shadows.sm,
+  },
+  chestButtonClaimed: {
+    backgroundColor: Colors.light.surfaceMuted,
+    borderColor: Colors.light.border,
+    borderBottomWidth: 2,
+  },
+  chestButtonPressed: {
+    borderBottomWidth: 2,
+    transform: [{ translateY: 3 }],
+  },
+  warningText: {
+    color: Colors.light.warning,
+    fontWeight: '700',
+  },
+  chestModalCard: {
+    padding: Spacing.xl,
+    alignItems: 'center',
+    gap: Spacing.md,
+    maxWidth: 380,
+    width: '100%',
+    borderColor: Colors.light.warning,
+    borderWidth: 2,
+  },
+  chestCelebrationIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.warningBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: Colors.light.warning,
+  },
+  chestXpBonusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    gap: 6,
   },
 });

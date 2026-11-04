@@ -3,7 +3,7 @@
 ## Current Build State
 - **Current Phase:** Solvmate V4.1 Transformation
 - **In Progress Spec:** None
-- **Last Completed Spec:** Step `v4.1-step-1` — Created `.agent/skills/obsidian-node-splitter/SKILL.md` for interactive non-destructive Obsidian node splitting and upgraded Teacher Studio into a Click-a-Node .md uploader, Visual Lego Block stack builder, and XP/Reward Chest pathway designer.
+- **Last Completed Spec:** Step `v4.1-step-2` — Rebuilt `app/(student)/curriculum/lesson-unit.tsx` into the Dynamic Student Lego-Block Lesson Runner with DeepTutor flight-recorder telemetry, and wired interactive Mystery Reward Chests and XP multipliers onto the Student Duolingo Path (`app/(student)/study/index.tsx`).
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -232,3 +232,4 @@
 
 ## V4.1 Transformation Execution Log
 - 2026-11-04: Completed v4.1-step-1 (Created .agent/skills/obsidian-node-splitter/SKILL.md for interactive non-destructive Obsidian node splitting and upgraded Teacher Studio into a Click-a-Node .md uploader, Visual Lego Block stack builder, and XP/Reward Chest pathway designer).
+- 2026-11-04: Completed v4.1-step-2 (Rebuilt app/(student)/curriculum/lesson-unit.tsx into the Dynamic Student Lego-Block Lesson Runner with DeepTutor flight-recorder telemetry, and wired interactive Mystery Reward Chests and XP multipliers onto the Student Duolingo Path).

@@ -25,6 +25,7 @@ import {
   compileObsidianMarkdownModule,
   DEFAULT_SAMPLE_OBSIDIAN_MARKDOWN,
   DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+  NodeRewardChestType,
   parseSingleNodeMarkdownIntoLegoBlocks,
   SteppingStoneNodePackage,
 } from '../parsers/obsidian-markdown-compiler';
@@ -71,6 +72,8 @@ export interface LiveStudentTelemetryRecord {
   fsrsDueCardsCount: number;
   recommendedStreamAfter10th: string;
   latestVivaEvaluation: VivaEvaluationResult | null;
+  earnedXpToday?: number;
+  claimedRewardChestNodeIds?: string[];
 }
 
 export interface TeacherAiProviderConfig {
@@ -137,6 +140,8 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     fsrsDueCardsCount: 3,
     recommendedStreamAfter10th: 'Computer Science & Maths (PCM + CS • 91% Fit)',
     latestVivaEvaluation: null,
+    earnedXpToday: 120,
+    claimedRewardChestNodeIds: [],
   },
   'student-nihal-9': {
     studentId: 'student-nihal-9',
@@ -168,6 +173,8 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     fsrsDueCardsCount: 5,
     recommendedStreamAfter10th: 'Core Engineering & Design (PCM • 82% Fit)',
     latestVivaEvaluation: null,
+    earnedXpToday: 75,
+    claimedRewardChestNodeIds: [],
   },
   'student-ananya-8': {
     studentId: 'student-ananya-8',
@@ -199,6 +206,8 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     fsrsDueCardsCount: 4,
     recommendedStreamAfter10th: 'Biology Science (PCMB / Medical • 88% Fit)',
     latestVivaEvaluation: null,
+    earnedXpToday: 30,
+    claimedRewardChestNodeIds: [],
   },
   'student-devika-10': {
     studentId: 'student-devika-10',
@@ -238,6 +247,8 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     fsrsDueCardsCount: 2,
     recommendedStreamAfter10th: 'Biology Science (PCMB • 94% Fit)',
     latestVivaEvaluation: null,
+    earnedXpToday: 380,
+    claimedRewardChestNodeIds: [],
   },
 };
 
@@ -512,6 +523,47 @@ export const solvmateLiveActions = {
     emitChange();
   },
 
+  claimStudentRewardChest(
+    studentId: string,
+    nodeId: string,
+    chestType: NodeRewardChestType
+  ): void {
+    const student =
+      storeState.studentsById[studentId] ??
+      storeState.studentsById['demo-student-aarav'];
+    if (!student) return;
+
+    const alreadyClaimed = student.claimedRewardChestNodeIds ?? [];
+    if (alreadyClaimed.includes(nodeId)) return;
+
+    const nextDebt =
+      chestType === 'debt_waiver_15m'
+        ? Math.max(0, student.accumulatedDebtMinutes - 15)
+        : student.accumulatedDebtMinutes;
+
+    const nextStreak =
+      chestType === 'streak_freeze_shield'
+        ? student.streakDays + 1
+        : student.streakDays;
+
+    const nextXp = (student.earnedXpToday ?? 120) + 50;
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [student.studentId]: {
+          ...student,
+          accumulatedDebtMinutes: nextDebt,
+          streakDays: nextStreak,
+          earnedXpToday: nextXp,
+          claimedRewardChestNodeIds: [...alreadyClaimed, nodeId],
+        },
+      },
+    };
+    emitChange();
+  },
+
   markSteppingStoneCompleted(studentId: string, nodeId: string): void {
     const student =
       storeState.studentsById[studentId] ??
@@ -529,6 +581,17 @@ export const solvmateLiveActions = {
       (n) => !updatedCompleted.includes(n.id)
     );
 
+    const pkg = storeState.nodePackagesById?.[nodeId];
+    const baseXp = pkg?.xpReward ?? 25;
+    const mult =
+      pkg?.xpMultiplierLabel === '2x'
+        ? 2
+        : pkg?.xpMultiplierLabel === '1.5x'
+        ? 1.5
+        : 1;
+    const gainedXp = Math.round(baseXp * mult);
+    const nextEarnedXp = (student.earnedXpToday ?? 120) + gainedXp;
+
     storeState = {
       ...storeState,
       studentsById: {
@@ -537,6 +600,7 @@ export const solvmateLiveActions = {
           ...student,
           completedMasterNodeIds: updatedCompleted,
           resumeMasterNodeId: nextUnfinished?.id ?? nodeId,
+          earnedXpToday: nextEarnedXp,
         },
       },
     };
