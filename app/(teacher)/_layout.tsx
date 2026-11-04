@@ -1,46 +1,32 @@
+// File: app/(teacher)/_layout.tsx
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Typography } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 
-export default function TeacherLayout() {
+const TEACHER_STUDIO_TAB_OPTIONS = {
+  headerShown: false,
+  tabBarActiveTintColor: Colors.light.primary,
+  tabBarInactiveTintColor: Colors.light.tabIconDefault,
+  tabBarStyle: {
+    backgroundColor: Colors.light.card,
+    borderTopColor: Colors.light.border,
+    height: 62,
+    paddingBottom: 8,
+    paddingTop: 6,
+  },
+} as const;
+
+export default function TeacherTwoTabStudioLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.light.primary,
-        tabBarInactiveTintColor: Colors.light.textSubdued,
-        tabBarStyle: {
-          backgroundColor: Colors.light.card,
-          borderTopColor: Colors.light.border,
-          borderTopWidth: 1,
-        },
-        tabBarLabelStyle: {
-          ...Typography.caption,
-          fontWeight: '600',
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="students"
-        options={{
-          title: 'Students',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? 'people' : 'people-outline'}
-              size={size}
-              color={typeof color === 'string' ? color : undefined}
-            />
-          ),
-        }}
-      />
+    <Tabs screenOptions={TEACHER_STUDIO_TAB_OPTIONS}>
       <Tabs.Screen
         name="curriculum"
         options={{
-          title: 'Curriculum',
-          tabBarIcon: ({ color, size, focused }) => (
+          title: '1. Obsidian Studio & Live Simulator',
+          tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name={focused ? 'library' : 'library-outline'}
+              name="document-text-outline"
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />
@@ -48,29 +34,29 @@ export default function TeacherLayout() {
         }}
       />
       <Tabs.Screen
-        name="decks"
+        name="students"
         options={{
-          title: 'Decks',
-          tabBarIcon: ({ color, size, focused }) => (
+          title: '2. Students & Weekly DeepTutor Audit',
+          tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name={focused ? 'layers' : 'layers-outline'}
+              name="analytics-outline"
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />
           ),
+        }}
+      />
+      {/* Legacy tabs hidden from bottom bar for a clean, zero-clutter prototype */}
+      <Tabs.Screen
+        name="decks"
+        options={{
+          href: null,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? 'settings' : 'settings-outline'}
-              size={size}
-              color={typeof color === 'string' ? color : undefined}
-            />
-          ),
+          href: null,
         }}
       />
     </Tabs>

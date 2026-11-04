@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V4.0 Transformation in Progress
-- **In Progress Spec:** None — Step `v4.0-step-2` Complete
-- **Last Completed Spec:** Step `v4.0-step-2` — Rebuilt `app/(student)/study/index.tsx` into True Duolingo 3D circular S-curve path with tap-to-open floating speech-bubble popovers, interactive Obsidian Unit Guidebook modal, and DeepTutor Case File integration.
+- **Current Phase:** Solvmate V4.0 Transformation Complete!
+- **In Progress Spec:** None — All V4.0 Core Specs Complete
+- **Last Completed Spec:** Step `v4.0-step-3` — Simplified Teacher Studio to 2 clean tabs, added Split-Screen Obsidian .md Compiler & Live Student Phone Simulator, and built the 14-Hour Weekly DeepTutor Audit & Per-Student Case File Studio.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -228,3 +228,4 @@
 ## V4.0 Transformation Execution Log
 - 2026-11-04: Completed v4.0-step-1 (Created obsidian-markdown-compiler.ts for 5-Part Obsidian .md parsing, student-case-file-engine.ts with FSRS-5 FIRe, 2PL IRT 85%-zone calibrator, CLI step-fading, and 14-hour weekly DeepTutor audit, and wired into solvmate-live-store.ts).
 - 2026-11-04: Completed v4.0-step-2 (Rebuilt app/(student)/study/index.tsx into True Duolingo 3D circular S-curve path with tap-to-open floating speech-bubble popovers, interactive Obsidian Unit Guidebook modal, and DeepTutor Case File integration).
+- 2026-11-04: Completed v4.0-step-3 (Simplified Teacher Studio to 2 clean tabs, added Split-Screen Obsidian .md Compiler & Live Student Phone Simulator, and built the 14-Hour Weekly DeepTutor Audit & Per-Student Case File Studio). Solvmate V4.0 Complete!
