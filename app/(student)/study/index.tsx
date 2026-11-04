@@ -99,13 +99,26 @@ const UNIT_ACCENT_COLORS: Readonly<
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function resolveVectorIconName(
-  rawName: CompiledStudentSteppingStone['vectorIconName']
+const NODE_TYPE_FILLED_ICONS: Readonly<
+  Record<string, keyof typeof Ionicons.glyphMap>
+> = {
+  how_to_learn_skill: 'bulb',
+  prereq_5_of_5_gate: 'shield-checkmark',
+  video_sub_note: 'play-circle',
+  interactive_html_note: 'play-circle',
+  model_question_reveal: 'eye',
+  clone_arena_30x: 'flash',
+  weakness_chameleon: 'fitness',
+  mind_map_3d_canvas: 'git-network',
+  reference_vault_60s: 'hourglass',
+  socratic_viva_boss: 'mic',
+  side_quest_bonus: 'sparkles',
+};
+
+function resolveFilledNodeIcon(
+  nodeType: string
 ): keyof typeof Ionicons.glyphMap {
-  if (rawName === 'sparkles-outline') {
-    return 'sparkles-outline';
-  }
-  return rawName;
+  return NODE_TYPE_FILLED_ICONS[nodeType] ?? 'star';
 }
 
 /** Returns fill + shadow colors for a stepping stone based on its visual state & block */
@@ -127,7 +140,7 @@ function resolveNodeColors(
       fill: Colors.light.duoPath.activeGreen,
       shadow: Colors.light.duoPath.activeGreenShadow,
       iconColor: Colors.light.duoPath.completedCheck,
-      iconName: resolveVectorIconName(stone.vectorIconName),
+      iconName: resolveFilledNodeIcon(stone.nodeType),
     };
   }
   if (stone.nodeType === 'socratic_viva_boss') {
@@ -562,6 +575,7 @@ export default function StudentTrueDuolingoPathScreen() {
             {compiledPath.steppingStones.map((stone, index) => {
               const isCompleted = stone.visualStatus === 'completed';
               const isCurrent = stone.visualStatus === 'active_current';
+              const isBoss = stone.nodeType === 'socratic_viva_boss';
               const isPopoverOpen = selectedPopoverNodeId === stone.id;
               const nodeColors = resolveNodeColors(stone);
               const unitAccent =
@@ -588,8 +602,7 @@ export default function StudentTrueDuolingoPathScreen() {
                           style={styles.unitBannerEyebrow}
                           variant="caption"
                         >
-                          {stone.blockGatewayBanner.gatewayTitle} •{' '}
-                          {stone.blockGatewayBanner.durationBadgeText}
+                          {stone.blockGatewayBanner.gatewayTitle}
                         </ThemedText>
                         <ThemedText
                           style={styles.unitBannerTitle}
@@ -599,6 +612,11 @@ export default function StudentTrueDuolingoPathScreen() {
                             ? liveStore.compiledObsidianModule.title
                             : stone.blockGatewayBanner.gatewaySubtitle}
                         </ThemedText>
+                        <View style={styles.lessonCountPill}>
+                          <ThemedText style={styles.lessonCountText} variant="caption">
+                            {stone.blockGatewayBanner.durationBadgeText}
+                          </ThemedText>
+                        </View>
                       </View>
 
                       <Pressable
@@ -656,6 +674,13 @@ export default function StudentTrueDuolingoPathScreen() {
                         },
                       ]}
                     >
+                      {/* Crown Badge — Boss Node Only */}
+                      {isBoss ? (
+                        <View style={styles.crownBadge}>
+                          <ThemedText style={styles.crownEmoji}>👑</ThemedText>
+                        </View>
+                      ) : null}
+
                       {/* Chunky 3D Circle Button */}
                       <Pressable
                         onPress={() => handleTapSteppingStoneCircle(stone)}
@@ -675,6 +700,17 @@ export default function StudentTrueDuolingoPathScreen() {
                           size={isCurrent ? 32 : 28}
                         />
                       </Pressable>
+
+                      {/* Gold Star Badge — Completed Nodes Only */}
+                      {isCompleted ? (
+                        <View style={styles.starBadge}>
+                          <Ionicons
+                            color={Colors.light.duoPath.bossGold}
+                            name="star"
+                            size={14}
+                          />
+                        </View>
+                      ) : null}
                     </View>
 
                     {/* 1-Line Title Label Under Circle */}
@@ -774,6 +810,20 @@ export default function StudentTrueDuolingoPathScreen() {
                           {stone.dynamicChameleonSummary}
                         </ThemedText>
 
+                        {/* XP Reward Pill */}
+                        <View style={styles.xpRewardPill}>
+                          <Ionicons
+                            color={Colors.light.duoPath.bossGold}
+                            name="flash"
+                            size={16}
+                          />
+                          <ThemedText style={styles.xpRewardText} variant="caption">
+                            {isCompleted
+                              ? '+10 XP • PRACTICE'
+                              : `+25 XP • ${stone.estimatedMinutes}M LESSON`}
+                          </ThemedText>
+                        </View>
+
                         {/* Tactile 3D "START LESSON" CTA Button */}
                         <Pressable
                           onPress={() => handleStartLessonFromPopover(stone)}
@@ -801,27 +851,25 @@ export default function StudentTrueDuolingoPathScreen() {
                     </View>
                   ) : null}
 
-                  {/* ── Mind-Cooling Oasis Checkpoint ──────────────────── */}
+                  {/* ── Treasure Chest Reward Node Between Blocks ───────── */}
                   {stone.triggersMindCoolingBreakAfter ? (
                     <Pressable
                       onPress={handleTriggerMindCoolingOasis}
-                      style={styles.oasisDivider}
+                      style={styles.chestNode}
                     >
-                      <View style={styles.oasisLine} />
-                      <View style={styles.oasisPill}>
+                      <View style={styles.chestCircle}>
+                        <ThemedText style={styles.chestEmoji}>🎁</ThemedText>
+                      </View>
+                      <View style={styles.chestXpPill}>
                         <Ionicons
-                          color={Colors.light.secondary}
-                          name="leaf-outline"
-                          size={16}
+                          color={Colors.light.duoPath.bossGold}
+                          name="flash"
+                          size={14}
                         />
-                        <ThemedText
-                          style={styles.oasisText}
-                          variant="caption"
-                        >
-                          5m Break
+                        <ThemedText style={styles.chestXpText} variant="caption">
+                          +50 XP REWARD • 5M BREAK
                         </ThemedText>
                       </View>
-                      <View style={styles.oasisLine} />
                     </Pressable>
                   ) : null}
                 </View>
@@ -1151,7 +1199,7 @@ const styles = StyleSheet.create({
   nodeStage: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 2,
+    marginVertical: 12,
   },
 
   // ── Floating START pill ──
@@ -1184,6 +1232,35 @@ const styles = StyleSheet.create({
   circleOuter: {
     padding: 4,
     borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // ── Crown & Star Badges ──
+  crownBadge: {
+    position: 'absolute',
+    top: -16,
+    zIndex: 10,
+    alignSelf: 'center',
+  },
+  crownEmoji: {
+    fontSize: 20,
+    lineHeight: 24,
+  },
+  starBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 24,
+    height: 24,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.duoPath.canvasWhite,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: Colors.light.duoPath.bossGold,
+    zIndex: 10,
+    ...Shadows.sm,
   },
 
   // ── Chunky 3D Circle Button ──
@@ -1225,8 +1302,8 @@ const styles = StyleSheet.create({
   // ── Trail Dots ──
   trailDotsCol: {
     alignItems: 'center',
-    gap: 6,
-    marginTop: 8,
+    gap: 8,
+    marginTop: 10,
   },
   trailDot: {
     width: 8,
@@ -1284,6 +1361,38 @@ const styles = StyleSheet.create({
     color: Colors.light.textSecondary,
     lineHeight: 20,
   },
+  xpRewardPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.light.duoPath.unitOrangeLight,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.duoPath.bossGold,
+    gap: 4,
+    marginTop: 2,
+  },
+  xpRewardText: {
+    color: Colors.light.duoPath.bossGoldShadow,
+    fontWeight: '800',
+  },
+
+  // ── Banner Lesson Count Pill ──
+  lessonCountPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    marginTop: 4,
+  },
+  lessonCountText: {
+    color: Colors.light.duoPath.canvasWhite,
+    fontWeight: '800',
+    fontSize: 11,
+  },
 
   // ── START CTA ──
   startCtaBtn: {
@@ -1313,31 +1422,42 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  // ── Oasis Divider ──
-  oasisDivider: {
-    flexDirection: 'row',
+  // ── Treasure Chest Node ──
+  chestNode: {
     alignItems: 'center',
     marginVertical: Spacing.md,
-    width: '80%',
-    gap: Spacing.sm,
+    gap: Spacing.xs,
   },
-  oasisLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.light.border,
+  chestCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.duoPath.bossGold,
+    borderWidth: 2,
+    borderBottomWidth: 6,
+    borderColor: Colors.light.duoPath.bossGoldShadow,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Shadows.md,
   },
-  oasisPill: {
+  chestEmoji: {
+    fontSize: 28,
+  },
+  chestXpPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.light.secondaryLight,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    backgroundColor: Colors.light.duoPath.unitOrangeLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
     borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.duoPath.bossGold,
     gap: 4,
   },
-  oasisText: {
-    color: Colors.light.secondary,
-    fontWeight: '700',
+  chestXpText: {
+    color: Colors.light.duoPath.bossGoldShadow,
+    fontWeight: '800',
+    fontSize: 11,
   },
 
   // ── Lock Screen ──
