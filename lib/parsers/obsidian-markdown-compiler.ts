@@ -787,3 +787,445 @@ formula: a = (F_pull - mg sin θ - f_k) / m
 | q_newton_irt_1 | [[Net Force F_net = ma]] | [[Static vs Kinetic Friction Thresholds]] | -0.85 | 1.25 | A 4 kg block is pulled across a rough horizontal floor with F_pull = 30 N against kinetic friction f_k = 6 N. What is the block's acceleration? | 7.5 m/s² | 6.0 m/s² | 9.0 m/s² | 0.006 m/s² | B | A->wk_friction_omission; C->wk_ramp_trig_swap; D->wk_cgs_unit_trap |
 | q_newton_irt_2 | [[Inclined Plane Weight Resolution]] | [[Balanced Equilibrium vs Constant Acceleration]] | 0.35 | 1.35 | Why does the component of gravity pulling a block down a frictionless incline of angle θ equal mg sin θ rather than mg cos θ? | Because cos 0° = 0 on flat ground | Because as θ approaches 0° (flat ground), the sliding force must vanish and sin 0° = 0 | Because friction cancels mg cos θ | Because mass decreases on an incline | B | A->wk_ramp_trig_swap; C->wk_friction_omission |
 `;
+
+// ============================================================================
+// SINGLE-NODE (.MD) TO VISUAL LEGO BLOCKS & REWARD PATHWAY PARSER (V4.1)
+// ============================================================================
+
+export type NodeLegoBlockType =
+  | 'note_markdown'
+  | 'video_embed'
+  | 'swipe_carousel'
+  | 'interactive_table'
+  | 'mermaid_diagram'
+  | 'formula_sandbox'
+  | 'coach_callout'
+  | 'quiz_question';
+
+export type NodeRewardChestType =
+  | 'none'
+  | 'streak_freeze_shield'
+  | 'debt_waiver_15m'
+  | 'shortcut_card';
+
+export interface CarouselSlideItem {
+  id: string;
+  slideTitle: string;
+  mediaUriOrDiagramText: string;
+  captionText: string;
+}
+
+export interface NodeLegoBlock {
+  id: string;
+  blockType: NodeLegoBlockType;
+  title: string;
+  markdownOrBodyText: string;
+  videoUrl: string | null;
+  formulaEquation: string | null;
+  carouselSlides: CarouselSlideItem[];
+  tableHeaders: string[];
+  tableRows: string[][];
+  quizOptions: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  } | null;
+  quizCorrectOption: 'A' | 'B' | 'C' | 'D' | null;
+  quizExplanation: string | null;
+}
+
+export interface SteppingStoneNodePackage {
+  nodeId: string;
+  title: string;
+  subtitle: string;
+  blockNumber: 1 | 2 | 3 | 4;
+  nodeType: MasterPathNodeType;
+  estimatedMinutes: number;
+  xpReward: number;
+  xpMultiplierLabel: '1x' | '1.5x' | '2x';
+  rewardChestAfterNode: NodeRewardChestType;
+  isSideQuest: boolean;
+  coachPopoverTip: string;
+  wikiLinks: string[];
+  rawNodeMarkdown: string;
+  legoBlocks: NodeLegoBlock[];
+}
+
+export const DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN = `---
+node_id: "node-b2-prereq-gate"
+node_number: 2
+title: "Ramp Trigonometry & Opposing Friction"
+block_number: 2
+node_type: "prereq_5_of_5_gate"
+estimated_minutes: 10
+xp_reward: 25
+xp_multiplier: "2x"
+reward_chest: "shortcut_card"
+source_chapter: "[[01 - Laws of Motion]]"
+prerequisites:
+  - "[[Trigonometric Ratios sin and cos]]"
+  - "[[SI Unit Conversions]]"
+canonical_concepts:
+  - "[[Inclined Plane Weight Resolution]]"
+  - "[[Opposing Kinetic Friction]]"
+---
+
+# Ramp Trigonometry & Opposing Friction
+
+## [LEGO:NOTE] Core Concept & Sub-Note
+When a block of mass $m$ rests on an incline of angle $\\theta$, gravity pulls straight down with force $mg$. To solve entrance problems fast, resolve weight into two perpendicular components using [[Inclined Plane Weight Resolution]] and always subtract [[Opposing Kinetic Friction]] before dividing by mass.
+
+## [LEGO:VIDEO] Shielded Lecture Video
+video_url: https://youtu.be/dQw4w9WgXcQ
+caption: Watch how the normal reaction N tilts as the ramp angle θ increases from 0° to 45°.
+
+## [LEGO:CAROUSEL] Swipeable Visual Slides & PDF Diagrams
+- Slide 1 | Flat Ground Mental Test (θ = 0°) | F_down = mg sin(0°) = 0 N | At 0° flat ground, nothing slides—proving parallel force is ALWAYS mg sin θ!
+- Slide 2 | Perpendicular Normal Balance | N = mg cos(θ) | Normal force balances the perpendicular component mg cos θ.
+- Slide 3 | Opposing Kinetic Friction Vector | F_net = F_pull - mg sin(θ) - f_k | Always subtract opposing friction f_k before dividing by mass m.
+
+## [LEGO:TABLE] Interactive Tap-to-Reveal Reference Table
+| Physical Quantity | Ramp Formula | Common Exam Trap (Tap to Reveal) |
+| :--- | :--- | :--- |
+| Sliding Force Down Ramp | mg sin θ | Swapping sin θ with cos θ |
+| Normal Reaction Force | mg cos θ | Assuming N = mg on an inclined ramp |
+| Net Acceleration | (F_pull - f_k) / m | Dividing F_pull by m without subtracting f_k |
+
+## [LEGO:FORMULA_LAB] Interactive Cause-and-Effect Formula
+formula: a = (F_pull - f_k) / m
+explanation: Adjust Applied Pull Force, Opposing Friction, and Mass below to see real-time acceleration changes.
+
+> [!shortcut] Adil Sir's 2-Second Ramp Rule
+> Set θ = 0° in your head: sliding force vanishes and sin 0° = 0, so down-ramp is ALWAYS mg sin θ!
+
+## [LEGO:QUIZ] Node Mastery Check Question
+question: A 4 kg block is pulled with 30 N across a surface with 6 N opposing kinetic friction. What is the net acceleration?
+option_A: 7.5 m/s²
+option_B: 6.0 m/s²
+option_C: 9.0 m/s²
+option_D: 4.5 m/s²
+correct_option: B
+explanation: Subtract opposing kinetic friction first: F_net = 30 N - 6 N = 24 N, then divide by 4 kg to get 6.0 m/s².
+`;
+
+export function parseSingleNodeMarkdownIntoLegoBlocks(
+  rawMarkdown: string,
+  fallbackNodeId: string = 'node-b2-prereq-gate',
+  fallbackTitle: string = 'Stepping Stone Lesson'
+): SteppingStoneNodePackage {
+  const { frontmatter, bodyWithoutYaml } = parseSimpleYamlFrontmatter(rawMarkdown);
+
+  const title =
+    (typeof frontmatter.title === 'string' ? frontmatter.title : '') ||
+    bodyWithoutYaml.match(/^#\s+(.+)$/m)?.[1]?.trim() ||
+    fallbackTitle;
+
+  const nodeId =
+    (typeof frontmatter.node_id === 'string' ? frontmatter.node_id : '') ||
+    fallbackNodeId;
+
+  const rawBlockNum = Number.parseInt(
+    typeof frontmatter.block_number === 'string'
+      ? frontmatter.block_number
+      : '2',
+    10
+  );
+  const blockNumber: 1 | 2 | 3 | 4 =
+    rawBlockNum === 1 || rawBlockNum === 2 || rawBlockNum === 3 || rawBlockNum === 4
+      ? rawBlockNum
+      : 2;
+
+  const mappedType = mapNodeTypeString(
+    typeof frontmatter.node_type === 'string'
+      ? frontmatter.node_type
+      : title
+  );
+
+  const estimatedMinutes =
+    Number.parseInt(
+      typeof frontmatter.estimated_minutes === 'string'
+        ? frontmatter.estimated_minutes
+        : '12',
+      10
+    ) || 12;
+
+  const xpReward =
+    Number.parseInt(
+      typeof frontmatter.xp_reward === 'string' ? frontmatter.xp_reward : '25',
+      10
+    ) || 25;
+
+  const rawMult =
+    typeof frontmatter.xp_multiplier === 'string'
+      ? frontmatter.xp_multiplier
+      : '1x';
+  const xpMultiplierLabel: '1x' | '1.5x' | '2x' =
+    rawMult === '2x' || rawMult === '1.5x' ? rawMult : '1x';
+
+  const rawChest =
+    typeof frontmatter.reward_chest === 'string'
+      ? frontmatter.reward_chest
+      : 'none';
+  const rewardChestAfterNode: NodeRewardChestType =
+    rawChest === 'streak_freeze_shield' ||
+    rawChest === 'debt_waiver_15m' ||
+    rawChest === 'shortcut_card'
+      ? rawChest
+      : 'none';
+
+  const isSideQuest = frontmatter.is_side_quest === 'true';
+
+  const wikiLinks = extractWikiLinksFromMarkdown(rawMarkdown);
+  const legoBlocks: NodeLegoBlock[] = [];
+  let coachPopoverTip = `Master ${title} to earn +${xpReward} XP!`;
+
+  // Split by ## headings
+  const headingRegex = /^##\s+(.+)$/gm;
+  const matches = Array.from(bodyWithoutYaml.matchAll(headingRegex));
+
+  if (matches.length === 0) {
+    // Entire body is a single note block
+    legoBlocks.push({
+      id: `lego-note-${Date.now()}-1`,
+      blockType: 'note_markdown',
+      title,
+      markdownOrBodyText: bodyWithoutYaml.trim(),
+      videoUrl: null,
+      formulaEquation: null,
+      carouselSlides: [],
+      tableHeaders: [],
+      tableRows: [],
+      quizOptions: null,
+      quizCorrectOption: null,
+      quizExplanation: null,
+    });
+  }
+
+  for (let i = 0; i < matches.length; i += 1) {
+    const match = matches[i];
+    if (!match) continue;
+    const rawHeading = (match[1] ?? '').trim();
+    const cleanHeading = rawHeading.replace(/^\[LEGO:[A-Z_]+\]\s*/i, '').trim();
+    const startIdx = (match.index ?? 0) + match[0].length;
+    const endIdx =
+      i + 1 < matches.length
+        ? matches[i + 1]?.index ?? bodyWithoutYaml.length
+        : bodyWithoutYaml.length;
+    const sectionBody = bodyWithoutYaml.slice(startIdx, endIdx).trim();
+
+    // Extract any callout inside this section as a Coach Tip block
+    const callouts = parseCalloutsFromSection(sectionBody, cleanHeading, i + 1);
+    for (const c of callouts) {
+      coachPopoverTip = c.bodyText;
+      legoBlocks.push({
+        id: `lego-callout-${i}-${c.id}`,
+        blockType: 'coach_callout',
+        title: c.title,
+        markdownOrBodyText: c.bodyText,
+        videoUrl: null,
+        formulaEquation: null,
+        carouselSlides: [],
+        tableHeaders: [],
+        tableRows: [],
+        quizOptions: null,
+        quizCorrectOption: null,
+        quizExplanation: null,
+      });
+    }
+
+    const bodyWithoutCallouts = sectionBody
+      .replace(/^>.*$/gm, '')
+      .trim();
+
+    const upperHeading = rawHeading.toUpperCase();
+
+    if (
+      upperHeading.includes('[LEGO:VIDEO]') ||
+      /video_url:\s*https?:\/\//i.test(bodyWithoutCallouts)
+    ) {
+      const urlMatch = bodyWithoutCallouts.match(
+        /https?:\/\/[^\s)]+/
+      );
+      const captionMatch = bodyWithoutCallouts.match(/^caption:\s*(.+)$/im);
+      legoBlocks.push({
+        id: `lego-video-${i}`,
+        blockType: 'video_embed',
+        title: cleanHeading || 'Concept Video Lecture',
+        markdownOrBodyText:
+          captionMatch?.[1]?.trim() ??
+          'Watch the key mechanism and cause-and-effect flow.',
+        videoUrl:
+          urlMatch?.[0] ?? 'https://youtu.be/dQw4w9WgXcQ',
+        formulaEquation: null,
+        carouselSlides: [],
+        tableHeaders: [],
+        tableRows: [],
+        quizOptions: null,
+        quizCorrectOption: null,
+        quizExplanation: null,
+      });
+    } else if (upperHeading.includes('[LEGO:CAROUSEL]')) {
+      const bulletLines = bodyWithoutCallouts
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith('- '));
+      const slides: CarouselSlideItem[] = bulletLines.map((line, sIdx) => {
+        const parts = line
+          .slice(2)
+          .split('|')
+          .map((p) => p.trim());
+        return {
+          id: `slide-${i}-${sIdx + 1}`,
+          slideTitle: parts[0] || `Slide ${sIdx + 1}`,
+          mediaUriOrDiagramText: parts[1] || parts[0] || '',
+          captionText: parts[2] || parts[1] || '',
+        };
+      });
+      legoBlocks.push({
+        id: `lego-carousel-${i}`,
+        blockType: 'swipe_carousel',
+        title: cleanHeading || 'Visual Slide Carousel',
+        markdownOrBodyText: '',
+        videoUrl: null,
+        formulaEquation: null,
+        carouselSlides:
+          slides.length > 0
+            ? slides
+            : [
+                {
+                  id: 'slide-default-1',
+                  slideTitle: 'Slide 1',
+                  mediaUriOrDiagramText: 'F_net = F_pull - f_k',
+                  captionText: bodyWithoutCallouts,
+                },
+              ],
+        tableHeaders: [],
+        tableRows: [],
+        quizOptions: null,
+        quizCorrectOption: null,
+        quizExplanation: null,
+      });
+    } else if (
+      upperHeading.includes('[LEGO:TABLE]') ||
+      bodyWithoutCallouts.includes('| :---')
+    ) {
+      const pipeLines = bodyWithoutCallouts
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith('|') && l.endsWith('|'));
+      const headers =
+        pipeLines[0]
+          ?.slice(1, -1)
+          .split('|')
+          .map((c) => c.trim()) ?? ['Concept', 'Formula', 'Key Rule'];
+      const rows = parseMarkdownPipeTable(bodyWithoutCallouts);
+      legoBlocks.push({
+        id: `lego-table-${i}`,
+        blockType: 'interactive_table',
+        title: cleanHeading || 'Interactive Reference Table',
+        markdownOrBodyText: '',
+        videoUrl: null,
+        formulaEquation: null,
+        carouselSlides: [],
+        tableHeaders: headers,
+        tableRows: rows,
+        quizOptions: null,
+        quizCorrectOption: null,
+        quizExplanation: null,
+      });
+    } else if (
+      upperHeading.includes('[LEGO:FORMULA_LAB]') ||
+      /^formula:/im.test(bodyWithoutCallouts)
+    ) {
+      const formMatch = bodyWithoutCallouts.match(/^formula:\s*(.+)$/im);
+      const expMatch = bodyWithoutCallouts.match(/^explanation:\s*(.+)$/im);
+      legoBlocks.push({
+        id: `lego-formula-${i}`,
+        blockType: 'formula_sandbox',
+        title: cleanHeading || 'Interactive Formula Sandbox',
+        markdownOrBodyText: expMatch?.[1]?.trim() ?? bodyWithoutCallouts,
+        videoUrl: null,
+        formulaEquation: formMatch?.[1]?.trim() ?? 'a = (F_pull - f_k) / m',
+        carouselSlides: [],
+        tableHeaders: [],
+        tableRows: [],
+        quizOptions: null,
+        quizCorrectOption: null,
+        quizExplanation: null,
+      });
+    } else if (upperHeading.includes('[LEGO:QUIZ]')) {
+      const qMatch = bodyWithoutCallouts.match(/^question:\s*(.+)$/im);
+      const optA =
+        bodyWithoutCallouts.match(/^option_A:\s*(.+)$/im)?.[1]?.trim() ??
+        'Option A';
+      const optB =
+        bodyWithoutCallouts.match(/^option_B:\s*(.+)$/im)?.[1]?.trim() ??
+        'Option B';
+      const optC =
+        bodyWithoutCallouts.match(/^option_C:\s*(.+)$/im)?.[1]?.trim() ??
+        'Option C';
+      const optD =
+        bodyWithoutCallouts.match(/^option_D:\s*(.+)$/im)?.[1]?.trim() ??
+        'Option D';
+      const rawCorr =
+        bodyWithoutCallouts.match(/^correct_option:\s*([A-D])/im)?.[1]?.toUpperCase() ??
+        'B';
+      const corr: 'A' | 'B' | 'C' | 'D' =
+        rawCorr === 'A' || rawCorr === 'B' || rawCorr === 'C' || rawCorr === 'D'
+          ? rawCorr
+          : 'B';
+      const exp =
+        bodyWithoutCallouts.match(/^explanation:\s*(.+)$/im)?.[1]?.trim() ??
+        'Verified against ground-truth proposition.';
+
+      legoBlocks.push({
+        id: `lego-quiz-${i}`,
+        blockType: 'quiz_question',
+        title: cleanHeading || 'Mastery Check Question',
+        markdownOrBodyText: qMatch?.[1]?.trim() ?? cleanHeading,
+        videoUrl: null,
+        formulaEquation: null,
+        carouselSlides: [],
+        tableHeaders: [],
+        tableRows: [],
+        quizOptions: { A: optA, B: optB, C: optC, D: optD },
+        quizCorrectOption: corr,
+        quizExplanation: exp,
+      });
+    } else if (bodyWithoutCallouts.length > 0) {
+      legoBlocks.push({
+        id: `lego-note-${i}`,
+        blockType: 'note_markdown',
+        title: cleanHeading || 'Concept Sub-Note',
+        markdownOrBodyText: bodyWithoutCallouts,
+        videoUrl: null,
+        formulaEquation: null,
+        carouselSlides: [],
+        tableHeaders: [],
+        tableRows: [],
+        quizOptions: null,
+        quizCorrectOption: null,
+        quizExplanation: null,
+      });
+    }
+  }
+
+  return {
+    nodeId,
+    title,
+    subtitle: coachPopoverTip,
+    blockNumber,
+    nodeType: mappedType.nodeType,
+    estimatedMinutes,
+    xpReward,
+    xpMultiplierLabel,
+    rewardChestAfterNode,
+    isSideQuest,
+    coachPopoverTip,
+    wikiLinks,
+    rawNodeMarkdown: rawMarkdown,
+    legoBlocks,
+  };
+}
+

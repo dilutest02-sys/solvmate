@@ -37,8 +37,6 @@ import {
   CareerDiscoveryQuestionRow,
 } from '@/types/database';
 
-// ─── Constants ───────────────────────────────────────────────────────────────
-
 const CAREER_RESPONSES_STORAGE_KEY = '@solvmate:v2_career_responses';
 
 const LOCK_REASON_OPTIONS: ReadonlyArray<{
@@ -68,99 +66,17 @@ const LOCK_REASON_OPTIONS: ReadonlyArray<{
   },
 ];
 
-// Duolingo S-Curve Horizontal Offsets (pixels from center)
-const DUO_S_CURVE_OFFSETS: readonly number[] = [0, 56, 88, 56, 0, -56, -88, -56];
+// Smooth 6-Step Duolingo S-Curve Horizontal Offset Cycle (in pixels from center)
+const DUOLINGO_S_CURVE_MARGINS: readonly number[] = [0, 56, 88, 56, 0, -56, -88, -56];
 
-// Per-Unit Accent Color Lookup
-const UNIT_ACCENT_COLORS: Readonly<
-  Record<1 | 2 | 3 | 4, { bg: string; shadow: string; light: string }>
-> = {
-  1: {
-    bg: Colors.light.duoPath.unitGreen,
-    shadow: Colors.light.duoPath.unitGreenShadow,
-    light: Colors.light.duoPath.unitGreenLight,
-  },
-  2: {
-    bg: Colors.light.duoPath.unitBlue,
-    shadow: Colors.light.duoPath.unitBlueShadow,
-    light: Colors.light.duoPath.unitBlueLight,
-  },
-  3: {
-    bg: Colors.light.duoPath.unitPurple,
-    shadow: Colors.light.duoPath.unitPurpleShadow,
-    light: Colors.light.duoPath.unitPurpleLight,
-  },
-  4: {
-    bg: Colors.light.duoPath.unitOrange,
-    shadow: Colors.light.duoPath.unitOrangeShadow,
-    light: Colors.light.duoPath.unitOrangeLight,
-  },
-};
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const NODE_TYPE_FILLED_ICONS: Readonly<
-  Record<string, keyof typeof Ionicons.glyphMap>
-> = {
-  how_to_learn_skill: 'bulb',
-  prereq_5_of_5_gate: 'shield-checkmark',
-  video_sub_note: 'play-circle',
-  interactive_html_note: 'play-circle',
-  model_question_reveal: 'eye',
-  clone_arena_30x: 'flash',
-  weakness_chameleon: 'fitness',
-  mind_map_3d_canvas: 'git-network',
-  reference_vault_60s: 'hourglass',
-  socratic_viva_boss: 'mic',
-  side_quest_bonus: 'sparkles',
-};
-
-function resolveFilledNodeIcon(
-  nodeType: string
+function resolveVectorIconName(
+  rawName: CompiledStudentSteppingStone['vectorIconName']
 ): keyof typeof Ionicons.glyphMap {
-  return NODE_TYPE_FILLED_ICONS[nodeType] ?? 'star';
+  if (rawName === 'sparkles-outline') {
+    return 'sparkles-outline';
+  }
+  return rawName;
 }
-
-/** Returns fill + shadow colors for a stepping stone based on its visual state & block */
-function resolveNodeColors(
-  stone: CompiledStudentSteppingStone
-): { fill: string; shadow: string; iconColor: string; iconName: keyof typeof Ionicons.glyphMap } {
-  const unitAccent = UNIT_ACCENT_COLORS[stone.blockNumber] ?? UNIT_ACCENT_COLORS[1];
-
-  if (stone.visualStatus === 'completed') {
-    return {
-      fill: unitAccent.bg,
-      shadow: unitAccent.shadow,
-      iconColor: Colors.light.duoPath.completedCheck,
-      iconName: 'checkmark',
-    };
-  }
-  if (stone.visualStatus === 'active_current') {
-    return {
-      fill: Colors.light.duoPath.activeGreen,
-      shadow: Colors.light.duoPath.activeGreenShadow,
-      iconColor: Colors.light.duoPath.completedCheck,
-      iconName: resolveFilledNodeIcon(stone.nodeType),
-    };
-  }
-  if (stone.nodeType === 'socratic_viva_boss') {
-    return {
-      fill: Colors.light.duoPath.bossGold,
-      shadow: Colors.light.duoPath.bossGoldShadow,
-      iconColor: Colors.light.duoPath.completedCheck,
-      iconName: 'trophy',
-    };
-  }
-  // upcoming_locked
-  return {
-    fill: Colors.light.duoPath.lockedGrey,
-    shadow: Colors.light.duoPath.lockedGreyShadow,
-    iconColor: Colors.light.duoPath.lockedIcon,
-    iconName: 'lock-closed',
-  };
-}
-
-// ─── Main Screen ─────────────────────────────────────────────────────────────
 
 export default function StudentTrueDuolingoPathScreen() {
   const router = useRouter();
@@ -187,19 +103,22 @@ export default function StudentTrueDuolingoPathScreen() {
   const lastTouchTimestampRef = useRef<number>(Date.now());
   const [isIdleModalVisible, setIsIdleModalVisible] = useState<boolean>(false);
 
-  // Selected Stepping Stone for Popover
+  // Selected Stepping Stone ID for the Duolingo Floating Speech-Bubble Popover
   const [selectedPopoverNodeId, setSelectedPopoverNodeId] = useState<
     string | null
   >(null);
 
-  // Obsidian Unit Guidebook Modal
+  // Obsidian Unit Guidebook Modal State
   const [guidebookModalVisible, setGuidebookModalVisible] =
     useState<boolean>(false);
 
-  // Break, Exit & Voice States
+  // Break, Exit & Voice Note States
   const [breakModalVisible, setBreakModalVisible] = useState<boolean>(false);
   const [exitGradeModalVisible, setExitGradeModalVisible] =
     useState<boolean>(false);
+  const [playingAudioStickyId, setPlayingAudioStickyId] = useState<
+    string | null
+  >(null);
   const [selectedLockReason, setSelectedLockReason] =
     useState<StudentDebtLockReason>('health_medical');
   const [answeredCareerIds, setAnsweredCareerIds] = useState<string[]>([]);
@@ -223,7 +142,7 @@ export default function StudentTrueDuolingoPathScreen() {
       .catch(() => {});
   }, []);
 
-  // Merge Class Master Path with DeepTutor Audit Remediation Nodes
+  // Merge Class Master Path with any Personal DeepTutor Audit Remediation Nodes for this student
   const effectiveMasterNodes = useMemo(() => {
     const customNodes = studentCaseFile?.customInjectedPathNodes ?? [];
     if (customNodes.length === 0) {
@@ -236,7 +155,7 @@ export default function StudentTrueDuolingoPathScreen() {
     }));
   }, [liveStore.masterPathNodes, studentCaseFile?.customInjectedPathNodes]);
 
-  // Compile the Personalized Duolingo Path
+  // Compile the Student's Personalized Duolingo Winding Path
   const compiledPath = useMemo(() => {
     return compilePersonalizedStudentDailyPath({
       studentId: activeStudentId,
@@ -267,14 +186,14 @@ export default function StudentTrueDuolingoPathScreen() {
     studentTelemetry.topWeakestConcept,
   ]);
 
-  // Auto-open popover on active current node
+  // Automatically open the Floating Popover on the Active Current Node on load
   useEffect(() => {
     if (!selectedPopoverNodeId && compiledPath.activeResumeNodeId) {
       setSelectedPopoverNodeId(compiledPath.activeResumeNodeId);
     }
   }, [compiledPath.activeResumeNodeId, selectedPopoverNodeId]);
 
-  // 1-Second Live Study Heartbeat
+  // 1-Second Live Study Heartbeat connected to Unified Store
   useEffect(() => {
     const interval = setInterval(() => {
       const idleSeconds = Math.floor(
@@ -354,8 +273,6 @@ export default function StudentTrueDuolingoPathScreen() {
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  // ─── Interaction Handlers ──────────────────────────────────────────────────
-
   const handleTapSteppingStoneCircle = (stone: CompiledStudentSteppingStone) => {
     registerUserTouch();
     setSelectedPopoverNodeId((prev) => (prev === stone.id ? null : stone.id));
@@ -363,6 +280,7 @@ export default function StudentTrueDuolingoPathScreen() {
 
   const handleStartLessonFromPopover = (stone: CompiledStudentSteppingStone) => {
     registerUserTouch();
+    // Log micro-event into the student's 14-Hour Weekly Flight Recorder
     liveStore.actions.recordStudentMicroTelemetryEvent({
       studentId: activeStudentId,
       dayOfWeekLabel: 'Wed',
@@ -419,7 +337,82 @@ export default function StudentTrueDuolingoPathScreen() {
     }
   };
 
-  // ─── Render ────────────────────────────────────────────────────────────────
+  const renderCoachPopoverNote = (note: TeacherStickyNoteAttachment) => {
+    const isPlayingAudio = playingAudioStickyId === note.id;
+    const isRedWarning = note.noteType === 'red_trap_warning';
+
+    return (
+      <View
+        key={note.id}
+        style={[
+          styles.popoverCoachNoteBox,
+          isRedWarning
+            ? styles.popoverCoachNoteWarning
+            : styles.popoverCoachNoteTeal,
+        ]}
+      >
+        <View style={styles.rowCenter}>
+          <Ionicons
+            color={isRedWarning ? Colors.light.error : Colors.light.secondary}
+            name={isRedWarning ? 'warning-outline' : 'bulb-outline'}
+            size={15}
+          />
+          <ThemedText
+            style={isRedWarning ? styles.errorText : styles.secondaryAccentText}
+            variant="caption"
+          >
+            {note.authorLabel.toUpperCase()}
+          </ThemedText>
+        </View>
+
+        <ThemedText variant="bodySemiBold">{note.title}</ThemedText>
+        <ThemedText style={styles.defaultText} variant="caption">
+          {note.bodyText}
+        </ThemedText>
+
+        {note.diagramFormulaOrSvgText ? (
+          <View style={styles.popoverFormulaPill}>
+            <Ionicons
+              color={Colors.light.primary}
+              name="code-working-outline"
+              size={14}
+            />
+            <ThemedText style={styles.primaryText} variant="caption">
+              {note.diagramFormulaOrSvgText}
+            </ThemedText>
+          </View>
+        ) : null}
+
+        {note.audioDurationSeconds ? (
+          <Pressable
+            onPress={() =>
+              setPlayingAudioStickyId((prev) =>
+                prev === note.id ? null : note.id
+              )
+            }
+            style={[
+              styles.voiceNotePill,
+              isPlayingAudio && styles.voiceNotePillActive,
+            ]}
+          >
+            <Ionicons
+              color={isPlayingAudio ? Colors.light.card : Colors.light.primary}
+              name={isPlayingAudio ? 'volume-high' : 'play-circle'}
+              size={16}
+            />
+            <ThemedText
+              style={isPlayingAudio ? styles.cardText : styles.primaryText}
+              variant="caption"
+            >
+              {isPlayingAudio
+                ? `Playing Voice Tip (${note.audioDurationSeconds}s)...`
+                : `Listen to Coach Voice Note (${note.audioDurationSeconds}s)`}
+            </ThemedText>
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  };
 
   return (
     <SafeAreaView
@@ -427,57 +420,75 @@ export default function StudentTrueDuolingoPathScreen() {
       onTouchStart={registerUserTouch}
       style={styles.safeArea}
     >
-      {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* 1. DUOLINGO MINIMAL TOP STATS BAR                                 */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
-      <View style={styles.duoTopBar}>
-        {/* Streak Flame */}
-        <Pressable
-          onPress={() => setExitGradeModalVisible(true)}
-          style={styles.streakPill}
-        >
-          <Ionicons
-            color={Colors.light.duoPath.bossGold}
-            name="flame"
-            size={22}
+      {/* 1. DUOLINGO-STYLE TOP TELEMETRY HUD BAR */}
+      <View style={styles.compactTopBar}>
+        <View style={styles.topBarLeft}>
+          <View
+            style={[
+              styles.livePulseDot,
+              studentTelemetry.isWindowCurrentlyFocused
+                ? styles.pulseDotActive
+                : styles.pulseDotPaused,
+            ]}
           />
-          <ThemedText style={styles.streakCount} variant="bodySemiBold">
-            {studentTelemetry.streakDays}
-          </ThemedText>
-        </Pressable>
-
-        {/* Center Progress Bar */}
-        <View style={styles.progressBarContainer}>
-          <View style={styles.progressBarTrack}>
-            <View
-              style={[
-                styles.progressBarFill,
-                { width: `${Math.max(4, completionPct)}%` },
-              ]}
-            />
+          <View style={styles.flexOne}>
+            <View style={styles.targetRow}>
+              <ThemedText style={styles.topTargetText} variant="bodySemiBold">
+                2h Daily Path
+                {compiledPath.todayCarryOverDebtMinutes > 0
+                  ? ` (+${compiledPath.todayCarryOverDebtMinutes}m)`
+                  : ''}
+              </ThemedText>
+              <View style={styles.onTrackBadge}>
+                <ThemedText style={styles.onTrackBadgeText} variant="caption">
+                  {compiledPath.completedNodesCount}/{compiledPath.totalNodesCount} Done
+                </ThemedText>
+              </View>
+            </View>
+            <View style={styles.miniProgressTrack}>
+              <View
+                style={[
+                  styles.miniProgressFill,
+                  { width: `${Math.max(6, completionPct)}%` },
+                ]}
+              />
+            </View>
           </View>
-          <ThemedText style={styles.progressLabel} variant="caption">
-            {compiledPath.completedNodesCount}/{compiledPath.totalNodesCount}
-            {compiledPath.todayCarryOverDebtMinutes > 0
-              ? ` (+${compiledPath.todayCarryOverDebtMinutes}m)`
-              : ''}
-          </ThemedText>
         </View>
 
-        {/* Timer Pill */}
-        <Pressable
-          onPress={handleTriggerMindCoolingOasis}
-          style={styles.timerPill}
-        >
-          <Ionicons
-            color={Colors.light.secondary}
-            name="timer-outline"
-            size={18}
-          />
-          <ThemedText style={styles.timerText} variant="bodySemiBold">
-            {formatMmSs(blockRemainingSeconds)}
-          </ThemedText>
-        </Pressable>
+        <View style={styles.topBarRight}>
+          <Pressable
+            onPress={handleTriggerMindCoolingOasis}
+            style={styles.blockTimerPill}
+          >
+            <Ionicons
+              color={Colors.light.primary}
+              name="timer-outline"
+              size={14}
+            />
+            <ThemedText style={styles.blockTimerText} variant="caption">
+              {formatMmSs(blockRemainingSeconds)}
+            </ThemedText>
+          </Pressable>
+
+          <View style={styles.streakPill}>
+            <Ionicons color={Colors.light.warning} name="flame" size={14} />
+            <ThemedText style={styles.streakPillText} variant="caption">
+              {studentTelemetry.streakDays}
+            </ThemedText>
+          </View>
+
+          <Pressable
+            onPress={() => setExitGradeModalVisible(true)}
+            style={styles.gradeExitBtn}
+          >
+            <Ionicons
+              color={Colors.light.primary}
+              name="ribbon-outline"
+              size={18}
+            />
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView
@@ -485,9 +496,61 @@ export default function StudentTrueDuolingoPathScreen() {
         onScrollBeginDrag={registerUserTouch}
         scrollEventThrottle={400}
       >
-        {/* ═════════════════════════════════════════════════════════════════ */}
-        {/* 2. 6-HOUR DEBT CEILING LOCK SCREEN                              */}
-        {/* ═════════════════════════════════════════════════════════════════ */}
+        {/* 2. COMPACT DEEPTUTOR PERSONAL BRAIN & OBSIDIAN MODULE PILL */}
+        <View style={styles.deepTutorStatusStrip}>
+          <View style={styles.rowCenter}>
+            <Ionicons
+              color={Colors.light.secondary}
+              name="sparkles-outline"
+              size={15}
+            />
+            <ThemedText style={styles.secondaryAccentText} variant="caption">
+              DeepTutor Brain: {studentCaseFile?.preferredModality.replace('_', ' ')} •
+              85% Zone b* = {target85DifficultyB}
+            </ThemedText>
+          </View>
+
+          <View style={styles.rowCenter}>
+            <Pressable
+              onPress={() =>
+                liveStore.actions.triggerSixHourDebtFreezeForTesting(
+                  activeStudentId,
+                  !studentTelemetry.isFrozenBySixHourDebt
+                )
+              }
+              style={styles.microActionChip}
+            >
+              <Ionicons
+                color={Colors.light.primary}
+                name="lock-closed-outline"
+                size={12}
+              />
+              <ThemedText style={styles.primaryText} variant="caption">
+                {studentTelemetry.isFrozenBySixHourDebt ? 'Unlock 6h' : 'Test 6h Lock'}
+              </ThemedText>
+            </Pressable>
+
+            <Pressable
+              onPress={() =>
+                liveStore.actions.resetStudentDailyPathProgress(activeStudentId)
+              }
+              style={styles.microActionChip}
+            >
+              <Ionicons
+                color={Colors.light.secondary}
+                name="refresh-outline"
+                size={12}
+              />
+              <ThemedText style={styles.secondaryAccentText} variant="caption">
+                Reset
+              </ThemedText>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* ================================================================= */}
+        {/* 3. 6-HOUR (360-MIN) HARD DEBT CEILING ADMIN LOCK SCREEN           */}
+        {/* ================================================================= */}
         {compiledPath.isFrozenBySixHourDebt ? (
           <Card style={styles.lockoutCard}>
             <View style={styles.lockIconCircle}>
@@ -532,7 +595,7 @@ export default function StudentTrueDuolingoPathScreen() {
                       size={20}
                     />
                     <ThemedText
-                      style={selected ? styles.primaryAccent : styles.defaultText}
+                      style={selected ? styles.primaryText : styles.defaultText}
                       variant="bodySemiBold"
                     >
                       {item.label}
@@ -549,7 +612,7 @@ export default function StudentTrueDuolingoPathScreen() {
                   name="checkmark-circle"
                   size={20}
                 />
-                <ThemedText style={styles.successAccent} variant="bodySemiBold">
+                <ThemedText style={styles.successText} variant="bodySemiBold">
                   Permission Request Sent! Switch to the Teacher Studio tab to
                   test the 3 Admin Unlock buttons.
                 </ThemedText>
@@ -568,33 +631,37 @@ export default function StudentTrueDuolingoPathScreen() {
             )}
           </Card>
         ) : (
-          /* ═══════════════════════════════════════════════════════════════ */
-          /* 3. TRUE DUOLINGO WINDING S-CURVE PATH                         */
-          /* ═══════════════════════════════════════════════════════════════ */
-          <View style={styles.duoPathCanvas}>
+          /* =============================================================== */
+          /* 4. TRUE DUOLINGO PURE 3D CIRCULAR S-CURVE WINDING PATH          */
+          /* =============================================================== */
+          <View style={styles.duolingoMapCanvas}>
             {compiledPath.steppingStones.map((stone, index) => {
               const isCompleted = stone.visualStatus === 'completed';
               const isCurrent = stone.visualStatus === 'active_current';
               const isBoss = stone.nodeType === 'socratic_viva_boss';
               const isPopoverOpen = selectedPopoverNodeId === stone.id;
-              const nodeColors = resolveNodeColors(stone);
-              const unitAccent =
-                UNIT_ACCENT_COLORS[stone.blockNumber] ?? UNIT_ACCENT_COLORS[1];
+              const iconName = resolveVectorIconName(stone.vectorIconName);
 
               const curveOffsetPx =
-                DUO_S_CURVE_OFFSETS[index % DUO_S_CURVE_OFFSETS.length] ?? 0;
+                DUOLINGO_S_CURVE_MARGINS[
+                  index % DUOLINGO_S_CURVE_MARGINS.length
+                ] ?? 0;
+
+              const hasCoachTips = stone.attachedStickyNotes.length > 0;
+              const hasAudioTip = stone.attachedStickyNotes.some(
+                (n) => Boolean(n.audioDurationSeconds)
+              );
 
               return (
-                <View key={stone.id} style={styles.stoneSection}>
-                  {/* ── Unit Header Banner ────────────────────────────── */}
+                <View key={stone.id} style={styles.stoneUnitSection}>
+                  {/* DUOLINGO COLORED UNIT HEADER BANNER + GUIDEBOOK BUTTON */}
                   {stone.blockGatewayBanner ? (
                     <View
                       style={[
-                        styles.unitBanner,
-                        {
-                          backgroundColor: unitAccent.bg,
-                          borderBottomColor: unitAccent.shadow,
-                        },
+                        styles.duolingoUnitHeaderBanner,
+                        stone.blockNumber % 2 === 0
+                          ? styles.unitBannerTeal
+                          : styles.unitBannerBlue,
                       ]}
                     >
                       <View style={styles.flexOne}>
@@ -602,7 +669,8 @@ export default function StudentTrueDuolingoPathScreen() {
                           style={styles.unitBannerEyebrow}
                           variant="caption"
                         >
-                          {stone.blockGatewayBanner.gatewayTitle}
+                          {stone.blockGatewayBanner.gatewayTitle} •{' '}
+                          {stone.blockGatewayBanner.durationBadgeText}
                         </ThemedText>
                         <ThemedText
                           style={styles.unitBannerTitle}
@@ -612,47 +680,42 @@ export default function StudentTrueDuolingoPathScreen() {
                             ? liveStore.compiledObsidianModule.title
                             : stone.blockGatewayBanner.gatewaySubtitle}
                         </ThemedText>
-                        <View style={styles.lessonCountPill}>
-                          <ThemedText style={styles.lessonCountText} variant="caption">
-                            {stone.blockGatewayBanner.durationBadgeText}
-                          </ThemedText>
-                        </View>
                       </View>
 
                       <Pressable
                         onPress={() => setGuidebookModalVisible(true)}
-                        style={styles.guidebookBtn}
+                        style={styles.guidebookButton}
                       >
                         <Ionicons
-                          color={unitAccent.bg}
+                          color={Colors.light.primary}
                           name="book-outline"
                           size={16}
                         />
                         <ThemedText
-                          style={{ color: unitAccent.bg, fontWeight: '700' }}
+                          style={styles.primaryText}
                           variant="caption"
                         >
-                          GUIDE
+                          Guidebook
                         </ThemedText>
                       </Pressable>
                     </View>
                   ) : null}
 
-                  {/* ── Node Stage (Circle + Labels) ──────────────────── */}
+                  {/* PURE 3D CIRCULAR STEPPING STONE ON THE S-CURVE */}
                   <View
                     style={[
-                      styles.nodeStage,
+                      styles.centeredNodeStage,
                       { transform: [{ translateX: curveOffsetPx }] },
                     ]}
                   >
-                    {/* Floating "START" / "RESUME" Pill Above Active Node */}
+                    {/* Floating Bouncing "START" Pill above Current Active Circle */}
                     {isCurrent && !isPopoverOpen ? (
                       <Pressable
                         onPress={() => handleTapSteppingStoneCircle(stone)}
-                        style={styles.floatingStartPill}
+                        style={styles.floatingStartCallout}
                       >
                         <ThemedText
-                          style={styles.floatingStartText}
+                          style={styles.floatingStartCalloutText}
                           variant="caption"
                         >
                           {stone.isResumePointFromYesterday
@@ -663,126 +726,110 @@ export default function StudentTrueDuolingoPathScreen() {
                       </Pressable>
                     ) : null}
 
-                    {/* Outer Glow Ring (Active Only) */}
-                    <View
-                      style={[
-                        styles.circleOuter,
-                        isCurrent && {
-                          borderWidth: 4,
-                          borderColor: Colors.light.duoPath.activeGreenLight,
-                          backgroundColor: Colors.light.duoPath.activeGreenLight,
-                        },
-                      ]}
-                    >
-                      {/* Crown Badge — Boss Node Only */}
-                      {isBoss ? (
-                        <View style={styles.crownBadge}>
-                          <ThemedText style={styles.crownEmoji}>👑</ThemedText>
-                        </View>
-                      ) : null}
-
-                      {/* Chunky 3D Circle Button */}
-                      <Pressable
-                        onPress={() => handleTapSteppingStoneCircle(stone)}
-                        style={({ pressed }) => [
-                          styles.duoCircle,
-                          {
-                            backgroundColor: nodeColors.fill,
-                            borderColor: nodeColors.shadow,
-                          },
-                          isCurrent && styles.duoCircleActive,
-                          pressed && styles.duoCirclePressed,
+                    <View style={styles.circleAndBadgeRow}>
+                      {/* Outer Glow Ring around Active Circle */}
+                      <View
+                        style={[
+                          styles.circleRingWrapper,
+                          isCurrent && styles.circleRingWrapperActive,
                         ]}
                       >
-                        <Ionicons
-                          color={nodeColors.iconColor}
-                          name={nodeColors.iconName}
-                          size={isCurrent ? 32 : 28}
-                        />
-                      </Pressable>
-
-                      {/* Gold Star Badge — Completed Nodes Only */}
-                      {isCompleted ? (
-                        <View style={styles.starBadge}>
+                        <Pressable
+                          onPress={() => handleTapSteppingStoneCircle(stone)}
+                          style={({ pressed }) => [
+                            styles.duolingo3DCircle,
+                            isCompleted && styles.duolingoCircleCompleted,
+                            isCurrent && styles.duolingoCircleCurrent,
+                            isBoss && !isCompleted && styles.duolingoCircleBoss,
+                            pressed && styles.duolingoCirclePressed,
+                          ]}
+                        >
                           <Ionicons
-                            color={Colors.light.duoPath.bossGold}
-                            name="star"
+                            color={
+                              isCompleted || isCurrent || isBoss
+                                ? Colors.light.card
+                                : Colors.light.textSecondary
+                            }
+                            name={isCompleted ? 'checkmark' : iconName}
+                            size={32}
+                          />
+                        </Pressable>
+                      </View>
+
+                      {/* Compact Floating Coach Pin Badge (Replaces Boxy Sticky Notes) */}
+                      {hasCoachTips ? (
+                        <Pressable
+                          onPress={() => handleTapSteppingStoneCircle(stone)}
+                          style={styles.compactCoachPinPill}
+                        >
+                          <Ionicons
+                            color={Colors.light.primary}
+                            name={hasAudioTip ? 'volume-high-outline' : 'bulb-outline'}
                             size={14}
                           />
-                        </View>
+                          <ThemedText
+                            style={styles.primaryText}
+                            variant="caption"
+                          >
+                            {hasAudioTip ? 'Voice Tip' : 'Coach Tip'}
+                          </ThemedText>
+                        </Pressable>
                       ) : null}
                     </View>
 
-                    {/* 1-Line Title Label Under Circle */}
+                    {/* Compact 1-Line Node Title Label Under the Circle */}
                     <ThemedText
                       numberOfLines={1}
                       style={[
-                        styles.nodeLabel,
-                        isCurrent && styles.nodeLabelActive,
-                        isCompleted && { color: unitAccent.bg },
+                        styles.underCircleLabel,
+                        isCurrent && styles.underCircleLabelActive,
                       ]}
                       variant="caption"
                     >
                       {stone.title}
                     </ThemedText>
 
-                    {/* Trail Dots Connector to Next Node */}
+                    {/* Winding S-Curve Trail Dots Connecting to Next Stone */}
                     {index < compiledPath.steppingStones.length - 1 &&
                     !isPopoverOpen ? (
-                      <View style={styles.trailDotsCol}>
+                      <View style={styles.trailDotsColumn}>
                         <View
                           style={[
                             styles.trailDot,
-                            isCompleted && styles.trailDotDone,
+                            isCompleted && styles.trailDotCompleted,
                           ]}
                         />
                         <View
                           style={[
                             styles.trailDot,
-                            isCompleted && styles.trailDotDone,
-                          ]}
-                        />
-                        <View
-                          style={[
-                            styles.trailDot,
-                            isCompleted && styles.trailDotDone,
+                            isCompleted && styles.trailDotCompleted,
                           ]}
                         />
                       </View>
                     ) : null}
                   </View>
 
-                  {/* ── Tap-to-Open Speech-Bubble Popover ─────────────── */}
+                  {/* ======================================================= */}
+                  {/* TAP-TO-OPEN FLOATING DUOLINGO SPEECH-BUBBLE POPOVER      */}
+                  {/* ======================================================= */}
                   {isPopoverOpen ? (
-                    <View style={styles.popoverContainer}>
-                      <View style={styles.popoverTriangle} />
+                    <View style={styles.popoverCardContainer}>
+                      <View style={styles.popoverUpTriangle} />
                       <View
                         style={[
-                          styles.popoverCard,
-                          isCompleted && {
-                            borderColor: unitAccent.bg,
-                          },
+                          styles.duolingoPopoverCard,
+                          isCompleted && styles.duolingoPopoverCardCompleted,
                         ]}
                       >
-                        {/* Step Badge + Close */}
-                        <View style={styles.popoverHeader}>
-                          <View
-                            style={[
-                              styles.stepBadge,
-                              {
-                                backgroundColor: isCompleted
-                                  ? unitAccent.light
-                                  : Colors.light.duoPath.activeGreenLight,
-                              },
-                            ]}
-                          >
+                        <View style={styles.rowBetween}>
+                          <View style={styles.popoverTagPill}>
+                            <Ionicons
+                              color={Colors.light.primary}
+                              name="layers-outline"
+                              size={12}
+                            />
                             <ThemedText
-                              style={{
-                                color: isCompleted
-                                  ? unitAccent.bg
-                                  : Colors.light.duoPath.activeGreen,
-                                fontWeight: '700',
-                              }}
+                              style={styles.primaryText}
                               variant="caption"
                             >
                               STEP {index + 1} OF {compiledPath.totalNodesCount} •{' '}
@@ -792,84 +839,108 @@ export default function StudentTrueDuolingoPathScreen() {
 
                           <Pressable
                             onPress={() => setSelectedPopoverNodeId(null)}
-                            style={styles.closeBtn}
+                            style={styles.closePopoverIconBtn}
                           >
                             <Ionicons
                               color={Colors.light.textSecondary}
                               name="close"
-                              size={20}
+                              size={18}
                             />
                           </Pressable>
                         </View>
 
-                        {/* Title & Subtitle */}
                         <ThemedText variant="sectionHeader">
                           {stone.title}
                         </ThemedText>
-                        <ThemedText style={styles.popoverSub} variant="body">
+                        <ThemedText
+                          style={styles.secondaryText}
+                          variant="caption"
+                        >
                           {stone.dynamicChameleonSummary}
                         </ThemedText>
 
-                        {/* XP Reward Pill */}
-                        <View style={styles.xpRewardPill}>
+                        {/* DeepTutor Personalization Pill inside Popover */}
+                        <View style={styles.deepTutorPopoverBadge}>
                           <Ionicons
-                            color={Colors.light.duoPath.bossGold}
-                            name="flash"
-                            size={16}
+                            color={Colors.light.secondary}
+                            name="analytics-outline"
+                            size={14}
                           />
-                          <ThemedText style={styles.xpRewardText} variant="caption">
-                            {isCompleted
-                              ? '+10 XP • PRACTICE'
-                              : `+25 XP • ${stone.estimatedMinutes}M LESSON`}
+                          <ThemedText
+                            style={styles.secondaryAccentText}
+                            variant="caption"
+                          >
+                            Mode:{' '}
+                            {studentCaseFile?.recommendedStepFadingMode.replace(
+                              /_/g,
+                              ' '
+                            )}{' '}
+                            • Style:{' '}
+                            {studentCaseFile?.preferredModality.replace(
+                              /_/g,
+                              ' '
+                            )}
                           </ThemedText>
                         </View>
 
-                        {/* Tactile 3D "START LESSON" CTA Button */}
+                        {/* Attached Obsidian Callouts / Teacher Voice Tips inside Popover */}
+                        {stone.attachedStickyNotes.length > 0 ? (
+                          <View style={styles.popoverNotesStack}>
+                            {stone.attachedStickyNotes.map((note) =>
+                              renderCoachPopoverNote(note)
+                            )}
+                          </View>
+                        ) : null}
+
+                        {/* Tactile 3D Duolingo "START" Button */}
                         <Pressable
                           onPress={() => handleStartLessonFromPopover(stone)}
                           style={({ pressed }) => [
-                            styles.startCtaBtn,
-                            isCompleted && styles.startCtaBtnCompleted,
-                            pressed && styles.startCtaBtnPressed,
+                            styles.duolingoStartCtaButton,
+                            isCompleted && styles.duolingoStartCtaCompleted,
+                            pressed && styles.duolingoStartCtaPressed,
                           ]}
                         >
                           <Ionicons
-                            color={Colors.light.duoPath.completedCheck}
+                            color={Colors.light.card}
                             name={isCompleted ? 'refresh' : 'play'}
-                            size={20}
+                            size={18}
                           />
                           <ThemedText
-                            style={styles.startCtaText}
+                            style={styles.duolingoStartCtaText}
                             variant="bodySemiBold"
                           >
                             {isCompleted
-                              ? 'PRACTICE AGAIN (+10 XP)'
-                              : `START (+25 XP • ${stone.estimatedMinutes}M)`}
+                              ? `PRACTICE AGAIN (+10 XP)`
+                              : `START LESSON (+25 XP • ${stone.estimatedMinutes}M)`}
                           </ThemedText>
                         </Pressable>
                       </View>
                     </View>
                   ) : null}
 
-                  {/* ── Treasure Chest Reward Node Between Blocks ───────── */}
+                  {/* 5-MINUTE MIND-COOLING OASIS CHECKPOINT BETWEEN BLOCKS */}
                   {stone.triggersMindCoolingBreakAfter ? (
                     <Pressable
                       onPress={handleTriggerMindCoolingOasis}
-                      style={styles.chestNode}
+                      style={styles.oasisCheckpointPill}
                     >
-                      <View style={styles.chestCircle}>
-                        <ThemedText style={styles.chestEmoji}>🎁</ThemedText>
-                      </View>
-                      <View style={styles.chestXpPill}>
-                        <Ionicons
-                          color={Colors.light.duoPath.bossGold}
-                          name="flash"
-                          size={14}
-                        />
-                        <ThemedText style={styles.chestXpText} variant="caption">
-                          +50 XP REWARD • 5M BREAK
-                        </ThemedText>
-                      </View>
+                      <Ionicons
+                        color={Colors.light.secondary}
+                        name="leaf-outline"
+                        size={18}
+                      />
+                      <ThemedText
+                        style={styles.secondaryAccentText}
+                        variant="bodySemiBold"
+                      >
+                        5m Mind-Cooling Oasis + Passion Pulse
+                      </ThemedText>
+                      <Ionicons
+                        color={Colors.light.secondary}
+                        name="chevron-forward-circle"
+                        size={18}
+                      />
                     </Pressable>
                   ) : null}
                 </View>
@@ -879,9 +950,9 @@ export default function StudentTrueDuolingoPathScreen() {
         )}
       </ScrollView>
 
-      {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* OBSIDIAN UNIT GUIDEBOOK MODAL                                     */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {/* =================================================================== */}
+      {/* INTERACTIVE OBSIDIAN UNIT GUIDEBOOK MODAL                           */}
+      {/* =================================================================== */}
       <Modal
         animationType="slide"
         onRequestClose={() => setGuidebookModalVisible(false)}
@@ -897,8 +968,8 @@ export default function StudentTrueDuolingoPathScreen() {
                   name="book-outline"
                   size={20}
                 />
-                <ThemedText style={styles.primaryAccent} variant="caption">
-                  UNIT GUIDEBOOK
+                <ThemedText style={styles.primaryText} variant="caption">
+                  OBSIDIAN UNIT GUIDEBOOK & DEEPTUTOR PROPOSITIONS
                 </ThemedText>
               </View>
               <Pressable onPress={() => setGuidebookModalVisible(false)}>
@@ -919,9 +990,9 @@ export default function StudentTrueDuolingoPathScreen() {
             </ThemedText>
 
             <ScrollView style={styles.guidebookScrollArea}>
-              <View style={styles.guidebookContent}>
-                {/* Wiki-Links */}
-                <View style={styles.guidebookSection}>
+              <View style={styles.guidebookContentStack}>
+                {/* Connected Wiki-Links */}
+                <View style={styles.guidebookSectionBox}>
                   <ThemedText variant="bodySemiBold">
                     Connected Vault Concepts ([[Wiki-Links]])
                   </ThemedText>
@@ -930,7 +1001,7 @@ export default function StudentTrueDuolingoPathScreen() {
                       (c) => (
                         <View key={c} style={styles.wikiPill}>
                           <ThemedText
-                            style={styles.primaryAccent}
+                            style={styles.primaryText}
                             variant="caption"
                           >
                             [[{c}]]
@@ -941,8 +1012,8 @@ export default function StudentTrueDuolingoPathScreen() {
                   </View>
                 </View>
 
-                {/* Propositions */}
-                <View style={styles.guidebookSection}>
+                {/* DeepTutor Ground-Truth Propositions */}
+                <View style={styles.guidebookSectionBox}>
                   <ThemedText variant="bodySemiBold">
                     Key Propositions Required for Unassisted Mastery
                   </ThemedText>
@@ -968,9 +1039,9 @@ export default function StudentTrueDuolingoPathScreen() {
                   ))}
                 </View>
 
-                {/* Illusion Traps */}
+                {/* Part 4.1 Top Illusion of Learning Traps */}
                 {liveStore.compiledObsidianModule.illusionTraps.length > 0 ? (
-                  <View style={styles.guidebookSection}>
+                  <View style={styles.guidebookSectionBox}>
                     <ThemedText variant="bodySemiBold">
                       Top Exam & Study Traps to Avoid
                     </ThemedText>
@@ -978,13 +1049,13 @@ export default function StudentTrueDuolingoPathScreen() {
                       (trap) => (
                         <View key={trap.weaknessId} style={styles.trapRow}>
                           <ThemedText
-                            style={styles.errorAccent}
+                            style={styles.errorText}
                             variant="bodySemiBold"
                           >
                             Trap: {trap.badHabit}
                           </ThemedText>
                           <ThemedText
-                            style={styles.tealAccent}
+                            style={styles.secondaryAccentText}
                             variant="caption"
                           >
                             Fix: {trap.exactCognitiveReplacement}
@@ -1006,9 +1077,7 @@ export default function StudentTrueDuolingoPathScreen() {
         </View>
       </Modal>
 
-      {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* 60-SECOND IDLE MODAL                                              */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {/* 60-Second Context-Aware Inactivity Pop-up */}
       <Modal
         animationType="fade"
         onRequestClose={registerUserTouch}
@@ -1038,7 +1107,7 @@ export default function StudentTrueDuolingoPathScreen() {
         </View>
       </Modal>
 
-      {/* Mind-Cooling Break + Career Pulse Modal */}
+      {/* 5-Minute Mind-Cooling Break + Peak-Thinking Career Pulse Modal */}
       <MindCoolingBreakModal
         careerQuestion={activeCareerQuestion}
         completedBlockNumber={Math.max(
@@ -1050,7 +1119,7 @@ export default function StudentTrueDuolingoPathScreen() {
         visible={breakModalVisible}
       />
 
-      {/* Early Exit Guard + S-to-F Grade & Leaderboard Modal */}
+      {/* <25m Early Exit Guard + S-to-F Grade & Leaderboard Modal */}
       <EarlyExitAndGradeModal
         accuracyScorePctToday={88}
         completedPomodoroBlocksToday={studentTelemetry.completedBlocksToday}
@@ -1073,120 +1142,187 @@ export default function StudentTrueDuolingoPathScreen() {
   );
 }
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
-  // ── Layout ──
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.light.duoPath.canvasWhite,
+    backgroundColor: Colors.light.background,
   },
   flexOne: {
     flex: 1,
   },
-  scrollContent: {
-    paddingBottom: Spacing.xxl,
-    maxWidth: 560,
-    width: '100%',
-    alignSelf: 'center',
-  },
-
-  // ── Duolingo Top Bar ──
-  duoTopBar: {
+  compactTopBar: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    backgroundColor: Colors.light.duoPath.canvasWhite,
+    backgroundColor: Colors.light.card,
     borderBottomWidth: 1,
     borderBottomColor: Colors.light.border,
-    gap: Spacing.md,
+    gap: Spacing.sm,
+  },
+  topBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+  },
+  livePulseDot: {
+    width: 10,
+    height: 10,
+    borderRadius: Radii.pill,
+  },
+  pulseDotActive: {
+    backgroundColor: Colors.light.success,
+  },
+  pulseDotPaused: {
+    backgroundColor: Colors.light.warning,
+  },
+  targetRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    flexWrap: 'wrap',
+  },
+  topTargetText: {
+    color: Colors.light.textPrimary,
+    fontSize: 13,
+  },
+  onTrackBadge: {
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+  },
+  onTrackBadgeText: {
+    color: Colors.light.secondary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  miniProgressTrack: {
+    height: 6,
+    width: 135,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderRadius: Radii.pill,
+    overflow: 'hidden',
+    marginTop: 3,
+  },
+  miniProgressFill: {
+    height: '100%',
+    backgroundColor: Colors.light.secondary,
+  },
+  topBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  blockTimerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  blockTimerText: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+    fontSize: 12,
   },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-  },
-  streakCount: {
-    color: Colors.light.textPrimary,
-    fontWeight: '800',
-    fontSize: 16,
-  },
-  progressBarContainer: {
-    flex: 1,
-    gap: 2,
-  },
-  progressBarTrack: {
-    height: 10,
-    backgroundColor: Colors.light.duoPath.lockedGrey,
-    borderRadius: Radii.pill,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: Colors.light.duoPath.activeGreen,
-    borderRadius: Radii.pill,
-  },
-  progressLabel: {
-    color: Colors.light.textSecondary,
-    fontSize: 11,
-    textAlign: 'center',
-  },
-  timerPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.light.secondaryLight,
+    backgroundColor: Colors.light.warningBg,
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 5,
+    paddingVertical: 4,
     borderRadius: Radii.pill,
-    gap: 4,
+    gap: 3,
   },
-  timerText: {
-    color: Colors.light.secondary,
+  streakPillText: {
+    color: Colors.light.warning,
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: 12,
   },
-
-  // ── Duolingo Path Canvas ──
-  duoPathCanvas: {
-    alignItems: 'center',
-    paddingTop: Spacing.lg,
+  gradeExitBtn: {
+    padding: 6,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.light.primaryLight,
+  },
+  scrollContent: {
     paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+    gap: Spacing.md,
+  },
+  deepTutorStatusStrip: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.card,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
     gap: Spacing.xs,
   },
-  stoneSection: {
+  microActionChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+    gap: 3,
+  },
+  duolingoMapCanvas: {
+    alignItems: 'center',
+    paddingBottom: Spacing.xl,
+    gap: Spacing.md,
+  },
+  stoneUnitSection: {
     width: '100%',
     alignItems: 'center',
+    gap: Spacing.sm,
   },
-
-  // ── Unit Header Banner ──
-  unitBanner: {
+  duolingoUnitHeaderBanner: {
     width: '100%',
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderRadius: Radii.lg,
     borderBottomWidth: 5,
-    marginTop: Spacing.md,
-    marginBottom: Spacing.sm,
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.xs,
     gap: Spacing.md,
-    ...Shadows.md,
+    ...Shadows.sm,
+  },
+  unitBannerBlue: {
+    backgroundColor: Colors.light.primary,
+    borderBottomColor: Colors.light.secondary,
+  },
+  unitBannerTeal: {
+    backgroundColor: Colors.light.secondary,
+    borderBottomColor: Colors.light.primary,
   },
   unitBannerEyebrow: {
-    color: Colors.light.duoPath.canvasWhite,
+    color: Colors.light.primaryLight,
     fontWeight: '700',
     fontSize: 11,
-    opacity: 0.85,
   },
   unitBannerTitle: {
-    color: Colors.light.duoPath.canvasWhite,
-    fontWeight: '800',
+    color: Colors.light.card,
   },
-  guidebookBtn: {
+  guidebookButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.light.duoPath.canvasWhite,
+    backgroundColor: Colors.light.card,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radii.md,
@@ -1194,280 +1330,253 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.light.borderStrong,
     gap: 4,
   },
-
-  // ── Node Stage ──
-  nodeStage: {
+  centeredNodeStage: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 12,
+    marginVertical: 4,
   },
-
-  // ── Floating START pill ──
-  floatingStartPill: {
+  floatingStartCallout: {
     alignItems: 'center',
-    backgroundColor: Colors.light.duoPath.canvasWhite,
-    paddingHorizontal: Spacing.lg,
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radii.pill,
     borderWidth: 2,
-    borderColor: Colors.light.duoPath.activeGreen,
+    borderColor: Colors.light.secondary,
     marginBottom: 6,
     ...Shadows.sm,
   },
-  floatingStartText: {
-    color: Colors.light.duoPath.activeGreen,
-    fontWeight: '800',
-    letterSpacing: 1,
-    fontSize: 13,
+  floatingStartCalloutText: {
+    color: Colors.light.secondary,
+    fontWeight: '700',
+    letterSpacing: 0.6,
   },
   floatingStartPointer: {
-    width: 10,
-    height: 10,
-    backgroundColor: Colors.light.duoPath.activeGreen,
+    width: 8,
+    height: 8,
+    backgroundColor: Colors.light.secondary,
     transform: [{ rotate: '45deg' }],
-    marginTop: -2,
+    marginTop: 2,
   },
-
-  // ── Circle Outer Ring ──
-  circleOuter: {
-    padding: 4,
-    borderRadius: Radii.pill,
+  circleAndBadgeRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: Spacing.sm,
   },
-
-  // ── Crown & Star Badges ──
-  crownBadge: {
-    position: 'absolute',
-    top: -16,
-    zIndex: 10,
-    alignSelf: 'center',
-  },
-  crownEmoji: {
-    fontSize: 20,
-    lineHeight: 24,
-  },
-  starBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 24,
-    height: 24,
+  circleRingWrapper: {
+    padding: 5,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.light.duoPath.canvasWhite,
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  circleRingWrapperActive: {
+    borderWidth: 4,
+    borderColor: Colors.light.secondary,
+    backgroundColor: Colors.light.secondaryLight,
+  },
+  duolingo3DCircle: {
+    width: 78,
+    height: 78,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
     borderWidth: 2,
-    borderColor: Colors.light.duoPath.bossGold,
-    zIndex: 10,
+    borderBottomWidth: 7,
+    borderColor: Colors.light.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
     ...Shadows.sm,
   },
-
-  // ── Chunky 3D Circle Button ──
-  duoCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: Radii.pill,
-    borderWidth: 2,
-    borderBottomWidth: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
+  duolingoCircleCompleted: {
+    backgroundColor: Colors.light.success,
+    borderColor: Colors.light.secondary,
   },
-  duoCircleActive: {
-    width: 82,
-    height: 82,
-    borderBottomWidth: 8,
+  duolingoCircleCurrent: {
+    width: 84,
+    height: 84,
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.secondary,
     ...Shadows.md,
   },
-  duoCirclePressed: {
+  duolingoCircleBoss: {
+    backgroundColor: Colors.light.warning,
+    borderColor: Colors.light.error,
+  },
+  duolingoCirclePressed: {
     borderBottomWidth: 2,
     transform: [{ translateY: 4 }],
   },
-
-  // ── Node Label ──
-  nodeLabel: {
-    color: Colors.light.textSecondary,
-    marginTop: 6,
-    maxWidth: 180,
-    textAlign: 'center',
-    fontWeight: '600',
-    fontSize: 12,
-  },
-  nodeLabelActive: {
-    color: Colors.light.duoPath.activeGreen,
-    fontWeight: '800',
-    fontSize: 13,
-  },
-
-  // ── Trail Dots ──
-  trailDotsCol: {
+  compactCoachPinPill: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 10,
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: Colors.light.primary,
+    gap: 4,
+    ...Shadows.sm,
+  },
+  underCircleLabel: {
+    color: Colors.light.textSecondary,
+    marginTop: 4,
+    maxWidth: 190,
+    textAlign: 'center',
+  },
+  underCircleLabelActive: {
+    color: Colors.light.primary,
+    fontWeight: '700',
+  },
+  trailDotsColumn: {
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 6,
   },
   trailDot: {
     width: 8,
     height: 8,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.light.duoPath.trailDot,
+    backgroundColor: Colors.light.borderStrong,
   },
-  trailDotDone: {
-    backgroundColor: Colors.light.duoPath.trailDotCompleted,
+  trailDotCompleted: {
+    backgroundColor: Colors.light.success,
   },
-
-  // ── Popover ──
-  popoverContainer: {
+  popoverCardContainer: {
     width: '100%',
-    maxWidth: 400,
+    maxWidth: 420,
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: 2,
     marginBottom: Spacing.sm,
   },
-  popoverTriangle: {
-    width: 16,
-    height: 16,
-    backgroundColor: Colors.light.duoPath.canvasWhite,
+  popoverUpTriangle: {
+    width: 14,
+    height: 14,
+    backgroundColor: Colors.light.card,
     borderTopWidth: 2,
     borderLeftWidth: 2,
-    borderColor: Colors.light.duoPath.popoverBorder,
+    borderColor: Colors.light.primary,
     transform: [{ rotate: '45deg' }],
-    marginBottom: -8,
+    marginBottom: -7,
     zIndex: 2,
   },
-  popoverCard: {
+  duolingoPopoverCard: {
     width: '100%',
     padding: Spacing.lg,
     borderRadius: Radii.lg,
-    backgroundColor: Colors.light.duoPath.canvasWhite,
+    backgroundColor: Colors.light.card,
     borderWidth: 2,
-    borderColor: Colors.light.duoPath.popoverBorder,
+    borderBottomWidth: 6,
+    borderColor: Colors.light.primary,
     gap: Spacing.sm,
-    ...Shadows.lg,
+    ...Shadows.md,
   },
-  popoverHeader: {
+  duolingoPopoverCardCompleted: {
+    borderColor: Colors.light.success,
+  },
+  popoverTagPill: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  stepBadge: {
+    backgroundColor: Colors.light.primaryLight,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
     borderRadius: Radii.pill,
+    gap: 4,
   },
-  closeBtn: {
+  closePopoverIconBtn: {
     padding: 4,
   },
-  popoverSub: {
-    color: Colors.light.textSecondary,
-    lineHeight: 20,
-  },
-  xpRewardPill: {
+  deepTutorPopoverBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: Colors.light.duoPath.unitOrangeLight,
-    paddingHorizontal: Spacing.md,
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 5,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.light.duoPath.bossGold,
-    gap: 4,
+    borderRadius: Radii.sm,
+    gap: 6,
+  },
+  popoverNotesStack: {
+    gap: Spacing.xs,
+  },
+  popoverCoachNoteBox: {
+    padding: Spacing.sm,
+    borderRadius: Radii.md,
+    borderLeftWidth: 4,
+    gap: 3,
+  },
+  popoverCoachNoteTeal: {
+    backgroundColor: Colors.light.primaryLight,
+    borderLeftColor: Colors.light.secondary,
+  },
+  popoverCoachNoteWarning: {
+    backgroundColor: Colors.light.errorBg,
+    borderLeftColor: Colors.light.error,
+  },
+  popoverFormulaPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.sm,
+    gap: 6,
     marginTop: 2,
   },
-  xpRewardText: {
-    color: Colors.light.duoPath.bossGoldShadow,
-    fontWeight: '800',
-  },
-
-  // ── Banner Lesson Count Pill ──
-  lessonCountPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 2,
+  voiceNotePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
     borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.primary,
+    gap: 6,
     marginTop: 4,
   },
-  lessonCountText: {
-    color: Colors.light.duoPath.canvasWhite,
-    fontWeight: '800',
-    fontSize: 11,
+  voiceNotePillActive: {
+    backgroundColor: Colors.light.primary,
   },
-
-  // ── START CTA ──
-  startCtaBtn: {
+  duolingoStartCtaButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.light.duoPath.startCtaGreen,
-    paddingVertical: 14,
+    backgroundColor: Colors.light.secondary,
+    paddingVertical: 12,
     borderRadius: Radii.md,
     borderBottomWidth: 5,
-    borderBottomColor: Colors.light.duoPath.startCtaShadow,
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
-  },
-  startCtaBtnCompleted: {
-    backgroundColor: Colors.light.secondary,
     borderBottomColor: Colors.light.primary,
+    gap: Spacing.xs,
+    marginTop: 4,
   },
-  startCtaBtnPressed: {
+  duolingoStartCtaCompleted: {
+    backgroundColor: Colors.light.success,
+  },
+  duolingoStartCtaPressed: {
     borderBottomWidth: 2,
     transform: [{ translateY: 3 }],
   },
-  startCtaText: {
-    color: Colors.light.duoPath.completedCheck,
-    fontWeight: '800',
-    fontSize: 15,
-    letterSpacing: 0.5,
+  duolingoStartCtaText: {
+    color: Colors.light.card,
+    fontWeight: '700',
   },
-
-  // ── Treasure Chest Node ──
-  chestNode: {
-    alignItems: 'center',
-    marginVertical: Spacing.md,
-    gap: Spacing.xs,
-  },
-  chestCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.light.duoPath.bossGold,
-    borderWidth: 2,
-    borderBottomWidth: 6,
-    borderColor: Colors.light.duoPath.bossGoldShadow,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Shadows.md,
-  },
-  chestEmoji: {
-    fontSize: 28,
-  },
-  chestXpPill: {
+  oasisCheckpointPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.light.duoPath.unitOrangeLight,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: Colors.light.duoPath.bossGold,
-    gap: 4,
+    borderBottomWidth: 3,
+    borderColor: Colors.light.secondary,
+    gap: Spacing.sm,
+    marginVertical: Spacing.sm,
   },
-  chestXpText: {
-    color: Colors.light.duoPath.bossGoldShadow,
-    fontWeight: '800',
-    fontSize: 11,
-  },
-
-  // ── Lock Screen ──
   lockoutCard: {
     padding: Spacing.xl,
     alignItems: 'center',
     borderColor: Colors.light.error,
     borderWidth: 2,
     gap: Spacing.md,
-    margin: Spacing.md,
   },
   lockIconCircle: {
     width: 72,
@@ -1503,8 +1612,6 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     gap: Spacing.sm,
   },
-
-  // ── Modals ──
   modalBackdrop: {
     flex: 1,
     backgroundColor: Colors.light.surfaceMuted,
@@ -1522,11 +1629,11 @@ const styles = StyleSheet.create({
   guidebookScrollArea: {
     maxHeight: 380,
   },
-  guidebookContent: {
+  guidebookContentStack: {
     gap: Spacing.md,
     paddingVertical: Spacing.xs,
   },
-  guidebookSection: {
+  guidebookSectionBox: {
     padding: Spacing.md,
     borderRadius: Radii.md,
     backgroundColor: Colors.light.surfaceMuted,
@@ -1565,8 +1672,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-
-  // ── Shared Utility ──
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1580,11 +1685,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.xs,
   },
-  primaryAccent: {
+  primaryText: {
     color: Colors.light.primary,
     fontWeight: '700',
   },
-  tealAccent: {
+  secondaryAccentText: {
     color: Colors.light.secondary,
     fontWeight: '700',
   },
@@ -1594,11 +1699,15 @@ const styles = StyleSheet.create({
   defaultText: {
     color: Colors.light.textPrimary,
   },
-  successAccent: {
+  cardText: {
+    color: Colors.light.card,
+    fontWeight: '700',
+  },
+  successText: {
     color: Colors.light.success,
     fontWeight: '700',
   },
-  errorAccent: {
+  errorText: {
     color: Colors.light.error,
     fontWeight: '700',
   },

@@ -24,6 +24,9 @@ import {
   CompiledObsidianCurriculumModule,
   compileObsidianMarkdownModule,
   DEFAULT_SAMPLE_OBSIDIAN_MARKDOWN,
+  DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+  parseSingleNodeMarkdownIntoLegoBlocks,
+  SteppingStoneNodePackage,
 } from '../parsers/obsidian-markdown-compiler';
 import {
   buildWeeklyDeepTutorAuditReport,
@@ -84,6 +87,19 @@ export interface SolvmateLiveStoreState {
   compiledObsidianModule: CompiledObsidianCurriculumModule;
   deepTutorCaseFilesById: Record<string, StudentDeepTutorCaseFile>;
   teacherAiConfig: TeacherAiProviderConfig;
+  nodePackagesById: Record<string, SteppingStoneNodePackage>;
+}
+
+function createInitialNodePackages(): Record<string, SteppingStoneNodePackage> {
+  const pkgs: Record<string, SteppingStoneNodePackage> = {};
+  for (const node of DEFAULT_CLASS_9_MASTER_PATH) {
+    pkgs[node.id] = parseSingleNodeMarkdownIntoLegoBlocks(
+      DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+      node.id,
+      node.title
+    );
+  }
+  return pkgs;
 }
 
 const INITIAL_COMPILED_OBSIDIAN = compileObsidianMarkdownModule(
@@ -238,6 +254,7 @@ let storeState: SolvmateLiveStoreState = {
     provider: 'gemini',
     apiKey: '',
   },
+  nodePackagesById: createInitialNodePackages(),
 };
 
 type StoreListener = () => void;
@@ -255,6 +272,7 @@ function emitChange(): void {
       compiledObsidianModule: storeState.compiledObsidianModule,
       deepTutorCaseFilesById: storeState.deepTutorCaseFilesById,
       teacherAiConfig: storeState.teacherAiConfig,
+      nodePackagesById: storeState.nodePackagesById,
     })
   ).catch(() => {});
 }
@@ -289,6 +307,10 @@ export async function hydrateSolvmateLiveStore(): Promise<void> {
           ...(parsed.deepTutorCaseFilesById ?? {}),
         },
         teacherAiConfig: parsed.teacherAiConfig ?? storeState.teacherAiConfig,
+        nodePackagesById: {
+          ...createInitialNodePackages(),
+          ...(parsed.nodePackagesById ?? {}),
+        },
       };
     } else {
       storeState = { ...storeState, Hydrated: true };
@@ -368,6 +390,108 @@ export const solvmateLiveActions = {
         ...storeState.masterPathNodes,
         { ...node, sequenceOrder: nextOrder },
       ],
+    };
+    emitChange();
+  },
+
+  saveSteppingStoneNodePackage(pkg: SteppingStoneNodePackage): void {
+    const updatedPackages = {
+      ...storeState.nodePackagesById,
+      [pkg.nodeId]: pkg,
+    };
+
+    const existingIdx = storeState.masterPathNodes.findIndex(
+      (n) => n.id === pkg.nodeId
+    );
+
+    const highYieldTag = `+${pkg.xpReward} XP (${pkg.xpMultiplierLabel})${
+      pkg.rewardChestAfterNode !== 'none' ? ' • CHEST' : ''
+    }`;
+
+    let updatedMasterNodes: MasterCurriculumPathNode[];
+    if (existingIdx >= 0) {
+      const existing = storeState.masterPathNodes[existingIdx]!;
+      const updatedNode: MasterCurriculumPathNode = {
+        ...existing,
+        title: pkg.title,
+        subtitle: pkg.coachPopoverTip,
+        blockNumber: pkg.blockNumber,
+        estimatedMinutes: pkg.estimatedMinutes,
+        isSideQuest: pkg.isSideQuest,
+        entranceHighYieldTag: highYieldTag,
+      };
+      updatedMasterNodes = [...storeState.masterPathNodes];
+      updatedMasterNodes[existingIdx] = updatedNode;
+    } else {
+      const newNode: MasterCurriculumPathNode = {
+        id: pkg.nodeId,
+        gradeLevel: 'class_9',
+        sequenceOrder: storeState.masterPathNodes.length + 1,
+        blockNumber: pkg.blockNumber,
+        nodeType: pkg.nodeType,
+        title: pkg.title,
+        subtitle: pkg.coachPopoverTip,
+        entranceHighYieldTag: highYieldTag,
+        estimatedMinutes: pkg.estimatedMinutes,
+        targetRoute: '/(student)/study/index',
+        unlockRule: 'prev_complete',
+        vectorIconName: 'play-circle-outline',
+        isSideQuest: pkg.isSideQuest,
+      };
+      updatedMasterNodes = [...storeState.masterPathNodes, newNode];
+    }
+
+    // Update or create the node's Coach Popover sticky note
+    const stickyIdx = storeState.stickyNotes.findIndex(
+      (s) => s.attachedToMasterNodeId === pkg.nodeId
+    );
+    let updatedStickyNotes = [...storeState.stickyNotes];
+    if (stickyIdx >= 0) {
+      const existingSticky = updatedStickyNotes[stickyIdx]!;
+      updatedStickyNotes[stickyIdx] = {
+        ...existingSticky,
+        title: `Coach Tip: ${pkg.title}`,
+        bodyText: pkg.coachPopoverTip,
+      };
+    } else {
+      const newSticky: TeacherStickyNoteAttachment = {
+        id: `sticky-auto-${pkg.nodeId}`,
+        attachedToMasterNodeId: pkg.nodeId,
+        targetGrade: 'all',
+        targetStudentId: null,
+        noteType: 'diagram_card',
+        authorLabel: 'Adil Sir (Coach Popover)',
+        title: `Coach Tip: ${pkg.title}`,
+        bodyText: pkg.coachPopoverTip,
+        diagramFormulaOrSvgText: null,
+        audioDurationSeconds: null,
+        audioTranscriptPreview: null,
+        createdAt: new Date().toISOString().split('T')[0] ?? '2026-11-04',
+      };
+      updatedStickyNotes = [newSticky, ...updatedStickyNotes];
+    }
+
+    storeState = {
+      ...storeState,
+      nodePackagesById: updatedPackages,
+      masterPathNodes: updatedMasterNodes,
+      stickyNotes: updatedStickyNotes,
+    };
+    emitChange();
+  },
+
+  deleteMasterPathNode(nodeId: string): void {
+    if (storeState.masterPathNodes.length <= 1) {
+      return;
+    }
+    const filtered = storeState.masterPathNodes.filter((n) => n.id !== nodeId);
+    const resequenced = filtered.map((n, idx) => ({
+      ...n,
+      sequenceOrder: idx + 1,
+    }));
+    storeState = {
+      ...storeState,
+      masterPathNodes: resequenced,
     };
     emitChange();
   },
