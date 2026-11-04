@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V3.0 Transformation Complete!
-- **In Progress Spec:** None — All V3.0 Core Specs Complete
-- **Last Completed Spec:** Step `v3.0-step-4` — Shielded SolvmateVideoPlayer.tsx with nocookie cinema mode, sandboxed InteractiveHtmlAndMathRenderer.tsx, real $0 Web Speech TTS + Live Mic Speech-to-Text in vapi-client.ts and VivaAgentModal.tsx, and wired video player into brain-lab.tsx.
+- **Current Phase:** Solvmate V4.0 Transformation in Progress
+- **In Progress Spec:** None — Step `v4.0-step-1` Complete
+- **Last Completed Spec:** Step `v4.0-step-1` — Obsidian `.md` Curriculum Compiler + DeepTutor Per-Student Case File & 14-Hour Weekly Flight Recorder Engine + Live Store Integration.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -224,3 +224,6 @@
 - 2026-11-02: Completed v3.0-step-3 (Upgraded Parent Portal to UI UX Pro Max Bento Grid with Apple-Health Focus Ring & Stepping-Stone Replay; added Track C Duolingo Path & Sticky-Note Builder to Teacher Laptop Studio; wired live 6h debt unlock and 1-on-1 student sticky notes in Admin Roster).
 
 - 2026-11-02: Completed v3.0-step-4 (Created Shielded SolvmateVideoPlayer.tsx, Sandboxed InteractiveHtmlAndMathRenderer.tsx, and wired real $0 Web Speech TTS + Live Microphone Speech-to-Text inside vapi-client.ts and VivaAgentModal.tsx). Solvmate V3.0 Complete!
+
+## V4.0 Transformation Execution Log
+- 2026-11-04: Completed v4.0-step-1 (Created obsidian-markdown-compiler.ts for 5-Part Obsidian .md parsing, student-case-file-engine.ts with FSRS-5 FIRe, 2PL IRT 85%-zone calibrator, CLI step-fading, and 14-hour weekly DeepTutor audit, and wired into solvmate-live-store.ts).

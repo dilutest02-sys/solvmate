@@ -20,8 +20,23 @@ import {
   reorderMasterPathNodes,
   TeacherStickyNoteAttachment,
 } from '../habit/duolingo-path-compiler';
+import {
+  CompiledObsidianCurriculumModule,
+  compileObsidianMarkdownModule,
+  DEFAULT_SAMPLE_OBSIDIAN_MARKDOWN,
+} from '../parsers/obsidian-markdown-compiler';
+import {
+  buildWeeklyDeepTutorAuditReport,
+  createInitialStudentDeepTutorCaseFiles,
+  DeepTutorLearningModality,
+  runOneClickApiEnhancedWeeklyAudit,
+  StudentDeepTutorCaseFile,
+  StudentMicroTelemetryEvent,
+  update2PlIrtGlicko2Ability,
+  WeeklyDeepTutorAuditPrescription,
+} from '../deeptutor/student-case-file-engine';
 
-const LIVE_STORE_STORAGE_KEY = '@solvmate:v3_unified_live_store';
+const LIVE_STORE_STORAGE_KEY = '@solvmate:v4_unified_live_store';
 
 export interface LiveStudentTelemetryRecord {
   studentId: string;
@@ -55,13 +70,25 @@ export interface LiveStudentTelemetryRecord {
   latestVivaEvaluation: VivaEvaluationResult | null;
 }
 
+export interface TeacherAiProviderConfig {
+  provider: 'gemini' | 'anthropic';
+  apiKey: string;
+}
+
 export interface SolvmateLiveStoreState {
   Hydrated: boolean;
   globalFounderAnnouncement: string;
   masterPathNodes: MasterCurriculumPathNode[];
   stickyNotes: TeacherStickyNoteAttachment[];
   studentsById: Record<string, LiveStudentTelemetryRecord>;
+  compiledObsidianModule: CompiledObsidianCurriculumModule;
+  deepTutorCaseFilesById: Record<string, StudentDeepTutorCaseFile>;
+  teacherAiConfig: TeacherAiProviderConfig;
 }
+
+const INITIAL_COMPILED_OBSIDIAN = compileObsidianMarkdownModule(
+  DEFAULT_SAMPLE_OBSIDIAN_MARKDOWN
+);
 
 const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
   'demo-student-aarav': {
@@ -201,10 +228,16 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
 let storeState: SolvmateLiveStoreState = {
   Hydrated: false,
   globalFounderAnnouncement:
-    'Pin Check: Complete Block 2 Clone Arena with >= 80% accuracy today to unlock +150 S-Grade Bonus Points!',
+    'Unit 1 Focus: Complete Block 2 Clone Arena in the 85% Optimal Zone today for +150 S-Grade Points!',
   masterPathNodes: [...DEFAULT_CLASS_9_MASTER_PATH],
   stickyNotes: [...DEFAULT_TEACHER_STICKY_NOTES],
   studentsById: { ...INITIAL_STUDENTS_BY_ID },
+  compiledObsidianModule: INITIAL_COMPILED_OBSIDIAN,
+  deepTutorCaseFilesById: createInitialStudentDeepTutorCaseFiles(),
+  teacherAiConfig: {
+    provider: 'gemini',
+    apiKey: '',
+  },
 };
 
 type StoreListener = () => void;
@@ -219,6 +252,9 @@ function emitChange(): void {
       masterPathNodes: storeState.masterPathNodes,
       stickyNotes: storeState.stickyNotes,
       studentsById: storeState.studentsById,
+      compiledObsidianModule: storeState.compiledObsidianModule,
+      deepTutorCaseFilesById: storeState.deepTutorCaseFilesById,
+      teacherAiConfig: storeState.teacherAiConfig,
     })
   ).catch(() => {});
 }
@@ -246,6 +282,13 @@ export async function hydrateSolvmateLiveStore(): Promise<void> {
           ...INITIAL_STUDENTS_BY_ID,
           ...(parsed.studentsById ?? {}),
         },
+        compiledObsidianModule:
+          parsed.compiledObsidianModule ?? storeState.compiledObsidianModule,
+        deepTutorCaseFilesById: {
+          ...createInitialStudentDeepTutorCaseFiles(),
+          ...(parsed.deepTutorCaseFilesById ?? {}),
+        },
+        teacherAiConfig: parsed.teacherAiConfig ?? storeState.teacherAiConfig,
       };
     } else {
       storeState = { ...storeState, Hydrated: true };
@@ -263,6 +306,45 @@ export const solvmateLiveActions = {
       globalFounderAnnouncement: text.trim(),
     };
     emitChange();
+  },
+
+  setTeacherAiProviderConfig(
+    provider: 'gemini' | 'anthropic',
+    apiKey: string
+  ): void {
+    storeState = {
+      ...storeState,
+      teacherAiConfig: { provider, apiKey: apiKey.trim() },
+    };
+    emitChange();
+  },
+
+  /**
+   * Compiles raw Obsidian `.md` content live and optionally publishes its stepping stones
+   * and coach callout popovers directly to the active Student Duolingo Path.
+   */
+  importObsidianMarkdownToLivePath(
+    rawMarkdown: string,
+    publishToStudentPath: boolean
+  ): CompiledObsidianCurriculumModule {
+    const compiled = compileObsidianMarkdownModule(rawMarkdown);
+    storeState = {
+      ...storeState,
+      compiledObsidianModule: compiled,
+      masterPathNodes:
+        publishToStudentPath && compiled.steppingStoneNodes.length > 0
+          ? compiled.steppingStoneNodes
+          : storeState.masterPathNodes,
+      stickyNotes:
+        publishToStudentPath && compiled.coachStickyNotes.length > 0
+          ? [
+              ...compiled.coachStickyNotes,
+              ...storeState.stickyNotes.filter((n) => n.targetStudentId !== null),
+            ]
+          : storeState.stickyNotes,
+    };
+    emitChange();
+    return compiled;
   },
 
   moveMasterPathNode(nodeId: string, direction: 'up' | 'down'): void {
@@ -351,6 +433,155 @@ export const solvmateLiveActions = {
           ...student,
           completedMasterNodeIds: [],
           resumeMasterNodeId: storeState.masterPathNodes[0]?.id ?? null,
+        },
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * 14-Hour Weekly Flight Recorder: logs every micro-action into the student's isolated
+   * DeepTutor Case File and updates 2PL IRT ability & Bayesian Modality scores.
+   */
+  recordStudentMicroTelemetryEvent(
+    event: Omit<StudentMicroTelemetryEvent, 'eventId' | 'timestampIso'>
+  ): void {
+    const caseFile = storeState.deepTutorCaseFilesById[event.studentId];
+    if (!caseFile) return;
+
+    const fullEvent: StudentMicroTelemetryEvent = {
+      ...event,
+      eventId: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestampIso: new Date().toISOString(),
+    };
+
+    const irtUpdate = update2PlIrtGlicko2Ability({
+      priorTheta: caseFile.abilityTheta,
+      priorSigmaTheta: caseFile.sigmaTheta,
+      itemDifficultyB: 0.0,
+      itemDiscriminationA: 1.15,
+      succeeded: event.succeeded,
+      assistedInCycle: event.assistedInCycle,
+      responseLatencySec: event.responseLatencySec,
+    });
+
+    const modRec = caseFile.modalityRecords[event.modalityUsed];
+    const nextAttempts = (modRec?.attempts ?? 0) + 1;
+    const nextSuccesses =
+      (modRec?.successes ?? 0) + (event.succeeded ? 1 : 0);
+    const nextModalityRecords = {
+      ...caseFile.modalityRecords,
+      [event.modalityUsed]: {
+        modality: event.modalityUsed,
+        attempts: nextAttempts,
+        successes: nextSuccesses,
+        bayesianSuccessRate: Number(
+          ((nextSuccesses + 1) / (nextAttempts + 2)).toFixed(2)
+        ),
+      },
+    };
+
+    storeState = {
+      ...storeState,
+      deepTutorCaseFilesById: {
+        ...storeState.deepTutorCaseFilesById,
+        [event.studentId]: {
+          ...caseFile,
+          abilityTheta: irtUpdate.posteriorTheta,
+          sigmaTheta: irtUpdate.posteriorSigmaTheta,
+          modalityRecords: nextModalityRecords,
+          weeklyFlightRecorderEvents: [
+            fullEvent,
+            ...caseFile.weeklyFlightRecorderEvents,
+          ],
+        },
+      },
+    };
+    emitChange();
+  },
+
+  lockStudentPreferredModality(
+    studentId: string,
+    modality: DeepTutorLearningModality,
+    locked: boolean
+  ): void {
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    if (!caseFile) return;
+
+    storeState = {
+      ...storeState,
+      deepTutorCaseFilesById: {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          preferredModality: modality,
+          isModalityLockedByTeacher: locked,
+        },
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Runs the 14-Hour Weekly DeepTutor Audit for a student (or all 5 students)
+   * using the deterministic math core + optional Teacher Laptop API Key.
+   */
+  async runWeeklyDeepTutorStudentAudit(
+    studentId: string
+  ): Promise<WeeklyDeepTutorAuditPrescription | null> {
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    if (!caseFile) return null;
+
+    const basePrescription = buildWeeklyDeepTutorAuditReport({
+      caseFile,
+      masterPathNodes: storeState.masterPathNodes,
+      irtQuestions: storeState.compiledObsidianModule.irtQuestions,
+    });
+
+    const finalPrescription = await runOneClickApiEnhancedWeeklyAudit({
+      basePrescription,
+      provider: storeState.teacherAiConfig.provider,
+      apiKey: storeState.teacherAiConfig.apiKey,
+    });
+
+    storeState = {
+      ...storeState,
+      deepTutorCaseFilesById: {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          latestWeeklyAuditReport: finalPrescription,
+        },
+      },
+    };
+    emitChange();
+    return finalPrescription;
+  },
+
+  /**
+   * 1-Click Teacher Action: Injects the Weekly DeepTutor Audit's custom remediation
+   * stepping stones and personal coach notes directly into that student's path.
+   */
+  applyWeeklyAuditPrescriptionToStudentPath(studentId: string): void {
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    const report = caseFile?.latestWeeklyAuditReport;
+    if (!caseFile || !report) return;
+
+    storeState = {
+      ...storeState,
+      stickyNotes: [
+        ...report.recommendedPersonalStickyNotes,
+        ...storeState.stickyNotes,
+      ],
+      deepTutorCaseFilesById: {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          customInjectedPathNodes: report.recommendedCustomPathNodes,
+          latestWeeklyAuditReport: {
+            ...report,
+            isAppliedToStudentPath: true,
+          },
         },
       },
     };
