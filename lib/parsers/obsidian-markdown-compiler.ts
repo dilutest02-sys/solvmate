@@ -850,6 +850,7 @@ export interface SteppingStoneNodePackage {
   wikiLinks: string[];
   rawNodeMarkdown: string;
   legoBlocks: NodeLegoBlock[];
+  customHtmlDocument?: string;
 }
 
 export const DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN = `---
@@ -1226,6 +1227,212 @@ export function parseSingleNodeMarkdownIntoLegoBlocks(
     wikiLinks,
     rawNodeMarkdown: rawMarkdown,
     legoBlocks,
+    customHtmlDocument:
+      rawMarkdown.trim().toLowerCase().startsWith('<!doctype html') ||
+      rawMarkdown.trim().toLowerCase().startsWith('<html')
+        ? rawMarkdown
+        : DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
   };
 }
+
+export const DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background-color: whitesmoke;
+      color: darkslategray;
+      line-height: 1.5;
+    }
+    .card {
+      background-color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid lightgray;
+      border-bottom: 4px solid lightsteelblue;
+    }
+    .badge {
+      display: inline-block;
+      background-color: aliceblue;
+      color: navy;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h3 { margin: 4px 0 8px 0; color: navy; }
+    .wiki-pill {
+      display: inline-block;
+      background-color: mintcream;
+      color: teal;
+      border: 1px solid teal;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .video-box {
+      width: 100%;
+      height: 185px;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: midnightblue;
+      margin-bottom: 8px;
+    }
+    .slider-row {
+      margin: 8px 0;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+    .result-banner {
+      background-color: aliceblue;
+      color: navy;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 2px solid lightgray;
+      background-color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .complete-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-bottom: 4px solid navy;
+      border-radius: 12px;
+      background-color: teal;
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">INTERACTIVE HTML5 MICRO-NODE</span>
+    <h3>Ramp Trigonometry & Net Force Lab</h3>
+    <div>
+      <span class="wiki-pill">[[Inclined Plane Weight Resolution]]</span>
+      <span class="wiki-pill">[[Opposing Kinetic Friction]]</span>
+    </div>
+    <p>Set <b>θ = 0°</b> (flat ground) in your head: sliding force vanishes and sin(0°) = 0, so the down-ramp component is ALWAYS <b>mg sin θ</b>!</p>
+  </div>
+
+  <div class="card">
+    <span class="badge">1. SHIELDED VIDEO LECTURE</span>
+    <div class="video-box">
+      <iframe
+        width="100%"
+        height="100%"
+        src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1"
+        frameborder="0"
+        allow="encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="badge">2. INTERACTIVE CAUSE & EFFECT SLIDER</span>
+    <h3>Live Force & Friction Simulator</h3>
+    <div class="slider-row">
+      <label>Applied Pull Force (F_pull): <b id="pullVal">30</b> N</label>
+      <input type="range" id="pullSlider" min="10" max="60" step="2" value="30" oninput="updateSim()" />
+    </div>
+    <div class="slider-row">
+      <label>Opposing Friction (f_k): <b id="fricVal">6</b> N</label>
+      <input type="range" id="fricSlider" min="0" max="20" step="2" value="6" oninput="updateSim()" />
+    </div>
+    <div class="result-banner" id="accResult">
+      Net Force = 24 N  |  Acceleration (m = 4 kg) = 6.00 m/s²
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="badge">3. DIAGNOSTIC CHECK (LINKED TO DEEPTUTOR)</span>
+    <h3>A 4 kg block is pulled with 30 N against 6 N friction. What is a?</h3>
+    <button class="opt-btn" onclick="gradeQuiz(this, 'A', false, 'wk_friction_omission')">
+      A) 7.5 m/s² (Dividing 30 N directly by 4 kg)
+    </button>
+    <button class="opt-btn" onclick="gradeQuiz(this, 'B', true, null)">
+      B) 6.0 m/s² (Subtracting 6 N friction first: 24 N / 4 kg)
+    </button>
+    <p id="quizFeedback" style="font-weight:700; margin-top:8px;"></p>
+  </div>
+
+  <button class="complete-btn" onclick="finishNode()">
+    ✓ Complete Node & Claim +25 XP
+  </button>
+
+  <script>
+    function updateSim() {
+      var pull = Number(document.getElementById('pullSlider').value);
+      var fric = Number(document.getElementById('fricSlider').value);
+      document.getElementById('pullVal').innerText = pull;
+      document.getElementById('fricVal').innerText = fric;
+      var net = Math.max(0, pull - fric);
+      var acc = (net / 4).toFixed(2);
+      document.getElementById('accResult').innerText =
+        'Net Force = ' + net + ' N  |  Acceleration (m = 4 kg) = ' + acc + ' m/s²';
+    }
+
+    function gradeQuiz(btn, opt, isCorrect, weaknessId) {
+      var fb = document.getElementById('quizFeedback');
+      if (isCorrect) {
+        btn.style.borderColor = 'seagreen';
+        btn.style.backgroundColor = 'mintcream';
+        fb.style.color = 'seagreen';
+        fb.innerText = 'Spot on! Logged PASS to your 14-Hour DeepTutor Flight Recorder.';
+      } else {
+        btn.style.borderColor = 'crimson';
+        btn.style.backgroundColor = 'mistyrose';
+        fb.style.color = 'crimson';
+        fb.innerText = 'Trap Alert: Always subtract opposing friction f_k first!';
+      }
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_QUIZ_ATTEMPT',
+          questionTitle: 'Net Force & Friction Check',
+          selectedOption: opt,
+          succeeded: isCorrect,
+          latencySeconds: 11,
+          triggeredWeaknessId: weaknessId
+        }, '*');
+      }
+    }
+
+    function finishNode() {
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_NODE_COMPLETE',
+          earnedXp: 25
+        }, '*');
+      }
+    }
+  </script>
+</body>
+</html>`;
 
