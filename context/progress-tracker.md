@@ -1,9 +1,9 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V4.0 Transformation Complete!
-- **In Progress Spec:** None — All V4.0 Core Specs Complete
-- **Last Completed Spec:** Step `v4.0-step-3` — Simplified Teacher Studio to 2 clean tabs, added Split-Screen Obsidian .md Compiler & Live Student Phone Simulator, and built the 14-Hour Weekly DeepTutor Audit & Per-Student Case File Studio.
+- **Current Phase:** Solvmate V4.0 Transformation Complete & Polished!
+- **In Progress Spec:** None — All V4.0 Core Specs & Duolingo V2 Polish Complete
+- **Last Completed Spec:** Step `v4.0-step-2-polish` — Upgraded Student Path to authentic Duolingo UI with bold filled icons, ⭐ gold star badges on completed nodes, 👑 crown on boss node, 🎁 treasure chest nodes (+50 XP), 12px breathing room, and gold XP pill in speech-bubble popovers.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
