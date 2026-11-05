@@ -3,7 +3,7 @@
 ## Current Build State
 - **Current Phase:** Solvmate V4.2 Transformation
 - **In Progress Spec:** None
-- **Last Completed Spec:** Step `v4.2-step-3` — Added 9 HTML Node Wrapper Types, Video 10-MCQ Shuffled Loop + Diagnostic Pop-Up FSRS listener, Procedure/Cloze/Image-Occlusion preset, and Student Mind-Map Builder with Teacher Studio inspection and 1-click next-day path adaptation.
+- **Last Completed Spec:** Step `v4.2-step-4` — Restructured Teacher HTML Node Studio into Rectangular Curriculum Storyboard with Insert-Between and 3-Node Video Trilogy dividers, Popup Node Creation/Edit Modal with Automatic HTML Telemetry Validator, 1-Click Node Duplication, and True Auto-Navigating Student Phone Simulator with Live Telemetry Ticker.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -238,3 +238,4 @@
 - 2026-11-04: Completed v4.2-step-1 (Replaced complex Lego forms with the Simple 3-Box HTML-Per-Node Teacher Studio and Single-Instance Lazy-Mounted SandboxedNodeHtmlViewer with two-way postMessage DeepTutor telemetry bridge).
 - 2026-11-05: Completed v4.2-step-2 (Added Mandatory 10-Minute Opening "Curious Guy" Viva Gate with 3-tier priority queue and 10m time-out rollover to FSRS, plus 6 Modular Node-Type Selectors and 1-click Optional Post-Video Viva insertion in Teacher Studio).
 - 2026-11-05: Completed v4.2-step-3 (Added 9 HTML Node Wrapper Types, Video 10-MCQ Shuffled Loop + Diagnostic Pop-Up FSRS listener, Procedure/Cloze/Image-Occlusion preset, and Student Mind-Map Builder with Teacher Studio inspection and 1-click next-day path adaptation).
+- 2026-11-05: Completed v4.2-step-4 (Restructured Teacher HTML Node Studio into Rectangular Curriculum Storyboard with Insert-Between and 3-Node Video Trilogy dividers, Popup Node Creation/Edit Modal with Automatic HTML Telemetry Validator, 1-Click Node Duplication, and True Auto-Navigating Student Phone Simulator with Live Telemetry Ticker).

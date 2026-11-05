@@ -853,6 +853,7 @@ export interface SteppingStoneNodePackage {
   legoBlocks: NodeLegoBlock[];
   customHtmlDocument?: string;
   modularNodeType?: ModularHtmlNodeType;
+  isCustomHtmlUploaded?: boolean;
 }
 
 export const DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN = `---
@@ -2028,5 +2029,37 @@ export const HTML_PRESET_PROCEDURE_CLOZE_OCCLUSION = `<!DOCTYPE html>
   </script>
 </body>
 </html>`;
+
+export interface HtmlTelemetryValidationReport {
+  isFullHtmlDocument: boolean;
+  hasNodeCompleteHook: boolean;
+  hasQuizAttemptHook: boolean;
+  hasVideoDiagnosticHook: boolean;
+  hasMindMapSubmissionHook: boolean;
+  detectedWikiLinksCount: number;
+}
+
+export function inspectHtmlTelemetryHooks(
+  rawHtmlOrMd: string
+): HtmlTelemetryValidationReport {
+  const trimmed = rawHtmlOrMd.trim();
+  const lower = trimmed.toLowerCase();
+  const isFullHtmlDocument =
+    lower.startsWith('<!doctype html') || lower.startsWith('<html');
+
+  return {
+    isFullHtmlDocument,
+    hasNodeCompleteHook: rawHtmlOrMd.includes('SOLVMATE_NODE_COMPLETE'),
+    hasQuizAttemptHook: rawHtmlOrMd.includes('SOLVMATE_QUIZ_ATTEMPT'),
+    hasVideoDiagnosticHook: rawHtmlOrMd.includes(
+      'SOLVMATE_VIDEO_DIAGNOSTIC_SUMMARY'
+    ),
+    hasMindMapSubmissionHook: rawHtmlOrMd.includes(
+      'SOLVMATE_MINDMAP_SUBMISSION'
+    ),
+    detectedWikiLinksCount: extractWikiLinksFromMarkdown(rawHtmlOrMd).length,
+  };
+}
+
 
 

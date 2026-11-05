@@ -79,7 +79,13 @@ export interface MasterCurriculumPathNode {
     | 'git-network-outline'
     | 'hourglass-outline'
     | 'mic-outline'
-    | 'sparkles-outline';
+    | 'sparkles-outline'
+    | 'videocam-outline'
+    | 'images-outline'
+    | 'analytics-outline'
+    | 'extension-puzzle-outline'
+    | 'grid-outline'
+    | 'list-outline';
   isSideQuest: boolean;
 }
 

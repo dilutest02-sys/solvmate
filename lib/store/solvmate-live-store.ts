@@ -23,8 +23,10 @@ import {
 import {
   CompiledObsidianCurriculumModule,
   compileObsidianMarkdownModule,
+  DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
   DEFAULT_SAMPLE_OBSIDIAN_MARKDOWN,
   DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+  HTML_PRESET_VIDEO_SHUFFLED_10_MCQ,
   NodeRewardChestType,
   parseSingleNodeMarkdownIntoLegoBlocks,
   SteppingStoneNodePackage,
@@ -620,6 +622,189 @@ export const solvmateLiveActions = {
       stickyNotes: updatedStickyNotes,
     };
     emitChange();
+  },
+
+  saveSteppingStoneNodePackageAtIndex(
+    pkg: SteppingStoneNodePackage,
+    insertAtIndex?: number
+  ): void {
+    const updatedPackages: Record<string, SteppingStoneNodePackage> = {
+      ...(storeState.nodePackagesById ?? {}),
+      [pkg.nodeId]: pkg,
+    };
+
+    const existingIdx = storeState.masterPathNodes.findIndex(
+      (n) => n.id === pkg.nodeId
+    );
+
+    const mappedMasterNode: MasterCurriculumPathNode = {
+      id: pkg.nodeId,
+      gradeLevel: 'class_9',
+      sequenceOrder:
+        existingIdx >= 0
+          ? existingIdx + 1
+          : (insertAtIndex ?? storeState.masterPathNodes.length) + 1,
+      blockNumber: pkg.blockNumber,
+      nodeType:
+        pkg.modularNodeType === 'optional_concept_viva'
+          ? 'socratic_viva_boss'
+          : pkg.nodeType,
+      title: pkg.title,
+      subtitle: pkg.coachPopoverTip,
+      estimatedMinutes: pkg.estimatedMinutes,
+      targetRoute: '/(student)/study/index',
+      unlockRule: 'prev_complete',
+      vectorIconName:
+        pkg.modularNodeType === 'video_takeaway'
+          ? 'videocam-outline'
+          : pkg.modularNodeType === 'student_mindmap_builder'
+          ? 'git-network-outline'
+          : pkg.modularNodeType === 'optional_concept_viva'
+          ? 'mic-outline'
+          : pkg.modularNodeType === 'procedure_cloze_occlusion'
+          ? 'extension-puzzle-outline'
+          : pkg.modularNodeType === 'tap_reveal_table'
+          ? 'grid-outline'
+          : pkg.modularNodeType === 'swipeable_carousel'
+          ? 'images-outline'
+          : pkg.modularNodeType === 'pre_video_agenda'
+          ? 'list-outline'
+          : 'analytics-outline',
+      isSideQuest: pkg.isSideQuest,
+      entranceHighYieldTag: `+${pkg.xpReward} XP (${pkg.xpMultiplierLabel})${
+        pkg.rewardChestAfterNode !== 'none' ? ' • CHEST' : ''
+      }`,
+    };
+
+    let nextMasterNodes: MasterCurriculumPathNode[];
+    if (existingIdx >= 0) {
+      nextMasterNodes = storeState.masterPathNodes.map((n, idx) =>
+        idx === existingIdx ? mappedMasterNode : n
+      );
+    } else if (
+      typeof insertAtIndex === 'number' &&
+      insertAtIndex >= 0 &&
+      insertAtIndex <= storeState.masterPathNodes.length
+    ) {
+      nextMasterNodes = [
+        ...storeState.masterPathNodes.slice(0, insertAtIndex),
+        mappedMasterNode,
+        ...storeState.masterPathNodes.slice(insertAtIndex),
+      ];
+    } else {
+      nextMasterNodes = [...storeState.masterPathNodes, mappedMasterNode];
+    }
+
+    const renumbered = nextMasterNodes.map((item, idx) => ({
+      ...item,
+      sequenceOrder: idx + 1,
+    }));
+
+    storeState = {
+      ...storeState,
+      nodePackagesById: updatedPackages,
+      masterPathNodes: renumbered,
+    };
+    emitChange();
+  },
+
+  insertThreeNodeVideoTrilogyAtIndex(
+    insertAtIndex: number,
+    topicBaseTitle: string
+  ): string[] {
+    const baseSlug = Date.now();
+    const id1 = `node-trilogy-agenda-${baseSlug}-1`;
+    const id2 = `node-trilogy-video-${baseSlug}-2`;
+    const id3 = `node-trilogy-summary-${baseSlug}-3`;
+
+    const pkg1: SteppingStoneNodePackage = {
+      ...parseSingleNodeMarkdownIntoLegoBlocks(
+        DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+        id1,
+        `1/3 Pre-Video Agenda: ${topicBaseTitle}`
+      ),
+      modularNodeType: 'pre_video_agenda',
+      estimatedMinutes: 6,
+      xpReward: 15,
+      xpMultiplierLabel: '1x',
+      coachPopoverTip: `Review prerequisites and roadmap before watching ${topicBaseTitle}.`,
+      customHtmlDocument: DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
+      isCustomHtmlUploaded: false,
+    };
+
+    const pkg2: SteppingStoneNodePackage = {
+      ...parseSingleNodeMarkdownIntoLegoBlocks(
+        DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+        id2,
+        `2/3 Video + 10-MCQ Loop: ${topicBaseTitle}`
+      ),
+      modularNodeType: 'video_takeaway',
+      estimatedMinutes: 15,
+      xpReward: 40,
+      xpMultiplierLabel: '2x',
+      rewardChestAfterNode: 'shortcut_card',
+      coachPopoverTip: `Watch the lecture and clear all 10 shuffled MCQs to unlock the summary!`,
+      customHtmlDocument: HTML_PRESET_VIDEO_SHUFFLED_10_MCQ,
+      isCustomHtmlUploaded: false,
+    };
+
+    const pkg3: SteppingStoneNodePackage = {
+      ...parseSingleNodeMarkdownIntoLegoBlocks(
+        DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+        id3,
+        `3/3 Summary & Slides: ${topicBaseTitle}`
+      ),
+      modularNodeType: 'swipeable_carousel',
+      estimatedMinutes: 8,
+      xpReward: 25,
+      xpMultiplierLabel: '1.5x',
+      coachPopoverTip: `Swipe through the key formulas and Spot-the-Broken-Step slides.`,
+      customHtmlDocument: DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
+      isCustomHtmlUploaded: false,
+    };
+
+    solvmateLiveActions.saveSteppingStoneNodePackageAtIndex(pkg1, insertAtIndex);
+    solvmateLiveActions.saveSteppingStoneNodePackageAtIndex(
+      pkg2,
+      insertAtIndex + 1
+    );
+    solvmateLiveActions.saveSteppingStoneNodePackageAtIndex(
+      pkg3,
+      insertAtIndex + 2
+    );
+
+    return [id1, id2, id3];
+  },
+
+  duplicateSteppingStoneNode(sourceNodeId: string): string | null {
+    const idx = storeState.masterPathNodes.findIndex(
+      (n) => n.id === sourceNodeId
+    );
+    if (idx < 0) return null;
+    const sourceNode = storeState.masterPathNodes[idx];
+    const sourcePkg = storeState.nodePackagesById?.[sourceNodeId];
+    const newId = `node-clone-${Date.now()}`;
+
+    const clonedPkg: SteppingStoneNodePackage = sourcePkg
+      ? {
+          ...sourcePkg,
+          nodeId: newId,
+          title: `${sourcePkg.title} (Copy)`,
+        }
+      : {
+          ...parseSingleNodeMarkdownIntoLegoBlocks(
+            DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+            newId,
+            `${sourceNode?.title ?? 'Node'} (Copy)`
+          ),
+          customHtmlDocument: DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
+        };
+
+    solvmateLiveActions.saveSteppingStoneNodePackageAtIndex(
+      clonedPkg,
+      idx + 1
+    );
+    return newId;
   },
 
   deleteMasterPathNode(nodeId: string): void {
