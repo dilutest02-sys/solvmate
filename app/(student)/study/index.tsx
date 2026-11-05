@@ -36,6 +36,13 @@ import {
   CareerDiscoveryOption,
   CareerDiscoveryQuestionRow,
 } from '@/types/database';
+import {
+  buildDailyOpeningVivaQueue,
+  buildPostVideoConceptVivaQueue,
+  CuriousGuyVivaQuestionItem,
+  VivaSessionOutcomeSummary,
+} from '@/lib/viva/curious-guy-viva-queue-engine';
+import { CuriousGuyVivaModal } from '@/components/viva/CuriousGuyVivaModal';
 
 const CAREER_RESPONSES_STORAGE_KEY = '@solvmate:v2_career_responses';
 
@@ -130,6 +137,14 @@ export default function StudentTrueDuolingoPathScreen() {
   const [activeCareerQuestion, setActiveCareerQuestion] =
     useState<CareerDiscoveryQuestionRow | null>(null);
 
+  // Mandatory 10-Minute Opening Viva & Post-Video Concept Viva State
+  const [vivaModalVisible, setVivaModalVisible] = useState<boolean>(false);
+  const [activeVivaIsOpeningGate, setActiveVivaIsOpeningGate] =
+    useState<boolean>(true);
+  const [customVivaQueue, setCustomVivaQueue] = useState<
+    CuriousGuyVivaQuestionItem[]
+  >([]);
+
   const registerUserTouch = useCallback(() => {
     lastTouchTimestampRef.current = Date.now();
     if (isIdleModalVisible) {
@@ -190,6 +205,32 @@ export default function StudentTrueDuolingoPathScreen() {
     studentTelemetry.secondWeakConcept,
     studentTelemetry.topWeakestConcept,
   ]);
+
+  const dailyOpeningVivaQueue = useMemo(() => {
+    return buildDailyOpeningVivaQueue({
+      yesterdayCompletedNodeTitles:
+        studentTelemetry.yesterdayCompletedNodeTitles ?? [],
+      carryoverUnaskedQuestions:
+        studentTelemetry.vivaCarryoverUnaskedQueue ?? [],
+      weaknessInventory: studentCaseFile?.weaknessInventory ?? {},
+      fsrsMemoryMap: studentCaseFile?.fsrsMemoryMap ?? {},
+    });
+  }, [
+    studentTelemetry.yesterdayCompletedNodeTitles,
+    studentTelemetry.vivaCarryoverUnaskedQueue,
+    studentCaseFile?.weaknessInventory,
+    studentCaseFile?.fsrsMemoryMap,
+  ]);
+
+  const handleCompleteVivaSession = (summary: VivaSessionOutcomeSummary) => {
+    if (activeVivaIsOpeningGate) {
+      liveStore.actions.recordOpeningVivaSessionOutcome(
+        activeStudentId,
+        summary
+      );
+    }
+    setVivaModalVisible(false);
+  };
 
   // Automatically open the Floating Popover on the Active Current Node on load
   useEffect(() => {
@@ -285,6 +326,37 @@ export default function StudentTrueDuolingoPathScreen() {
 
   const handleStartLessonFromPopover = (stone: CompiledStudentSteppingStone) => {
     registerUserTouch();
+
+    // 1. Mandatory 10-Minute Opening Viva Gate
+    if (!studentTelemetry.openingVivaCompletedToday) {
+      setActiveVivaIsOpeningGate(true);
+      setVivaModalVisible(true);
+      setSelectedPopoverNodeId(null);
+      return;
+    }
+
+    // 2. Optional Post-Video Concept Viva check
+    const isOptionalViva =
+      stone.nodeType === 'socratic_viva_boss' ||
+      liveStore.nodePackagesById?.[stone.id]?.modularNodeType ===
+        'optional_concept_viva';
+
+    if (isOptionalViva) {
+      const q = buildPostVideoConceptVivaQueue({
+        nodeId: stone.id,
+        nodeTitle: stone.title,
+        coachTip:
+          stone.attachedStickyNotes[0]?.bodyText ||
+          stone.subtitle ||
+          'Master the core concept and eliminate calculation traps!',
+      });
+      setCustomVivaQueue(q);
+      setActiveVivaIsOpeningGate(false);
+      setVivaModalVisible(true);
+      setSelectedPopoverNodeId(null);
+      return;
+    }
+
     // Log micro-event into the student's 14-Hour Weekly Flight Recorder
     liveStore.actions.recordStudentMicroTelemetryEvent({
       studentId: activeStudentId,
@@ -661,6 +733,149 @@ export default function StudentTrueDuolingoPathScreen() {
           /* 4. TRUE DUOLINGO PURE 3D CIRCULAR S-CURVE WINDING PATH          */
           /* =============================================================== */
           <View style={styles.duolingoMapCanvas}>
+            {/* =============================================================== */}
+            {/* 3.5. MANDATORY 10-MINUTE OPENING "CURIOUS GUY" VIVA GATE (NODE 0)*/}
+            {/* =============================================================== */}
+            <Card style={styles.openingVivaGateCard}>
+              <View style={styles.rowBetween}>
+                <View style={styles.rowCenter}>
+                  <View
+                    style={[
+                      styles.vivaGateIconCircle,
+                      studentTelemetry.openingVivaCompletedToday
+                        ? styles.vivaGateIconCircleCompleted
+                        : styles.vivaGateIconCirclePending,
+                    ]}
+                  >
+                    <Ionicons
+                      color={Colors.light.card}
+                      name={
+                        studentTelemetry.openingVivaCompletedToday
+                          ? 'checkmark-done'
+                          : 'mic'
+                      }
+                      size={20}
+                    />
+                  </View>
+                  <View>
+                    <ThemedText style={styles.primaryText} variant="caption">
+                      NODE 0 • MANDATORY 10-MIN OPENING VIVA GATE
+                    </ThemedText>
+                    <ThemedText variant="sectionHeader">
+                      {studentTelemetry.openingVivaCompletedToday
+                        ? 'Opening Viva Complete (+35 XP)'
+                        : 'Curious Guy Oral Retrieval Check'}
+                    </ThemedText>
+                  </View>
+                </View>
+
+                {studentTelemetry.openingVivaCompletedToday ? (
+                  <Pressable
+                    onPress={() =>
+                      liveStore.actions.simulateNextDayVivaGateRollover(
+                        activeStudentId
+                      )
+                    }
+                    style={styles.microActionChip}
+                  >
+                    <Ionicons
+                      color={Colors.light.secondary}
+                      name="refresh-outline"
+                      size={12}
+                    />
+                    <ThemedText
+                      style={styles.secondaryAccentText}
+                      variant="caption"
+                    >
+                      Simulate Next Day App Open
+                    </ThemedText>
+                  </Pressable>
+                ) : null}
+              </View>
+
+              <ThemedText style={styles.secondaryText} variant="body">
+                {studentTelemetry.openingVivaCompletedToday
+                  ? 'Your 10-minute ground-truth retrieval gate was cleared! Mistakes logged to FSRS and unasked items saved for tomorrow.'
+                  : 'Before unlocking today’s Duolingo path, answer 3 quick questions from yesterday’s session, unasked carryovers, and due FSRS concepts.'}
+              </ThemedText>
+
+              {/* 3-Tier Priority Queue Breakdown */}
+              <View style={styles.vivaTierQueueRow}>
+                <View style={styles.vivaTierPillPrimary}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="calendar-outline"
+                    size={12}
+                  />
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    1. Yesterday ({dailyOpeningVivaQueue.filter((q) => q.priorityTier === 'tier_1_yesterday_new').length})
+                  </ThemedText>
+                </View>
+
+                <Ionicons
+                  color={Colors.light.textSecondary}
+                  name="arrow-forward"
+                  size={12}
+                />
+
+                <View style={styles.vivaTierPillWarning}>
+                  <Ionicons
+                    color={Colors.light.warning}
+                    name="time-outline"
+                    size={12}
+                  />
+                  <ThemedText style={styles.warningText} variant="caption">
+                    2. Time-Out Rollover ({dailyOpeningVivaQueue.filter((q) => q.priorityTier === 'tier_2_carryover_unasked').length})
+                  </ThemedText>
+                </View>
+
+                <Ionicons
+                  color={Colors.light.textSecondary}
+                  name="arrow-forward"
+                  size={12}
+                />
+
+                <View style={styles.vivaTierPillSecondary}>
+                  <Ionicons
+                    color={Colors.light.secondary}
+                    name="fitness-outline"
+                    size={12}
+                  />
+                  <ThemedText
+                    style={styles.secondaryAccentText}
+                    variant="caption"
+                  >
+                    3. FSRS Due ({dailyOpeningVivaQueue.filter((q) => q.priorityTier === 'tier_3_fsrs_weak_due').length})
+                  </ThemedText>
+                </View>
+              </View>
+
+              {!studentTelemetry.openingVivaCompletedToday ? (
+                <Button
+                  onPress={() => {
+                    setActiveVivaIsOpeningGate(true);
+                    setVivaModalVisible(true);
+                  }}
+                  title="Start Mandatory 10-Min Opening Viva ➔"
+                  variant="primary"
+                />
+              ) : (
+                <View style={styles.vivaCompletedBanner}>
+                  <Ionicons
+                    color={Colors.light.success}
+                    name="checkmark-circle"
+                    size={18}
+                  />
+                  <ThemedText
+                    style={styles.successText}
+                    variant="caption"
+                  >
+                    Duolingo Path Unlocked! Tapping any circle below is active.
+                  </ThemedText>
+                </View>
+              )}
+            </Card>
+
             {compiledPath.steppingStones.map((stone, index) => {
               const isCompleted = stone.visualStatus === 'completed';
               const isCurrent = stone.visualStatus === 'active_current';
@@ -1294,6 +1509,21 @@ export default function StudentTrueDuolingoPathScreen() {
         studentName={studentTelemetry.fullName}
         totalSGradesCount={studentTelemetry.sGradesCount}
         visible={exitGradeModalVisible}
+      />
+
+      {/* Mandatory 10-Minute Opening Viva Gate & Optional Concept Viva Modal */}
+      <CuriousGuyVivaModal
+        isMandatoryDailyOpeningGate={activeVivaIsOpeningGate}
+        onCloseOptionalViva={() => setVivaModalVisible(false)}
+        onCompleteSession={handleCompleteVivaSession}
+        priorFsrsMap={studentCaseFile?.fsrsMemoryMap ?? {}}
+        queue={
+          activeVivaIsOpeningGate
+            ? dailyOpeningVivaQueue
+            : customVivaQueue
+        }
+        studentName={profile?.full_name ?? 'Aarav'}
+        visible={vivaModalVisible}
       />
     </SafeAreaView>
   );
@@ -1950,6 +2180,70 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radii.pill,
+    gap: 6,
+  },
+  openingVivaGateCard: {
+    padding: Spacing.lg,
+    gap: Spacing.sm,
+    borderColor: Colors.light.primary,
+    borderWidth: 2,
+    marginBottom: Spacing.md,
+    ...Shadows.sm,
+  },
+  vivaGateIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vivaGateIconCirclePending: {
+    backgroundColor: Colors.light.primary,
+  },
+  vivaGateIconCircleCompleted: {
+    backgroundColor: Colors.light.success,
+  },
+  vivaTierQueueRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 2,
+  },
+  vivaTierPillPrimary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  vivaTierPillWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.warningBg,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  vivaTierPillSecondary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  vivaCompletedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.successBg,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
     gap: 6,
   },
 });

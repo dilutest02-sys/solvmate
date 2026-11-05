@@ -3,7 +3,7 @@
 ## Current Build State
 - **Current Phase:** Solvmate V4.2 Transformation
 - **In Progress Spec:** None
-- **Last Completed Spec:** Step `v4.2-step-1` — Ultra-Simple "1 Circle = 1 Interactive HTML Page" Teacher Studio, Single-Instance Lazy-Mounted SandboxedNodeHtmlViewer.tsx with Two-Way postMessage DeepTutor Telemetry Bridge, and Student HTML Lesson Runner.
+- **Last Completed Spec:** Step `v4.2-step-2` — Added Mandatory 10-Minute Opening "Curious Guy" Viva Gate with 3-tier priority queue and 10m time-out rollover to FSRS, plus 6 Modular Node-Type Selectors and 1-click Optional Post-Video Viva insertion in Teacher Studio.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
@@ -236,3 +236,4 @@
 
 ## V4.2 Transformation Execution Log
 - 2026-11-04: Completed v4.2-step-1 (Replaced complex Lego forms with the Simple 3-Box HTML-Per-Node Teacher Studio and Single-Instance Lazy-Mounted SandboxedNodeHtmlViewer with two-way postMessage DeepTutor telemetry bridge).
+- 2026-11-05: Completed v4.2-step-2 (Added Mandatory 10-Minute Opening "Curious Guy" Viva Gate with 3-tier priority queue and 10m time-out rollover to FSRS, plus 6 Modular Node-Type Selectors and 1-click Optional Post-Video Viva insertion in Teacher Studio).

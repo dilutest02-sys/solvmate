@@ -30,6 +30,10 @@ import {
   SteppingStoneNodePackage,
 } from '../parsers/obsidian-markdown-compiler';
 import {
+  CuriousGuyVivaQuestionItem,
+  VivaSessionOutcomeSummary,
+} from '../viva/curious-guy-viva-queue-engine';
+import {
   buildWeeklyDeepTutorAuditReport,
   createInitialStudentDeepTutorCaseFiles,
   DeepTutorLearningModality,
@@ -74,6 +78,9 @@ export interface LiveStudentTelemetryRecord {
   latestVivaEvaluation: VivaEvaluationResult | null;
   earnedXpToday?: number;
   claimedRewardChestNodeIds?: string[];
+  openingVivaCompletedToday?: boolean;
+  yesterdayCompletedNodeTitles?: string[];
+  vivaCarryoverUnaskedQueue?: CuriousGuyVivaQuestionItem[];
 }
 
 export interface TeacherAiProviderConfig {
@@ -142,6 +149,36 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     latestVivaEvaluation: null,
     earnedXpToday: 120,
     claimedRewardChestNodeIds: [],
+    openingVivaCompletedToday: false,
+    yesterdayCompletedNodeTitles: [
+      'Inclined Plane Weight Resolution (mg sin θ)',
+      'Net Force & Opposing Kinetic Friction',
+    ],
+    vivaCarryoverUnaskedQueue: [
+      {
+        id: 'carryover-demo-1',
+        conceptTitle: 'SI Unit Conversions (Grams to Kilograms)',
+        priorityTier: 'tier_2_carryover_unasked',
+        priorityBadgeLabel: 'Priority 2 • Unasked Time-Out Rollover',
+        curiousGuyOpeningPrompt:
+          'We ran out of time in yesterday’s 10-minute Viva before I could ask this! Why does plugging 500 grams directly into F = ma make your force answer 1,000 times too big?',
+        curiousGuyFollowUpWhy:
+          'Right! Because 1 Newton is defined in kg·m/s², so what is Step 0 before any formula?',
+        expectedKeyTerms: ['1000', 'kg', 'kilogram', 'divide'],
+        mcqFallbackStem:
+          'Time-Out Carryover Check: How do you convert 500 g into SI units before using F = ma?',
+        mcqOptions: {
+          A: 'Multiply by 1000 to get 500,000 kg',
+          B: 'Divide by 1000 to get 0.5 kg',
+          C: 'Keep 500 g as-is because units cancel',
+          D: 'Multiply by g = 9.8',
+        },
+        correctOption: 'B',
+        linkedWeaknessId: 'wk_cgs_unit_trap',
+        explanationSummary:
+          'Always divide grams by 1,000 in Step 0 so mass is in kilograms (SI).',
+      },
+    ],
   },
   'student-nihal-9': {
     studentId: 'student-nihal-9',
@@ -419,6 +456,8 @@ export const solvmateLiveActions = {
       pkg.rewardChestAfterNode !== 'none' ? ' • CHEST' : ''
     }`;
 
+    const isOptionalViva = pkg.modularNodeType === 'optional_concept_viva';
+
     let updatedMasterNodes: MasterCurriculumPathNode[];
     if (existingIdx >= 0) {
       const existing = storeState.masterPathNodes[existingIdx]!;
@@ -427,6 +466,8 @@ export const solvmateLiveActions = {
         title: pkg.title,
         subtitle: pkg.coachPopoverTip,
         blockNumber: pkg.blockNumber,
+        nodeType: isOptionalViva ? 'socratic_viva_boss' : existing.nodeType,
+        vectorIconName: isOptionalViva ? 'mic-outline' : existing.vectorIconName,
         estimatedMinutes: pkg.estimatedMinutes,
         isSideQuest: pkg.isSideQuest,
         entranceHighYieldTag: highYieldTag,
@@ -439,14 +480,14 @@ export const solvmateLiveActions = {
         gradeLevel: 'class_9',
         sequenceOrder: storeState.masterPathNodes.length + 1,
         blockNumber: pkg.blockNumber,
-        nodeType: pkg.nodeType,
+        nodeType: isOptionalViva ? 'socratic_viva_boss' : pkg.nodeType,
         title: pkg.title,
         subtitle: pkg.coachPopoverTip,
         entranceHighYieldTag: highYieldTag,
         estimatedMinutes: pkg.estimatedMinutes,
         targetRoute: '/(student)/study/index',
         unlockRule: 'prev_complete',
-        vectorIconName: 'play-circle-outline',
+        vectorIconName: isOptionalViva ? 'mic-outline' : 'play-circle-outline',
         isSideQuest: pkg.isSideQuest,
       };
       updatedMasterNodes = [...storeState.masterPathNodes, newNode];
@@ -622,6 +663,112 @@ export const solvmateLiveActions = {
           completedMasterNodeIds: [],
           resumeMasterNodeId: storeState.masterPathNodes[0]?.id ?? null,
         },
+      },
+    };
+    emitChange();
+  },
+
+  recordOpeningVivaSessionOutcome(
+    studentId: string,
+    summary: VivaSessionOutcomeSummary
+  ): void {
+    const student =
+      storeState.studentsById[studentId] ??
+      storeState.studentsById['demo-student-aarav'];
+    if (!student) return;
+
+    const currentXp = student.earnedXpToday ?? 0;
+    const updatedStudent: LiveStudentTelemetryRecord = {
+      ...student,
+      openingVivaCompletedToday: true,
+      vivaCarryoverUnaskedQueue: summary.unaskedTimedOutCarryoverQuestions,
+      fsrsDueCardsCount:
+        summary.failedQuestionsToFsrs.length +
+        summary.unaskedTimedOutCarryoverQuestions.length,
+      earnedXpToday: currentXp + 35,
+    };
+
+    const existingCaseFile = storeState.deepTutorCaseFilesById[student.studentId];
+    let updatedCaseFiles = storeState.deepTutorCaseFilesById;
+    if (existingCaseFile) {
+      const updatedWeaknesses = { ...existingCaseFile.weaknessInventory };
+      for (const failed of summary.failedQuestionsToFsrs) {
+        const wkId = failed.linkedWeaknessId || `wk-${failed.id}`;
+        const existingWk = updatedWeaknesses[wkId];
+        if (existingWk) {
+          updatedWeaknesses[wkId] = {
+            ...existingWk,
+            status: 'ACTIVE',
+            occurrencesInWeek: existingWk.occurrencesInWeek + 1,
+            consecutiveCorrect: 0,
+          };
+        } else {
+          updatedWeaknesses[wkId] = {
+            weaknessId: wkId,
+            conceptId: failed.conceptTitle,
+            title: failed.conceptTitle,
+            misconceptionRuleDescription: failed.explanationSummary,
+            remediationDirective: failed.explanationSummary,
+            status: 'ACTIVE',
+            severityScore: 0.8,
+            occurrencesInWeek: 1,
+            consecutiveCorrect: 0,
+            PrerequisiteCulpritId: null,
+          };
+        }
+      }
+
+      updatedCaseFiles = {
+        ...storeState.deepTutorCaseFilesById,
+        [student.studentId]: {
+          ...existingCaseFile,
+          fsrsMemoryMap: summary.updatedFsrsMemoryMap,
+          weaknessInventory: updatedWeaknesses,
+        },
+      };
+    }
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [student.studentId]: updatedStudent,
+      },
+      deepTutorCaseFilesById: updatedCaseFiles,
+    };
+    emitChange();
+  },
+
+  simulateNextDayVivaGateRollover(studentId: string): void {
+    const student =
+      storeState.studentsById[studentId] ??
+      storeState.studentsById['demo-student-aarav'];
+    if (!student) return;
+
+    // Collect titles of completed nodes or fallback
+    const completedTitles = student.completedMasterNodeIds
+      .map((id) => storeState.masterPathNodes.find((n) => n.id === id)?.title)
+      .filter((t): t is string => Boolean(t));
+
+    const yestTitles =
+      completedTitles.length > 0
+        ? completedTitles
+        : [
+            'Inclined Plane Weight Resolution (mg sin θ)',
+            'Net Force & Opposing Kinetic Friction',
+          ];
+
+    const updatedStudent: LiveStudentTelemetryRecord = {
+      ...student,
+      openingVivaCompletedToday: false,
+      yesterdayCompletedNodeTitles: yestTitles,
+    };
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [student.studentId]: updatedStudent,
       },
     };
     emitChange();

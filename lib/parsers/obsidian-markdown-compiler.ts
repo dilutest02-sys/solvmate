@@ -6,6 +6,7 @@ import {
   StickyNoteVisualType,
   TeacherStickyNoteAttachment,
 } from '../habit/duolingo-path-compiler';
+import { ModularHtmlNodeType } from '../viva/curious-guy-viva-queue-engine';
 
 export type SolvmateCurriculumTrack = 'how_to_learn' | 'entrance_curriculum';
 
@@ -851,6 +852,7 @@ export interface SteppingStoneNodePackage {
   rawNodeMarkdown: string;
   legoBlocks: NodeLegoBlock[];
   customHtmlDocument?: string;
+  modularNodeType?: ModularHtmlNodeType;
 }
 
 export const DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN = `---
@@ -1227,6 +1229,7 @@ export function parseSingleNodeMarkdownIntoLegoBlocks(
     wikiLinks,
     rawNodeMarkdown: rawMarkdown,
     legoBlocks,
+    modularNodeType: 'interactive_graph_lab',
     customHtmlDocument:
       rawMarkdown.trim().toLowerCase().startsWith('<!doctype html') ||
       rawMarkdown.trim().toLowerCase().startsWith('<html')

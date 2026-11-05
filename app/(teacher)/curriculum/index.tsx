@@ -24,6 +24,7 @@ import {
 } from '@/lib/parsers/obsidian-markdown-compiler';
 import { useSolvmateLiveStore } from '@/lib/store/solvmate-live-store';
 import { SandboxedNodeHtmlViewer } from '@/components/media/SandboxedNodeHtmlViewer';
+import { ModularHtmlNodeType } from '@/lib/viva/curious-guy-viva-queue-engine';
 
 const XP_CHOICES: readonly number[] = [15, 25, 40, 50];
 const CHEST_CHOICES: ReadonlyArray<{
@@ -34,6 +35,19 @@ const CHEST_CHOICES: ReadonlyArray<{
   { id: 'shortcut_card', label: 'Shortcut Card Chest' },
   { id: 'streak_freeze_shield', label: 'Streak Freeze Chest' },
   { id: 'debt_waiver_15m', label: '-15m Debt Waiver Chest' },
+];
+
+const MODULAR_NODE_TYPES: ReadonlyArray<{
+  id: ModularHtmlNodeType;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}> = [
+  { id: 'video_takeaway', label: 'A. Video + Takeaways', icon: 'videocam-outline' },
+  { id: 'interactive_graph_lab', label: 'B. Interactive Graph/Slide', icon: 'analytics-outline' },
+  { id: 'swipeable_carousel', label: 'C. PDF/Image Carousel', icon: 'images-outline' },
+  { id: 'tap_reveal_table', label: 'D. Tap-to-Reveal Table', icon: 'grid-outline' },
+  { id: 'irt_quiz_arena', label: 'E. Quiz / Clone Arena', icon: 'help-circle-outline' },
+  { id: 'optional_concept_viva', label: 'F. Optional Concept Viva', icon: 'mic-outline' },
 ];
 
 export default function TeacherSimpleHtmlNodeStudioScreen() {
@@ -109,6 +123,45 @@ export default function TeacherSimpleHtmlNodeStudioScreen() {
     setDraftPkg(newPkg);
     setToastMessage(
       `Added Circle #${nextOrder}! Paste its HTML code from Gemini below and click Save.`
+    );
+  };
+
+  const handleInsertOptionalVivaNext = () => {
+    const currentIdx = liveStore.masterPathNodes.findIndex(
+      (n) => n.id === selectedNodeId
+    );
+    const vivaNodeId = `node-viva-${Date.now()}`;
+    const vivaPkg: SteppingStoneNodePackage = {
+      ...parseSingleNodeMarkdownIntoLegoBlocks(
+        DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+        vivaNodeId,
+        `Concept Viva: ${draftPkg.title}`
+      ),
+      modularNodeType: 'optional_concept_viva',
+      coachPopoverTip: `Optional Socratic Viva: test your deep understanding of ${draftPkg.title} with the Curious AI Interviewer!`,
+      estimatedMinutes: 5,
+      xpReward: 30,
+      customHtmlDocument: DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
+    };
+
+    liveStore.actions.saveSteppingStoneNodePackage(vivaPkg);
+    if (currentIdx >= 0 && currentIdx < liveStore.masterPathNodes.length - 1) {
+      const allNodes = [...liveStore.masterPathNodes];
+      const newlyAddedIdx = allNodes.findIndex((n) => n.id === vivaNodeId);
+      if (newlyAddedIdx >= 0) {
+        const [removed] = allNodes.splice(newlyAddedIdx, 1);
+        if (removed) {
+          allNodes.splice(currentIdx + 1, 0, removed);
+          allNodes.forEach((n, idx) => {
+            n.sequenceOrder = idx + 1;
+          });
+        }
+      }
+    }
+    setSelectedNodeId(vivaNodeId);
+    setDraftPkg(vivaPkg);
+    setToastMessage(
+      `Inserted Optional Concept Viva for "${draftPkg.title}" right after this node on the Duolingo Path!`
     );
   };
 
@@ -432,6 +485,66 @@ export default function TeacherSimpleHtmlNodeStudioScreen() {
                   })}
                 </View>
               </View>
+
+              {/* Modular Node Archetype Selector */}
+              <View>
+                <ThemedText style={styles.secondaryText} variant="caption">
+                  Modular Node Archetype:
+                </ThemedText>
+                <View style={styles.modularTypeRow}>
+                  {MODULAR_NODE_TYPES.map((typeItem) => {
+                    const active =
+                      (draftPkg.modularNodeType ?? 'interactive_graph_lab') ===
+                      typeItem.id;
+                    return (
+                      <Pressable
+                        key={typeItem.id}
+                        onPress={() =>
+                          setDraftPkg((prev) => ({
+                            ...prev,
+                            modularNodeType: typeItem.id,
+                          }))
+                        }
+                        style={[
+                          styles.modularTypePill,
+                          active && styles.modularTypePillActive,
+                        ]}
+                      >
+                        <Ionicons
+                          color={
+                            active ? Colors.light.card : Colors.light.primary
+                          }
+                          name={typeItem.icon}
+                          size={14}
+                        />
+                        <ThemedText
+                          style={active ? styles.cardText : styles.primaryText}
+                          variant="caption"
+                        >
+                          {typeItem.label}
+                        </ThemedText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <Pressable
+                onPress={handleInsertOptionalVivaNext}
+                style={styles.insertVivaBtn}
+              >
+                <Ionicons
+                  color={Colors.light.secondary}
+                  name="mic-outline"
+                  size={16}
+                />
+                <ThemedText
+                  style={styles.secondaryAccentText}
+                  variant="caption"
+                >
+                  + Insert Optional Concept Viva After This Node
+                </ThemedText>
+              </Pressable>
             </Card>
 
             {/* BOX 2: PASTE OR UPLOAD INTERACTIVE HTML PAGE FOR THIS CIRCLE */}
@@ -816,6 +929,40 @@ const styles = StyleSheet.create({
   },
   chipActive: {
     backgroundColor: Colors.light.primary,
+  },
+  modularTypeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  modularTypePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+  },
+  modularTypePillActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.secondary,
+  },
+  insertVivaBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.light.secondaryLight,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.light.secondary,
+    gap: 6,
+    marginTop: 4,
   },
   iconBtn: {
     padding: 6,
