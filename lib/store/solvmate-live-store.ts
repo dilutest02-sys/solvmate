@@ -43,6 +43,24 @@ import {
   update2PlIrtGlicko2Ability,
   WeeklyDeepTutorAuditPrescription,
 } from '../deeptutor/student-case-file-engine';
+import {
+  HtmlMindMapSubmissionPayload,
+  HtmlVideoDiagnosticSummaryPayload,
+} from '@/components/media/SandboxedNodeHtmlViewer';
+
+export interface StoredMindMapSubmissionRecord
+  extends HtmlMindMapSubmissionPayload {
+  submissionId: string;
+  studentId: string;
+  submittedAtIso: string;
+}
+
+export interface StoredVideoDiagnosticRecord
+  extends HtmlVideoDiagnosticSummaryPayload {
+  diagnosticId: string;
+  studentId: string;
+  recordedAtIso: string;
+}
 
 const LIVE_STORE_STORAGE_KEY = '@solvmate:v4_unified_live_store';
 
@@ -98,6 +116,11 @@ export interface SolvmateLiveStoreState {
   deepTutorCaseFilesById: Record<string, StudentDeepTutorCaseFile>;
   teacherAiConfig: TeacherAiProviderConfig;
   nodePackagesById: Record<string, SteppingStoneNodePackage>;
+  mindMapSubmissionsByStudentId?: Record<
+    string,
+    StoredMindMapSubmissionRecord[]
+  >;
+  videoDiagnosticsByStudentId?: Record<string, StoredVideoDiagnosticRecord[]>;
 }
 
 function createInitialNodePackages(): Record<string, SteppingStoneNodePackage> {
@@ -289,6 +312,63 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
   },
 };
 
+const INITIAL_MIND_MAP_SUBMISSIONS: Record<
+  string,
+  StoredMindMapSubmissionRecord[]
+> = {
+  'demo-student-aarav': [
+    {
+      submissionId: 'mm-aarav-sample-1',
+      studentId: 'demo-student-aarav',
+      submittedAtIso: new Date(Date.now() - 3600000).toISOString(),
+      topicTitle: 'Ramp Motion & Friction Mind Map',
+      modeUsed: 'word_bank',
+      nodes: [
+        { id: 'n_1', label: 'Inclined Plane Weight Resolution' },
+        { id: 'n_2', label: 'mg sin θ Sliding Force' },
+        { id: 'n_3', label: 'Net Force F_net = ma' },
+      ],
+      edges: [
+        {
+          id: 'e_1',
+          fromLabel: 'Inclined Plane Weight Resolution',
+          toLabel: 'mg sin θ Sliding Force',
+          relationLabel: 'causes / connects to',
+        },
+        {
+          id: 'e_2',
+          fromLabel: 'mg sin θ Sliding Force',
+          toLabel: 'Net Force F_net = ma',
+          relationLabel: 'causes / connects to',
+        },
+      ],
+      matchedWikiLinks: [
+        'Inclined Plane Weight Resolution',
+        'mg sin θ Sliding Force',
+        'Net Force F_net = ma',
+      ],
+      forgottenWikiLinks: ['Opposing Kinetic Friction'],
+    },
+  ],
+};
+
+const INITIAL_VIDEO_DIAGNOSTICS: Record<
+  string,
+  StoredVideoDiagnosticRecord[]
+> = {
+  'demo-student-aarav': [
+    {
+      diagnosticId: 'diag-aarav-sample-1',
+      studentId: 'demo-student-aarav',
+      recordedAtIso: new Date(Date.now() - 7200000).toISOString(),
+      videoTitle: 'Inclined Plane & Friction Video',
+      totalQuestionsCompleted: 3,
+      totalRequeuedMistakes: 2,
+      weakConceptsOnFirstTry: ['Opposing Kinetic Friction Subtraction'],
+    },
+  ],
+};
+
 let storeState: SolvmateLiveStoreState = {
   Hydrated: false,
   globalFounderAnnouncement:
@@ -303,6 +383,8 @@ let storeState: SolvmateLiveStoreState = {
     apiKey: '',
   },
   nodePackagesById: createInitialNodePackages(),
+  mindMapSubmissionsByStudentId: { ...INITIAL_MIND_MAP_SUBMISSIONS },
+  videoDiagnosticsByStudentId: { ...INITIAL_VIDEO_DIAGNOSTICS },
 };
 
 type StoreListener = () => void;
@@ -321,6 +403,8 @@ function emitChange(): void {
       deepTutorCaseFilesById: storeState.deepTutorCaseFilesById,
       teacherAiConfig: storeState.teacherAiConfig,
       nodePackagesById: storeState.nodePackagesById,
+      mindMapSubmissionsByStudentId: storeState.mindMapSubmissionsByStudentId,
+      videoDiagnosticsByStudentId: storeState.videoDiagnosticsByStudentId,
     })
   ).catch(() => {});
 }
@@ -359,6 +443,12 @@ export async function hydrateSolvmateLiveStore(): Promise<void> {
           ...createInitialNodePackages(),
           ...(parsed.nodePackagesById ?? {}),
         },
+        mindMapSubmissionsByStudentId:
+          parsed.mindMapSubmissionsByStudentId ??
+          storeState.mindMapSubmissionsByStudentId,
+        videoDiagnosticsByStudentId:
+          parsed.videoDiagnosticsByStudentId ??
+          storeState.videoDiagnosticsByStudentId,
       };
     } else {
       storeState = { ...storeState, Hydrated: true };
@@ -1107,6 +1197,218 @@ export const solvmateLiveActions = {
           sGradesCount: evaluation.graduatedToday
             ? student.sGradesCount + 1
             : student.sGradesCount,
+        },
+      },
+    };
+    emitChange();
+  },
+
+  recordStudentMindMapSubmission(
+    studentId: string,
+    payload: HtmlMindMapSubmissionPayload
+  ): void {
+    const record: StoredMindMapSubmissionRecord = {
+      ...payload,
+      submissionId: `mm-${Date.now()}`,
+      studentId,
+      submittedAtIso: new Date().toISOString(),
+    };
+    const existingSubmissions =
+      storeState.mindMapSubmissionsByStudentId?.[studentId] ?? [];
+    const nextSubmissions = [record, ...existingSubmissions];
+
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    const student = storeState.studentsById[studentId];
+    const days: Array<'Sun' | 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat'> = [
+      'Sun',
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+    ];
+    const todayLabel = days[new Date().getDay()];
+
+    const fullEvent: StudentMicroTelemetryEvent = {
+      eventId: `ev-mm-${Date.now()}`,
+      studentId,
+      dayOfWeekLabel: todayLabel,
+      timestampIso: new Date().toISOString(),
+      eventType: 'step_fading_checkpoint',
+      conceptId: payload.topicTitle,
+      questionId: 'mindmap_submission',
+      selectedOptionKey: payload.modeUsed,
+      succeeded: payload.forgottenWikiLinks.length === 0,
+      responseLatencySec: 45,
+      assistedInCycle: payload.modeUsed !== 'blank_canvas',
+      triggeredWeaknessId: payload.forgottenWikiLinks[0] ?? null,
+      modalityUsed: caseFile?.preferredModality ?? 'VISUAL_GEOMETRIC',
+      notesSummary: `Mind-map submitted (${payload.nodes.length} nodes, ${payload.edges.length} edges). Missing: ${payload.forgottenWikiLinks.join(', ') || 'None'}`,
+    };
+
+    let nextCaseFiles = storeState.deepTutorCaseFilesById;
+    if (caseFile) {
+      const updatedWeakness = { ...caseFile.weaknessInventory };
+      for (const concept of payload.forgottenWikiLinks) {
+        const slug = concept.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const existing = updatedWeakness[slug];
+        updatedWeakness[slug] = {
+          weaknessId: slug,
+          conceptId: slug,
+          title: concept,
+          misconceptionRuleDescription: `Forgotten during cause-and-effect mind mapping: ${concept}`,
+          remediationDirective: `Prioritize explicit definition and directional arrow checks for ${concept}.`,
+          status: 'ACTIVE',
+          severityScore: 0.85,
+          occurrencesInWeek: (existing?.occurrencesInWeek ?? 0) + 1,
+          consecutiveCorrect: 0,
+          PrerequisiteCulpritId: null,
+        };
+      }
+
+      nextCaseFiles = {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          weaknessInventory: updatedWeakness,
+          weeklyFlightRecorderEvents: [
+            fullEvent,
+            ...caseFile.weeklyFlightRecorderEvents,
+          ],
+        },
+      };
+    }
+
+    let nextStudents = storeState.studentsById;
+    if (student) {
+      nextStudents = {
+        ...storeState.studentsById,
+        [studentId]: {
+          ...student,
+          fsrsDueCardsCount:
+            student.fsrsDueCardsCount + payload.forgottenWikiLinks.length,
+        },
+      };
+    }
+
+    storeState = {
+      ...storeState,
+      studentsById: nextStudents,
+      deepTutorCaseFilesById: nextCaseFiles,
+      mindMapSubmissionsByStudentId: {
+        ...storeState.mindMapSubmissionsByStudentId,
+        [studentId]: nextSubmissions,
+      },
+    };
+    emitChange();
+  },
+
+  recordVideoDiagnosticSummary(
+    studentId: string,
+    payload: HtmlVideoDiagnosticSummaryPayload
+  ): void {
+    const record: StoredVideoDiagnosticRecord = {
+      ...payload,
+      diagnosticId: `diag-${Date.now()}`,
+      studentId,
+      recordedAtIso: new Date().toISOString(),
+    };
+    const existingDiags =
+      storeState.videoDiagnosticsByStudentId?.[studentId] ?? [];
+    const nextDiags = [record, ...existingDiags];
+
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    const student = storeState.studentsById[studentId];
+
+    let nextCaseFiles = storeState.deepTutorCaseFilesById;
+    if (caseFile) {
+      const updatedWeakness = { ...caseFile.weaknessInventory };
+      for (const concept of payload.weakConceptsOnFirstTry) {
+        const slug = concept.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const existing = updatedWeakness[slug];
+        updatedWeakness[slug] = {
+          weaknessId: slug,
+          conceptId: slug,
+          title: concept,
+          misconceptionRuleDescription: `Missed on first try during Video 10-MCQ Mastery Deck: ${concept}`,
+          remediationDirective: `Revisit timestamped video segment and test rapid recall for ${concept}.`,
+          status: 'ACTIVE',
+          severityScore: 0.75,
+          occurrencesInWeek: (existing?.occurrencesInWeek ?? 0) + 1,
+          consecutiveCorrect: 0,
+          PrerequisiteCulpritId: null,
+        };
+      }
+
+      nextCaseFiles = {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          weaknessInventory: updatedWeakness,
+        },
+      };
+    }
+
+    let nextStudents = storeState.studentsById;
+    if (student) {
+      nextStudents = {
+        ...storeState.studentsById,
+        [studentId]: {
+          ...student,
+          fsrsDueCardsCount:
+            student.fsrsDueCardsCount + payload.weakConceptsOnFirstTry.length,
+        },
+      };
+    }
+
+    storeState = {
+      ...storeState,
+      studentsById: nextStudents,
+      deepTutorCaseFilesById: nextCaseFiles,
+      videoDiagnosticsByStudentId: {
+        ...storeState.videoDiagnosticsByStudentId,
+        [studentId]: nextDiags,
+      },
+    };
+    emitChange();
+  },
+
+  injectCustomRepairNodeForConcept(
+    studentId: string,
+    conceptTitle: string
+  ): void {
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    if (!caseFile) return;
+
+    const student = storeState.studentsById[studentId];
+    const newNodeId = `node-repair-${Date.now()}`;
+    const repairNode: MasterCurriculumPathNode = {
+      id: newNodeId,
+      gradeLevel: student?.gradeLevel ?? 'class_9',
+      sequenceOrder: (caseFile.customInjectedPathNodes?.length ?? 0) + 10,
+      blockNumber: 3,
+      nodeType: 'weakness_chameleon',
+      title: `Repair: ${conceptTitle}`,
+      subtitle: `Custom Teacher Adaptive Micro-Lesson for ${conceptTitle}`,
+      entranceHighYieldTag: 'Adaptive Repair',
+      estimatedMinutes: 8,
+      targetRoute: '/(student)/curriculum/lesson-unit',
+      unlockRule: 'prev_complete',
+      vectorIconName: 'fitness-outline',
+      isSideQuest: true,
+    };
+
+    storeState = {
+      ...storeState,
+      deepTutorCaseFilesById: {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          customInjectedPathNodes: [
+            ...(caseFile.customInjectedPathNodes ?? []),
+            repairNode,
+          ],
         },
       },
     };

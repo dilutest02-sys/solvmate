@@ -45,6 +45,11 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
     liveStore.deepTutorCaseFilesById[selectedStudentId] ??
     liveStore.deepTutorCaseFilesById['demo-student-aarav'];
 
+  const studentMindMaps =
+    liveStore.mindMapSubmissionsByStudentId?.[activeStudent.studentId] ?? [];
+  const studentVideoDiagnostics =
+    liveStore.videoDiagnosticsByStudentId?.[activeStudent.studentId] ?? [];
+
   const handleRunAllStudentsWeeklyAudit = async () => {
     setIsRunningBatchAudit(true);
     try {
@@ -400,7 +405,202 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           )}
         </Card>
 
-        {/* 5. 14-HOUR MICRO-EVENT FLIGHT RECORDER TIMELINE */}
+        {/* 5. STUDENT SUBMITTED MIND-MAPS & VIDEO 10-MCQ DIAGNOSTIC INSPECTOR CARD */}
+        <Card style={styles.caseFileCard}>
+          <View style={styles.rowBetween}>
+            <View>
+              <View style={styles.rowCenter}>
+                <Ionicons
+                  color={Colors.light.primary}
+                  name="git-network-outline"
+                  size={16}
+                />
+                <ThemedText style={styles.primaryText} variant="caption">
+                  HYBRID ARTIFACT INSPECTOR
+                </ThemedText>
+              </View>
+              <ThemedText variant="sectionHeader">
+                Student Submitted Mind-Maps & Video 10-MCQ Diagnostics
+              </ThemedText>
+            </View>
+            <ThemedText style={styles.secondaryText} variant="caption">
+              {studentMindMaps.length} Mind-Maps •{' '}
+              {studentVideoDiagnostics.length} Video Diagnostics
+            </ThemedText>
+          </View>
+
+          {studentMindMaps.length === 0 &&
+          studentVideoDiagnostics.length === 0 ? (
+            <ThemedText style={styles.secondaryText} variant="body">
+              No mind-map or video diagnostic submissions recorded yet for{' '}
+              {activeStudent.fullName}.
+            </ThemedText>
+          ) : null}
+
+          {/* Submitted Mind-Maps */}
+          {studentMindMaps.map((mm) => (
+            <View key={mm.submissionId} style={styles.mindMapItemBox}>
+              <View style={styles.rowBetween}>
+                <View style={styles.rowCenter}>
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="git-branch-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="bodySemiBold">
+                    {mm.topicTitle} ({mm.modeUsed.replace('_', ' ')})
+                  </ThemedText>
+                </View>
+                <ThemedText style={styles.secondaryText} variant="caption">
+                  {new Date(mm.submittedAtIso).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </ThemedText>
+              </View>
+
+              {/* Drawn Arrows */}
+              <View style={styles.drawnArrowsContainer}>
+                <ThemedText style={styles.darkStageLabel} variant="caption">
+                  STUDENT DRAWN CAUSE-AND-EFFECT ARROWS:
+                </ThemedText>
+                {mm.edges.length > 0 ? (
+                  mm.edges.map((edge) => (
+                    <ThemedText
+                      key={edge.id}
+                      style={styles.arrowText}
+                      variant="caption"
+                    >
+                      [{edge.fromLabel}] ➔ [{edge.toLabel}]
+                    </ThemedText>
+                  ))
+                ) : (
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    No arrows connected. Boxes placed:{' '}
+                    {mm.nodes.map((n) => `[${n.label}]`).join(', ')}
+                  </ThemedText>
+                )}
+              </View>
+
+              {/* Matched Wiki Links */}
+              <View style={styles.wikiLinkRow}>
+                <ThemedText style={styles.successText} variant="caption">
+                  Matched Concepts:
+                </ThemedText>
+                {mm.matchedWikiLinks.map((wl) => (
+                  <View key={wl} style={styles.matchedConceptChip}>
+                    <ThemedText style={styles.successText} variant="caption">
+                      ✓ [[{wl}]]
+                    </ThemedText>
+                  </View>
+                ))}
+              </View>
+
+              {/* Forgotten Wiki Links with 1-Click Repair Inject Button */}
+              {mm.forgottenWikiLinks.length > 0 ? (
+                <View style={styles.forgottenSection}>
+                  <ThemedText style={styles.errorText} variant="caption">
+                    Forgotten Concepts (Missing from Mind-Map):
+                  </ThemedText>
+                  {mm.forgottenWikiLinks.map((fwl) => (
+                    <View key={fwl} style={styles.forgottenItemRow}>
+                      <ThemedText
+                        style={styles.errorText}
+                        variant="bodySemiBold"
+                      >
+                        ⚠ [[{fwl}]]
+                      </ThemedText>
+                      <Pressable
+                        onPress={() =>
+                          liveStore.actions.injectCustomRepairNodeForConcept(
+                            activeStudent.studentId,
+                            fwl
+                          )
+                        }
+                        style={styles.injectRepairBtn}
+                      >
+                        <Ionicons
+                          color={Colors.light.card}
+                          name="add-circle-outline"
+                          size={14}
+                        />
+                        <ThemedText style={styles.cardText} variant="caption">
+                          + Inject Next-Day Repair Node
+                        </ThemedText>
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ))}
+
+          {/* Video Diagnostics */}
+          {studentVideoDiagnostics.map((vd) => (
+            <View key={vd.diagnosticId} style={styles.videoDiagItemBox}>
+              <View style={styles.rowBetween}>
+                <View style={styles.rowCenter}>
+                  <Ionicons
+                    color={Colors.light.secondary}
+                    name="videocam-outline"
+                    size={16}
+                  />
+                  <ThemedText variant="bodySemiBold">
+                    {vd.videoTitle} (10-MCQ Diagnostic Loop)
+                  </ThemedText>
+                </View>
+                <ThemedText style={styles.secondaryText} variant="caption">
+                  {vd.totalRequeuedMistakes} Re-queued Misses
+                </ThemedText>
+              </View>
+
+              {vd.weakConceptsOnFirstTry.length > 0 ? (
+                <View style={styles.forgottenSection}>
+                  <ThemedText
+                    style={styles.secondaryAccentText}
+                    variant="caption"
+                  >
+                    Weak Concepts Missed on First Attempt:
+                  </ThemedText>
+                  {vd.weakConceptsOnFirstTry.map((wc) => (
+                    <View key={wc} style={styles.forgottenItemRow}>
+                      <ThemedText
+                        style={styles.defaultText}
+                        variant="bodySemiBold"
+                      >
+                        • {wc}
+                      </ThemedText>
+                      <Pressable
+                        onPress={() =>
+                          liveStore.actions.injectCustomRepairNodeForConcept(
+                            activeStudent.studentId,
+                            wc
+                          )
+                        }
+                        style={styles.injectRepairBtn}
+                      >
+                        <Ionicons
+                          color={Colors.light.card}
+                          name="add-circle-outline"
+                          size={14}
+                        />
+                        <ThemedText style={styles.cardText} variant="caption">
+                          + Inject Next-Day Repair Node
+                        </ThemedText>
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <ThemedText style={styles.successText} variant="caption">
+                  Flawless first-try score — 100% on video diagnostic deck!
+                </ThemedText>
+              )}
+            </View>
+          ))}
+        </Card>
+
+        {/* 6. 14-HOUR MICRO-EVENT FLIGHT RECORDER TIMELINE */}
         <Card style={styles.caseFileCard}>
           <ThemedText variant="sectionHeader">
             14-Hour Micro-Event Flight Recorder Log (
@@ -576,6 +776,76 @@ const styles = StyleSheet.create({
     borderRadius: Radii.sm,
     backgroundColor: Colors.light.surfaceMuted,
     gap: Spacing.sm,
+  },
+  mindMapItemBox: {
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: Spacing.sm,
+  },
+  videoDiagItemBox: {
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: Spacing.sm,
+  },
+  drawnArrowsContainer: {
+    backgroundColor: Colors.light.textPrimary,
+    padding: Spacing.md,
+    borderRadius: Radii.md,
+    gap: 4,
+  },
+  darkStageLabel: {
+    color: Colors.light.primaryLight,
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  arrowText: {
+    color: Colors.light.card,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  wikiLinkRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+  },
+  matchedConceptChip: {
+    backgroundColor: Colors.light.successBg,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.success,
+  },
+  forgottenSection: {
+    backgroundColor: Colors.light.card,
+    padding: Spacing.sm,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.error,
+    gap: 6,
+  },
+  forgottenItemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+  injectRepairBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primary,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    gap: 4,
   },
   rowBetween: {
     flexDirection: 'row',

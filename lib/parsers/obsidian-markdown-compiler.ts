@@ -1439,3 +1439,594 @@ export const DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE = `<!DOCTYPE html>
 </body>
 </html>`;
 
+export const HTML_PRESET_VIDEO_SHUFFLED_10_MCQ = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background-color: rgb(250, 249, 246);
+      color: rgb(17, 24, 39);
+      line-height: 1.5;
+    }
+    .stage-dark {
+      background-color: rgb(15, 23, 42);
+      color: white;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background-color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid lightgray;
+      border-bottom: 4px solid rgb(37, 99, 235);
+    }
+    .speed-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill-btn {
+      background-color: rgb(37, 99, 235);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 2px solid lightgray;
+      background-color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .popup-bar {
+      display: none;
+      background-color: rgb(15, 23, 42);
+      color: white;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid darkorange;
+      margin-top: 10px;
+    }
+    .ok-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-bottom: 4px solid midnightblue;
+      border-radius: 10px;
+      background-color: rgb(37, 99, 235);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-dark">
+    <div style="font-size:11px; color:skyblue; font-weight:700;">NODE 2 OF 3 • PURE CINEMA VIDEO + SHUFFLED MASTERY DECK</div>
+    <h3 style="margin:4px 0 8px 0;">Inclined Plane & Friction Resolution</h3>
+    <div style="height:175px; border-radius:10px; overflow:hidden; background:black;">
+      <iframe id="vidFrame" width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <div class="speed-row">
+      <span style="font-size:12px;">Shielded Player • Watch to Unlock Deck</span>
+      <button class="pill-btn" onclick="unlockMcqDeck()">I Watched Video ➔ Unlock Shuffled MCQs</button>
+    </div>
+  </div>
+
+  <div class="card" id="quizBox" style="opacity:0.45; pointer-events:none;">
+    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:rgb(37, 99, 235);">
+      <span id="qCounter">Queue: 3 Questions Remaining</span>
+      <span id="speedTag">Tag: analytical_step</span>
+    </div>
+    <h3 id="qStem" style="margin:8px 0;">Loading shuffled question...</h3>
+    <div id="optsContainer"></div>
+    <p id="qFeedback" style="font-size:12px; font-weight:700; margin-top:8px;"></p>
+    <button class="pill-btn" id="rewindBtn" style="display:none; background:darkorange;" onclick="rewindToClip()">Rewind Video to Timestamp (01:45)</button>
+  </div>
+
+  <div class="popup-bar" id="diagnosticPopup">
+    <h3 style="margin:0 0 6px 0; color:gold;">Video Mastery Diagnostic Summary</h3>
+    <p id="diagText" style="font-size:13px; margin:0;"></p>
+    <button class="ok-btn" onclick="confirmDiagnosticAndReturn()">OK — Save Weak Concepts to FSRS & Return to Path</button>
+  </div>
+
+  <script>
+    var deck = [
+      {
+        id: 'q1',
+        concept: 'Opposing Kinetic Friction Subtraction',
+        speedCategory: 'analytical_step',
+        timestamp: '01:15',
+        stem: 'A 4 kg block is pulled with 30 N against 6 N friction. What is the acceleration?',
+        opts: { A: '7.5 m/s²', B: '6.0 m/s²', C: '9.0 m/s²', D: '4.0 m/s²' },
+        ans: 'B',
+        wk: 'wk_friction_omission'
+      },
+      {
+        id: 'q2',
+        concept: 'Ramp Parallel Component mg sin θ',
+        speedCategory: 'instant_recall',
+        timestamp: '02:30',
+        stem: '[1-Word / Rapid Check]: Which trig component acts parallel down an incline of angle θ?',
+        opts: { A: 'mg cos θ', B: 'mg sin θ', C: 'mg tan θ', D: 'N cos θ' },
+        ans: 'B',
+        wk: 'wk_ramp_trig_swap'
+      },
+      {
+        id: 'q3',
+        concept: 'SI Mass Conversion (Grams to kg)',
+        speedCategory: 'instant_recall',
+        timestamp: '03:10',
+        stem: 'Before substituting 500 g into F = ma, what must you convert it to?',
+        opts: { A: '500 kg', B: '0.5 kg', C: '50 kg', D: '5.0 kg' },
+        ans: 'B',
+        wk: 'wk_cgs_unit_trap'
+      }
+    ];
+    var missedConcepts = [];
+    var requeueCount = 0;
+    var questionShownAt = Date.now();
+
+    function unlockMcqDeck() {
+      var box = document.getElementById('quizBox');
+      box.style.opacity = '1';
+      box.style.pointerEvents = 'auto';
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      if (deck.length === 0) {
+        showDiagnosticPopup();
+        return;
+      }
+      var cur = deck[0];
+      questionShownAt = Date.now();
+      document.getElementById('qCounter').innerText = 'Remaining in Queue: ' + deck.length;
+      document.getElementById('speedTag').innerText = 'Mode: ' + cur.speedCategory;
+      document.getElementById('qStem').innerText = cur.stem;
+      document.getElementById('qFeedback').innerText = '';
+      document.getElementById('rewindBtn').style.display = 'none';
+
+      var html = '';
+      ['A', 'B', 'C', 'D'].forEach(function(k) {
+        html += '<button class="opt-btn" onclick="submitAns(\\'' + k + '\\')">' + k + ') ' + cur.opts[k] + '</button>';
+      });
+      document.getElementById('optsContainer').innerHTML = html;
+    }
+
+    function submitAns(choice) {
+      var cur = deck[0];
+      var elapsedSec = (Date.now() - questionShownAt) / 1000;
+      var minTime = cur.speedCategory === 'instant_recall' ? 0.6 : 2.5;
+      var fb = document.getElementById('qFeedback');
+
+      if (choice === cur.ans) {
+        fb.style.color = 'seagreen';
+        fb.innerText = 'Correct! Card cleared from deck.';
+        deck.shift();
+        setTimeout(renderCurrentCard, 550);
+      } else {
+        if (elapsedSec < minTime) {
+          fb.style.color = 'crimson';
+          fb.innerText = 'Anti-Guess Freeze (3s): Slow down! Card moved to back of queue.';
+        } else {
+          fb.style.color = 'crimson';
+          fb.innerText = 'Missed! Re-queued to the end of the deck until you master all cards.';
+        }
+        if (missedConcepts.indexOf(cur.concept) === -1) {
+          missedConcepts.push(cur.concept);
+        }
+        requeueCount += 1;
+        document.getElementById('rewindBtn').style.display = 'inline-block';
+        document.getElementById('rewindBtn').innerText = 'Rewind Video to ' + cur.timestamp;
+        var missedCard = deck.shift();
+        deck.push(missedCard);
+        setTimeout(renderCurrentCard, 1200);
+      }
+    }
+
+    function rewindToClip() {
+      document.getElementById('qFeedback').innerText = 'Jumped video player to explanation segment!';
+    }
+
+    function showDiagnosticPopup() {
+      document.getElementById('quizBox').style.display = 'none';
+      var pop = document.getElementById('diagnosticPopup');
+      pop.style.display = 'block';
+      if (missedConcepts.length > 0) {
+        document.getElementById('diagText').innerText =
+          'You finished the deck, but you did not grasp these concepts carefully on your first try: ' +
+          missedConcepts.join(', ') + '. They have been queued into FSRS for tomorrow.';
+      } else {
+        document.getElementById('diagText').innerText =
+          'Flawless 100% First-Try Mastery! Zero concepts needed re-queuing.';
+      }
+    }
+
+    function confirmDiagnosticAndReturn() {
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_VIDEO_DIAGNOSTIC_SUMMARY',
+          videoTitle: 'Inclined Plane & Friction Video',
+          totalQuestionsCompleted: 3,
+          totalRequeuedMistakes: requeueCount,
+          weakConceptsOnFirstTry: missedConcepts
+        }, '*');
+        window.parent.postMessage({
+          type: 'SOLVMATE_NODE_COMPLETE',
+          earnedXp: 35
+        }, '*');
+      }
+    }
+  </script>
+</body>
+</html>`;
+
+export const HTML_PRESET_STUDENT_MINDMAP_BUILDER = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background-color: rgb(250, 249, 246);
+      color: rgb(17, 24, 39);
+    }
+    .card {
+      background-color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid lightgray;
+      border-bottom: 4px solid rgb(37, 99, 235);
+    }
+    .bank-chip {
+      display: inline-block;
+      background-color: aliceblue;
+      color: rgb(37, 99, 235);
+      border: 1px solid rgb(37, 99, 235);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 3px;
+      cursor: pointer;
+    }
+    .canvas-stage {
+      background-color: rgb(15, 23, 42);
+      color: white;
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 220px;
+      margin-bottom: 12px;
+    }
+    .node-box {
+      display: inline-block;
+      background-color: rgb(37, 99, 235);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .node-selected {
+      border-color: gold;
+    }
+    .edge-item {
+      font-size: 12px;
+      color: paleturquoise;
+      margin: 4px 0;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-bottom: 4px solid midnightblue;
+      border-radius: 12px;
+      background-color: teal;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="font-size:11px; font-weight:700; color:rgb(37, 99, 235);">STUDENT MIND-MAP BUILDER • HYBRID CANVAS</div>
+    <h3 style="margin:4px 0;">Build the Cause-and-Effect Map for Ramp Motion</h3>
+    <p style="font-size:12px; margin:4px 0;">Tap concepts below (or type your own) to add boxes onto the dark canvas, then tap any 2 boxes to auto-draw a connected arrow (➔)!</p>
+    <div>
+      <span class="bank-chip" onclick="addNode('Inclined Plane Weight Resolution')">+ [[Inclined Plane Weight Resolution]]</span>
+      <span class="bank-chip" onclick="addNode('mg sin θ Sliding Force')">+ [[mg sin θ Sliding Force]]</span>
+      <span class="bank-chip" onclick="addNode('Opposing Kinetic Friction')">+ [[Opposing Kinetic Friction]]</span>
+      <span class="bank-chip" onclick="addNode('Net Force F_net = ma')">+ [[Net Force F_net = ma]]</span>
+    </div>
+    <div style="display:flex; gap:6px; margin-top:8px;">
+      <input id="customBoxInput" placeholder="Or type custom concept box..." style="flex:1; padding:7px; border-radius:8px; border:1px solid gray;" />
+      <button class="bank-chip" onclick="addCustomNode()">+ Add Box</button>
+    </div>
+  </div>
+
+  <div class="canvas-stage">
+    <div style="font-size:11px; color:skyblue; margin-bottom:6px;">TAP 2 BOXES TO CONNECT AN ARROW (➔):</div>
+    <div id="nodesArea"></div>
+    <hr style="border-color:darkslategray; margin:10px 0;" />
+    <div style="font-size:11px; color:gold;">AUTO-DRAWN ARROWS:</div>
+    <div id="edgesArea"></div>
+  </div>
+
+  <div class="card" id="autoCheckResult" style="display:none;"></div>
+
+  <button class="submit-btn" onclick="submitMindMap()">✓ Submit Mind Map for Instant Check & Teacher Review</button>
+
+  <script>
+    var expectedWiki = [
+      'Inclined Plane Weight Resolution',
+      'mg sin θ Sliding Force',
+      'Opposing Kinetic Friction',
+      'Net Force F_net = ma'
+    ];
+    var nodes = [];
+    var edges = [];
+    var firstSelected = null;
+
+    function addNode(label) {
+      if (nodes.some(function(n) { return n.label === label; })) return;
+      nodes.push({ id: 'n_' + (nodes.length + 1), label: label });
+      renderCanvas();
+    }
+
+    function addCustomNode() {
+      var inp = document.getElementById('customBoxInput');
+      if (inp.value.trim()) {
+        addNode(inp.value.trim());
+        inp.value = '';
+      }
+    }
+
+    function tapNode(label) {
+      if (!firstSelected) {
+        firstSelected = label;
+      } else if (firstSelected !== label) {
+        edges.push({
+          id: 'e_' + (edges.length + 1),
+          fromLabel: firstSelected,
+          toLabel: label,
+          relationLabel: 'causes / connects to'
+        });
+        firstSelected = null;
+      } else {
+        firstSelected = null;
+      }
+      renderCanvas();
+    }
+
+    function renderCanvas() {
+      var nHtml = '';
+      nodes.forEach(function(n) {
+        var cls = firstSelected === n.label ? 'node-box node-selected' : 'node-box';
+        nHtml += '<span class="' + cls + '" onclick="tapNode(\\'' + n.label + '\\')">[' + n.label + ']</span>';
+      });
+      document.getElementById('nodesArea').innerHTML = nHtml || '<span style="font-size:12px; color:lightgray;">No boxes placed yet. Tap a chip above!</span>';
+
+      var eHtml = '';
+      edges.forEach(function(e) {
+        eHtml += '<div class="edge-item">[' + e.fromLabel + '] ➔ [' + e.toLabel + ']</div>';
+      });
+      document.getElementById('edgesArea').innerHTML = eHtml || '<span style="font-size:12px; color:lightgray;">Tap two boxes above to link them with an arrow.</span>';
+    }
+
+    function submitMindMap() {
+      var matched = [];
+      var forgotten = [];
+      expectedWiki.forEach(function(w) {
+        if (nodes.some(function(n) { return n.label.toLowerCase().indexOf(w.toLowerCase()) !== -1; })) {
+          matched.push(w);
+        } else {
+          forgotten.push(w);
+        }
+      });
+
+      var res = document.getElementById('autoCheckResult');
+      res.style.display = 'block';
+      res.innerHTML =
+        '<b>Instant [[Wiki-Link]] Check:</b> Included ' + matched.length + '/' + expectedWiki.length +
+        ' core concepts.<br/>' +
+        (forgotten.length > 0
+          ? '<span style="color:crimson;">Forgotten Concepts (Sent to Teacher & FSRS): ' + forgotten.join(', ') + '</span>'
+          : '<span style="color:seagreen;">All [[Wiki-Links]] connected! Sent to Teacher Studio.</span>');
+
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_MINDMAP_SUBMISSION',
+          topicTitle: 'Ramp Motion & Friction Mind Map',
+          modeUsed: 'word_bank',
+          nodes: nodes,
+          edges: edges,
+          matchedWikiLinks: matched,
+          forgottenWikiLinks: forgotten
+        }, '*');
+      }
+    }
+  </script>
+</body>
+</html>`;
+
+export const HTML_PRESET_PROCEDURE_CLOZE_OCCLUSION = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background-color: rgb(250, 249, 246);
+      color: rgb(17, 24, 39);
+    }
+    .card {
+      background-color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid lightgray;
+      border-bottom: 4px solid rgb(37, 99, 235);
+    }
+    .proc-chain {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .proc-step {
+      background-color: aliceblue;
+      color: navy;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .proc-blank {
+      background-color: mistyrose;
+      color: crimson;
+      border: 2px dashed crimson;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .choice-btn {
+      margin: 4px 4px 0 0;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid rgb(37, 99, 235);
+      background-color: white;
+      color: rgb(37, 99, 235);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .diagram-stage {
+      position: relative;
+      background-color: rgb(15, 23, 42);
+      color: white;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+    .occlusion-mask {
+      display: inline-block;
+      background-color: darkorange;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      margin: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="font-size:11px; font-weight:700; color:rgb(37, 99, 235);">1. MISSING PROCEDURE STEP (A ➔ B ➔ [ ? ] ➔ D)</div>
+    <div class="proc-chain">
+      <span class="proc-step">A: Draw Free-Body Diagram</span> ➔
+      <span class="proc-step">B: Resolve mg sin θ & mg cos θ</span> ➔
+      <span class="proc-blank" id="stepCBox">[ Step C: ? ]</span> ➔
+      <span class="proc-step">D: Divide F_net by Mass m</span>
+    </div>
+    <div>
+      <button class="choice-btn" onclick="checkProc(false)">Pick C1: Multiply mass by g</button>
+      <button class="choice-btn" onclick="checkProc(true)">Pick C2: Subtract opposing kinetic friction f_k</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11px; font-weight:700; color:rgb(37, 99, 235);">2. DOUBLE LINKED CLOZE DELETION</div>
+    <p style="font-size:13px; font-weight:600;">
+      "As incline angle θ approaches <span id="cloze1" style="color:crimson; text-decoration:underline;">[ __1__ ]</span>, the parallel sliding force <span id="cloze2" style="color:crimson; text-decoration:underline;">[ __2__ ]</span> vanishes to zero."
+    </p>
+    <button class="choice-btn" onclick="checkCloze(true)">1 = 0° (flat) & 2 = mg sin θ</button>
+    <button class="choice-btn" onclick="checkCloze(false)">1 = 90° & 2 = mg cos θ</button>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11px; font-weight:700; color:rgb(37, 99, 235);">3. INTERACTIVE IMAGE OCCLUSION HOTSPOT</div>
+    <div class="diagram-stage">
+      <div>[ Inclined Plane Free-Body Vector Diagram ]</div>
+      <span class="occlusion-mask" id="occ1" onclick="unmaskHotspot()">[ #1 Masked Vector Down Ramp — Tap to Identify ]</span>
+    </div>
+  </div>
+
+  <script>
+    function checkProc(ok) {
+      var box = document.getElementById('stepCBox');
+      if (ok) {
+        box.style.backgroundColor = 'mintcream';
+        box.style.color = 'seagreen';
+        box.style.borderColor = 'seagreen';
+        box.innerText = 'C: Subtract opposing f_k ✓';
+      } else {
+        window.parent.postMessage({
+          type: 'SOLVMATE_QUIZ_ATTEMPT',
+          questionTitle: 'Procedure Step C Check',
+          selectedOption: 'A',
+          succeeded: false,
+          latencySeconds: 6,
+          speedCategory: 'procedure_step',
+          triggeredWeaknessId: 'wk_friction_omission'
+        }, '*');
+      }
+    }
+
+    function checkCloze(ok) {
+      if (ok) {
+        document.getElementById('cloze1').innerText = '0° (flat)';
+        document.getElementById('cloze1').style.color = 'seagreen';
+        document.getElementById('cloze2').innerText = 'mg sin θ';
+        document.getElementById('cloze2').style.color = 'seagreen';
+      }
+    }
+
+    function unmaskHotspot() {
+      var m = document.getElementById('occ1');
+      m.style.backgroundColor = 'seagreen';
+      m.innerText = 'Unmasked: F_parallel = mg sin θ ✓';
+    }
+  </script>
+</body>
+</html>`;
+
+

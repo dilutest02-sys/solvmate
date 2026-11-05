@@ -6,10 +6,13 @@ import {
 } from '../deeptutor/student-case-file-engine';
 
 export type ModularHtmlNodeType =
+  | 'pre_video_agenda'
   | 'video_takeaway'
-  | 'interactive_graph_lab'
   | 'swipeable_carousel'
+  | 'interactive_graph_lab'
+  | 'procedure_cloze_occlusion'
   | 'tap_reveal_table'
+  | 'student_mindmap_builder'
   | 'irt_quiz_arena'
   | 'optional_concept_viva';
 

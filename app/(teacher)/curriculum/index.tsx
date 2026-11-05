@@ -18,6 +18,9 @@ import { useAuth } from '@/lib/auth-context';
 import {
   DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
   DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+  HTML_PRESET_PROCEDURE_CLOZE_OCCLUSION,
+  HTML_PRESET_STUDENT_MINDMAP_BUILDER,
+  HTML_PRESET_VIDEO_SHUFFLED_10_MCQ,
   NodeRewardChestType,
   parseSingleNodeMarkdownIntoLegoBlocks,
   SteppingStoneNodePackage,
@@ -42,12 +45,51 @@ const MODULAR_NODE_TYPES: ReadonlyArray<{
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
 }> = [
-  { id: 'video_takeaway', label: 'A. Video + Takeaways', icon: 'videocam-outline' },
-  { id: 'interactive_graph_lab', label: 'B. Interactive Graph/Slide', icon: 'analytics-outline' },
-  { id: 'swipeable_carousel', label: 'C. PDF/Image Carousel', icon: 'images-outline' },
-  { id: 'tap_reveal_table', label: 'D. Tap-to-Reveal Table', icon: 'grid-outline' },
-  { id: 'irt_quiz_arena', label: 'E. Quiz / Clone Arena', icon: 'help-circle-outline' },
-  { id: 'optional_concept_viva', label: 'F. Optional Concept Viva', icon: 'mic-outline' },
+  {
+    id: 'pre_video_agenda',
+    label: '1. Pre-Video Agenda & Prereqs',
+    icon: 'list-outline',
+  },
+  {
+    id: 'video_takeaway',
+    label: '2. Cinema Video + 10-MCQ Loop',
+    icon: 'videocam-outline',
+  },
+  {
+    id: 'swipeable_carousel',
+    label: '3. Summary + Slide Carousel',
+    icon: 'images-outline',
+  },
+  {
+    id: 'interactive_graph_lab',
+    label: '4. Graph & Formula Lab',
+    icon: 'analytics-outline',
+  },
+  {
+    id: 'procedure_cloze_occlusion',
+    label: '5. Procedure / Cloze / Occlusion',
+    icon: 'extension-puzzle-outline',
+  },
+  {
+    id: 'tap_reveal_table',
+    label: '6. Dishonesty-Proof Table',
+    icon: 'grid-outline',
+  },
+  {
+    id: 'student_mindmap_builder',
+    label: '7. Student Mind-Map Builder',
+    icon: 'git-network-outline',
+  },
+  {
+    id: 'irt_quiz_arena',
+    label: '8. 2PL IRT Quiz & Clones',
+    icon: 'help-circle-outline',
+  },
+  {
+    id: 'optional_concept_viva',
+    label: '9. Optional Concept Viva',
+    icon: 'mic-outline',
+  },
 ];
 
 export default function TeacherSimpleHtmlNodeStudioScreen() {
@@ -612,6 +654,90 @@ export default function TeacherSimpleHtmlNodeStudioScreen() {
                 </View>
               </View>
 
+              {/* 1-CLICK HTML PRESET SELECTOR BUTTONS */}
+              <View style={styles.presetButtonsRow}>
+                <Pressable
+                  onPress={() =>
+                    setDraftPkg((prev) => ({
+                      ...prev,
+                      customHtmlDocument: HTML_PRESET_VIDEO_SHUFFLED_10_MCQ,
+                      modularNodeType: 'video_takeaway',
+                    }))
+                  }
+                  style={styles.presetBtn}
+                >
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="videocam-outline"
+                    size={14}
+                  />
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    Load Video 10-MCQ Loop HTML
+                  </ThemedText>
+                </Pressable>
+
+                <Pressable
+                  onPress={() =>
+                    setDraftPkg((prev) => ({
+                      ...prev,
+                      customHtmlDocument: HTML_PRESET_STUDENT_MINDMAP_BUILDER,
+                      modularNodeType: 'student_mindmap_builder',
+                    }))
+                  }
+                  style={styles.presetBtn}
+                >
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="git-network-outline"
+                    size={14}
+                  />
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    Load Student Mind-Map Builder HTML
+                  </ThemedText>
+                </Pressable>
+
+                <Pressable
+                  onPress={() =>
+                    setDraftPkg((prev) => ({
+                      ...prev,
+                      customHtmlDocument: HTML_PRESET_PROCEDURE_CLOZE_OCCLUSION,
+                      modularNodeType: 'procedure_cloze_occlusion',
+                    }))
+                  }
+                  style={styles.presetBtn}
+                >
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="extension-puzzle-outline"
+                    size={14}
+                  />
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    Load Procedure/Cloze/Occlusion HTML
+                  </ThemedText>
+                </Pressable>
+
+                <Pressable
+                  onPress={() =>
+                    setDraftPkg((prev) => ({
+                      ...prev,
+                      customHtmlDocument:
+                        DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
+                      modularNodeType: 'interactive_graph_lab',
+                    }))
+                  }
+                  style={styles.presetBtn}
+                >
+                  <Ionicons
+                    color={Colors.light.primary}
+                    name="analytics-outline"
+                    size={14}
+                  />
+                  <ThemedText style={styles.primaryText} variant="caption">
+                    Load Predict-Then-Drag Graph HTML
+                  </ThemedText>
+                </Pressable>
+              </View>
+
               <TextInput
                 multiline
                 onChangeText={(code) =>
@@ -929,6 +1055,23 @@ const styles = StyleSheet.create({
   },
   chipActive: {
     backgroundColor: Colors.light.primary,
+  },
+  presetButtonsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+    marginTop: 4,
+  },
+  presetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.primaryLight,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: 5,
   },
   modularTypeRow: {
     flexDirection: 'row',

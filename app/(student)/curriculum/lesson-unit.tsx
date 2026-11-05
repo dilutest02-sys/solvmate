@@ -117,7 +117,19 @@ export default function StudentSingleInstanceHtmlNodeRunnerScreen() {
           height={640}
           nodeTitle={nodePackage.title}
           onCompleteNodeFromHtml={handleCompleteNode}
+          onMindMapSubmissionFromHtml={(mm) =>
+            liveStore.actions.recordStudentMindMapSubmission(
+              activeStudentId,
+              mm
+            )
+          }
           onQuizAttemptFromHtml={handleQuizAttemptFromHtml}
+          onVideoDiagnosticFromHtml={(diag) =>
+            liveStore.actions.recordVideoDiagnosticSummary(
+              activeStudentId,
+              diag
+            )
+          }
           rawHtmlOrMarkdown={
             nodePackage.customHtmlDocument ||
             DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE

@@ -4,12 +4,48 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Colors, Radii, Spacing } from '@/constants/theme';
 import { ThemedText } from '@/components/ui/ThemedText';
 
+export type QuestionSpeedCategory =
+  | 'instant_recall'
+  | 'analytical_step'
+  | 'procedure_step'
+  | 'double_cloze'
+  | 'image_occlusion';
+
 export interface HtmlQuizTelemetryPayload {
   questionTitle: string;
   selectedOption: 'A' | 'B' | 'C' | 'D';
   succeeded: boolean;
   latencySeconds: number;
+  speedCategory: QuestionSpeedCategory;
   triggeredWeaknessId: string | null;
+}
+
+export interface HtmlVideoDiagnosticSummaryPayload {
+  videoTitle: string;
+  totalQuestionsCompleted: number;
+  totalRequeuedMistakes: number;
+  weakConceptsOnFirstTry: string[];
+}
+
+export interface HtmlMindMapNodeItem {
+  id: string;
+  label: string;
+}
+
+export interface HtmlMindMapEdgeItem {
+  id: string;
+  fromLabel: string;
+  toLabel: string;
+  relationLabel: string;
+}
+
+export interface HtmlMindMapSubmissionPayload {
+  topicTitle: string;
+  modeUsed: 'blank_canvas' | 'word_bank' | 'skeleton_map';
+  nodes: HtmlMindMapNodeItem[];
+  edges: HtmlMindMapEdgeItem[];
+  matchedWikiLinks: string[];
+  forgottenWikiLinks: string[];
 }
 
 export interface SandboxedNodeHtmlViewerProps {
@@ -17,13 +53,15 @@ export interface SandboxedNodeHtmlViewerProps {
   rawHtmlOrMarkdown: string;
   height?: number;
   onQuizAttemptFromHtml?: (payload: HtmlQuizTelemetryPayload) => void;
+  onVideoDiagnosticFromHtml?: (
+    payload: HtmlVideoDiagnosticSummaryPayload
+  ) => void;
+  onMindMapSubmissionFromHtml?: (
+    payload: HtmlMindMapSubmissionPayload
+  ) => void;
   onCompleteNodeFromHtml?: (earnedXp: number) => void;
 }
 
-/**
- * Wraps either a full `<!DOCTYPE html>` page OR a quick HTML/Markdown snippet
- * into a responsive mobile HTML5 document with the Solvmate `postMessage` bridge.
- */
 function buildCompleteHtmlDocument(
   rawInput: string,
   nodeTitle: string
@@ -36,7 +74,6 @@ function buildCompleteHtmlDocument(
     return trimmed;
   }
 
-  // Auto-wrap plain HTML or Markdown notes into a clean responsive mobile page
   const formattedBody = trimmed
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="wiki-pill">[[$1]]</span>')
     .replace(/\n\n+/g, '</p><p>');
@@ -51,8 +88,8 @@ function buildCompleteHtmlDocument(
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       margin: 0;
       padding: 16px;
-      background-color: whitesmoke;
-      color: darkslategray;
+      background-color: rgb(250, 249, 246);
+      color: rgb(17, 24, 39);
       line-height: 1.6;
     }
     .card {
@@ -60,16 +97,17 @@ function buildCompleteHtmlDocument(
       border-radius: 14px;
       padding: 16px;
       border: 1px solid lightgray;
+      border-bottom: 4px solid rgb(37, 99, 235);
       margin-bottom: 14px;
     }
     h1, h2, h3 {
-      color: navy;
+      color: rgb(17, 24, 39);
       margin-top: 0;
     }
     .wiki-pill {
       display: inline-block;
       background-color: aliceblue;
-      color: navy;
+      color: rgb(37, 99, 235);
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
@@ -79,9 +117,9 @@ function buildCompleteHtmlDocument(
       width: 100%;
       padding: 14px;
       border: none;
-      border-bottom: 4px solid navy;
+      border-bottom: 4px solid midnightblue;
       border-radius: 12px;
-      background-color: teal;
+      background-color: rgb(37, 99, 235);
       color: white;
       font-weight: 700;
       font-size: 15px;
@@ -106,8 +144,10 @@ export const SandboxedNodeHtmlViewer: React.FC<
 > = ({
   nodeTitle,
   rawHtmlOrMarkdown,
-  height = 560,
+  height = 580,
   onQuizAttemptFromHtml,
+  onVideoDiagnosticFromHtml,
+  onMindMapSubmissionFromHtml,
   onCompleteNodeFromHtml,
 }) => {
   const compiledHtmlDoc = useMemo(
@@ -115,7 +155,6 @@ export const SandboxedNodeHtmlViewer: React.FC<
     [rawHtmlOrMarkdown, nodeTitle]
   );
 
-  // Listen for `postMessage` events sent from inside the interactive HTML page
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
 
@@ -127,7 +166,18 @@ export const SandboxedNodeHtmlViewer: React.FC<
             selectedOption?: string;
             succeeded?: boolean;
             latencySeconds?: number;
+            speedCategory?: QuestionSpeedCategory;
             triggeredWeaknessId?: string | null;
+            videoTitle?: string;
+            totalQuestionsCompleted?: number;
+            totalRequeuedMistakes?: number;
+            weakConceptsOnFirstTry?: string[];
+            topicTitle?: string;
+            modeUsed?: 'blank_canvas' | 'word_bank' | 'skeleton_map';
+            nodes?: HtmlMindMapNodeItem[];
+            edges?: HtmlMindMapEdgeItem[];
+            matchedWikiLinks?: string[];
+            forgottenWikiLinks?: string[];
             earnedXp?: number;
           }
         | undefined;
@@ -144,8 +194,37 @@ export const SandboxedNodeHtmlViewer: React.FC<
           questionTitle: data.questionTitle ?? nodeTitle,
           selectedOption: opt,
           succeeded: Boolean(data.succeeded),
-          latencySeconds: Number(data.latencySeconds) || 12,
+          latencySeconds: Number(data.latencySeconds) || 8,
+          speedCategory: data.speedCategory ?? 'analytical_step',
           triggeredWeaknessId: data.triggeredWeaknessId ?? null,
+        });
+      } else if (
+        data.type === 'SOLVMATE_VIDEO_DIAGNOSTIC_SUMMARY' &&
+        onVideoDiagnosticFromHtml
+      ) {
+        onVideoDiagnosticFromHtml({
+          videoTitle: data.videoTitle ?? nodeTitle,
+          totalQuestionsCompleted: Number(data.totalQuestionsCompleted) || 10,
+          totalRequeuedMistakes: Number(data.totalRequeuedMistakes) || 0,
+          weakConceptsOnFirstTry: Array.isArray(data.weakConceptsOnFirstTry)
+            ? data.weakConceptsOnFirstTry
+            : [],
+        });
+      } else if (
+        data.type === 'SOLVMATE_MINDMAP_SUBMISSION' &&
+        onMindMapSubmissionFromHtml
+      ) {
+        onMindMapSubmissionFromHtml({
+          topicTitle: data.topicTitle ?? nodeTitle,
+          modeUsed: data.modeUsed ?? 'word_bank',
+          nodes: Array.isArray(data.nodes) ? data.nodes : [],
+          edges: Array.isArray(data.edges) ? data.edges : [],
+          matchedWikiLinks: Array.isArray(data.matchedWikiLinks)
+            ? data.matchedWikiLinks
+            : [],
+          forgottenWikiLinks: Array.isArray(data.forgottenWikiLinks)
+            ? data.forgottenWikiLinks
+            : [],
         });
       } else if (
         data.type === 'SOLVMATE_NODE_COMPLETE' &&
@@ -159,7 +238,13 @@ export const SandboxedNodeHtmlViewer: React.FC<
     return () => {
       window.removeEventListener('message', handleMessage);
     };
-  }, [nodeTitle, onCompleteNodeFromHtml, onQuizAttemptFromHtml]);
+  }, [
+    nodeTitle,
+    onCompleteNodeFromHtml,
+    onMindMapSubmissionFromHtml,
+    onQuizAttemptFromHtml,
+    onVideoDiagnosticFromHtml,
+  ]);
 
   const plainTextFallback = useMemo(
     () =>
