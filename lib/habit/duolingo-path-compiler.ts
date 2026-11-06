@@ -20,7 +20,11 @@ export type MasterPathNodeType =
   | 'mind_map_3d_canvas'
   | 'reference_vault_60s'
   | 'socratic_viva_boss'
-  | 'side_quest_bonus';
+  | 'side_quest_bonus'
+  | 'concept_video_bite'
+  | 'worked_example_fading'
+  | 'chapter_3d_mindmap'
+  | 'clone_30x_arena';
 
 export type StickyNoteVisualType =
   | 'yellow_tip'

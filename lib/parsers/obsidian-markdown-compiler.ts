@@ -2061,5 +2061,333 @@ export function inspectHtmlTelemetryHooks(
   };
 }
 
+// ============================================================================
+// REAL-TIME HTML MANIFEST & HEURISTIC AUTO-CONFIGURATION ENGINE (V4.2-STEP-5)
+// ============================================================================
+
+export interface DeterministicArchetypeProfile {
+  modularNodeType: ModularHtmlNodeType;
+  nodeType: MasterPathNodeType;
+  estimatedMinutes: number;
+  xpReward: number;
+  xpMultiplierLabel: '1x' | '1.5x' | '2x';
+  rewardChestAfterNode: NodeRewardChestType;
+}
+
+const ARCHETYPE_AUTO_PROFILES: Record<
+  ModularHtmlNodeType,
+  DeterministicArchetypeProfile
+> = {
+  pre_video_agenda: {
+    modularNodeType: 'pre_video_agenda',
+    nodeType: 'prereq_5_of_5_gate',
+    estimatedMinutes: 6,
+    xpReward: 15,
+    xpMultiplierLabel: '1x',
+    rewardChestAfterNode: 'none',
+  },
+  video_takeaway: {
+    modularNodeType: 'video_takeaway',
+    nodeType: 'concept_video_bite',
+    estimatedMinutes: 15,
+    xpReward: 40,
+    xpMultiplierLabel: '2x',
+    rewardChestAfterNode: 'shortcut_card',
+  },
+  swipeable_carousel: {
+    modularNodeType: 'swipeable_carousel',
+    nodeType: 'worked_example_fading',
+    estimatedMinutes: 8,
+    xpReward: 25,
+    xpMultiplierLabel: '1.5x',
+    rewardChestAfterNode: 'none',
+  },
+  interactive_graph_lab: {
+    modularNodeType: 'interactive_graph_lab',
+    nodeType: 'worked_example_fading',
+    estimatedMinutes: 10,
+    xpReward: 25,
+    xpMultiplierLabel: '1.5x',
+    rewardChestAfterNode: 'none',
+  },
+  procedure_cloze_occlusion: {
+    modularNodeType: 'procedure_cloze_occlusion',
+    nodeType: 'prereq_5_of_5_gate',
+    estimatedMinutes: 10,
+    xpReward: 25,
+    xpMultiplierLabel: '1.5x',
+    rewardChestAfterNode: 'none',
+  },
+  tap_reveal_table: {
+    modularNodeType: 'tap_reveal_table',
+    nodeType: 'reference_vault_60s',
+    estimatedMinutes: 8,
+    xpReward: 25,
+    xpMultiplierLabel: '1.5x',
+    rewardChestAfterNode: 'none',
+  },
+  student_mindmap_builder: {
+    modularNodeType: 'student_mindmap_builder',
+    nodeType: 'chapter_3d_mindmap',
+    estimatedMinutes: 12,
+    xpReward: 50,
+    xpMultiplierLabel: '2x',
+    rewardChestAfterNode: 'streak_freeze_shield',
+  },
+  irt_quiz_arena: {
+    modularNodeType: 'irt_quiz_arena',
+    nodeType: 'clone_30x_arena',
+    estimatedMinutes: 12,
+    xpReward: 40,
+    xpMultiplierLabel: '2x',
+    rewardChestAfterNode: 'debt_waiver_15m',
+  },
+  optional_concept_viva: {
+    modularNodeType: 'optional_concept_viva',
+    nodeType: 'socratic_viva_boss',
+    estimatedMinutes: 8,
+    xpReward: 40,
+    xpMultiplierLabel: '2x',
+    rewardChestAfterNode: 'none',
+  },
+};
+
+function isValidModularNodeType(val: string): val is ModularHtmlNodeType {
+  return val in ARCHETYPE_AUTO_PROFILES;
+}
+
+function detectArchetypeHeuristicallyFromHtml(
+  rawHtml: string
+): ModularHtmlNodeType {
+  const lower = rawHtml.toLowerCase();
+
+  if (
+    rawHtml.includes('SOLVMATE_VIDEO_DIAGNOSTIC_SUMMARY') ||
+    lower.includes('youtube-nocookie.com/embed') ||
+    lower.includes('youtube.com/embed') ||
+    lower.includes('<video')
+  ) {
+    return 'video_takeaway';
+  }
+  if (
+    rawHtml.includes('SOLVMATE_MINDMAP_SUBMISSION') ||
+    lower.includes('mind-map') ||
+    lower.includes('mind map')
+  ) {
+    return 'student_mindmap_builder';
+  }
+  if (
+    lower.includes('procedure_step') ||
+    lower.includes('double_cloze') ||
+    lower.includes('image_occlusion') ||
+    lower.includes('occlusion-mask') ||
+    lower.includes('proc-chain')
+  ) {
+    return 'procedure_cloze_occlusion';
+  }
+  if (
+    lower.includes('<table') ||
+    lower.includes('blur(6px)') ||
+    lower.includes('recall table')
+  ) {
+    return 'tap_reveal_table';
+  }
+  if (
+    lower.includes('input type="range"') ||
+    lower.includes("input type='range'") ||
+    lower.includes('<canvas')
+  ) {
+    return 'interactive_graph_lab';
+  }
+  if (
+    lower.includes('carousel') ||
+    lower.includes('slide 1') ||
+    lower.includes('broken step')
+  ) {
+    return 'swipeable_carousel';
+  }
+  if (
+    lower.includes('pre-video agenda') ||
+    lower.includes('prerequisite') ||
+    lower.includes('agenda')
+  ) {
+    return 'pre_video_agenda';
+  }
+  if (lower.includes('curious guy') || lower.includes('concept viva')) {
+    return 'optional_concept_viva';
+  }
+  if (rawHtml.includes('SOLVMATE_QUIZ_ATTEMPT')) {
+    return 'irt_quiz_arena';
+  }
+  return 'interactive_graph_lab';
+}
+
+function extractTitleHeuristicallyFromHtml(
+  rawHtml: string,
+  fallbackTitle: string
+): string {
+  const titleTagMatch = rawHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if (titleTagMatch?.[1]?.trim()) {
+    return titleTagMatch[1].replace(/<[^>]+>/g, '').trim();
+  }
+
+  const headingMatch = rawHtml.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i);
+  if (headingMatch?.[1]?.trim()) {
+    return headingMatch[1].replace(/<[^>]+>/g, '').trim();
+  }
+
+  const mdHeading = rawHtml.match(/^#\s+(.+)$/m);
+  if (mdHeading?.[1]?.trim()) {
+    return mdHeading[1].trim();
+  }
+
+  return fallbackTitle;
+}
+
+function extractCoachTipHeuristicallyFromHtml(
+  rawHtml: string,
+  resolvedTitle: string
+): string {
+  const metaMatch = rawHtml.match(
+    /<meta\s+name=["']solvmate-coach-tip["']\s+content=["']([^"']+)["']/i
+  );
+  if (metaMatch?.[1]?.trim()) {
+    return metaMatch[1].trim();
+  }
+
+  const calloutMatch = rawHtml.match(/^>\s*(?:\[![^\]]+\])?\s*(.+)$/m);
+  if (calloutMatch?.[1]?.trim()) {
+    return calloutMatch[1].trim();
+  }
+
+  const pMatch = rawHtml.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+  if (pMatch?.[1]) {
+    const cleanP = pMatch[1]
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (cleanP.length >= 12) {
+      return cleanP.slice(0, 140);
+    }
+  }
+
+  return `Master ${resolvedTitle} and complete all interactive checks to unlock XP!`;
+}
+
+/**
+ * Automatically configures 100% of a `SteppingStoneNodePackage` in real time
+ * when the teacher pastes or uploads an HTML (or Markdown) file.
+ */
+export function autoConfigureNodePackageFromHtml(
+  rawHtmlOrMd: string,
+  targetNodeId: string = `node-auto-${Date.now()}`,
+  fallbackTitle: string = 'Interactive HTML Lesson'
+): SteppingStoneNodePackage {
+  let manifestObj: Record<string, unknown> = {};
+  const manifestMatch = rawHtmlOrMd.match(
+    /<script[^>]*id=["']solvmate-node-manifest["'][^>]*>([\s\S]*?)<\/script>/i
+  );
+
+  if (manifestMatch?.[1]) {
+    try {
+      const parsed = JSON.parse(manifestMatch[1].trim()) as unknown;
+      if (parsed && typeof parsed === 'object') {
+        manifestObj = parsed as Record<string, unknown>;
+      }
+    } catch {
+      manifestObj = {};
+    }
+  }
+
+  const rawManifestType =
+    typeof manifestObj.modularNodeType === 'string'
+      ? manifestObj.modularNodeType
+      : '';
+  const detectedModularType: ModularHtmlNodeType = isValidModularNodeType(
+    rawManifestType
+  )
+    ? rawManifestType
+    : detectArchetypeHeuristicallyFromHtml(rawHtmlOrMd);
+
+  const profile = ARCHETYPE_AUTO_PROFILES[detectedModularType];
+
+  const resolvedTitle =
+    (typeof manifestObj.title === 'string' && manifestObj.title.trim()
+      ? manifestObj.title.trim()
+      : '') || extractTitleHeuristicallyFromHtml(rawHtmlOrMd, fallbackTitle);
+
+  const resolvedMinutes =
+    typeof manifestObj.estimatedMinutes === 'number' &&
+    manifestObj.estimatedMinutes > 0
+      ? manifestObj.estimatedMinutes
+      : profile.estimatedMinutes;
+
+  const resolvedXp =
+    typeof manifestObj.xpReward === 'number' && manifestObj.xpReward > 0
+      ? manifestObj.xpReward
+      : profile.xpReward;
+
+  const rawMult =
+    typeof manifestObj.xpMultiplierLabel === 'string'
+      ? manifestObj.xpMultiplierLabel
+      : profile.xpMultiplierLabel;
+  const resolvedMult: '1x' | '1.5x' | '2x' =
+    rawMult === '2x' || rawMult === '1.5x' || rawMult === '1x'
+      ? rawMult
+      : profile.xpMultiplierLabel;
+
+  const rawChest =
+    typeof manifestObj.rewardChestAfterNode === 'string'
+      ? manifestObj.rewardChestAfterNode
+      : profile.rewardChestAfterNode;
+  const resolvedChest: NodeRewardChestType =
+    rawChest === 'shortcut_card' ||
+    rawChest === 'streak_freeze_shield' ||
+    rawChest === 'debt_waiver_15m' ||
+    rawChest === 'none'
+      ? rawChest
+      : profile.rewardChestAfterNode;
+
+  const rawBlock =
+    typeof manifestObj.blockNumber === 'number' ? manifestObj.blockNumber : 2;
+  const resolvedBlock: 1 | 2 | 3 | 4 =
+    rawBlock === 1 || rawBlock === 2 || rawBlock === 3 || rawBlock === 4
+      ? rawBlock
+      : 2;
+
+  const resolvedCoachTip =
+    (typeof manifestObj.coachPopoverTip === 'string' &&
+    manifestObj.coachPopoverTip.trim()
+      ? manifestObj.coachPopoverTip.trim()
+      : '') || extractCoachTipHeuristicallyFromHtml(rawHtmlOrMd, resolvedTitle);
+
+  const manifestWiki = Array.isArray(manifestObj.wikiLinks)
+    ? manifestObj.wikiLinks.filter((w): w is string => typeof w === 'string')
+    : [];
+  const extractedWiki = extractWikiLinksFromMarkdown(rawHtmlOrMd);
+  const combinedWiki = Array.from(new Set([...manifestWiki, ...extractedWiki]));
+
+  return {
+    nodeId: targetNodeId,
+    title: resolvedTitle,
+    subtitle: resolvedCoachTip,
+    blockNumber: resolvedBlock,
+    nodeType: profile.nodeType,
+    modularNodeType: detectedModularType,
+    estimatedMinutes: resolvedMinutes,
+    xpReward: resolvedXp,
+    xpMultiplierLabel: resolvedMult,
+    rewardChestAfterNode: resolvedChest,
+    isSideQuest: false,
+    coachPopoverTip: resolvedCoachTip,
+    wikiLinks: combinedWiki,
+    rawNodeMarkdown: rawHtmlOrMd,
+    customHtmlDocument: rawHtmlOrMd,
+    isCustomHtmlUploaded: true,
+    legoBlocks: [],
+  };
+}
+
+
 
 
