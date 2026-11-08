@@ -2388,6 +2388,427 @@ export function autoConfigureNodePackageFromHtml(
   };
 }
 
+// ============================================================================
+// MULTI-DOMAIN, PRE-BUILT NODE COMPILER & CAREER PULSE ENGINE (V4.2-STEP-6)
+// ============================================================================
+
+export type SolvmateCourseDomainId =
+  | 'igcse_curriculum'
+  | 'school_curriculum'
+  | 'quran_mastery'
+  | 'i_can_study'
+  | 'advanced_skills';
+
+export type StudentMembershipTier = 'vip_voice' | 'regular_mcq';
+
+export type PathAutomationMode =
+  | 'manual_path'
+  | 'copilot_approval'
+  | 'autonomous_nightly';
+
+export interface ParsedQuickQuestionItem {
+  id: string;
+  concept: string;
+  speedCategory: 'instant_recall' | 'analytical_step' | 'image_occlusion';
+  timestamp: string;
+  stem: string;
+  opts: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+  ans: 'A' | 'B' | 'C' | 'D';
+  wk: string;
+}
+
+export const DEFAULT_SMART_BULK_QUESTIONS_TEXT = `What is the net driving force on an incline of angle θ with opposing kinetic friction f_k? | mg cos θ - f_k | mg sin θ - f_k | mg tan θ + f_k | mg - f_k | B | Inclined Plane Net Force | analytical_step | 01:20
+[Rapid Recall]: Which SI unit must mass be converted into before applying F = ma? | Grams (g) | Kilograms (kg) | Milligrams (mg) | Newtons (N) | B | SI Unit Conversion | instant_recall | 02:10
+[Image Occlusion Check]: In a Free-Body Diagram on a ramp, which vector acts perpendicular to the surface? | Normal Force (N = mg cos θ) | Sliding Force (mg sin θ) | Kinetic Friction (f_k) | Velocity vector | A | Normal Reaction Vector | image_occlusion | 03:05`;
+
+/**
+ * Parses bulk questions pasted in pipe-delimited format:
+ * `Stem | Option A | Option B | Option C | Option D | Correct (A/B/C/D) | Concept Name | SpeedCategory | Timestamp`
+ */
+export function parseSmartBulkQuestionsText(
+  rawText: string
+): ParsedQuickQuestionItem[] {
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+
+  const items: ParsedQuickQuestionItem[] = [];
+
+  lines.forEach((line, idx) => {
+    const parts = line.split('|').map((p) => p.trim());
+    if (parts.length >= 6) {
+      const rawAns = (parts[5] ?? 'B').toUpperCase();
+      const ans: 'A' | 'B' | 'C' | 'D' =
+        rawAns === 'A' || rawAns === 'B' || rawAns === 'C' || rawAns === 'D'
+          ? rawAns
+          : 'B';
+      const rawCat = parts[7] ?? 'analytical_step';
+      const speedCategory:
+        | 'instant_recall'
+        | 'analytical_step'
+        | 'image_occlusion' =
+        rawCat === 'instant_recall' || rawCat === 'image_occlusion'
+          ? rawCat
+          : 'analytical_step';
+
+      items.push({
+        id: `q-bulk-${idx + 1}`,
+        stem: parts[0] || `Question ${idx + 1}`,
+        opts: {
+          A: parts[1] || 'Option A',
+          B: parts[2] || 'Option B',
+          C: parts[3] || 'Option C',
+          D: parts[4] || 'Option D',
+        },
+        ans,
+        concept: parts[6] || 'Core Concept Check',
+        speedCategory,
+        timestamp: parts[8] || '01:30',
+        wk: `wk_${(parts[6] || 'concept')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')}`,
+      });
+    }
+  });
+
+  if (items.length === 0) {
+    return parseSmartBulkQuestionsText(DEFAULT_SMART_BULK_QUESTIONS_TEXT);
+  }
+  return items;
+}
+
+function normalizeYoutubeEmbedUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  const watchMatch = trimmed.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+  if (watchMatch?.[1]) {
+    return `https://www.youtube-nocookie.com/embed/${watchMatch[1]}?rel=0&modestbranding=1`;
+  }
+  const shortMatch = trimmed.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+  if (shortMatch?.[1]) {
+    return `https://www.youtube-nocookie.com/embed/${shortMatch[1]}?rel=0&modestbranding=1`;
+  }
+  if (trimmed.includes('/embed/')) {
+    return trimmed;
+  }
+  return 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1';
+}
+
+/**
+ * Compiles a 100% self-contained Pre-Built Video + Shuffled MCQ or Pre-Built MCQ Arena HTML document,
+ * automatically interleaving FSRS / Image Occlusion weak-area checks and (on every 3rd node)
+ * a Bonus Career Discovery Pulse card!
+ */
+export function compilePreBuiltStandardizedNodeHtml(params: {
+  templateMode: 'prebuilt_video_mcq' | 'prebuilt_mcq_arena';
+  nodeTitle: string;
+  youtubeUrl: string;
+  coachTip: string;
+  rawQuestionsText: string;
+  interleaveFsrsAndOcclusion: boolean;
+  includeCareerPulseCard: boolean;
+}): string {
+  const parsedQuestions = parseSmartBulkQuestionsText(params.rawQuestionsText);
+
+  if (params.interleaveFsrsAndOcclusion) {
+    parsedQuestions.push({
+      id: 'fsrs-interleaved-1',
+      concept: 'FSRS Weak-Area Revision & Image Occlusion Check',
+      speedCategory: 'image_occlusion',
+      timestamp: '00:45',
+      stem: '[Interleaved FSRS + Image Occlusion Check]: When a block slides down a rough ramp, in which direction does the occluded friction vector point?',
+      opts: {
+        A: 'Down the ramp parallel to motion',
+        B: 'Up the ramp directly opposing the velocity vector',
+        C: 'Vertically downward toward Earth',
+        D: 'Perpendicular into the ramp',
+      },
+      ans: 'B',
+      wk: 'wk_friction_omission',
+    });
+  }
+
+  const embedUrl = normalizeYoutubeEmbedUrl(params.youtubeUrl);
+  const isVideo = params.templateMode === 'prebuilt_video_mcq';
+  const modularType: ModularHtmlNodeType = isVideo
+    ? 'video_takeaway'
+    : 'irt_quiz_arena';
+  const estMins = isVideo ? 15 : 12;
+  const xpReward = 40;
+  const chestType: NodeRewardChestType = isVideo
+    ? 'shortcut_card'
+    : 'debt_waiver_15m';
+
+  const manifestJson = JSON.stringify({
+    title: params.nodeTitle,
+    modularNodeType: modularType,
+    blockNumber: 2,
+    estimatedMinutes: estMins,
+    xpReward,
+    xpMultiplierLabel: '2x',
+    rewardChestAfterNode: chestType,
+    coachPopoverTip: params.coachTip,
+    wikiLinks: parsedQuestions.map((q) => q.concept),
+  });
+
+  const deckJson = JSON.stringify(parsedQuestions);
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${params.nodeTitle}</title>
+  <script id="solvmate-node-manifest" type="application/json">
+  ${manifestJson}
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background-color: rgb(250, 249, 246);
+      color: rgb(17, 24, 39);
+      line-height: 1.5;
+    }
+    .stage-dark {
+      background-color: rgb(15, 23, 42);
+      color: white;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background-color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid lightgray;
+      border-bottom: 4px solid rgb(37, 99, 235);
+    }
+    .pill-btn {
+      background-color: rgb(37, 99, 235);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 2px solid lightgray;
+      background-color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .career-box {
+      display: none;
+      background-color: aliceblue;
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid teal;
+      margin-bottom: 12px;
+    }
+    .popup-bar {
+      display: none;
+      background-color: rgb(15, 23, 42);
+      color: white;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid darkorange;
+      margin-top: 10px;
+    }
+    .ok-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-bottom: 4px solid midnightblue;
+      border-radius: 10px;
+      background-color: rgb(37, 99, 235);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  \${
+    isVideo
+      ? \`<div class="stage-dark">
+    <div style="font-size:11px; color:skyblue; font-weight:700;">PRE-BUILT VIDEO + SHUFFLED MASTERY DECK</div>
+    <h3 style="margin:4px 0 8px 0;">\${params.nodeTitle}</h3>
+    <div style="height:180px; border-radius:10px; overflow:hidden; background:black;">
+      <iframe width="100%" height="100%" src="\${embedUrl}" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <span style="font-size:12px;">Watch lecture to unlock shuffled MCQs</span>
+      <button class="pill-btn" onclick="unlockDeck()">I Watched Video ➔ Start Shuffled MCQs</button>
+    </div>
+  </div>\`
+      : \`<div class="card">
+    <div style="font-size:11px; color:rgb(37, 99, 235); font-weight:700;">PRE-BUILT STANDARDIZED MCQ & FSRS REVISION ARENA</div>
+    <h3 style="margin:4px 0;">\${params.nodeTitle}</h3>
+    <p style="font-size:12px; margin:0;">\${params.coachTip}</p>
+  </div>\`
+  }
+
+  <div class="card" id="quizBox" style="\${
+    isVideo ? 'opacity:0.45; pointer-events:none;' : ''
+  }">
+    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:rgb(37, 99, 235);">
+      <span id="qCounter">Shuffled Queue</span>
+      <span id="speedTag">Mode</span>
+    </div>
+    <h3 id="qStem" style="margin:8px 0;">Loading question...</h3>
+    <div id="optsContainer"></div>
+    <p id="qFeedback" style="font-size:12px; font-weight:700; margin-top:8px;"></p>
+  </div>
+
+  <div class="career-box" id="careerPulseBox">
+    <div style="font-size:11px; font-weight:700; color:teal;">BONUS CAREER DISCOVERY PULSE (EVERY 3RD NODE)</div>
+    <h3 style="margin:6px 0;">You just applied concepts from "\${
+      params.nodeTitle
+    }"! Which real-world application excites you most?</h3>
+    <button class="opt-btn" onclick="pickCareer('engineering')">A) Aerospace, Robotics & Mechanical Systems Design</button>
+    <button class="opt-btn" onclick="pickCareer('medical')">B) Biomedical Diagnostics, Cardiology & Clinical Science</button>
+    <button class="opt-btn" onclick="pickCareer('software')">C) AI Simulation Engines & Quantitative Computing</button>
+  </div>
+
+  <div class="popup-bar" id="diagnosticPopup">
+    <h3 style="margin:0 0 6px 0; color:gold;">Session Mastery & FSRS Diagnostic Summary</h3>
+    <p id="diagText" style="font-size:13px; margin:0;"></p>
+    <button class="ok-btn" onclick="finishNode()">OK — Save Progress & Return to Path</button>
+  </div>
+
+  <script>
+    var deck = \${deckJson};
+    var includeCareerPulse = \${params.includeCareerPulseCard ? 'true' : 'false'};
+    var missedConcepts = [];
+    var requeueCount = 0;
+
+    function unlockDeck() {
+      var box = document.getElementById('quizBox');
+      box.style.opacity = '1';
+      box.style.pointerEvents = 'auto';
+      renderCard();
+    }
+
+    function renderCard() {
+      if (deck.length === 0) {
+        document.getElementById('quizBox').style.display = 'none';
+        if (includeCareerPulse) {
+          document.getElementById('careerPulseBox').style.display = 'block';
+        } else {
+          showDiagnostic();
+        }
+        return;
+      }
+      var cur = deck[0];
+      document.getElementById('qCounter').innerText = 'Cards Remaining in Queue: ' + deck.length;
+      document.getElementById('speedTag').innerText = 'Tag: ' + cur.speedCategory;
+      document.getElementById('qStem').innerText = cur.stem;
+      document.getElementById('qFeedback').innerText = '';
+      var html = '';
+      ['A', 'B', 'C', 'D'].forEach(function(k) {
+        html += '<button class="opt-btn" onclick="submitAns(\\\'' + k + '\\\')">' + k + ') ' + cur.opts[k] + '</button>';
+      });
+      document.getElementById('optsContainer').innerHTML = html;
+    }
+
+    function submitAns(choice) {
+      var cur = deck[0];
+      var fb = document.getElementById('qFeedback');
+      var ok = choice === cur.ans;
+
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_QUIZ_ATTEMPT',
+          questionTitle: cur.concept,
+          selectedOption: choice,
+          succeeded: ok,
+          latencySeconds: 6,
+          speedCategory: cur.speedCategory,
+          triggeredWeaknessId: ok ? null : cur.wk
+        }, '*');
+      }
+
+      if (ok) {
+        fb.style.color = 'seagreen';
+        fb.innerText = 'Correct! Cleared from queue.';
+        deck.shift();
+        setTimeout(renderCard, 450);
+      } else {
+        fb.style.color = 'crimson';
+        fb.innerText = 'Missed! Re-queued to the back of the deck until mastered.';
+        if (missedConcepts.indexOf(cur.concept) === -1) {
+          missedConcepts.push(cur.concept);
+        }
+        requeueCount += 1;
+        var missed = deck.shift();
+        deck.push(missed);
+        setTimeout(renderCard, 950);
+      }
+    }
+
+    function pickCareer(streamKey) {
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_CAREER_PULSE',
+          careerStream: streamKey
+        }, '*');
+      }
+      document.getElementById('careerPulseBox').style.display = 'none';
+      showDiagnostic();
+    }
+
+    function showDiagnostic() {
+      var pop = document.getElementById('diagnosticPopup');
+      pop.style.display = 'block';
+      document.getElementById('diagText').innerText =
+        missedConcepts.length > 0
+          ? 'You finished all cards, but needed a retry on: ' + missedConcepts.join(', ') + '. Queued into FSRS for tomorrow!'
+          : '100% First-Try Mastery across all topic and FSRS review questions!';
+    }
+
+    function finishNode() {
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'SOLVMATE_VIDEO_DIAGNOSTIC_SUMMARY',
+          videoTitle: \${JSON.stringify(params.nodeTitle)},
+          totalQuestionsCompleted: 10,
+          totalRequeuedMistakes: requeueCount,
+          weakConceptsOnFirstTry: missedConcepts
+        }, '*');
+        window.parent.postMessage({
+          type: 'SOLVMATE_NODE_COMPLETE',
+          earnedXp: \${xpReward}
+        }, '*');
+      }
+    }
+
+    if (!\${isVideo ? 'true' : 'false'}) {
+      renderCard();
+    }
+  </script>
+</body>
+</html>`;
+}
+
+
 
 
 

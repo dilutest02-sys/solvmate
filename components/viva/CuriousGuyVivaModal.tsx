@@ -29,6 +29,7 @@ export interface CuriousGuyVivaModalProps {
   priorFsrsMap: Record<string, FSRS5ConceptMemoryState>;
   onCompleteSession: (summary: VivaSessionOutcomeSummary) => void;
   onCloseOptionalViva?: () => void;
+  membershipTier?: 'vip_voice' | 'regular_mcq';
 }
 
 const TEN_MINUTES_IN_SECONDS = 600;
@@ -41,6 +42,7 @@ export const CuriousGuyVivaModal: React.FC<CuriousGuyVivaModalProps> = ({
   priorFsrsMap,
   onCompleteSession,
   onCloseOptionalViva,
+  membershipTier = 'vip_voice',
 }) => {
   const [remainingSeconds, setRemainingSeconds] = useState<number>(
     TEN_MINUTES_IN_SECONDS
@@ -195,7 +197,9 @@ export const CuriousGuyVivaModal: React.FC<CuriousGuyVivaModalProps> = ({
               <View>
                 <ThemedText style={styles.primaryText} variant="caption">
                   {isMandatoryDailyOpeningGate
-                    ? 'MANDATORY 10-MIN OPENING VIVA GATE • CURIOUS GUY MODE'
+                    ? membershipTier === 'vip_voice'
+                      ? 'VIP TIER • LIVE VAPI AI VOICE INTERVIEWER GATE'
+                      : 'REGULAR TIER • 10-MIN SHUFFLED MCQ RECALL GATE (YESTERDAY + FSRS)'
                     : 'OPTIONAL POST-VIDEO CONCEPT VIVA'}
                 </ThemedText>
                 <ThemedText variant="sectionHeader">
@@ -372,51 +376,53 @@ export const CuriousGuyVivaModal: React.FC<CuriousGuyVivaModalProps> = ({
                 </View>
 
                 {/* Voice Mic Button + Spoken/Typed Input */}
-                <View style={styles.voiceInputSection}>
-                  <View style={styles.rowBetween}>
-                    <ThemedText style={styles.secondaryText} variant="caption">
-                      Answer by Voice (Vapi Mic) or Type / Pick Option Below:
-                    </ThemedText>
-                    <Pressable
-                      onPress={handleToggleSimulatedVoiceMic}
-                      style={[
-                        styles.voiceMicButton,
-                        isVoiceListening && styles.voiceMicButtonActive,
-                      ]}
-                    >
-                      <Ionicons
-                        color={
-                          isVoiceListening
-                            ? Colors.light.card
-                            : Colors.light.primary
-                        }
-                        name={isVoiceListening ? 'radio' : 'mic-outline'}
-                        size={15}
-                      />
-                      <ThemedText
-                        style={
-                          isVoiceListening
-                            ? styles.cardText
-                            : styles.primaryText
-                        }
-                        variant="caption"
-                      >
-                        {isVoiceListening
-                          ? 'Listening (Tap to Stop)...'
-                          : 'Speak to AI Interviewer'}
+                {membershipTier !== 'regular_mcq' ? (
+                  <View style={styles.voiceInputSection}>
+                    <View style={styles.rowBetween}>
+                      <ThemedText style={styles.secondaryText} variant="caption">
+                        Answer by Voice (Vapi Mic) or Type / Pick Option Below:
                       </ThemedText>
-                    </Pressable>
-                  </View>
+                      <Pressable
+                        onPress={handleToggleSimulatedVoiceMic}
+                        style={[
+                          styles.voiceMicButton,
+                          isVoiceListening && styles.voiceMicButtonActive,
+                        ]}
+                      >
+                        <Ionicons
+                          color={
+                            isVoiceListening
+                              ? Colors.light.card
+                              : Colors.light.primary
+                          }
+                          name={isVoiceListening ? 'radio' : 'mic-outline'}
+                          size={15}
+                        />
+                        <ThemedText
+                          style={
+                            isVoiceListening
+                              ? styles.cardText
+                              : styles.primaryText
+                          }
+                          variant="caption"
+                        >
+                          {isVoiceListening
+                            ? 'Listening (Tap to Stop)...'
+                            : 'Speak to AI Interviewer'}
+                        </ThemedText>
+                      </Pressable>
+                    </View>
 
-                  <TextInput
-                    multiline
-                    onChangeText={setSpokenOrTypedText}
-                    placeholder="Explain in your own words why this happens..."
-                    placeholderTextColor={Colors.light.textSubdued}
-                    style={styles.textInputBox}
-                    value={spokenOrTypedText}
-                  />
-                </View>
+                    <TextInput
+                      multiline
+                      onChangeText={setSpokenOrTypedText}
+                      placeholder="Explain in your own words why this happens..."
+                      placeholderTextColor={Colors.light.textSubdued}
+                      style={styles.textInputBox}
+                      value={spokenOrTypedText}
+                    />
+                  </View>
+                ) : null}
 
                 {/* Quick Diagnostic MCQ Check */}
                 <View style={styles.mcqBox}>

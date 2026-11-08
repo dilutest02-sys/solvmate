@@ -18,13 +18,17 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/lib/auth-context';
 import {
   autoConfigureNodePackageFromHtml,
+  compilePreBuiltStandardizedNodeHtml,
   DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
   DEFAULT_SINGLE_NODE_SAMPLE_MARKDOWN,
+  DEFAULT_SMART_BULK_QUESTIONS_TEXT,
   HTML_PRESET_PROCEDURE_CLOZE_OCCLUSION,
   HTML_PRESET_STUDENT_MINDMAP_BUILDER,
   HTML_PRESET_VIDEO_SHUFFLED_10_MCQ,
   NodeRewardChestType,
   parseSingleNodeMarkdownIntoLegoBlocks,
+  PathAutomationMode,
+  SolvmateCourseDomainId,
   SteppingStoneNodePackage,
 } from '@/lib/parsers/obsidian-markdown-compiler';
 import {
@@ -33,7 +37,10 @@ import {
   CuriousGuyVivaQuestionItem,
   ModularHtmlNodeType,
 } from '@/lib/viva/curious-guy-viva-queue-engine';
-import { useSolvmateLiveStore } from '@/lib/store/solvmate-live-store';
+import {
+  SOLVMATE_COURSE_DOMAINS,
+  useSolvmateLiveStore,
+} from '@/lib/store/solvmate-live-store';
 import { SandboxedNodeHtmlViewer } from '@/components/media/SandboxedNodeHtmlViewer';
 import { CuriousGuyVivaModal } from '@/components/viva/CuriousGuyVivaModal';
 
@@ -98,6 +105,14 @@ const MODULAR_NODE_TYPES: ReadonlyArray<{
     icon: 'mic-outline',
   },
 ];
+
+const DOMAIN_ICONS: Record<SolvmateCourseDomainId, keyof typeof Ionicons.glyphMap> = {
+  igcse_curriculum: 'earth-outline',
+  school_curriculum: 'school-outline',
+  quran_mastery: 'book-outline',
+  i_can_study: 'sparkles-outline',
+  advanced_skills: 'rocket-outline',
+};
 
 const XP_CHOICES: readonly number[] = [15, 25, 40, 50];
 const MULTIPLIER_CHOICES: ReadonlyArray<'1x' | '1.5x' | '2x'> = [
@@ -176,6 +191,29 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
   const [studioCustomVivaQueue, setStudioCustomVivaQueue] = useState<
     CuriousGuyVivaQuestionItem[]
   >([]);
+
+  // Pre-Built Standardized Node Creator Modal
+  const [preBuiltModalVisible, setPreBuiltModalVisible] =
+    useState<boolean>(false);
+  const [preBuiltMode, setPreBuiltMode] = useState<
+    'video_takeaway' | 'irt_quiz_arena'
+  >('video_takeaway');
+  const [preBuiltTargetNodeId, setPreBuiltTargetNodeId] = useState<
+    string | null
+  >(null);
+  const [preBuiltInsertAtIndex, setPreBuiltInsertAtIndex] = useState<
+    number | undefined
+  >(undefined);
+  const [preBuiltTitle, setPreBuiltTitle] = useState<string>('');
+  const [preBuiltYoutubeUrl, setPreBuiltYoutubeUrl] = useState<string>('');
+  const [preBuiltCoachTip, setPreBuiltCoachTip] = useState<string>('');
+  const [preBuiltQuestionsText, setPreBuiltQuestionsText] = useState<string>(
+    DEFAULT_SMART_BULK_QUESTIONS_TEXT
+  );
+  const [preBuiltInterleaveFsrs, setPreBuiltInterleaveFsrs] =
+    useState<boolean>(true);
+  const [preBuiltIncludeCareerPulse, setPreBuiltIncludeCareerPulse] =
+    useState<boolean>(true);
 
   // Live Telemetry & Auto-Config Banner Log
   const [telemetryTickerEvents, setTelemetryTickerEvents] = useState<string[]>([
@@ -267,6 +305,65 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
     appendTelemetryLog(
       `Auto-Configured "${autoPkg.title}" ➔ Archetype: ${autoPkg.modularNodeType} • ${autoPkg.estimatedMinutes}m • +${autoPkg.xpReward} XP (${autoPkg.xpMultiplierLabel}) • Chest: ${autoPkg.rewardChestAfterNode}!`
     );
+  };
+
+  const openPreBuiltCreatorModal = (
+    mode: 'video_takeaway' | 'irt_quiz_arena',
+    targetNodeId?: string,
+    insertAtIndex?: number
+  ) => {
+    setPreBuiltMode(mode);
+    setPreBuiltTargetNodeId(targetNodeId ?? null);
+    setPreBuiltInsertAtIndex(insertAtIndex);
+    setPreBuiltTitle(
+      mode === 'video_takeaway'
+        ? 'Kinematics: 1D Projectile Motion Masterclass'
+        : 'Projectile Motion Speed Drill Arena'
+    );
+    setPreBuiltYoutubeUrl(
+      mode === 'video_takeaway'
+        ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+        : ''
+    );
+    setPreBuiltCoachTip(
+      mode === 'video_takeaway'
+        ? 'Pause at 02:45 to write down the trajectory equation before the first question!'
+        : 'Look out for unit conversion traps between m/s and km/h!'
+    );
+    setPreBuiltQuestionsText(DEFAULT_SMART_BULK_QUESTIONS_TEXT);
+    setPreBuiltInterleaveFsrs(true);
+    setPreBuiltIncludeCareerPulse(true);
+    setPreBuiltModalVisible(true);
+  };
+
+  const handleCompilePreBuiltNode = () => {
+    const compiledHtml = compilePreBuiltStandardizedNodeHtml({
+      templateMode:
+        preBuiltMode === 'video_takeaway'
+          ? 'prebuilt_video_mcq'
+          : 'prebuilt_mcq_arena',
+      nodeTitle:
+        preBuiltTitle.trim() ||
+        (preBuiltMode === 'video_takeaway'
+          ? 'Video Masterclass'
+          : 'MCQ Arena'),
+      youtubeUrl: preBuiltYoutubeUrl.trim(),
+      coachTip:
+        preBuiltCoachTip.trim() ||
+        'Focus on fundamental principles and speed!',
+      rawQuestionsText: preBuiltQuestionsText,
+      interleaveFsrsAndOcclusion: preBuiltInterleaveFsrs,
+      includeCareerPulseCard: preBuiltIncludeCareerPulse,
+    });
+
+    const nodeId = preBuiltTargetNodeId ?? `node-prebuilt-${Date.now()}`;
+    applyHtmlAndAutoConfigureNode(
+      compiledHtml,
+      nodeId,
+      preBuiltInsertAtIndex,
+      preBuiltTitle.trim() || 'Standardized Node'
+    );
+    setPreBuiltModalVisible(false);
   };
 
   // 1-Click Clipboard Paste onto an Existing Rectangle
@@ -468,6 +565,38 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
 
           <Pressable
             onPress={() =>
+              openPreBuiltCreatorModal(
+                'video_takeaway',
+                undefined,
+                liveStore.masterPathNodes.length
+              )
+            }
+            style={styles.preBuiltVideoHeaderBtn}
+          >
+            <Ionicons color={Colors.light.card} name="videocam" size={14} />
+            <ThemedText style={styles.cardText} variant="caption">
+              + Pre-Built Video + MCQ
+            </ThemedText>
+          </Pressable>
+
+          <Pressable
+            onPress={() =>
+              openPreBuiltCreatorModal(
+                'irt_quiz_arena',
+                undefined,
+                liveStore.masterPathNodes.length
+              )
+            }
+            style={styles.preBuiltMcqHeaderBtn}
+          >
+            <Ionicons color={Colors.light.card} name="help-circle" size={14} />
+            <ThemedText style={styles.cardText} variant="caption">
+              + Pre-Built MCQ Arena
+            </ThemedText>
+          </Pressable>
+
+          <Pressable
+            onPress={() =>
               handlePasteAsNewNodeAtIndex(liveStore.masterPathNodes.length)
             }
             style={styles.addPrimaryHeaderBtn}
@@ -505,6 +634,118 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
       </View>
 
       {/* ================================================================= */}
+      {/* 1.5. DOMAIN VAULT SELECTOR & 3-MODE NIGHTLY PATH COMPILER BAR     */}
+      {/* ================================================================= */}
+      <View style={styles.courseDomainBar}>
+        <View style={styles.rowBetween}>
+          <View style={styles.rowCenter}>
+            <Ionicons color={Colors.light.primary} name="school-outline" size={16} />
+            <ThemedText style={styles.primaryText} variant="caption">
+              COURSE VAULT:
+            </ThemedText>
+            {SOLVMATE_COURSE_DOMAINS.map((domain) => {
+              const isActive =
+                (liveStore.activeStudioDomainId ?? 'igcse_curriculum') ===
+                domain.domainId;
+              const iconName = DOMAIN_ICONS[domain.domainId] ?? 'school-outline';
+              return (
+                <Pressable
+                  key={domain.domainId}
+                  onPress={() =>
+                    liveStore.actions.setStudioActiveDomain(domain.domainId)
+                  }
+                  style={[
+                    styles.domainPill,
+                    isActive && styles.domainPillActive,
+                  ]}
+                >
+                  <Ionicons
+                    color={isActive ? Colors.light.card : Colors.light.textPrimary}
+                    name={iconName}
+                    size={13}
+                  />
+                  <ThemedText
+                    style={isActive ? styles.cardText : styles.secondaryText}
+                    variant="caption"
+                  >
+                    {domain.title}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.stealthNoticeBadge}>
+            <Ionicons color={Colors.light.secondary} name="eye-off-outline" size={13} />
+            <ThemedText style={styles.secondaryAccentText} variant="caption">
+              Stealth Student Mode: Student only sees teacher-assigned domain
+            </ThemedText>
+          </View>
+        </View>
+
+        <View style={styles.nightlyModeRow}>
+          <View style={styles.rowCenter}>
+            <Ionicons color={Colors.light.secondary} name="git-branch-outline" size={15} />
+            <ThemedText style={styles.secondaryAccentText} variant="caption">
+              NIGHTLY PATH COMPILER AUTOMATION:
+            </ThemedText>
+          </View>
+          <View style={styles.rowCenter}>
+            {(
+              [
+                {
+                  id: 'autonomous_nightly',
+                  label: 'Full-Auto Nightly Compiler (FSRS + Weakness Sort)',
+                  icon: 'sparkles',
+                },
+                {
+                  id: 'copilot_approval',
+                  label: 'Assisted (Teacher Review Required)',
+                  icon: 'checkmark-circle-outline',
+                },
+                {
+                  id: 'manual_path',
+                  label: 'Manual Lock (Fixed Storyboard Order)',
+                  icon: 'lock-closed-outline',
+                },
+              ] as const
+            ).map((opt) => {
+              const isSelected =
+                (activeStudent?.pathAutomationMode ?? 'autonomous_nightly') ===
+                opt.id;
+              return (
+                <Pressable
+                  key={opt.id}
+                  onPress={() =>
+                    liveStore.actions.setStudentPathAutomationMode(
+                      activeStudent?.studentId ?? 'demo-student-aarav',
+                      opt.id
+                    )
+                  }
+                  style={[
+                    styles.nightlyPill,
+                    isSelected && styles.nightlyPillActive,
+                  ]}
+                >
+                  <Ionicons
+                    color={isSelected ? Colors.light.card : Colors.light.textPrimary}
+                    name={opt.icon as keyof typeof Ionicons.glyphMap}
+                    size={12}
+                  />
+                  <ThemedText
+                    style={isSelected ? styles.cardText : styles.secondaryText}
+                    variant="caption"
+                  >
+                    {opt.label}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+
+      {/* ================================================================= */}
       {/* 2. MAIN WORKSPACE (LEFT: AUTO-CONFIG RECTANGLES | RIGHT: PHONE)   */}
       {/* ================================================================= */}
       <ScrollView contentContainerStyle={styles.workstationScroll}>
@@ -517,12 +758,36 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
             <View style={styles.insertDividerRow}>
               <View style={styles.dividerLine} />
               <Pressable
+                onPress={() =>
+                  openPreBuiltCreatorModal('video_takeaway', undefined, 0)
+                }
+                style={styles.preBuiltVideoBtn}
+              >
+                <Ionicons color={Colors.light.card} name="videocam" size={12} />
+                <ThemedText style={styles.cardText} variant="caption">
+                  + Video+MCQ (#1)
+                </ThemedText>
+              </Pressable>
+
+              <Pressable
+                onPress={() =>
+                  openPreBuiltCreatorModal('irt_quiz_arena', undefined, 0)
+                }
+                style={styles.preBuiltMcqBtn}
+              >
+                <Ionicons color={Colors.light.card} name="help-circle" size={12} />
+                <ThemedText style={styles.cardText} variant="caption">
+                  + MCQ Arena (#1)
+                </ThemedText>
+              </Pressable>
+
+              <Pressable
                 onPress={() => handlePasteAsNewNodeAtIndex(0)}
                 style={styles.insertBetweenPill}
               >
                 <Ionicons color={Colors.light.primary} name="clipboard-outline" size={13} />
                 <ThemedText style={styles.primaryText} variant="caption">
-                  + Paste HTML as Node #1
+                  + Paste HTML (#1)
                 </ThemedText>
               </Pressable>
 
@@ -695,6 +960,24 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
                           <Ionicons color={Colors.light.primary} name="arrow-down" size={14} />
                         </Pressable>
 
+                        <Pressable
+                          onPress={() =>
+                            openPreBuiltCreatorModal('video_takeaway', node.id)
+                          }
+                          style={styles.rectActionIconBtn}
+                        >
+                          <Ionicons color={Colors.light.primary} name="videocam-outline" size={14} />
+                        </Pressable>
+
+                        <Pressable
+                          onPress={() =>
+                            openPreBuiltCreatorModal('irt_quiz_arena', node.id)
+                          }
+                          style={styles.rectActionIconBtn}
+                        >
+                          <Ionicons color={Colors.light.secondary} name="help-circle-outline" size={14} />
+                        </Pressable>
+
                         {/* Small Optional Override Button (Only if teacher wants to tweak auto-settings) */}
                         <Pressable
                           onPress={() => {
@@ -863,12 +1146,44 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
                   <View style={styles.insertDividerRow}>
                     <View style={styles.dividerLine} />
                     <Pressable
+                      onPress={() =>
+                        openPreBuiltCreatorModal(
+                          'video_takeaway',
+                          undefined,
+                          index + 1
+                        )
+                      }
+                      style={styles.preBuiltVideoBtn}
+                    >
+                      <Ionicons color={Colors.light.card} name="videocam" size={12} />
+                      <ThemedText style={styles.cardText} variant="caption">
+                        + Video+MCQ (#{index + 2})
+                      </ThemedText>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() =>
+                        openPreBuiltCreatorModal(
+                          'irt_quiz_arena',
+                          undefined,
+                          index + 1
+                        )
+                      }
+                      style={styles.preBuiltMcqBtn}
+                    >
+                      <Ionicons color={Colors.light.card} name="help-circle" size={12} />
+                      <ThemedText style={styles.cardText} variant="caption">
+                        + MCQ Arena (#{index + 2})
+                      </ThemedText>
+                    </Pressable>
+
+                    <Pressable
                       onPress={() => handlePasteAsNewNodeAtIndex(index + 1)}
                       style={styles.insertBetweenPill}
                     >
                       <Ionicons color={Colors.light.primary} name="clipboard-outline" size={13} />
                       <ThemedText style={styles.primaryText} variant="caption">
-                        + Paste HTML as Node #{index + 2}
+                        + Paste HTML (#{index + 2})
                       </ThemedText>
                     </Pressable>
 
@@ -1129,6 +1444,15 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
                         `SOLVMATE_VIDEO_DIAGNOSTIC_SUMMARY: ${diag.weakConceptsOnFirstTry.length} weak concepts queued to FSRS.`
                       );
                     }}
+                    onCareerPulseFromHtml={(stream) => {
+                      liveStore.actions.recordCareerPulseChoice(
+                        activeStudent?.studentId ?? 'demo-student-aarav',
+                        stream
+                      );
+                      appendTelemetryLog(
+                        `SOLVMATE_CAREER_PULSE: Student showed affinity for "${stream.toUpperCase()}"! Score logged.`
+                      );
+                    }}
                     rawHtmlOrMarkdown={
                       activePhoneNodePkg.customHtmlDocument ??
                       DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE
@@ -1329,6 +1653,247 @@ export default function TeacherAutoConfiguringHtmlStudioScreen() {
                   setOverrideModalVisible(false);
                 }}
                 title="✓ Save Overrides"
+                variant="primary"
+              />
+            </View>
+          </Card>
+        </View>
+      </Modal>
+
+      {/* ================================================================= */}
+      {/* 4. PRE-BUILT STANDARDIZED NODE CREATOR MODAL                      */}
+      {/* ================================================================= */}
+      <Modal animationType="slide" transparent visible={preBuiltModalVisible}>
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.preBuiltModalCard}>
+            <View style={styles.rowBetween}>
+              <View style={styles.rowCenter}>
+                <Ionicons
+                  color={Colors.light.primary}
+                  name={
+                    preBuiltMode === 'video_takeaway'
+                      ? 'videocam'
+                      : 'help-circle'
+                  }
+                  size={20}
+                />
+                <ThemedText variant="sectionHeader">
+                  {preBuiltMode === 'video_takeaway'
+                    ? 'Pre-Built Video + MCQ Masterclass Creator'
+                    : 'Pre-Built IRT Quiz Arena Creator'}
+                </ThemedText>
+              </View>
+              <Pressable onPress={() => setPreBuiltModalVisible(false)}>
+                <Ionicons
+                  color={Colors.light.textSecondary}
+                  name="close-circle"
+                  size={24}
+                />
+              </Pressable>
+            </View>
+
+            {/* Mode Switcher Tabs */}
+            <View style={styles.preBuiltTabsRow}>
+              <Pressable
+                onPress={() => setPreBuiltMode('video_takeaway')}
+                style={[
+                  styles.preBuiltTab,
+                  preBuiltMode === 'video_takeaway' && styles.preBuiltTabActive,
+                ]}
+              >
+                <Ionicons
+                  color={
+                    preBuiltMode === 'video_takeaway'
+                      ? Colors.light.card
+                      : Colors.light.primary
+                  }
+                  name="videocam-outline"
+                  size={15}
+                />
+                <ThemedText
+                  style={
+                    preBuiltMode === 'video_takeaway'
+                      ? styles.cardText
+                      : styles.primaryText
+                  }
+                  variant="caption"
+                >
+                  Video + 10-MCQ Loop
+                </ThemedText>
+              </Pressable>
+
+              <Pressable
+                onPress={() => setPreBuiltMode('irt_quiz_arena')}
+                style={[
+                  styles.preBuiltTab,
+                  preBuiltMode === 'irt_quiz_arena' && styles.preBuiltTabActive,
+                ]}
+              >
+                <Ionicons
+                  color={
+                    preBuiltMode === 'irt_quiz_arena'
+                      ? Colors.light.card
+                      : Colors.light.primary
+                  }
+                  name="help-circle-outline"
+                  size={15}
+                />
+                <ThemedText
+                  style={
+                    preBuiltMode === 'irt_quiz_arena'
+                      ? styles.cardText
+                      : styles.primaryText
+                  }
+                  variant="caption"
+                >
+                  Interactive MCQ Quiz Arena
+                </ThemedText>
+              </Pressable>
+            </View>
+
+            <ScrollView contentContainerStyle={styles.preBuiltModalScroll}>
+              <View style={styles.preBuiltFormStack}>
+                <View>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Lesson Title
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setPreBuiltTitle}
+                    placeholder="e.g. Kinematics: 1D Projectile Motion Masterclass"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.textInputField}
+                    value={preBuiltTitle}
+                  />
+                </View>
+
+                {preBuiltMode === 'video_takeaway' ? (
+                  <View>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      YouTube / Video URL (Supports youtube.com, youtu.be, or MP4)
+                    </ThemedText>
+                    <TextInput
+                      onChangeText={setPreBuiltYoutubeUrl}
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      placeholderTextColor={Colors.light.textSubdued}
+                      style={styles.textInputField}
+                      value={preBuiltYoutubeUrl}
+                    />
+                  </View>
+                ) : null}
+
+                <View>
+                  <ThemedText style={styles.secondaryText} variant="caption">
+                    Coach Popover Tip (Shown to student on phone)
+                  </ThemedText>
+                  <TextInput
+                    onChangeText={setPreBuiltCoachTip}
+                    placeholder="e.g. Pause at 02:45 to write down the formula!"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.textInputField}
+                    value={preBuiltCoachTip}
+                  />
+                </View>
+
+                <View>
+                  <View style={styles.rowBetween}>
+                    <ThemedText style={styles.secondaryText} variant="caption">
+                      Smart Bulk Questions Paste (Parsed Automatically into Interactive MCQ Cards)
+                    </ThemedText>
+                    <Pressable
+                      onPress={() =>
+                        setPreBuiltQuestionsText(DEFAULT_SMART_BULK_QUESTIONS_TEXT)
+                      }
+                      style={styles.sampleFillBtn}
+                    >
+                      <Ionicons
+                        color={Colors.light.primary}
+                        name="sparkles-outline"
+                        size={12}
+                      />
+                      <ThemedText style={styles.primaryText} variant="caption">
+                        Fill Sample 10 MCQs
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                  <TextInput
+                    multiline
+                    onChangeText={setPreBuiltQuestionsText}
+                    placeholder="Paste your questions in Q: ... A) ... B) ... Ans: ... Exp: ... format"
+                    placeholderTextColor={Colors.light.textSubdued}
+                    style={styles.bulkQuestionsInput}
+                    value={preBuiltQuestionsText}
+                  />
+                </View>
+
+                <View style={styles.togglesContainer}>
+                  <Pressable
+                    onPress={() => setPreBuiltInterleaveFsrs((prev) => !prev)}
+                    style={styles.toggleRow}
+                  >
+                    <Ionicons
+                      color={
+                        preBuiltInterleaveFsrs
+                          ? Colors.light.success
+                          : Colors.light.textSecondary
+                      }
+                      name={
+                        preBuiltInterleaveFsrs
+                          ? 'checkbox'
+                          : 'square-outline'
+                      }
+                      size={18}
+                    />
+                    <View style={styles.flexOne}>
+                      <ThemedText style={styles.primaryText} variant="caption">
+                        Interleave FSRS Occlusion Card (Active Recall Challenge)
+                      </ThemedText>
+                      <ThemedText style={styles.secondaryText} variant="caption">
+                        Inserts a tap-to-reveal formula occlusion check at the midpoint
+                      </ThemedText>
+                    </View>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() =>
+                      setPreBuiltIncludeCareerPulse((prev) => !prev)
+                    }
+                    style={styles.toggleRow}
+                  >
+                    <Ionicons
+                      color={
+                        preBuiltIncludeCareerPulse
+                          ? Colors.light.secondary
+                          : Colors.light.textSecondary
+                      }
+                      name={
+                        preBuiltIncludeCareerPulse
+                          ? 'checkbox'
+                          : 'square-outline'
+                      }
+                      size={18}
+                    />
+                    <View style={styles.flexOne}>
+                      <ThemedText style={styles.secondaryAccentText} variant="caption">
+                        Include Every-3rd-Node Career Pulse Card
+                      </ThemedText>
+                      <ThemedText style={styles.secondaryText} variant="caption">
+                        1-tap Engineering vs Medical vs Software real-world alignment card
+                      </ThemedText>
+                    </View>
+                  </Pressable>
+                </View>
+              </View>
+            </ScrollView>
+
+            <View style={styles.modalFooterBar}>
+              <Button
+                onPress={() => setPreBuiltModalVisible(false)}
+                title="Cancel"
+                variant="secondary"
+              />
+              <Button
+                onPress={handleCompilePreBuiltNode}
+                title="⚡ Generate & Save to Storyboard"
                 variant="primary"
               />
             </View>
@@ -1725,6 +2290,166 @@ const styles = StyleSheet.create({
   optionPillActive: {
     backgroundColor: Colors.light.primary,
     borderColor: Colors.light.primary,
+  },
+  courseDomainBar: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    backgroundColor: Colors.light.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.light.border,
+    gap: Spacing.xs,
+  },
+  domainPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: 4,
+  },
+  domainPillActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  stealthNoticeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.secondaryLight,
+    gap: 4,
+  },
+  nightlyModeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+    paddingTop: 4,
+  },
+  nightlyPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    gap: 4,
+  },
+  nightlyPillActive: {
+    backgroundColor: Colors.light.secondary,
+    borderColor: Colors.light.secondary,
+  },
+  preBuiltVideoHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primary,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    borderRadius: Radii.pill,
+    gap: 5,
+  },
+  preBuiltMcqHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.secondary,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    borderRadius: Radii.pill,
+    gap: 5,
+  },
+  preBuiltVideoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primary,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  preBuiltMcqBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.secondary,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  preBuiltModalCard: {
+    maxWidth: 680,
+    width: '100%',
+    maxHeight: '90%',
+    alignSelf: 'center',
+    padding: Spacing.lg,
+    gap: Spacing.md,
+    ...Shadows.md,
+  },
+  preBuiltTabsRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  preBuiltTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: 6,
+  },
+  preBuiltTabActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  preBuiltModalScroll: {
+    paddingVertical: Spacing.xs,
+  },
+  preBuiltFormStack: {
+    gap: Spacing.sm,
+  },
+  sampleFillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.primaryLight,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  bulkQuestionsInput: {
+    minHeight: 180,
+    padding: Spacing.sm,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    color: Colors.light.textPrimary,
+    fontFamily: 'monospace',
+    fontSize: 11,
+    textAlignVertical: 'top',
+  },
+  togglesContainer: {
+    backgroundColor: Colors.light.surfaceMuted,
+    borderRadius: Radii.md,
+    padding: Spacing.sm,
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   modalFooterBar: {
     flexDirection: 'row',

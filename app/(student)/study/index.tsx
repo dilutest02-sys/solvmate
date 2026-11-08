@@ -26,6 +26,7 @@ import {
   solveTarget85ZoneDifficultyB,
 } from '@/lib/deeptutor/student-case-file-engine';
 import {
+  SOLVMATE_COURSE_DOMAINS,
   useAntiCheatFocusTelemetry,
   useSolvmateLiveStore,
 } from '@/lib/store/solvmate-live-store';
@@ -647,9 +648,149 @@ export default function StudentTrueDuolingoPathScreen() {
         </View>
 
         {/* ================================================================= */}
-        {/* 3. 6-HOUR (360-MIN) HARD DEBT CEILING ADMIN LOCK SCREEN           */}
+        {/* 2.5. SINGLE AUTHORIZED COURSE BADGE & FLEXIBLE STUDY TARGET BAR   */}
         {/* ================================================================= */}
-        {compiledPath.isFrozenBySixHourDebt ? (
+        <View style={styles.authorizedCourseHeaderBar}>
+          <View style={styles.rowBetween}>
+            <View style={styles.rowCenter}>
+              <Ionicons color={Colors.light.primary} name="school" size={16} />
+              <ThemedText style={styles.primaryText} variant="bodySemiBold">
+                {
+                  SOLVMATE_COURSE_DOMAINS.find(
+                    (d) => d.domainId === studentTelemetry.authorizedDomainId
+                  )?.title ?? 'IGCSE Extended Curriculum'
+                }
+              </ThemedText>
+            </View>
+            <View style={styles.tierStatusBadge}>
+              <Ionicons
+                color={
+                  studentTelemetry.membershipTier === 'vip_voice'
+                    ? Colors.light.primary
+                    : Colors.light.secondary
+                }
+                name={
+                  studentTelemetry.membershipTier === 'vip_voice'
+                    ? 'mic'
+                    : 'list'
+                }
+                size={13}
+              />
+              <ThemedText
+                style={
+                  studentTelemetry.membershipTier === 'vip_voice'
+                    ? styles.primaryText
+                    : styles.secondaryAccentText
+                }
+                variant="caption"
+              >
+                {studentTelemetry.membershipTier === 'vip_voice'
+                  ? 'VIP Voice Member'
+                  : 'Regular MCQ Member'}
+              </ThemedText>
+            </View>
+          </View>
+
+          {/* Flexible Daily Study Target Bar (60m - 180m with Next-Day Reduction Lock) */}
+          <View style={styles.targetPickerContainer}>
+            <View style={styles.rowBetween}>
+              <ThemedText style={styles.secondaryText} variant="caption">
+                Daily Target: {studentTelemetry.dailyTargetMinutes ?? 120} mins/day
+              </ThemedText>
+              {studentTelemetry.nextDayPendingTargetMinutes ? (
+                <View style={styles.pendingTargetPill}>
+                  <Ionicons
+                    color={Colors.light.warning}
+                    name="lock-closed-outline"
+                    size={12}
+                  />
+                  <ThemedText style={styles.warningText} variant="caption">
+                    Locked for tomorrow: {studentTelemetry.nextDayPendingTargetMinutes}m (Focus Lock)
+                  </ThemedText>
+                </View>
+              ) : null}
+            </View>
+
+            <View style={styles.targetStepsRow}>
+              {[60, 90, 120, 150, 180].map((mins) => {
+                const isCurrent =
+                  (studentTelemetry.dailyTargetMinutes ?? 120) === mins;
+                return (
+                  <Pressable
+                    key={mins}
+                    onPress={() =>
+                      liveStore.actions.updateStudentDailyTargetMinutes(
+                        activeStudentId,
+                        mins
+                      )
+                    }
+                    style={[
+                      styles.targetStepPill,
+                      isCurrent && styles.targetStepPillActive,
+                    ]}
+                  >
+                    <ThemedText
+                      style={isCurrent ? styles.cardText : styles.secondaryText}
+                      variant="caption"
+                    >
+                      {mins}m
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
+        {/* ================================================================= */}
+        {/* 3. STEALTH WAITING SCREEN (IF NOT AUTHORIZED) OR 6H LOCKOUT       */}
+        {/* ================================================================= */}
+        {studentTelemetry.isCourseAuthorizedByTeacher === false ? (
+          <Card style={styles.stealthWaitingCard}>
+            <View style={styles.stealthWaitingIconCircle}>
+              <Ionicons
+                color={Colors.light.secondary}
+                name="school-outline"
+                size={40}
+              />
+            </View>
+            <ThemedText style={styles.centeredText} variant="screenTitle">
+              Your Teacher is Configuring Your Curriculum
+            </ThemedText>
+            <ThemedText style={styles.centeredSub} variant="body">
+              Your course domain is being calibrated by your mentor. Check back shortly or contact your teacher.
+            </ThemedText>
+
+            <View style={styles.stealthDomainBadge}>
+              <Ionicons
+                color={Colors.light.primary}
+                name="shield-checkmark"
+                size={16}
+              />
+              <ThemedText style={styles.primaryText} variant="caption">
+                Assigned Domain:{' '}
+                {
+                  SOLVMATE_COURSE_DOMAINS.find(
+                    (d) => d.domainId === studentTelemetry.authorizedDomainId
+                  )?.title ?? 'IGCSE Extended Curriculum'
+                }
+              </ThemedText>
+            </View>
+
+            <Button
+              onPress={() =>
+                liveStore.actions.authorizeStudentCourseAndTier(
+                  activeStudentId,
+                  studentTelemetry.authorizedDomainId ?? 'igcse_curriculum',
+                  studentTelemetry.membershipTier ?? 'vip_voice',
+                  true
+                )
+              }
+              title="Demo Bypass: Activate My Assigned Course Now"
+              variant="primary"
+            />
+          </Card>
+        ) : compiledPath.isFrozenBySixHourDebt ? (
           <Card style={styles.lockoutCard}>
             <View style={styles.lockIconCircle}>
               <Ionicons
@@ -759,11 +900,13 @@ export default function StudentTrueDuolingoPathScreen() {
                   </View>
                   <View>
                     <ThemedText style={styles.primaryText} variant="caption">
-                      NODE 0 • MANDATORY 10-MIN OPENING VIVA GATE
+                      NODE 0 • {studentTelemetry.membershipTier === 'regular_mcq' ? 'REGULAR MCQ VIVA GATE (10m CUTOFF)' : 'VIP VOICE AI VIVA GATE (VAPI)'}
                     </ThemedText>
                     <ThemedText variant="sectionHeader">
                       {studentTelemetry.openingVivaCompletedToday
                         ? 'Opening Viva Complete (+35 XP)'
+                        : studentTelemetry.membershipTier === 'regular_mcq'
+                        ? '10-Minute Rapid Diagnostic MCQ Retrieval'
                         : 'Curious Guy Oral Retrieval Check'}
                     </ThemedText>
                   </View>
@@ -1070,7 +1213,7 @@ export default function StudentTrueDuolingoPathScreen() {
                                   chestType
                                 );
                                 setClaimedChestCelebration({
-                                  title: 'Mystery Chest Unlocked! 🎁',
+                                  title: 'Mystery Chest Unlocked!',
                                   message:
                                     chestType === 'debt_waiver_15m'
                                       ? 'Applied -15m Debt Waiver to your study clock!'
@@ -1514,6 +1657,7 @@ export default function StudentTrueDuolingoPathScreen() {
       {/* Mandatory 10-Minute Opening Viva Gate & Optional Concept Viva Modal */}
       <CuriousGuyVivaModal
         isMandatoryDailyOpeningGate={activeVivaIsOpeningGate}
+        membershipTier={studentTelemetry.membershipTier ?? 'vip_voice'}
         onCloseOptionalViva={() => setVivaModalVisible(false)}
         onCompleteSession={handleCompleteVivaSession}
         priorFsrsMap={studentCaseFile?.fsrsMemoryMap ?? {}}
@@ -1547,6 +1691,88 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.light.border,
     gap: Spacing.sm,
+  },
+  authorizedCourseHeaderBar: {
+    backgroundColor: Colors.light.card,
+    borderRadius: Radii.lg,
+    padding: Spacing.md,
+    marginHorizontal: Spacing.md,
+    marginTop: Spacing.sm,
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    ...Shadows.sm,
+  },
+  tierStatusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    gap: 4,
+  },
+  targetPickerContainer: {
+    gap: 6,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: Colors.light.border,
+  },
+  pendingTargetPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.light.warningBg,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    gap: 4,
+  },
+  targetStepsRow: {
+    flexDirection: 'row',
+    gap: Spacing.xs,
+  },
+  targetStepPill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+  },
+  targetStepPillActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  stealthWaitingCard: {
+    padding: Spacing.xl,
+    gap: Spacing.md,
+    alignItems: 'center',
+    backgroundColor: Colors.light.card,
+    borderRadius: Radii.lg,
+    marginHorizontal: Spacing.md,
+    marginTop: Spacing.lg,
+    ...Shadows.md,
+  },
+  stealthWaitingIconCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stealthDomainBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.primaryLight,
+    gap: 6,
   },
   topBarLeft: {
     flexDirection: 'row',

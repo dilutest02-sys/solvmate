@@ -29,7 +29,10 @@ import {
   HTML_PRESET_VIDEO_SHUFFLED_10_MCQ,
   NodeRewardChestType,
   parseSingleNodeMarkdownIntoLegoBlocks,
+  PathAutomationMode,
+  SolvmateCourseDomainId,
   SteppingStoneNodePackage,
+  StudentMembershipTier,
 } from '../parsers/obsidian-markdown-compiler';
 import {
   CuriousGuyVivaQuestionItem,
@@ -63,6 +66,46 @@ export interface StoredVideoDiagnosticRecord
   studentId: string;
   recordedAtIso: string;
 }
+
+export interface SolvmateCourseDomainMeta {
+  domainId: SolvmateCourseDomainId;
+  title: string;
+  shortBadge: string;
+  description: string;
+}
+
+export const SOLVMATE_COURSE_DOMAINS: readonly SolvmateCourseDomainMeta[] = [
+  {
+    domainId: 'igcse_curriculum',
+    title: 'IGCSE Extended Curriculum',
+    shortBadge: 'IGCSE',
+    description: 'Cambridge IGCSE Physics, Chemistry, Biology & Mathematics',
+  },
+  {
+    domainId: 'school_curriculum',
+    title: 'NEET / JEE & High School Science',
+    shortBadge: 'NEET/JEE',
+    description: 'Competitive entrance & K-12 conceptual mastery',
+  },
+  {
+    domainId: 'quran_mastery',
+    title: 'Quran & Tajweed Mastery',
+    shortBadge: 'QURAN',
+    description: 'Ayah memorization, Tajweed rules & active recall',
+  },
+  {
+    domainId: 'i_can_study',
+    title: 'I Can Study (Meta-Learning Skills)',
+    shortBadge: 'I CAN STUDY',
+    description: 'Feynman technique, active recall habits & anti-guessing mastery',
+  },
+  {
+    domainId: 'advanced_skills',
+    title: 'Advanced Skills & Logic',
+    shortBadge: 'SKILLS',
+    description: 'Mental math, algorithmic thinking & real-world problem solving',
+  },
+];
 
 const LIVE_STORE_STORAGE_KEY = '@solvmate:v4_unified_live_store';
 
@@ -101,6 +144,23 @@ export interface LiveStudentTelemetryRecord {
   openingVivaCompletedToday?: boolean;
   yesterdayCompletedNodeTitles?: string[];
   vivaCarryoverUnaskedQueue?: CuriousGuyVivaQuestionItem[];
+  dailyTargetMinutes?: number;
+  authorizedDomainId?: SolvmateCourseDomainId;
+  isCourseAuthorizedByTeacher?: boolean;
+  membershipTier?: StudentMembershipTier;
+  nextDayPendingTargetMinutes?: number | null;
+  pathAutomationMode?: PathAutomationMode;
+  careerFitScores?: {
+    engineering: number;
+    medical: number;
+    software: number;
+  };
+  pendingCrossCategoryRecommendation?: {
+    weakAreaDetected: string;
+    recommendedNodeTitle: string;
+    sourceDomainLabel: string;
+    approvedByTeacher: boolean;
+  } | null;
 }
 
 export interface TeacherAiProviderConfig {
@@ -123,6 +183,10 @@ export interface SolvmateLiveStoreState {
     StoredMindMapSubmissionRecord[]
   >;
   videoDiagnosticsByStudentId?: Record<string, StoredVideoDiagnosticRecord[]>;
+  activeStudioDomainId?: SolvmateCourseDomainId;
+  domainPathNodesById?: Partial<
+    Record<SolvmateCourseDomainId, MasterCurriculumPathNode[]>
+  >;
 }
 
 function createInitialNodePackages(): Record<string, SteppingStoneNodePackage> {
@@ -204,6 +268,25 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
           'Always divide grams by 1,000 in Step 0 so mass is in kilograms (SI).',
       },
     ],
+    dailyTargetMinutes: 120,
+    authorizedDomainId: 'igcse_curriculum',
+    isCourseAuthorizedByTeacher: true,
+    membershipTier: 'vip_voice',
+    nextDayPendingTargetMinutes: null,
+    pathAutomationMode: 'copilot_approval',
+    careerFitScores: {
+      engineering: 48,
+      medical: 32,
+      software: 20,
+    },
+    pendingCrossCategoryRecommendation: {
+      weakAreaDetected:
+        'Rapid Guessing on Multi-Step Force Problems & Passive Video Watching',
+      recommendedNodeTitle:
+        'I Can Study: How to Use the 3-Step Feynman Check & Stop Blind Guessing',
+      sourceDomainLabel: 'I Can Study (Meta-Learning Skills)',
+      approvedByTeacher: false,
+    },
   },
   'student-nihal-9': {
     studentId: 'student-nihal-9',
@@ -237,6 +320,14 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     latestVivaEvaluation: null,
     earnedXpToday: 75,
     claimedRewardChestNodeIds: [],
+    dailyTargetMinutes: 120,
+    authorizedDomainId: 'school_curriculum',
+    isCourseAuthorizedByTeacher: true,
+    membershipTier: 'regular_mcq',
+    nextDayPendingTargetMinutes: null,
+    pathAutomationMode: 'copilot_approval',
+    careerFitScores: { engineering: 40, medical: 30, software: 30 },
+    pendingCrossCategoryRecommendation: null,
   },
   'student-ananya-8': {
     studentId: 'student-ananya-8',
@@ -270,6 +361,14 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     latestVivaEvaluation: null,
     earnedXpToday: 30,
     claimedRewardChestNodeIds: [],
+    dailyTargetMinutes: 120,
+    authorizedDomainId: 'school_curriculum',
+    isCourseAuthorizedByTeacher: false,
+    membershipTier: 'regular_mcq',
+    nextDayPendingTargetMinutes: null,
+    pathAutomationMode: 'copilot_approval',
+    careerFitScores: { engineering: 20, medical: 60, software: 20 },
+    pendingCrossCategoryRecommendation: null,
   },
   'student-devika-10': {
     studentId: 'student-devika-10',
@@ -304,13 +403,21 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
       'node-b3-evidence-60s',
       'node-b4-mindmap-canvas',
     ],
-    topWeakestConcept: 'Inclined Pulley Constraint Equations (72%)',
-    secondWeakConcept: 'Refractive Index Critical Angle (76%)',
-    fsrsDueCardsCount: 2,
-    recommendedStreamAfter10th: 'Biology Science (PCMB • 94% Fit)',
+    topWeakestConcept: 'None (Clean Case File)',
+    secondWeakConcept: 'None',
+    fsrsDueCardsCount: 0,
+    recommendedStreamAfter10th: 'Computer Science & AI (96% Fit)',
     latestVivaEvaluation: null,
-    earnedXpToday: 380,
-    claimedRewardChestNodeIds: [],
+    earnedXpToday: 210,
+    claimedRewardChestNodeIds: ['node-b2-prereq-gate'],
+    dailyTargetMinutes: 150,
+    authorizedDomainId: 'igcse_curriculum',
+    isCourseAuthorizedByTeacher: true,
+    membershipTier: 'vip_voice',
+    nextDayPendingTargetMinutes: null,
+    pathAutomationMode: 'autonomous_nightly',
+    careerFitScores: { engineering: 35, medical: 15, software: 50 },
+    pendingCrossCategoryRecommendation: null,
   },
 };
 
@@ -387,6 +494,10 @@ let storeState: SolvmateLiveStoreState = {
   nodePackagesById: createInitialNodePackages(),
   mindMapSubmissionsByStudentId: { ...INITIAL_MIND_MAP_SUBMISSIONS },
   videoDiagnosticsByStudentId: { ...INITIAL_VIDEO_DIAGNOSTICS },
+  activeStudioDomainId: 'igcse_curriculum',
+  domainPathNodesById: {
+    igcse_curriculum: [...DEFAULT_CLASS_9_MASTER_PATH],
+  },
 };
 
 type StoreListener = () => void;
@@ -407,6 +518,8 @@ function emitChange(): void {
       nodePackagesById: storeState.nodePackagesById,
       mindMapSubmissionsByStudentId: storeState.mindMapSubmissionsByStudentId,
       videoDiagnosticsByStudentId: storeState.videoDiagnosticsByStudentId,
+      activeStudioDomainId: storeState.activeStudioDomainId,
+      domainPathNodesById: storeState.domainPathNodesById,
     })
   ).catch(() => {});
 }
@@ -451,6 +564,10 @@ export async function hydrateSolvmateLiveStore(): Promise<void> {
         videoDiagnosticsByStudentId:
           parsed.videoDiagnosticsByStudentId ??
           storeState.videoDiagnosticsByStudentId,
+        activeStudioDomainId:
+          parsed.activeStudioDomainId ?? storeState.activeStudioDomainId,
+        domainPathNodesById:
+          parsed.domainPathNodesById ?? storeState.domainPathNodesById,
       };
     } else {
       storeState = { ...storeState, Hydrated: true };
@@ -1594,6 +1711,276 @@ export const solvmateLiveActions = {
             ...(caseFile.customInjectedPathNodes ?? []),
             repairNode,
           ],
+        },
+      },
+    };
+    emitChange();
+  },
+
+  setStudioActiveDomain(domainId: SolvmateCourseDomainId): void {
+    const prevDomain = storeState.activeStudioDomainId ?? 'igcse_curriculum';
+    const updatedVaults: Partial<
+      Record<SolvmateCourseDomainId, MasterCurriculumPathNode[]>
+    > = {
+      ...(storeState.domainPathNodesById ?? {}),
+      [prevDomain]: [...storeState.masterPathNodes],
+    };
+
+    const targetNodes =
+      updatedVaults[domainId] ??
+      (domainId === 'igcse_curriculum'
+        ? [...DEFAULT_CLASS_9_MASTER_PATH]
+        : [
+            {
+              id: `node-${domainId}-intro-1`,
+              gradeLevel: 'class_9',
+              sequenceOrder: 1,
+              blockNumber: 1,
+              nodeType: 'how_to_learn_skill',
+              title: `${domainId.replace(/_/g, ' ').toUpperCase()} Foundation`,
+              subtitle: 'Core Concept Active Recall & Diagnostic Checks',
+              entranceHighYieldTag: 'FOUNDATION',
+              estimatedMinutes: 10,
+              targetRoute: '/(student)/study/index',
+              unlockRule: 'prev_complete',
+              vectorIconName: 'bulb-outline',
+              isSideQuest: false,
+            },
+          ]);
+
+    storeState = {
+      ...storeState,
+      activeStudioDomainId: domainId,
+      domainPathNodesById: updatedVaults,
+      masterPathNodes: targetNodes,
+    };
+    emitChange();
+  },
+
+  authorizeStudentCourseAndTier(
+    studentId: string,
+    domainId: SolvmateCourseDomainId,
+    tier: StudentMembershipTier,
+    isAuthorized: boolean
+  ): void {
+    const student = storeState.studentsById[studentId];
+    if (!student) return;
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [studentId]: {
+          ...student,
+          authorizedDomainId: domainId,
+          membershipTier: tier,
+          isCourseAuthorizedByTeacher: isAuthorized,
+        },
+      },
+    };
+    emitChange();
+  },
+
+  updateStudentDailyTargetMinutes(
+    studentId: string,
+    newMinutes: number
+  ): { appliedImmediately: boolean; message: string } {
+    const student = storeState.studentsById[studentId];
+    const clamped = Math.max(60, Math.min(180, newMinutes));
+    const currentTarget = student?.dailyTargetMinutes ?? 120;
+
+    if (!student) {
+      return {
+        appliedImmediately: false,
+        message: 'Student record not found',
+      };
+    }
+
+    if (clamped >= currentTarget) {
+      storeState = {
+        ...storeState,
+        studentsById: {
+          ...storeState.studentsById,
+          [studentId]: {
+            ...student,
+            dailyTargetMinutes: clamped,
+            nextDayPendingTargetMinutes: null,
+          },
+        },
+      };
+      emitChange();
+      return {
+        appliedImmediately: true,
+        message: `Target increased to ${clamped}m immediately for today's session!`,
+      };
+    }
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [studentId]: {
+          ...student,
+          nextDayPendingTargetMinutes: clamped,
+        },
+      },
+    };
+    emitChange();
+    return {
+      appliedImmediately: false,
+      message: `Next-Day Effective Rule: Time reduction to ${clamped} mins saved for tomorrow's session so today's consistency stays protected!`,
+    };
+  },
+
+  setStudentPathAutomationMode(
+    studentId: string,
+    mode: PathAutomationMode
+  ): void {
+    const student = storeState.studentsById[studentId];
+    if (!student) return;
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [studentId]: {
+          ...student,
+          pathAutomationMode: mode,
+        },
+      },
+    };
+    emitChange();
+  },
+
+  approveCrossCategoryICanStudyInjection(studentId: string): void {
+    const student = storeState.studentsById[studentId];
+    if (!student || !student.pendingCrossCategoryRecommendation) return;
+
+    const updatedStudent: LiveStudentTelemetryRecord = {
+      ...student,
+      pendingCrossCategoryRecommendation: {
+        ...student.pendingCrossCategoryRecommendation,
+        approvedByTeacher: true,
+      },
+    };
+
+    const caseFile = storeState.deepTutorCaseFilesById[studentId];
+    let updatedCaseFiles = storeState.deepTutorCaseFilesById;
+    let updatedPackages = storeState.nodePackagesById ?? {};
+
+    const injectedNodeId = `node-injected-icanstudy-${Date.now()}`;
+    const injectedTitle =
+      student.pendingCrossCategoryRecommendation.recommendedNodeTitle;
+
+    const injectedNode: MasterCurriculumPathNode = {
+      id: injectedNodeId,
+      gradeLevel: student.gradeLevel,
+      sequenceOrder: 1,
+      blockNumber: 1,
+      nodeType: 'how_to_learn_skill',
+      title: injectedTitle,
+      subtitle: 'Meta-Learning Habit: Stop Guessing & 3-Step Feynman Check',
+      entranceHighYieldTag: 'TEACHER-APPROVED • I CAN STUDY',
+      estimatedMinutes: 8,
+      targetRoute: '/(student)/study/index',
+      unlockRule: 'prev_complete',
+      vectorIconName: 'bulb-outline',
+      isSideQuest: false,
+    };
+
+    if (caseFile) {
+      updatedCaseFiles = {
+        ...storeState.deepTutorCaseFilesById,
+        [studentId]: {
+          ...caseFile,
+          customInjectedPathNodes: [
+            injectedNode,
+            ...caseFile.customInjectedPathNodes,
+          ],
+        },
+      };
+    }
+
+    const injectedPkg: SteppingStoneNodePackage = {
+      nodeId: injectedNodeId,
+      title: injectedTitle,
+      subtitle: injectedNode.subtitle,
+      blockNumber: 1,
+      nodeType: 'how_to_learn_skill',
+      modularNodeType: 'pre_video_agenda',
+      estimatedMinutes: 8,
+      xpReward: 30,
+      xpMultiplierLabel: '1.5x',
+      rewardChestAfterNode: 'none',
+      isSideQuest: false,
+      coachPopoverTip:
+        'Teacher-approved meta-learning lesson to overcome guessing habits.',
+      wikiLinks: ['Feynman Technique', 'Anti-Guessing'],
+      rawNodeMarkdown: `# ${injectedTitle}\n\nApply the 3-step Feynman check before answering!`,
+      customHtmlDocument: DEFAULT_INTERACTIVE_NODE_HTML_TEMPLATE,
+      isCustomHtmlUploaded: true,
+      legoBlocks: [],
+    };
+
+    updatedPackages = {
+      ...updatedPackages,
+      [injectedNodeId]: injectedPkg,
+    };
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [studentId]: updatedStudent,
+      },
+      deepTutorCaseFilesById: updatedCaseFiles,
+      nodePackagesById: updatedPackages,
+    };
+    emitChange();
+  },
+
+  dismissCrossCategoryRecommendation(studentId: string): void {
+    const student = storeState.studentsById[studentId];
+    if (!student) return;
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [studentId]: {
+          ...student,
+          pendingCrossCategoryRecommendation: null,
+        },
+      },
+    };
+    emitChange();
+  },
+
+  recordCareerPulseChoice(
+    studentId: string,
+    stream: 'engineering' | 'medical' | 'software'
+  ): void {
+    const student =
+      storeState.studentsById[studentId] ??
+      storeState.studentsById['demo-student-aarav'];
+    if (!student) return;
+
+    const currentScores = student.careerFitScores ?? {
+      engineering: 40,
+      medical: 30,
+      software: 30,
+    };
+
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [student.studentId]: {
+          ...student,
+          careerFitScores: {
+            ...currentScores,
+            [stream]: currentScores[stream] + 8,
+          },
         },
       },
     };

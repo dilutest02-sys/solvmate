@@ -18,7 +18,10 @@ import {
   DeepTutorLearningModality,
   solveTarget85ZoneDifficultyB,
 } from '@/lib/deeptutor/student-case-file-engine';
-import { useSolvmateLiveStore } from '@/lib/store/solvmate-live-store';
+import {
+  SOLVMATE_COURSE_DOMAINS,
+  useSolvmateLiveStore,
+} from '@/lib/store/solvmate-live-store';
 
 const LEARNING_MODALITIES: readonly DeepTutorLearningModality[] = [
   'VISUAL_GEOMETRIC',
@@ -81,7 +84,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           <View style={styles.rowCenter}>
             <Ionicons color={Colors.light.secondary} name="pulse-outline" size={15} />
             <ThemedText style={styles.secondaryAccentText} variant="caption">
-              ISOLATED PER-STUDENT DEEPTUTOR CASE FILES • 14-HOUR FLIGHT RECORDER
+              ISOLATED PER-STUDENT DEEPTUTOR CASE FILES â€¢ 14-HOUR FLIGHT RECORDER
             </ThemedText>
           </View>
           <ThemedText variant="sectionHeader">
@@ -142,7 +145,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                 </View>
 
                 <ThemedText style={styles.secondaryText} variant="caption">
-                  {st.gradeLevel.replace('_', ' ').toUpperCase()} • Debt:{' '}
+                  {st.gradeLevel.replace('_', ' ').toUpperCase()} â€¢ Debt:{' '}
                   {st.accumulatedDebtMinutes}m / 360m
                 </ThemedText>
               </Pressable>
@@ -158,7 +161,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                 <Ionicons color={Colors.light.error} name="lock-closed" size={22} />
                 <View>
                   <ThemedText style={styles.errorText} variant="caption">
-                    6-HOUR (360-MIN) DEBT CEILING REACHED • STUDENT REQUESTED
+                    6-HOUR (360-MIN) DEBT CEILING REACHED â€¢ STUDENT REQUESTED
                     UNLOCK
                   </ThemedText>
                   <ThemedText variant="sectionHeader">
@@ -204,15 +207,281 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           </Card>
         ) : null}
 
+        {/* 2.5. COURSE ACCESS, STEALTH ACTIVATION & MEMBERSHIP TIER CONTROL CARD */}
+        <Card style={styles.courseAuthCard}>
+          <View style={styles.rowBetween}>
+            <View>
+              <View style={styles.rowCenter}>
+                <Ionicons
+                  color={Colors.light.primary}
+                  name="shield-checkmark"
+                  size={18}
+                />
+                <ThemedText style={styles.primaryText} variant="caption">
+                  STEALTH MULTI-DOMAIN COURSE ACCESS &amp; MEMBERSHIP TIER
+                </ThemedText>
+              </View>
+              <ThemedText variant="sectionHeader">
+                Assigned Course &amp; Viva Gateway for {activeStudent.fullName}
+              </ThemedText>
+              <ThemedText style={styles.secondaryText} variant="caption">
+                Student portal dynamically masks other domains. They only see what you assign here.
+              </ThemedText>
+            </View>
+
+            {/* Stealth Activation Toggle */}
+            <Pressable
+              onPress={() =>
+                liveStore.actions.authorizeStudentCourseAndTier(
+                  activeStudent.studentId,
+                  activeStudent.authorizedDomainId ?? 'igcse_curriculum',
+                  activeStudent.membershipTier ?? 'vip_voice',
+                  !activeStudent.isCourseAuthorizedByTeacher
+                )
+              }
+              style={[
+                styles.stealthAuthToggleBtn,
+                activeStudent.isCourseAuthorizedByTeacher
+                  ? styles.stealthAuthActive
+                  : styles.stealthAuthLocked,
+              ]}
+            >
+              <Ionicons
+                color={Colors.light.card}
+                name={
+                  activeStudent.isCourseAuthorizedByTeacher
+                    ? 'checkmark-circle'
+                    : 'lock-closed'
+                }
+                size={16}
+              />
+              <ThemedText style={styles.cardText} variant="caption">
+                {activeStudent.isCourseAuthorizedByTeacher
+                  ? 'Portal Active: Student Can Study'
+                  : 'Stealth Paused: Student Waiting'}
+              </ThemedText>
+            </Pressable>
+          </View>
+
+          {/* Domain Picker Pills */}
+          <View style={styles.authDomainSection}>
+            <ThemedText style={styles.secondaryText} variant="caption">
+              Select Authorized Course Domain:
+            </ThemedText>
+            <View style={styles.authDomainRow}>
+              {SOLVMATE_COURSE_DOMAINS.map((domain) => {
+                const isSelected =
+                  (activeStudent.authorizedDomainId ?? 'igcse_curriculum') ===
+                  domain.domainId;
+                return (
+                  <Pressable
+                    key={domain.domainId}
+                    onPress={() =>
+                      liveStore.actions.authorizeStudentCourseAndTier(
+                        activeStudent.studentId,
+                        domain.domainId,
+                        activeStudent.membershipTier ?? 'vip_voice',
+                        activeStudent.isCourseAuthorizedByTeacher ?? true
+                      )
+                    }
+                    style={[
+                      styles.authDomainPill,
+                      isSelected && styles.authDomainPillActive,
+                    ]}
+                  >
+                    <Ionicons
+                      color={
+                        isSelected
+                          ? Colors.light.card
+                          : Colors.light.textPrimary
+                      }
+                      name="school-outline"
+                      size={14}
+                    />
+                    <ThemedText
+                      style={
+                        isSelected ? styles.cardText : styles.defaultText
+                      }
+                      variant="caption"
+                    >
+                      {domain.title}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Membership Tier Picker (VIP Voice vs Regular MCQ) */}
+          <View style={styles.tierSection}>
+            <ThemedText style={styles.secondaryText} variant="caption">
+              Daily Opening Viva Tier:
+            </ThemedText>
+            <View style={styles.tierRow}>
+              <Pressable
+                onPress={() =>
+                  liveStore.actions.authorizeStudentCourseAndTier(
+                    activeStudent.studentId,
+                    activeStudent.authorizedDomainId ?? 'igcse_curriculum',
+                    'vip_voice',
+                    activeStudent.isCourseAuthorizedByTeacher ?? true
+                  )
+                }
+                style={[
+                  styles.tierPill,
+                  (activeStudent.membershipTier ?? 'vip_voice') ===
+                    'vip_voice' && styles.tierPillActiveVip,
+                ]}
+              >
+                <Ionicons
+                  color={
+                    (activeStudent.membershipTier ?? 'vip_voice') ===
+                    'vip_voice'
+                      ? Colors.light.card
+                      : Colors.light.primary
+                  }
+                  name="mic"
+                  size={15}
+                />
+                <View>
+                  <ThemedText
+                    style={
+                      (activeStudent.membershipTier ?? 'vip_voice') ===
+                      'vip_voice'
+                        ? styles.cardText
+                        : styles.primaryText
+                    }
+                    variant="caption"
+                  >
+                    VIP Tier: Voice AI Tutor (Vapi)
+                  </ThemedText>
+                  <ThemedText
+                    style={
+                      (activeStudent.membershipTier ?? 'vip_voice') ===
+                      'vip_voice'
+                        ? styles.cardText
+                        : styles.secondaryText
+                    }
+                    variant="caption"
+                  >
+                    Interactive bidirectional voice viva
+                  </ThemedText>
+                </View>
+              </Pressable>
+
+              <Pressable
+                onPress={() =>
+                  liveStore.actions.authorizeStudentCourseAndTier(
+                    activeStudent.studentId,
+                    activeStudent.authorizedDomainId ?? 'igcse_curriculum',
+                    'regular_mcq',
+                    activeStudent.isCourseAuthorizedByTeacher ?? true
+                  )
+                }
+                style={[
+                  styles.tierPill,
+                  activeStudent.membershipTier === 'regular_mcq' &&
+                    styles.tierPillActiveRegular,
+                ]}
+              >
+                <Ionicons
+                  color={
+                    activeStudent.membershipTier === 'regular_mcq'
+                      ? Colors.light.card
+                      : Colors.light.secondary
+                  }
+                  name="list"
+                  size={15}
+                />
+                <View>
+                  <ThemedText
+                    style={
+                      activeStudent.membershipTier === 'regular_mcq'
+                        ? styles.cardText
+                        : styles.secondaryAccentText
+                    }
+                    variant="caption"
+                  >
+                    Regular Tier: Diagnostic MCQ Cards
+                  </ThemedText>
+                  <ThemedText
+                    style={
+                      activeStudent.membershipTier === 'regular_mcq'
+                        ? styles.cardText
+                        : styles.secondaryText
+                    }
+                    variant="caption"
+                  >
+                    Tap-to-answer 10m cutoff gate
+                  </ThemedText>
+                </View>
+              </Pressable>
+            </View>
+          </View>
+        </Card>
+
+        {/* 2.6. CROSS-CATEGORY "I CAN STUDY" TEACHER APPROVAL PROMPT (IF TRIGGERED) */}
+        {activeStudent.pendingCrossCategoryRecommendation ? (
+          <Card style={styles.crossCategoryCard}>
+            <View style={styles.rowBetween}>
+              <View style={styles.rowCenter}>
+                <Ionicons
+                  color={Colors.light.secondary}
+                  name="sparkles"
+                  size={20}
+                />
+                <View>
+                  <ThemedText style={styles.secondaryAccentText} variant="caption">
+                    CROSS-CATEGORY RECOMMENDATION • I CAN STUDY META-LEARNING
+                  </ThemedText>
+                  <ThemedText variant="sectionHeader">
+                    Inject &quot;I Can Study&quot; Foundation into {activeStudent.fullName}&apos;s Path?
+                  </ThemedText>
+                </View>
+              </View>
+              <View style={styles.careerFitPill}>
+                <ThemedText style={styles.secondaryAccentText} variant="caption">
+                  Career Fit: Eng {activeStudent.careerFitScores?.engineering ?? 0}% • Med {activeStudent.careerFitScores?.medical ?? 0}% • SWE {activeStudent.careerFitScores?.software ?? 0}%
+                </ThemedText>
+              </View>
+            </View>
+
+            <ThemedText style={styles.defaultText} variant="body">
+              {`Detected Weakness: ${activeStudent.pendingCrossCategoryRecommendation.weakAreaDetected} • Recommended Module: "${activeStudent.pendingCrossCategoryRecommendation.recommendedNodeTitle}" (${activeStudent.pendingCrossCategoryRecommendation.sourceDomainLabel})`}
+            </ThemedText>
+
+            <View style={styles.rowBetween}>
+              <Button
+                onPress={() =>
+                  liveStore.actions.approveCrossCategoryICanStudyInjection(
+                    activeStudent.studentId
+                  )
+                }
+                title="✓ Approve &amp; Inject 2 Foundation Modules into Student Path"
+                variant="primary"
+              />
+              <Button
+                onPress={() =>
+                  liveStore.actions.dismissCrossCategoryRecommendation(
+                    activeStudent.studentId
+                  )
+                }
+                title="Dismiss"
+                variant="secondary"
+              />
+            </View>
+          </Card>
+        ) : null}
+
         {/* 3. ISOLATED DEEPTUTOR CASE FILE METRICS & LEARNING STYLE MODALITY LOCK */}
         <Card style={styles.caseFileCard}>
           <View style={styles.rowBetween}>
             <View>
               <ThemedText style={styles.secondaryAccentText} variant="caption">
-                ISOLATED DEEPTUTOR CASE FILE • {activeStudent.studentId}
+                ISOLATED DEEPTUTOR CASE FILE â€¢ {activeStudent.studentId}
               </ThemedText>
               <ThemedText variant="sectionHeader">
-                {activeStudent.fullName}’s Cognitive & Psychometric State
+                {activeStudent.fullName}â€™s Cognitive & Psychometric State
               </ThemedText>
             </View>
 
@@ -236,10 +505,10 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           <View style={styles.metricsGrid}>
             <View style={styles.metricTile}>
               <ThemedText style={styles.secondaryText} variant="caption">
-                2PL IRT Ability (θ_u)
+                2PL IRT Ability (Î¸_u)
               </ThemedText>
               <ThemedText style={styles.primaryText} variant="sectionHeader">
-                {activeCaseFile?.abilityTheta ?? 0} (±
+                {activeCaseFile?.abilityTheta ?? 0} (Â±
                 {activeCaseFile?.sigmaTheta ?? 0.3})
               </ThemedText>
             </View>
@@ -283,7 +552,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           {/* Teacher Learning-Style Modality Pinning */}
           <View style={styles.modalityBox}>
             <ThemedText variant="bodySemiBold">
-              Pedagogical Self-Review Engine • Best Learning Style Modality
+              Pedagogical Self-Review Engine â€¢ Best Learning Style Modality
               (Click to Lock for Student):
             </ThemedText>
             <View style={styles.rowCenter}>
@@ -329,7 +598,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           <View style={styles.rowBetween}>
             <View>
               <ThemedText style={styles.primaryText} variant="caption">
-                SUNDAY LAPTOP BATCH DIAGNOSTIC • 14 HOURS ANALYZED
+                SUNDAY LAPTOP BATCH DIAGNOSTIC â€¢ 14 HOURS ANALYZED
               </ThemedText>
               <ThemedText variant="sectionHeader">
                 Weekly DeepTutor X-Ray & Next-Week Path Prescription
@@ -381,7 +650,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                   <Ionicons color={Colors.light.success} name="checkmark-circle" size={18} />
                   <ThemedText style={styles.successText} variant="bodySemiBold">
                     Custom Remediation Stepping Stones & Coach Popover Notes
-                    Injected into {activeStudent.fullName}’s Duolingo Path!
+                    Injected into {activeStudent.fullName}â€™s Duolingo Path!
                   </ThemedText>
                 </View>
               ) : (
@@ -399,7 +668,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
           ) : (
             <ThemedText style={styles.secondaryText} variant="body">
               Click "Run Weekly Audit for This Student" above to analyze their
-              14-hour micro-event flight recorder and generate next week’s
+              14-hour micro-event flight recorder and generate next weekâ€™s
               custom Duolingo remediation nodes.
             </ThemedText>
           )}
@@ -424,7 +693,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
               </ThemedText>
             </View>
             <ThemedText style={styles.secondaryText} variant="caption">
-              {studentMindMaps.length} Mind-Maps •{' '}
+              {studentMindMaps.length} Mind-Maps â€¢{' '}
               {studentVideoDiagnostics.length} Video Diagnostics
             </ThemedText>
           </View>
@@ -471,7 +740,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                       style={styles.arrowText}
                       variant="caption"
                     >
-                      [{edge.fromLabel}] ➔ [{edge.toLabel}]
+                      [{edge.fromLabel}] âž” [{edge.toLabel}]
                     </ThemedText>
                   ))
                 ) : (
@@ -490,7 +759,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                 {mm.matchedWikiLinks.map((wl) => (
                   <View key={wl} style={styles.matchedConceptChip}>
                     <ThemedText style={styles.successText} variant="caption">
-                      ✓ [[{wl}]]
+                      âœ“ [[{wl}]]
                     </ThemedText>
                   </View>
                 ))}
@@ -508,7 +777,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                         style={styles.errorText}
                         variant="bodySemiBold"
                       >
-                        ⚠ [[{fwl}]]
+                        âš  [[{fwl}]]
                       </ThemedText>
                       <Pressable
                         onPress={() =>
@@ -568,7 +837,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                         style={styles.defaultText}
                         variant="bodySemiBold"
                       >
-                        • {wc}
+                        â€¢ {wc}
                       </ThemedText>
                       <Pressable
                         onPress={() =>
@@ -593,7 +862,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
                 </View>
               ) : (
                 <ThemedText style={styles.successText} variant="caption">
-                  Flawless first-try score — 100% on video diagnostic deck!
+                  Flawless first-try score â€” 100% on video diagnostic deck!
                 </ThemedText>
               )}
             </View>
@@ -615,7 +884,7 @@ export default function TeacherStudentsAndWeeklyDeepTutorAuditScreen() {
               />
               <View style={styles.flexOne}>
                 <ThemedText variant="bodySemiBold">
-                  [{evt.dayOfWeekLabel}] {evt.conceptId} •{' '}
+                  [{evt.dayOfWeekLabel}] {evt.conceptId} â€¢{' '}
                   {evt.modalityUsed.replace('_', ' ')} ({evt.responseLatencySec}
                   s)
                 </ThemedText>
@@ -846,6 +1115,100 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: Radii.pill,
     gap: 4,
+  },
+  courseAuthCard: {
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radii.lg,
+    borderWidth: 2,
+    borderColor: Colors.light.borderStrong,
+    ...Shadows.sm,
+  },
+  stealthAuthToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    borderRadius: Radii.pill,
+    gap: 6,
+  },
+  stealthAuthActive: {
+    backgroundColor: Colors.light.success,
+  },
+  stealthAuthLocked: {
+    backgroundColor: Colors.light.warning,
+  },
+  authDomainSection: {
+    gap: 4,
+    paddingTop: 4,
+  },
+  authDomainRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+  },
+  authDomainPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.borderStrong,
+    gap: 5,
+  },
+  authDomainPillActive: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  tierSection: {
+    gap: 4,
+    paddingTop: 4,
+  },
+  tierRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  tierPill: {
+    flex: 1,
+    minWidth: 220,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.light.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    gap: Spacing.sm,
+  },
+  tierPillActiveVip: {
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
+  },
+  tierPillActiveRegular: {
+    backgroundColor: Colors.light.secondary,
+    borderColor: Colors.light.secondary,
+  },
+  crossCategoryCard: {
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    backgroundColor: Colors.light.secondaryLight,
+    borderRadius: Radii.lg,
+    borderWidth: 2,
+    borderColor: Colors.light.secondary,
+    ...Shadows.sm,
+  },
+  careerFitPill: {
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.light.secondary,
   },
   rowBetween: {
     flexDirection: 'row',

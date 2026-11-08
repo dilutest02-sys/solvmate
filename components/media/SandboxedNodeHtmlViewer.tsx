@@ -60,6 +60,9 @@ export interface SandboxedNodeHtmlViewerProps {
     payload: HtmlMindMapSubmissionPayload
   ) => void;
   onCompleteNodeFromHtml?: (earnedXp: number) => void;
+  onCareerPulseFromHtml?: (
+    careerStream: 'engineering' | 'medical' | 'software'
+  ) => void;
 }
 
 function buildCompleteHtmlDocument(
@@ -149,6 +152,7 @@ export const SandboxedNodeHtmlViewer: React.FC<
   onVideoDiagnosticFromHtml,
   onMindMapSubmissionFromHtml,
   onCompleteNodeFromHtml,
+  onCareerPulseFromHtml,
 }) => {
   const compiledHtmlDoc = useMemo(
     () => buildCompleteHtmlDocument(rawHtmlOrMarkdown, nodeTitle),
@@ -179,6 +183,7 @@ export const SandboxedNodeHtmlViewer: React.FC<
             matchedWikiLinks?: string[];
             forgottenWikiLinks?: string[];
             earnedXp?: number;
+            careerStream?: 'engineering' | 'medical' | 'software';
           }
         | undefined;
 
@@ -227,6 +232,14 @@ export const SandboxedNodeHtmlViewer: React.FC<
             : [],
         });
       } else if (
+        data.type === 'SOLVMATE_CAREER_PULSE' &&
+        onCareerPulseFromHtml &&
+        (data.careerStream === 'engineering' ||
+          data.careerStream === 'medical' ||
+          data.careerStream === 'software')
+      ) {
+        onCareerPulseFromHtml(data.careerStream);
+      } else if (
         data.type === 'SOLVMATE_NODE_COMPLETE' &&
         onCompleteNodeFromHtml
       ) {
@@ -240,6 +253,7 @@ export const SandboxedNodeHtmlViewer: React.FC<
     };
   }, [
     nodeTitle,
+    onCareerPulseFromHtml,
     onCompleteNodeFromHtml,
     onMindMapSubmissionFromHtml,
     onQuizAttemptFromHtml,
