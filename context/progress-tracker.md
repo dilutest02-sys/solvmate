@@ -1,9 +1,22 @@
 # SOLVMATE — PROGRESS TRACKER (SINGLE SOURCE OF TRUTH)
 
 ## Current Build State
-- **Current Phase:** Solvmate V4.2 Transformation
-- **In Progress Spec:** None
+- **Current Phase:** Preparing for Solvmate V5.0 ("Brilliant Panda" Architecture Overhaul)
+- **In Progress Spec:** Awaiting User Phase 1 Prompt (`v5.0-phase-1`)
 - **Last Completed Spec:** Step `v4.2-step-6` — Pre-Built Video & MCQ Node Creators with Smart Bulk Question Paste, Interleaved FSRS/Occlusion & Every-3rd-Node Career Pulse Cards, Stealth Teacher-Authorized Multi-Domain Courses, VIP Voice vs Regular MCQ Viva Tiers, 60m–180m Study Target Picker with Next-Day Reduction Lock, 3-Mode Nightly Path Compiler, and Cross-Category "I Can Study" Teacher Approval Prompt.
+
+## V5.0 Two-Phase Rollout Plan (Flows 1–5 Locked)
+1. **Phase 1 (`v5.0-phase-1`): Foundation, Audio Engine, 3D Physics & 5-Track Clean Slate**
+   - Upgrade `constants/theme.ts` to the Brilliant Panda token system (semantic tokens, 3D button border depths, radii).
+   - Build procedural zero-MP3 Web Audio Synthesizer (`lib/audio/sound-engine.ts`) with custom waveforms for node clicks, correct chimes, incorrect buzzes, and streak fanfares.
+   - Upgrade `components/ui/Button.tsx` with tactile 3D push-down physics (`translateY` + border shrink).
+   - Upgrade Pre-Built HTML Node Compiler with Brilliant's Single-Viewport 4-State Action Dock & CanvasContainer.
+   - Reset `lib/store/solvmate-live-store.ts` to 100% Fresh-Start Clean Slate (0 Nodes) across the 5 Educational Tracks (`how_to_learn_effectively`, `class_10_syllabus`, `plus_1_syllabus`, `plus_2_syllabus`, `quran_tajweed_mastery`) with automatic `localStorage` persistence.
+2. **Phase 2 (`v5.0-phase-2`): Command Hub, 3-Column Studio, Glass HUD & Bézier Path**
+   - Super-Admin Level 1 / Level 2 Track Command Hub with Designer Mode Toggle.
+   - Brilliant 3-Column Zero-Modal Teacher Studio.
+   - Student 3-Tab Shell + 48px Glass HUD + Mathematical Cubic Bézier S-Curve Path (`SteppingStonePath`).
+   - 56px Segmented Lesson Runner + 3-Stage `SocraticTutorDrawer` + `LessonCelebrationModal`.
 
 ## Spec Execution Checklist
 ### Phase 1: Foundation, Design System & Database Schema
