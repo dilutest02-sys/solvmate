@@ -8,6 +8,8 @@ import {
 } from '../habit/duolingo-path-compiler';
 import { ModularHtmlNodeType } from '../viva/curious-guy-viva-queue-engine';
 
+export type { MasterCurriculumPathNode };
+
 export type SolvmateCurriculumTrack = 'how_to_learn' | 'entrance_curriculum';
 
 export interface ObsidianCalloutBlock {
@@ -2397,7 +2399,10 @@ export type SolvmateCourseDomainId =
   | 'school_curriculum'
   | 'quran_mastery'
   | 'i_can_study'
-  | 'advanced_skills';
+  | 'advanced_skills'
+  | 'syllabus_plus_one'
+  | 'how_to_learn'
+  | (string & {});
 
 export type StudentMembershipTier = 'vip_voice' | 'regular_mcq';
 

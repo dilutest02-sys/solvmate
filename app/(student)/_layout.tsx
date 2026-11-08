@@ -4,86 +4,76 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/theme';
 
-const STUDENT_TAB_SCREEN_OPTIONS = {
-  headerShown: false,
-  tabBarActiveTintColor: Colors.light.primary,
-  tabBarInactiveTintColor: Colors.light.tabIconDefault,
-  tabBarStyle: {
-    backgroundColor: Colors.light.card,
-    borderTopColor: Colors.light.border,
-    height: 62,
-    paddingBottom: 8,
-    paddingTop: 6,
-  },
-} as const;
-
-export default function StudentZeroDistractionTabsLayout() {
+export default function StudentThreeTabFocusedLayout() {
   return (
-    <Tabs screenOptions={STUDENT_TAB_SCREEN_OPTIONS}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: Colors.light.primary,
+        tabBarInactiveTintColor: Colors.light.textSubdued,
+        tabBarStyle: {
+          backgroundColor: Colors.light.card,
+          borderTopColor: Colors.light.border,
+          borderTopWidth: 1,
+          height: 60,
+          paddingBottom: 6,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '800',
+        },
+      }}
+    >
+      {/* TAB 1: UNIFIED WINDING S-CURVE PATH */}
       <Tabs.Screen
         name="study"
         options={{
-          title: "Today's Path",
+          title: 'Path',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              color={typeof color === 'string' ? color : undefined}
-              name="map-outline"
+              name="git-commit-outline"
               size={size}
+              color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
       />
+
+      {/* TAB 2: BRAIN VAULT (SCOPED MIND-MAP & CONCEPT NETWORK) */}
       <Tabs.Screen
         name="topics"
         options={{
-          title: '3D Brain Vault',
+          title: 'Brain Vault',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              color={typeof color === 'string' ? color : undefined}
               name="git-network-outline"
               size={size}
+              color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
       />
+
+      {/* TAB 3: PROFILE & SILENT BACKGROUND PACING SETTINGS */}
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Rank & Profile',
+          title: 'Profile',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              color={typeof color === 'string' ? color : undefined}
-              name="trophy-outline"
+              name="person-circle-outline"
               size={size}
+              color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
       />
-      {/* Routable via Stepping Stones on Today's Path without cluttering the bottom tab bar */}
-      <Tabs.Screen
-        name="brain-lab"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="curriculum"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="onboarding"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="concept/[id]"
-        options={{
-          href: null,
-        }}
-      />
+
+      {/* HIDDEN ROUTES (ACCESSIBLE VIA NAVIGATION ONLY) */}
+      <Tabs.Screen name="curriculum" options={{ href: null }} />
+      <Tabs.Screen name="how-to-learn" options={{ href: null }} />
+      <Tabs.Screen name="concept/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

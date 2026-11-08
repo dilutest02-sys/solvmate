@@ -88,10 +88,22 @@ export const SOLVMATE_COURSE_DOMAINS: readonly SolvmateCourseDomainMeta[] = [
     description: 'Competitive entrance & K-12 conceptual mastery',
   },
   {
+    domainId: 'syllabus_plus_one',
+    title: '+1 Higher Secondary Science',
+    shortBadge: '+1 SCIENCE',
+    description: 'Class 11 Physics, Chemistry & Pure Mathematics',
+  },
+  {
     domainId: 'quran_mastery',
     title: 'Quran & Tajweed Mastery',
     shortBadge: 'QURAN',
     description: 'Ayah memorization, Tajweed rules & active recall',
+  },
+  {
+    domainId: 'how_to_learn',
+    title: 'How to Learn Effectively (Skill Lab)',
+    shortBadge: 'SKILL LAB',
+    description: 'Feynman technique, active recall habits & anti-guessing mastery',
   },
   {
     domainId: 'i_can_study',
@@ -108,6 +120,13 @@ export const SOLVMATE_COURSE_DOMAINS: readonly SolvmateCourseDomainMeta[] = [
 ];
 
 const LIVE_STORE_STORAGE_KEY = '@solvmate:v4_unified_live_store';
+
+export interface CourseTeacherProfile {
+  teacherId: string;
+  fullName: string;
+  email: string;
+  assignedDomainId: SolvmateCourseDomainId;
+}
 
 export interface LiveStudentTelemetryRecord {
   studentId: string;
@@ -148,6 +167,8 @@ export interface LiveStudentTelemetryRecord {
   authorizedDomainId?: SolvmateCourseDomainId;
   isCourseAuthorizedByTeacher?: boolean;
   membershipTier?: StudentMembershipTier;
+  streakFreezeShieldsCount?: number;
+  latestEffectivenessGrade?: EffectivenessGrade;
   nextDayPendingTargetMinutes?: number | null;
   pathAutomationMode?: PathAutomationMode;
   careerFitScores?: {
@@ -187,6 +208,12 @@ export interface SolvmateLiveStoreState {
   domainPathNodesById?: Partial<
     Record<SolvmateCourseDomainId, MasterCurriculumPathNode[]>
   >;
+  activePersonaRole?: 'super_admin' | 'course_teacher';
+  activeTeacherId?: string | null;
+  adminSelectedDomainId?: SolvmateCourseDomainId | null;
+  adminDesignerOverrideEnabled?: boolean;
+  teachersById?: Record<string, CourseTeacherProfile>;
+  customDomains?: SolvmateCourseDomainMeta[];
 }
 
 function createInitialNodePackages(): Record<string, SteppingStoneNodePackage> {
@@ -272,6 +299,8 @@ const INITIAL_STUDENTS_BY_ID: Record<string, LiveStudentTelemetryRecord> = {
     authorizedDomainId: 'igcse_curriculum',
     isCourseAuthorizedByTeacher: true,
     membershipTier: 'vip_voice',
+    streakFreezeShieldsCount: 2,
+    latestEffectivenessGrade: 'S',
     nextDayPendingTargetMinutes: null,
     pathAutomationMode: 'copilot_approval',
     careerFitScores: {
@@ -497,7 +526,90 @@ let storeState: SolvmateLiveStoreState = {
   activeStudioDomainId: 'igcse_curriculum',
   domainPathNodesById: {
     igcse_curriculum: [...DEFAULT_CLASS_9_MASTER_PATH],
+    syllabus_plus_one: [
+      {
+        id: 'node-plusone-1',
+        gradeLevel: 'class_11',
+        sequenceOrder: 1,
+        blockNumber: 1,
+        nodeType: 'concept_video_bite',
+        title: '1D Kinematics & Instantaneous Velocity',
+        subtitle: 'Differential calculus & position-time derivatives',
+        entranceHighYieldTag: 'Calculus Motion',
+        estimatedMinutes: 12,
+        targetRoute: '/(student)/curriculum/lesson-unit',
+        unlockRule: 'prev_complete',
+        vectorIconName: 'flash-outline',
+        isSideQuest: false,
+      },
+      {
+        id: 'node-plusone-2',
+        gradeLevel: 'class_11',
+        sequenceOrder: 2,
+        blockNumber: 1,
+        nodeType: 'interactive_html_note',
+        title: "Newton's 2nd Law on Inclined Plane",
+        subtitle: 'Free body vector resolution and friction limits',
+        entranceHighYieldTag: 'Vector Dynamics',
+        estimatedMinutes: 14,
+        targetRoute: '/(student)/curriculum/lesson-unit',
+        unlockRule: 'prev_complete',
+        vectorIconName: 'flash-outline',
+        isSideQuest: false,
+      },
+    ],
+    how_to_learn: [
+      {
+        id: 'node-learn-1',
+        gradeLevel: 'class_9',
+        sequenceOrder: 1,
+        blockNumber: 1,
+        nodeType: 'chapter_3d_mindmap',
+        title: 'The Feynman Technique & Child Explanation',
+        subtitle: 'Explain complex concepts in simple words without jargon',
+        entranceHighYieldTag: 'Feynman Model',
+        estimatedMinutes: 10,
+        targetRoute: '/(student)/curriculum/lesson-unit',
+        unlockRule: 'prev_complete',
+        vectorIconName: 'git-network-outline',
+        isSideQuest: false,
+      },
+      {
+        id: 'node-learn-2',
+        gradeLevel: 'class_9',
+        sequenceOrder: 2,
+        blockNumber: 1,
+        nodeType: 'worked_example_fading',
+        title: 'Active Recall Spacing & Leitner Retrieval',
+        subtitle: 'Desirable difficulty and optimal retention curves',
+        entranceHighYieldTag: 'Spaced Recall',
+        estimatedMinutes: 10,
+        targetRoute: '/(student)/curriculum/lesson-unit',
+        unlockRule: 'prev_complete',
+        vectorIconName: 'hourglass-outline',
+        isSideQuest: false,
+      },
+    ],
   },
+  activePersonaRole: 'super_admin',
+  activeTeacherId: 'teacher-b-plusone',
+  adminSelectedDomainId: null,
+  adminDesignerOverrideEnabled: false,
+  teachersById: {
+    'teacher-b-plusone': {
+      teacherId: 'teacher-b-plusone',
+      fullName: 'Dr. Savitha Sharma (+1 Science)',
+      email: 'savitha.sharma@solvmate.app',
+      assignedDomainId: 'syllabus_plus_one',
+    },
+    'teacher-a-igcse': {
+      teacherId: 'teacher-a-igcse',
+      fullName: 'Adil K.P. (IGCSE)',
+      email: 'adhilkp3778@gmail.com',
+      assignedDomainId: 'igcse_curriculum',
+    },
+  },
+  customDomains: [],
 };
 
 type StoreListener = () => void;
@@ -520,6 +632,12 @@ function emitChange(): void {
       videoDiagnosticsByStudentId: storeState.videoDiagnosticsByStudentId,
       activeStudioDomainId: storeState.activeStudioDomainId,
       domainPathNodesById: storeState.domainPathNodesById,
+      activePersonaRole: storeState.activePersonaRole,
+      activeTeacherId: storeState.activeTeacherId,
+      adminSelectedDomainId: storeState.adminSelectedDomainId,
+      adminDesignerOverrideEnabled: storeState.adminDesignerOverrideEnabled,
+      teachersById: storeState.teachersById,
+      customDomains: storeState.customDomains,
     })
   ).catch(() => {});
 }
@@ -566,8 +684,20 @@ export async function hydrateSolvmateLiveStore(): Promise<void> {
           storeState.videoDiagnosticsByStudentId,
         activeStudioDomainId:
           parsed.activeStudioDomainId ?? storeState.activeStudioDomainId,
-        domainPathNodesById:
-          parsed.domainPathNodesById ?? storeState.domainPathNodesById,
+        domainPathNodesById: {
+          ...storeState.domainPathNodesById,
+          ...(parsed.domainPathNodesById ?? {}),
+        },
+        activePersonaRole: parsed.activePersonaRole ?? storeState.activePersonaRole,
+        activeTeacherId: parsed.activeTeacherId ?? storeState.activeTeacherId,
+        adminSelectedDomainId: parsed.adminSelectedDomainId ?? storeState.adminSelectedDomainId,
+        adminDesignerOverrideEnabled:
+          parsed.adminDesignerOverrideEnabled ?? storeState.adminDesignerOverrideEnabled,
+        teachersById: {
+          ...storeState.teachersById,
+          ...(parsed.teachersById ?? {}),
+        },
+        customDomains: parsed.customDomains ?? storeState.customDomains,
       };
     } else {
       storeState = { ...storeState, Hydrated: true };
@@ -1983,6 +2113,284 @@ export const solvmateLiveActions = {
           },
         },
       },
+    };
+    emitChange();
+  },
+
+  setWorkspacePersona(
+    role: 'super_admin' | 'course_teacher',
+    teacherId?: string
+  ): void {
+    storeState = {
+      ...storeState,
+      activePersonaRole: role,
+      activeTeacherId:
+        teacherId !== undefined
+          ? teacherId
+          : role === 'course_teacher'
+          ? storeState.activeTeacherId ?? 'teacher-b-plusone'
+          : null,
+    };
+    emitChange();
+  },
+
+  setAdminSelectedDomain(
+    domainId: SolvmateCourseDomainId | null,
+    enableDesignerOverride?: boolean
+  ): void {
+    storeState = {
+      ...storeState,
+      adminSelectedDomainId: domainId,
+      adminDesignerOverrideEnabled:
+        enableDesignerOverride !== undefined
+          ? enableDesignerOverride
+          : storeState.adminDesignerOverrideEnabled,
+    };
+    emitChange();
+  },
+
+  createEducationalTrack(
+    title: string,
+    shortBadge: string,
+    description: string
+  ): string {
+    const rawId = `track_${Date.now()}`;
+    const newDomain: SolvmateCourseDomainMeta = {
+      domainId: rawId,
+      title: title.trim(),
+      shortBadge: shortBadge.trim().toUpperCase() || 'TRACK',
+      description: description.trim(),
+    };
+    const defaultNode: MasterCurriculumPathNode = {
+      id: `node-${rawId}-1`,
+      gradeLevel: 'class_9',
+      sequenceOrder: 1,
+      blockNumber: 1,
+      nodeType: 'concept_video_bite',
+      title: `Welcome to ${title}`,
+      subtitle: 'Foundational Diagnostic & Core Principles',
+      entranceHighYieldTag: 'Core Milestone',
+      estimatedMinutes: 10,
+      targetRoute: '/(student)/curriculum/lesson-unit',
+      unlockRule: 'prev_complete',
+      vectorIconName: 'bulb-outline',
+      isSideQuest: false,
+    };
+    storeState = {
+      ...storeState,
+      customDomains: [...(storeState.customDomains ?? []), newDomain],
+      domainPathNodesById: {
+        ...storeState.domainPathNodesById,
+        [rawId]: [defaultNode],
+      },
+    };
+    emitChange();
+    return rawId;
+  },
+
+  assignOrCreateCourseTeacher(
+    fullName: string,
+    email: string,
+    domainId: SolvmateCourseDomainId
+  ): string {
+    const teacherId = `teacher-${Date.now()}`;
+    const newTeacher: CourseTeacherProfile = {
+      teacherId,
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      assignedDomainId: domainId,
+    };
+    storeState = {
+      ...storeState,
+      teachersById: {
+        ...storeState.teachersById,
+        [teacherId]: newTeacher,
+      },
+    };
+    emitChange();
+    return teacherId;
+  },
+
+  removeCourseTeacher(teacherId: string): void {
+    const updated = { ...storeState.teachersById };
+    delete updated[teacherId];
+    storeState = {
+      ...storeState,
+      teachersById: updated,
+      activeTeacherId:
+        storeState.activeTeacherId === teacherId ? null : storeState.activeTeacherId,
+    };
+    emitChange();
+  },
+
+  enrollNewStudentInTrack(
+    fullName: string,
+    domainId: SolvmateCourseDomainId,
+    membershipTier: StudentMembershipTier = 'vip_voice'
+  ): string {
+    const studentId = `student-${Date.now()}`;
+    const newStudent: LiveStudentTelemetryRecord = {
+      studentId,
+      fullName: fullName.trim(),
+      gradeLevel: 'class_9',
+      planTier: 'premium',
+      parentName: 'Parent',
+      parentPhoneWhatsapp: '919876543210',
+      streakDays: 1,
+      inAppSecondsToday: 0,
+      effectiveSecondsToday: 0,
+      elapsedSecondsInCurrentBlock: 0,
+      completedBlocksToday: 0,
+      tabSwitchDistractionCount: 0,
+      isWindowCurrentlyFocused: true,
+      effectivenessGrade: 'S',
+      sGradesCount: 0,
+      accumulatedDebtMinutes: 0,
+      debtRepaymentMode: 'plus_10_daily',
+      consecutiveAbsentDays: 0,
+      isFrozenBySixHourDebt: false,
+      debtLockReason: null,
+      unlockRequestedByStudent: false,
+      adminUnlockResolution: null,
+      resumeMasterNodeId: 'node-block1-1',
+      completedMasterNodeIds: [],
+      topWeakestConcept: 'New Enrollment Baseline',
+      secondWeakConcept: 'Foundation Principles',
+      fsrsDueCardsCount: 0,
+      recommendedStreamAfter10th: 'Exploratory General Track',
+      latestVivaEvaluation: null,
+      earnedXpToday: 0,
+      claimedRewardChestNodeIds: [],
+      openingVivaCompletedToday: true,
+      yesterdayCompletedNodeTitles: [],
+      vivaCarryoverUnaskedQueue: [],
+      dailyTargetMinutes: 90,
+      authorizedDomainId: domainId,
+      isCourseAuthorizedByTeacher: true,
+      membershipTier,
+      streakFreezeShieldsCount: 2,
+      latestEffectivenessGrade: 'S',
+      nextDayPendingTargetMinutes: null,
+      pathAutomationMode: 'copilot_approval',
+      careerFitScores: { engineering: 40, medical: 30, software: 30 },
+      pendingCrossCategoryRecommendation: null,
+    };
+    storeState = {
+      ...storeState,
+      studentsById: {
+        ...storeState.studentsById,
+        [studentId]: newStudent,
+      },
+    };
+    emitChange();
+    return studentId;
+  },
+
+  resetToFreshCleanSlate(): void {
+    AsyncStorage.removeItem(LIVE_STORE_STORAGE_KEY).catch(() => {});
+    storeState = {
+      Hydrated: true,
+      globalFounderAnnouncement:
+        'Unit 1 Focus: Complete Block 2 Clone Arena in the 85% Optimal Zone today for +150 S-Grade Points!',
+      masterPathNodes: [...DEFAULT_CLASS_9_MASTER_PATH],
+      stickyNotes: [...DEFAULT_TEACHER_STICKY_NOTES],
+      studentsById: { ...INITIAL_STUDENTS_BY_ID },
+      compiledObsidianModule: INITIAL_COMPILED_OBSIDIAN,
+      deepTutorCaseFilesById: createInitialStudentDeepTutorCaseFiles(),
+      teacherAiConfig: {
+        provider: 'gemini',
+        apiKey: '',
+      },
+      nodePackagesById: createInitialNodePackages(),
+      mindMapSubmissionsByStudentId: { ...INITIAL_MIND_MAP_SUBMISSIONS },
+      videoDiagnosticsByStudentId: { ...INITIAL_VIDEO_DIAGNOSTICS },
+      activeStudioDomainId: 'igcse_curriculum',
+      domainPathNodesById: {
+        igcse_curriculum: [...DEFAULT_CLASS_9_MASTER_PATH],
+        syllabus_plus_one: [
+          {
+            id: 'node-plusone-1',
+            gradeLevel: 'class_11',
+            sequenceOrder: 1,
+            blockNumber: 1,
+            nodeType: 'concept_video_bite',
+            title: '1D Kinematics & Instantaneous Velocity',
+            subtitle: 'Differential calculus & position-time derivatives',
+            entranceHighYieldTag: 'Calculus Motion',
+            estimatedMinutes: 12,
+            targetRoute: '/(student)/curriculum/lesson-unit',
+            unlockRule: 'prev_complete',
+            vectorIconName: 'flash-outline',
+            isSideQuest: false,
+          },
+          {
+            id: 'node-plusone-2',
+            gradeLevel: 'class_11',
+            sequenceOrder: 2,
+            blockNumber: 1,
+            nodeType: 'interactive_html_note',
+            title: "Newton's 2nd Law on Inclined Plane",
+            subtitle: 'Free body vector resolution and friction limits',
+            entranceHighYieldTag: 'Vector Dynamics',
+            estimatedMinutes: 14,
+            targetRoute: '/(student)/curriculum/lesson-unit',
+            unlockRule: 'prev_complete',
+            vectorIconName: 'flash-outline',
+            isSideQuest: false,
+          },
+        ],
+        how_to_learn: [
+          {
+            id: 'node-learn-1',
+            gradeLevel: 'class_9',
+            sequenceOrder: 1,
+            blockNumber: 1,
+            nodeType: 'chapter_3d_mindmap',
+            title: 'The Feynman Technique & Child Explanation',
+            subtitle: 'Explain complex concepts in simple words without jargon',
+            entranceHighYieldTag: 'Feynman Model',
+            estimatedMinutes: 10,
+            targetRoute: '/(student)/curriculum/lesson-unit',
+            unlockRule: 'prev_complete',
+            vectorIconName: 'git-network-outline',
+            isSideQuest: false,
+          },
+          {
+            id: 'node-learn-2',
+            gradeLevel: 'class_9',
+            sequenceOrder: 2,
+            blockNumber: 1,
+            nodeType: 'worked_example_fading',
+            title: 'Active Recall Spacing & Leitner Retrieval',
+            subtitle: 'Desirable difficulty and optimal retention curves',
+            entranceHighYieldTag: 'Spaced Recall',
+            estimatedMinutes: 10,
+            targetRoute: '/(student)/curriculum/lesson-unit',
+            unlockRule: 'prev_complete',
+            vectorIconName: 'hourglass-outline',
+            isSideQuest: false,
+          },
+        ],
+      },
+      activePersonaRole: 'super_admin',
+      activeTeacherId: 'teacher-b-plusone',
+      adminSelectedDomainId: null,
+      adminDesignerOverrideEnabled: false,
+      teachersById: {
+        'teacher-b-plusone': {
+          teacherId: 'teacher-b-plusone',
+          fullName: 'Dr. Savitha Sharma (+1 Science)',
+          email: 'savitha.sharma@solvmate.app',
+          assignedDomainId: 'syllabus_plus_one',
+        },
+        'teacher-a-igcse': {
+          teacherId: 'teacher-a-igcse',
+          fullName: 'Adil K.P. (IGCSE)',
+          email: 'adhilkp3778@gmail.com',
+          assignedDomainId: 'igcse_curriculum',
+        },
+      },
+      customDomains: [],
     };
     emitChange();
   },

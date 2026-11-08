@@ -48,10 +48,16 @@ export interface HtmlMindMapSubmissionPayload {
   forgottenWikiLinks: string[];
 }
 
+export interface HtmlBlockIndexChangedPayload {
+  currentBlockIndex: number;
+  totalBlocks: number;
+}
+
 export interface SandboxedNodeHtmlViewerProps {
   nodeTitle: string;
   rawHtmlOrMarkdown: string;
   height?: number;
+  currentBlockIndex?: number;
   onQuizAttemptFromHtml?: (payload: HtmlQuizTelemetryPayload) => void;
   onVideoDiagnosticFromHtml?: (
     payload: HtmlVideoDiagnosticSummaryPayload
@@ -63,6 +69,8 @@ export interface SandboxedNodeHtmlViewerProps {
   onCareerPulseFromHtml?: (
     careerStream: 'engineering' | 'medical' | 'software'
   ) => void;
+  onBlockIndexChangedFromHtml?: (payload: HtmlBlockIndexChangedPayload) => void;
+  onCloseLessonFromHtml?: () => void;
 }
 
 function buildCompleteHtmlDocument(
@@ -148,11 +156,14 @@ export const SandboxedNodeHtmlViewer: React.FC<
   nodeTitle,
   rawHtmlOrMarkdown,
   height = 580,
+  currentBlockIndex,
   onQuizAttemptFromHtml,
   onVideoDiagnosticFromHtml,
   onMindMapSubmissionFromHtml,
   onCompleteNodeFromHtml,
   onCareerPulseFromHtml,
+  onBlockIndexChangedFromHtml,
+  onCloseLessonFromHtml,
 }) => {
   const compiledHtmlDoc = useMemo(
     () => buildCompleteHtmlDocument(rawHtmlOrMarkdown, nodeTitle),
@@ -184,6 +195,8 @@ export const SandboxedNodeHtmlViewer: React.FC<
             forgottenWikiLinks?: string[];
             earnedXp?: number;
             careerStream?: 'engineering' | 'medical' | 'software';
+            currentBlockIndex?: number;
+            totalBlocks?: number;
           }
         | undefined;
 
@@ -244,6 +257,19 @@ export const SandboxedNodeHtmlViewer: React.FC<
         onCompleteNodeFromHtml
       ) {
         onCompleteNodeFromHtml(Number(data.earnedXp) || 25);
+      } else if (
+        data.type === 'SOLVMATE_BLOCK_INDEX_CHANGED' &&
+        onBlockIndexChangedFromHtml
+      ) {
+        onBlockIndexChangedFromHtml({
+          currentBlockIndex: Number(data.currentBlockIndex) || 0,
+          totalBlocks: Number(data.totalBlocks) || 4,
+        });
+      } else if (
+        data.type === 'SOLVMATE_CLOSE_LESSON' &&
+        onCloseLessonFromHtml
+      ) {
+        onCloseLessonFromHtml();
       }
     };
 
@@ -253,7 +279,9 @@ export const SandboxedNodeHtmlViewer: React.FC<
     };
   }, [
     nodeTitle,
+    onBlockIndexChangedFromHtml,
     onCareerPulseFromHtml,
+    onCloseLessonFromHtml,
     onCompleteNodeFromHtml,
     onMindMapSubmissionFromHtml,
     onQuizAttemptFromHtml,

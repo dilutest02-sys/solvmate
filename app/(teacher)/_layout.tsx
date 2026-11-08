@@ -4,29 +4,34 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/theme';
 
-const TEACHER_STUDIO_TAB_OPTIONS = {
-  headerShown: false,
-  tabBarActiveTintColor: Colors.light.primary,
-  tabBarInactiveTintColor: Colors.light.tabIconDefault,
-  tabBarStyle: {
-    backgroundColor: Colors.light.card,
-    borderTopColor: Colors.light.border,
-    height: 62,
-    paddingBottom: 8,
-    paddingTop: 6,
-  },
-} as const;
-
-export default function TeacherTwoTabStudioLayout() {
+export default function TeacherAndSuperAdminWorkspaceLayout() {
   return (
-    <Tabs screenOptions={TEACHER_STUDIO_TAB_OPTIONS}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: Colors.light.primary,
+        tabBarInactiveTintColor: Colors.light.textSubdued,
+        tabBarStyle: {
+          backgroundColor: Colors.light.card,
+          borderTopColor: Colors.light.border,
+          borderTopWidth: 1,
+          height: 54,
+          paddingBottom: 5,
+          paddingTop: 5,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '800',
+        },
+      }}
+    >
       <Tabs.Screen
-        name="curriculum"
+        name="curriculum/index"
         options={{
-          title: '1. Obsidian Studio & Live Simulator',
+          title: 'Tracks & Curriculum Studio',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name="document-text-outline"
+              name="layers-outline"
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />
@@ -34,31 +39,27 @@ export default function TeacherTwoTabStudioLayout() {
         }}
       />
       <Tabs.Screen
-        name="students"
+        name="students/index"
         options={{
-          title: '2. Students & Weekly DeepTutor Audit',
+          title: 'Students & Track Audit',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name="analytics-outline"
+              name="people-outline"
               size={size}
               color={typeof color === 'string' ? color : undefined}
             />
           ),
         }}
       />
-      {/* Legacy tabs hidden from bottom bar for a clean, zero-clutter prototype */}
-      <Tabs.Screen
-        name="decks"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          href: null,
-        }}
-      />
+
+      {/* HIDE LEGACY TABS SO STUDIO HAS ZERO CLUTTER */}
+      <Tabs.Screen name="decks/index" options={{ href: null }} />
+      <Tabs.Screen name="decks/import" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="students/[studentId]/index" options={{ href: null }} />
+      <Tabs.Screen name="students/[studentId]/mind-map" options={{ href: null }} />
+      <Tabs.Screen name="students/[studentId]/unlocks" options={{ href: null }} />
+      <Tabs.Screen name="students/[studentId]/analytics" options={{ href: null }} />
     </Tabs>
   );
 }

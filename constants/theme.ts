@@ -43,6 +43,11 @@ export const Colors = {
     masteryProvisionalBg: '#FFFBEB',
     masteryRetained: '#0D9488',      // Retained Mastery (Deep Teal/Emerald)
     masteryRetainedBg: '#F0FDFA',
+
+    // 3D Tactile Push Bevels
+    primaryBevel: '#172554',         // Deep Blue bottom bevel
+    secondaryBevel: '#115E59',       // Deep Teal bottom bevel
+    warningBevel: '#B45309',         // Deep Amber bottom bevel
   },
 } as const;
 
@@ -61,6 +66,7 @@ export const Radii = {
   sm: 8,
   md: 12,
   lg: 16,
+  xl: 20,
   pill: 9999,
 } as const;
 
