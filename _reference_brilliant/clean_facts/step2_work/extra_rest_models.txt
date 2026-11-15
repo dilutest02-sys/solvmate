@@ -1,0 +1,2152 @@
+
+=== lk/c.java ===
+package lk;
+
+import zh.l;
+
+/* JADX INFO: compiled from: TopAppBarScrollBehavior.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class c extends l implements yh.a<Boolean> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final c f24181a = new c();
+
+    public c() {
+        super(0);
+    }
+
+    @Override // yh.a
+    public final Boolean invoke() {
+        return Boolean.TRUE;
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/ContentLink.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import android.net.Uri;
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import i4.s;
+import java.util.List;
+import oh.u;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class ContentLink {
+    public static final ContentLink$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.ContentLink$$b
+        public final oi.b<ContentLink> serializer() {
+            return ContentLink$$a.f27330a;
+        }
+    };
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    public static final oi.b<Object>[] f27326d = {null, null, pb.a.o("org.brilliant.android.ui.leagues.state.ContentLinkStatus", fl.b.values())};
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("name")
+    private final String f27327a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("url")
+    private final String f27328b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public final fl.b f27329c;
+
+    /* JADX INFO: compiled from: Models.kt */
+    public static final class InvalidUrlException extends Exception {
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public InvalidUrlException(ContentLink contentLink) {
+            super("Invalid url for " + contentLink.c() + " with url: " + contentLink.d());
+            zh.k.f(contentLink, "link");
+        }
+    }
+
+    /* JADX INFO: compiled from: Models.kt */
+    public static final class UnknownCourseSlugException extends Exception {
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public UnknownCourseSlugException(ContentLink contentLink) {
+            super("Unable to find course data for " + contentLink.c() + " with url: " + contentLink.d());
+            zh.k.f(contentLink, "link");
+        }
+    }
+
+    public ContentLink(int i10, String str, String str2, fl.b bVar) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, ContentLink$$a.f27331b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            this.f27327a = "";
+        } else {
+            this.f27327a = str;
+        }
+        if ((i10 & 2) == 0) {
+            this.f27328b = "";
+        } else {
+            this.f27328b = str2;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27329c = fl.b.Unknown;
+        } else {
+            this.f27329c = bVar;
+        }
+    }
+
+    public static ContentLink a(ContentLink contentLink, String str, fl.b bVar, int i10) {
+        String str2 = (i10 & 1) != 0 ? contentLink.f27327a : null;
+        if ((i10 & 2) != 0) {
+            str = contentLink.f27328b;
+        }
+        if ((i10 & 4) != 0) {
+            bVar = contentLink.f27329c;
+        }
+        contentLink.getClass();
+        zh.k.f(str2, "name");
+        zh.k.f(str, "url");
+        zh.k.f(bVar, "status");
+        return new ContentLink(str2, str, bVar);
+    }
+
+    public static final /* synthetic */ void e(ContentLink contentLink, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || !zh.k.a(contentLink.f27327a, "")) {
+            bVar.w(x0Var, 0, contentLink.f27327a);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(contentLink.f27328b, "")) {
+            bVar.w(x0Var, 1, contentLink.f27328b);
+        }
+        if (bVar.t(x0Var) || contentLink.f27329c != fl.b.Unknown) {
+            bVar.a0(x0Var, 2, f27326d[2], contentLink.f27329c);
+        }
+    }
+
+    public final String b() throws InvalidUrlException {
+        Object obj = null;
+        if (hi.j.P0(this.f27328b)) {
+            return null;
+        }
+        Uri uri = Uri.parse(this.f27328b);
+        zh.k.e(uri, "parse(this)");
+        List<String> pathSegments = uri.getPathSegments();
+        zh.k.e(pathSegments, "uri.pathSegments");
+        if (!zh.k.a((String) u.O0(pathSegments), "courses")) {
+            throw new InvalidUrlException(this);
+        }
+        List<String> pathSegments2 = uri.getPathSegments();
+        zh.k.e(pathSegments2, "uri.pathSegments");
+        for (Object obj2 : pathSegments2) {
+            if (!zh.k.a((String) obj2, "courses")) {
+                obj = obj2;
+                break;
+            }
+        }
+        return (String) obj;
+    }
+
+    public final String c() {
+        return this.f27327a;
+    }
+
+    public final String d() {
+        return this.f27328b;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof ContentLink)) {
+            return false;
+        }
+        ContentLink contentLink = (ContentLink) obj;
+        return zh.k.a(this.f27327a, contentLink.f27327a) && zh.k.a(this.f27328b, contentLink.f27328b) && this.f27329c == contentLink.f27329c;
+    }
+
+    public final int hashCode() {
+        return this.f27329c.hashCode() + s.a(this.f27328b, this.f27327a.hashCode() * 31, 31);
+    }
+
+    public final String toString() {
+        StringBuilder sbD = a1.h.d("ContentLink(name=", this.f27327a, ", url=", this.f27328b, ", status=");
+        sbD.append(this.f27329c);
+        sbD.append(")");
+        return sbD.toString();
+    }
+
+    public ContentLink(String str, String str2, fl.b bVar) {
+        zh.k.f(str, "name");
+        zh.k.f(str2, "url");
+        zh.k.f(bVar, "status");
+        this.f27327a = str;
+        this.f27328b = str2;
+        this.f27329c = bVar;
+    }
+
+    public ContentLink() {
+        this("", "", fl.b.Unknown);
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/a.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import java.util.ArrayList;
+import java.util.List;
+import oh.w;
+import si.f0;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class a {
+    public static final a$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.a$$b
+        public final oi.b<a> serializer() {
+            return a$$a.f27338a;
+        }
+    };
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    public static final oi.b<Object>[] f27332f = {null, new si.d(b$$a.f27349a), null, null, null};
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("league_week")
+    private final g f27333a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("competitors")
+    private final List<b> f27334b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("last_rank_to_advance")
+    private final Integer f27335c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    @uf.c("first_rank_to_drop_back")
+    private final Integer f27336d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    @uf.c("max_competitors_in_cohort")
+    private final int f27337e;
+
+    public a(int i10, g gVar, List list, Integer num, Integer num2, int i11) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, a$$a.f27339b);
+            throw null;
+        }
+        this.f27333a = (i10 & 1) == 0 ? new g(0) : gVar;
+        if ((i10 & 2) == 0) {
+            this.f27334b = w.f27000a;
+        } else {
+            this.f27334b = list;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27335c = null;
+        } else {
+            this.f27335c = num;
+        }
+        if ((i10 & 8) == 0) {
+            this.f27336d = null;
+        } else {
+            this.f27336d = num2;
+        }
+        if ((i10 & 16) == 0) {
+            this.f27337e = 30;
+        } else {
+            this.f27337e = i11;
+        }
+    }
+
+    public static a a(a aVar, ArrayList arrayList) {
+        g gVar = aVar.f27333a;
+        Integer num = aVar.f27335c;
+        Integer num2 = aVar.f27336d;
+        int i10 = aVar.f27337e;
+        zh.k.f(gVar, "leagueWeek");
+        return new a(gVar, arrayList, num, num2, i10);
+    }
+
+    public static final /* synthetic */ void g(a aVar, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || !zh.k.a(aVar.f27333a, new g(0))) {
+            bVar.a0(x0Var, 0, g$$a.f27375a, aVar.f27333a);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(aVar.f27334b, w.f27000a)) {
+            bVar.a0(x0Var, 1, f27332f[1], aVar.f27334b);
+        }
+        if (bVar.t(x0Var) || aVar.f27335c != null) {
+            bVar.c0(x0Var, 2, f0.f29996a, aVar.f27335c);
+        }
+        if (bVar.t(x0Var) || aVar.f27336d != null) {
+            bVar.c0(x0Var, 3, f0.f29996a, aVar.f27336d);
+        }
+        if (bVar.t(x0Var) || aVar.f27337e != 30) {
+            bVar.j0(4, aVar.f27337e, x0Var);
+        }
+    }
+
+    public final List<b> b() {
+        return this.f27334b;
+    }
+
+    public final Integer c() {
+        return this.f27336d;
+    }
+
+    public final Integer d() {
+        return this.f27335c;
+    }
+
+    public final g e() {
+        return this.f27333a;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof a)) {
+            return false;
+        }
+        a aVar = (a) obj;
+        return zh.k.a(this.f27333a, aVar.f27333a) && zh.k.a(this.f27334b, aVar.f27334b) && zh.k.a(this.f27335c, aVar.f27335c) && zh.k.a(this.f27336d, aVar.f27336d) && this.f27337e == aVar.f27337e;
+    }
+
+    public final int f() {
+        return this.f27337e;
+    }
+
+    public final int hashCode() {
+        int iD = a0.d.d(this.f27334b, this.f27333a.hashCode() * 31, 31);
+        Integer num = this.f27335c;
+        int iHashCode = (iD + (num == null ? 0 : num.hashCode())) * 31;
+        Integer num2 = this.f27336d;
+        return ((iHashCode + (num2 != null ? num2.hashCode() : 0)) * 31) + this.f27337e;
+    }
+
+    public final String toString() {
+        g gVar = this.f27333a;
+        List<b> list = this.f27334b;
+        Integer num = this.f27335c;
+        Integer num2 = this.f27336d;
+        int i10 = this.f27337e;
+        StringBuilder sb2 = new StringBuilder("Cohort(leagueWeek=");
+        sb2.append(gVar);
+        sb2.append(", competitors=");
+        sb2.append(list);
+        sb2.append(", lastRankToAdvance=");
+        sb2.append(num);
+        sb2.append(", firstRankToDropBack=");
+        sb2.append(num2);
+        sb2.append(", maxCompetitorsInCohort=");
+        return androidx.activity.g.h(sb2, i10, ")");
+    }
+
+    public a(g gVar, List<b> list, Integer num, Integer num2, int i10) {
+        zh.k.f(gVar, "leagueWeek");
+        zh.k.f(list, "competitors");
+        this.f27333a = gVar;
+        this.f27334b = list;
+        this.f27335c = num;
+        this.f27336d = num2;
+        this.f27337e = i10;
+    }
+
+    public a() {
+        this(new g(0), w.f27000a, null, null, 30);
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/b.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import i4.s;
+import java.util.UUID;
+import nh.m;
+import org.mp4parser.boxes.UserBox;
+import si.f0;
+import si.h1;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class b implements fl.e {
+    public static final b$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.b$$b
+        public final oi.b<b> serializer() {
+            return b$$a.f27349a;
+        }
+    };
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c(UserBox.TYPE)
+    private final String f27340a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("name")
+    private final String f27341b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("image_url")
+    private final String f27342c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    @uf.c("avatar_color")
+    private final String f27343d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    @uf.c("xp")
+    private final int f27344e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    @uf.c("me")
+    private final boolean f27345f;
+
+    /* JADX INFO: renamed from: g, reason: collision with root package name */
+    @uf.c("rank")
+    private final int f27346g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    @uf.c("prev_rank")
+    private final Integer f27347h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    public final transient m f27348i;
+
+    public b() {
+        this(null, null, 0, 0, 255);
+    }
+
+    public static b a(b bVar, int i10, int i11, Integer num, int i12) {
+        String str = (i12 & 1) != 0 ? bVar.f27340a : null;
+        String str2 = (i12 & 2) != 0 ? bVar.f27341b : null;
+        String str3 = (i12 & 4) != 0 ? bVar.f27342c : null;
+        String str4 = (i12 & 8) != 0 ? bVar.f27343d : null;
+        if ((i12 & 16) != 0) {
+            i10 = bVar.f27344e;
+        }
+        int i13 = i10;
+        boolean z10 = (i12 & 32) != 0 ? bVar.f27345f : false;
+        if ((i12 & 64) != 0) {
+            i11 = bVar.f27346g;
+        }
+        int i14 = i11;
+        if ((i12 & 128) != 0) {
+            num = bVar.f27347h;
+        }
+        bVar.getClass();
+        zh.k.f(str, UserBox.TYPE);
+        zh.k.f(str2, "name");
+        zh.k.f(str4, "avatarColorHex");
+        return new b(str, str2, str3, str4, i13, z10, i14, num);
+    }
+
+    /* JADX WARN: Code duplicated, block: B:7:0x001e  */
+    public static final /* synthetic */ void i(b bVar, ri.b bVar2, x0 x0Var) {
+        boolean z10;
+        if (bVar2.t(x0Var)) {
+            z10 = true;
+        } else {
+            String str = bVar.f27340a;
+            String string = UUID.randomUUID().toString();
+            zh.k.e(string, "randomUUID().toString()");
+            if (zh.k.a(str, string)) {
+                z10 = false;
+            } else {
+                z10 = true;
+            }
+        }
+        if (z10) {
+            bVar2.w(x0Var, 0, bVar.f27340a);
+        }
+        if (bVar2.t(x0Var) || !zh.k.a(bVar.f27341b, "")) {
+            bVar2.w(x0Var, 1, bVar.f27341b);
+        }
+        if (bVar2.t(x0Var) || bVar.f27342c != null) {
+            bVar2.c0(x0Var, 2, h1.f30006a, bVar.f27342c);
+        }
+        if (bVar2.t(x0Var) || !zh.k.a(bVar.f27343d, "0xFF2C6FEF")) {
+            bVar2.w(x0Var, 3, bVar.f27343d);
+        }
+        if (bVar2.t(x0Var) || bVar.f27344e != 0) {
+            bVar2.j0(4, bVar.f27344e, x0Var);
+        }
+        if (bVar2.t(x0Var) || bVar.f27345f) {
+            bVar2.H(x0Var, 5, bVar.f27345f);
+        }
+        if (bVar2.t(x0Var) || bVar.f27346g != 0) {
+            bVar2.j0(6, bVar.f27346g, x0Var);
+        }
+        if (bVar2.t(x0Var) || bVar.f27347h != null) {
+            bVar2.c0(x0Var, 7, f0.f29996a, bVar.f27347h);
+        }
+    }
+
+    public final String b() {
+        return this.f27343d;
+    }
+
+    public final String c() {
+        return this.f27342c;
+    }
+
+    public final String d() {
+        return this.f27341b;
+    }
+
+    public final Integer e() {
+        return this.f27347h;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof b)) {
+            return false;
+        }
+        b bVar = (b) obj;
+        return zh.k.a(this.f27340a, bVar.f27340a) && zh.k.a(this.f27341b, bVar.f27341b) && zh.k.a(this.f27342c, bVar.f27342c) && zh.k.a(this.f27343d, bVar.f27343d) && this.f27344e == bVar.f27344e && this.f27345f == bVar.f27345f && this.f27346g == bVar.f27346g && zh.k.a(this.f27347h, bVar.f27347h);
+    }
+
+    public final int f() {
+        return this.f27346g;
+    }
+
+    public final int g() {
+        return this.f27344e;
+    }
+
+    @Override // fl.e
+    public final String getKey() {
+        return this.f27340a;
+    }
+
+    public final boolean h() {
+        return this.f27345f;
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r1v10 */
+    /* JADX WARN: Type inference failed for: r1v12 */
+    /* JADX WARN: Type inference failed for: r1v7, types: [int] */
+    public final int hashCode() {
+        int iA = s.a(this.f27341b, this.f27340a.hashCode() * 31, 31);
+        String str = this.f27342c;
+        int iA2 = (s.a(this.f27343d, (iA + (str == null ? 0 : str.hashCode())) * 31, 31) + this.f27344e) * 31;
+        boolean z10 = this.f27345f;
+        ?? r10 = z10;
+        if (z10) {
+            r10 = 1;
+        }
+        int i10 = (((iA2 + r10) * 31) + this.f27346g) * 31;
+        Integer num = this.f27347h;
+        return i10 + (num != null ? num.hashCode() : 0);
+    }
+
+    public final String toString() {
+        String str = this.f27340a;
+        String str2 = this.f27341b;
+        String str3 = this.f27342c;
+        String str4 = this.f27343d;
+        int i10 = this.f27344e;
+        boolean z10 = this.f27345f;
+        int i11 = this.f27346g;
+        Integer num = this.f27347h;
+        StringBuilder sbD = a1.h.d("Competitor(uuid=", str, ", name=", str2, ", imageUrl=");
+        a1.h.h(sbD, str3, ", avatarColorHex=", str4, ", xp=");
+        sbD.append(i10);
+        sbD.append(", isUser=");
+        sbD.append(z10);
+        sbD.append(", rank=");
+        sbD.append(i11);
+        sbD.append(", prevRank=");
+        sbD.append(num);
+        sbD.append(")");
+        return sbD.toString();
+    }
+
+    public b(int i10, String str, String str2, String str3, String str4, int i11, boolean z10, int i12, Integer num) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, b$$a.f27350b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            str = UUID.randomUUID().toString();
+            zh.k.e(str, "randomUUID().toString()");
+        }
+        this.f27340a = str;
+        if ((i10 & 2) == 0) {
+            this.f27341b = "";
+        } else {
+            this.f27341b = str2;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27342c = null;
+        } else {
+            this.f27342c = str3;
+        }
+        if ((i10 & 8) == 0) {
+            this.f27343d = "0xFF2C6FEF";
+        } else {
+            this.f27343d = str4;
+        }
+        if ((i10 & 16) == 0) {
+            this.f27344e = 0;
+        } else {
+            this.f27344e = i11;
+        }
+        if ((i10 & 32) == 0) {
+            this.f27345f = false;
+        } else {
+            this.f27345f = z10;
+        }
+        if ((i10 & 64) == 0) {
+            this.f27346g = 0;
+        } else {
+            this.f27346g = i12;
+        }
+        if ((i10 & 128) == 0) {
+            this.f27347h = null;
+        } else {
+            this.f27347h = num;
+        }
+        this.f27348i = nh.h.b(new fl.a(this));
+    }
+
+    public b(String str, String str2, String str3, String str4, int i10, boolean z10, int i11, Integer num) {
+        zh.k.f(str, UserBox.TYPE);
+        zh.k.f(str2, "name");
+        zh.k.f(str4, "avatarColorHex");
+        this.f27340a = str;
+        this.f27341b = str2;
+        this.f27342c = str3;
+        this.f27343d = str4;
+        this.f27344e = i10;
+        this.f27345f = z10;
+        this.f27346g = i11;
+        this.f27347h = num;
+        this.f27348i = nh.h.b(new b$$c(this));
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    public /* synthetic */ b(String str, String str2, int i10, int i11, int i12) {
+        String string;
+        if ((i12 & 1) != 0) {
+            string = UUID.randomUUID().toString();
+            zh.k.e(string, "randomUUID().toString()");
+        } else {
+            string = null;
+        }
+        this(string, (i12 & 2) != 0 ? "" : str, null, (i12 & 8) != 0 ? "0xFF2C6FEF" : str2, (i12 & 16) != 0 ? 0 : i10, false, (i12 & 64) != 0 ? 0 : i11, null);
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/c.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class c {
+    public static final c$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.c$$b
+        public final oi.b<c> serializer() {
+            return c$$a.f27354a;
+        }
+    };
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("seconds_left_in_week")
+    private final int f27352a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("seconds_left_to_join")
+    private final int f27353b;
+
+    public c() {
+        this(0);
+    }
+
+    public static final /* synthetic */ void c(c cVar, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || cVar.f27352a != 0) {
+            bVar.j0(0, cVar.f27352a, x0Var);
+        }
+        if (bVar.t(x0Var) || cVar.f27353b != 0) {
+            bVar.j0(1, cVar.f27353b, x0Var);
+        }
+    }
+
+    public final int a() {
+        return this.f27352a;
+    }
+
+    public final int b() {
+        return this.f27353b;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof c)) {
+            return false;
+        }
+        c cVar = (c) obj;
+        return this.f27352a == cVar.f27352a && this.f27353b == cVar.f27353b;
+    }
+
+    public final int hashCode() {
+        return (this.f27352a * 31) + this.f27353b;
+    }
+
+    public final String toString() {
+        return "LeagueCountdowns(secondsLeftInWeek=" + this.f27352a + ", secondsLeftToJoin=" + this.f27353b + ")";
+    }
+
+    public c(int i10) {
+        this.f27352a = 0;
+        this.f27353b = 0;
+    }
+
+    public c(int i10, int i11, int i12) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, c$$a.f27355b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            this.f27352a = 0;
+        } else {
+            this.f27352a = i11;
+        }
+        if ((i10 & 2) == 0) {
+            this.f27353b = 0;
+        } else {
+            this.f27353b = i12;
+        }
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/d.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import com.shakebugs.shake.form.ShakeTitle;
+import i4.s;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class d {
+    public static final d$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.d$$b
+        public final oi.b<d> serializer() {
+            return d$$a.f27359a;
+        }
+    };
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c(ShakeTitle.TYPE)
+    private final String f27356a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("subtitle")
+    private final String f27357b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("lottie_anim")
+    private final String f27358c;
+
+    public d(int i10, String str, String str2, String str3) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, d$$a.f27360b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            this.f27356a = "";
+        } else {
+            this.f27356a = str;
+        }
+        if ((i10 & 2) == 0) {
+            this.f27357b = "";
+        } else {
+            this.f27357b = str2;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27358c = "";
+        } else {
+            this.f27358c = str3;
+        }
+    }
+
+    public static final /* synthetic */ void d(d dVar, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || !zh.k.a(dVar.f27356a, "")) {
+            bVar.w(x0Var, 0, dVar.f27356a);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(dVar.f27357b, "")) {
+            bVar.w(x0Var, 1, dVar.f27357b);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(dVar.f27358c, "")) {
+            bVar.w(x0Var, 2, dVar.f27358c);
+        }
+    }
+
+    public final String a() {
+        return this.f27358c;
+    }
+
+    public final String b() {
+        return this.f27357b;
+    }
+
+    public final String c() {
+        return this.f27356a;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof d)) {
+            return false;
+        }
+        d dVar = (d) obj;
+        return zh.k.a(this.f27356a, dVar.f27356a) && zh.k.a(this.f27357b, dVar.f27357b) && zh.k.a(this.f27358c, dVar.f27358c);
+    }
+
+    public final int hashCode() {
+        return this.f27358c.hashCode() + s.a(this.f27357b, this.f27356a.hashCode() * 31, 31);
+    }
+
+    public final String toString() {
+        String str = this.f27356a;
+        String str2 = this.f27357b;
+        return androidx.activity.g.i(a1.h.d("LeagueEndstate(title=", str, ", subtitle=", str2, ", lottieAnim="), this.f27358c, ")");
+    }
+
+    public d(String str, String str2, String str3) {
+        zh.k.f(str, ShakeTitle.TYPE);
+        zh.k.f(str2, "subtitle");
+        zh.k.f(str3, "lottieAnim");
+        this.f27356a = str;
+        this.f27357b = str2;
+        this.f27358c = str3;
+    }
+
+    public d() {
+        this("", "", "");
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/e.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import java.lang.annotation.Annotation;
+import zh.b0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public interface e {
+    public static final a Companion = a.f27361a;
+
+    /* JADX INFO: compiled from: Models.kt */
+    public static final class a {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public static final /* synthetic */ a f27361a = new a();
+
+        public final oi.b<e> serializer() {
+            return new oi.f("org.brilliant.android.ui.leagues.state.LeagueEvent", b0.a(e.class), new fi.b[]{b0.a(b.class), b0.a(c.class)}, new oi.b[]{e$b$$a.f27363a, e$c$$a.f27366a}, new Annotation[0]);
+        }
+    }
+
+    /* JADX INFO: compiled from: Models.kt */
+    public static final class b implements e {
+        public static final e$b$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.e$b$$b
+            public final oi.b<e.b> serializer() {
+                return e$b$$a.f27363a;
+            }
+        };
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final long f27362a;
+
+        public b() {
+            this(0);
+        }
+
+        @Override // org.brilliant.android.ui.leagues.state.e
+        public final long a() {
+            return this.f27362a;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            return (obj instanceof b) && this.f27362a == ((b) obj).f27362a;
+        }
+
+        public final int hashCode() {
+            long j10 = this.f27362a;
+            return (int) (j10 ^ (j10 >>> 32));
+        }
+
+        public final String toString() {
+            return "ViewedCelebration(createdAt=" + this.f27362a + ")";
+        }
+
+        public b(int i10, long j10) {
+            if ((i10 & 0) != 0) {
+                x7.g0(i10, 0, e$b$$a.f27364b);
+                throw null;
+            }
+            if ((i10 & 1) == 0) {
+                this.f27362a = System.currentTimeMillis();
+            } else {
+                this.f27362a = j10;
+            }
+        }
+
+        public b(int i10) {
+            this.f27362a = System.currentTimeMillis();
+        }
+    }
+
+    /* JADX INFO: compiled from: Models.kt */
+    public static final class c implements e {
+        public static final e$c$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.e$c$$b
+            public final oi.b<e.c> serializer() {
+                return e$c$$a.f27366a;
+            }
+        };
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final long f27365a;
+
+        public c() {
+            this(0);
+        }
+
+        @Override // org.brilliant.android.ui.leagues.state.e
+        public final long a() {
+            return this.f27365a;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            return (obj instanceof c) && this.f27365a == ((c) obj).f27365a;
+        }
+
+        public final int hashCode() {
+            long j10 = this.f27365a;
+            return (int) (j10 ^ (j10 >>> 32));
+        }
+
+        public final String toString() {
+            return "ViewedWelcome(createdAt=" + this.f27365a + ")";
+        }
+
+        public c(int i10, long j10) {
+            if ((i10 & 0) != 0) {
+                x7.g0(i10, 0, e$c$$a.f27367b);
+                throw null;
+            }
+            if ((i10 & 1) == 0) {
+                this.f27365a = System.currentTimeMillis();
+            } else {
+                this.f27365a = j10;
+            }
+        }
+
+        public c(int i10) {
+            this.f27365a = System.currentTimeMillis();
+        }
+    }
+
+    long a();
+}
+
+
+=== org/brilliant/android/ui/leagues/state/f.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import i4.s;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class f {
+    public static final f$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.f$$b
+        public final oi.b<f> serializer() {
+            return f$$a.f27371a;
+        }
+    };
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("position")
+    private final int f27368a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("name")
+    private final String f27369b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("icon_url")
+    private final String f27370c;
+
+    public f() {
+        this.f27368a = 0;
+        this.f27369b = "";
+        this.f27370c = "";
+    }
+
+    public static final /* synthetic */ void d(f fVar, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || fVar.f27368a != 0) {
+            bVar.j0(0, fVar.f27368a, x0Var);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(fVar.f27369b, "")) {
+            bVar.w(x0Var, 1, fVar.f27369b);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(fVar.f27370c, "")) {
+            bVar.w(x0Var, 2, fVar.f27370c);
+        }
+    }
+
+    public final String a() {
+        return this.f27370c;
+    }
+
+    public final String b() {
+        return this.f27369b;
+    }
+
+    public final int c() {
+        return this.f27368a;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof f)) {
+            return false;
+        }
+        f fVar = (f) obj;
+        return this.f27368a == fVar.f27368a && zh.k.a(this.f27369b, fVar.f27369b) && zh.k.a(this.f27370c, fVar.f27370c);
+    }
+
+    public final int hashCode() {
+        return this.f27370c.hashCode() + s.a(this.f27369b, this.f27368a * 31, 31);
+    }
+
+    public final String toString() {
+        int i10 = this.f27368a;
+        String str = this.f27369b;
+        String str2 = this.f27370c;
+        StringBuilder sb2 = new StringBuilder("LeagueLevel(position=");
+        sb2.append(i10);
+        sb2.append(", name=");
+        sb2.append(str);
+        sb2.append(", iconUrl=");
+        return androidx.activity.g.i(sb2, str2, ")");
+    }
+
+    public f(int i10, int i11, String str, String str2) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, f$$a.f27372b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            this.f27368a = 0;
+        } else {
+            this.f27368a = i11;
+        }
+        if ((i10 & 2) == 0) {
+            this.f27369b = "";
+        } else {
+            this.f27369b = str;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27370c = "";
+        } else {
+            this.f27370c = str2;
+        }
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/g.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import java.util.Date;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class g {
+    public static final g$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.g$$b
+        public final oi.b<g> serializer() {
+            return g$$a.f27375a;
+        }
+    };
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("start")
+    private final Date f27373a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("end")
+    private final Date f27374b;
+
+    public g() {
+        this(0);
+    }
+
+    public static final /* synthetic */ void b(g gVar, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || !zh.k.a(gVar.f27373a, new Date())) {
+            bVar.a0(x0Var, 0, fl.c.f15954a, gVar.f27373a);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(gVar.f27374b, new Date())) {
+            bVar.a0(x0Var, 1, fl.c.f15954a, gVar.f27374b);
+        }
+    }
+
+    public final Date a() {
+        return this.f27374b;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof g)) {
+            return false;
+        }
+        g gVar = (g) obj;
+        return zh.k.a(this.f27373a, gVar.f27373a) && zh.k.a(this.f27374b, gVar.f27374b);
+    }
+
+    public final int hashCode() {
+        return this.f27374b.hashCode() + (this.f27373a.hashCode() * 31);
+    }
+
+    public final String toString() {
+        return "LeagueWeek(start=" + this.f27373a + ", end=" + this.f27374b + ")";
+    }
+
+    public g(int i10, Date date, Date date2) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, g$$a.f27376b);
+            throw null;
+        }
+        this.f27373a = (i10 & 1) == 0 ? new Date() : date;
+        if ((i10 & 2) == 0) {
+            this.f27374b = new Date();
+        } else {
+            this.f27374b = date2;
+        }
+    }
+
+    public g(int i10) {
+        Date date = new Date();
+        Date date2 = new Date();
+        this.f27373a = date;
+        this.f27374b = date2;
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/h.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import java.lang.annotation.Annotation;
+import java.util.ArrayList;
+import java.util.List;
+import oh.w;
+import zh.b0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class h {
+    public static final h$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.h$$b
+        public final oi.b<h> serializer() {
+            return h$$a.f27383a;
+        }
+    };
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    public static final oi.b<Object>[] f27377f = {null, null, null, null, new si.d(new oi.f("org.brilliant.android.ui.leagues.state.LeagueEvent", b0.a(e.class), new fi.b[]{b0.a(e.b.class), b0.a(e.c.class)}, new oi.b[]{e$b$$a.f27363a, e$c$$a.f27366a}, new Annotation[0]))};
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final l f27378a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    public final Long f27379b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public final int f27380c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    public final Long f27381d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    public final List<e> f27382e;
+
+    public h() {
+        this(null, 31);
+    }
+
+    public static h a(h hVar, l lVar, Long l10, int i10, Long l11, ArrayList arrayList, int i11) {
+        if ((i11 & 1) != 0) {
+            lVar = hVar.f27378a;
+        }
+        l lVar2 = lVar;
+        if ((i11 & 2) != 0) {
+            l10 = hVar.f27379b;
+        }
+        Long l12 = l10;
+        if ((i11 & 4) != 0) {
+            i10 = hVar.f27380c;
+        }
+        int i12 = i10;
+        if ((i11 & 8) != 0) {
+            l11 = hVar.f27381d;
+        }
+        Long l13 = l11;
+        List<e> list = arrayList;
+        if ((i11 & 16) != 0) {
+            list = hVar.f27382e;
+        }
+        List<e> list2 = list;
+        hVar.getClass();
+        zh.k.f(list2, "eventsToSend");
+        return new h(lVar2, l12, i12, l13, list2);
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof h)) {
+            return false;
+        }
+        h hVar = (h) obj;
+        return zh.k.a(this.f27378a, hVar.f27378a) && zh.k.a(this.f27379b, hVar.f27379b) && this.f27380c == hVar.f27380c && zh.k.a(this.f27381d, hVar.f27381d) && zh.k.a(this.f27382e, hVar.f27382e);
+    }
+
+    public final int hashCode() {
+        l lVar = this.f27378a;
+        int iHashCode = (lVar == null ? 0 : lVar.hashCode()) * 31;
+        Long l10 = this.f27379b;
+        int iHashCode2 = (((iHashCode + (l10 == null ? 0 : l10.hashCode())) * 31) + this.f27380c) * 31;
+        Long l11 = this.f27381d;
+        return this.f27382e.hashCode() + ((iHashCode2 + (l11 != null ? l11.hashCode() : 0)) * 31);
+    }
+
+    public final String toString() {
+        return "Leagues(latest=" + this.f27378a + ", lastViewedAt=" + this.f27379b + ", lastRankSeen=" + this.f27380c + ", showNextCelebrationEndstateAt=" + this.f27381d + ", eventsToSend=" + this.f27382e + ")";
+    }
+
+    public h(int i10, l lVar, Long l10, int i11, Long l11, List list) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, h$$a.f27384b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            this.f27378a = null;
+        } else {
+            this.f27378a = lVar;
+        }
+        if ((i10 & 2) == 0) {
+            this.f27379b = null;
+        } else {
+            this.f27379b = l10;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27380c = -1;
+        } else {
+            this.f27380c = i11;
+        }
+        if ((i10 & 8) == 0) {
+            this.f27381d = null;
+        } else {
+            this.f27381d = l11;
+        }
+        if ((i10 & 16) == 0) {
+            this.f27382e = w.f27000a;
+        } else {
+            this.f27382e = list;
+        }
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public h(l lVar, Long l10, int i10, Long l11, List<? extends e> list) {
+        zh.k.f(list, "eventsToSend");
+        this.f27378a = lVar;
+        this.f27379b = l10;
+        this.f27380c = i10;
+        this.f27381d = l11;
+        this.f27382e = list;
+    }
+
+    public /* synthetic */ h(l lVar, int i10) {
+        this((i10 & 1) != 0 ? null : lVar, null, (i10 & 4) != 0 ? -1 : 0, null, (i10 & 16) != 0 ? w.f27000a : null);
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/i.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import a9.w;
+import android.net.Uri;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import ji.c0;
+import ji.n0;
+import kk.n;
+import kk.r;
+import kotlin.NoWhenBranchMatchedException;
+import kotlin.Unit;
+import kotlinx.coroutines.flow.f0;
+import kotlinx.coroutines.flow.q0;
+import yh.p;
+import zh.a0;
+
+/* JADX INFO: compiled from: LeaguesLocalState.kt */
+/* JADX INFO: loaded from: classes2.dex */
+@th.e(c = "org.brilliant.android.ui.leagues.state.LeaguesLocalState$observeCourseLinkStatus$1", f = "LeaguesLocalState.kt", l = {87}, m = "invokeSuspend")
+public final class i extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public int f27385h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    public final /* synthetic */ fl.h f27386i;
+
+    /* JADX INFO: compiled from: LeaguesLocalState.kt */
+    @th.e(c = "org.brilliant.android.ui.leagues.state.LeaguesLocalState$observeCourseLinkStatus$1$3", f = "LeaguesLocalState.kt", l = {81}, m = "invokeSuspend")
+    public static final class a extends th.i implements p<ContentLink, rh.d<? super nh.j<? extends String, ? extends ContentLink>>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public a0 f27387h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public int f27388i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public /* synthetic */ Object f27389j;
+
+        public a(rh.d<? super a> dVar) {
+            super(2, dVar);
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            a aVar = new a(dVar);
+            aVar.f27389j = obj;
+            return aVar;
+        }
+
+        @Override // yh.p
+        public final Object invoke(ContentLink contentLink, rh.d<? super nh.j<? extends String, ? extends ContentLink>> dVar) {
+            return ((a) create(contentLink, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        /* JADX WARN: Multi-variable type inference failed */
+        /* JADX WARN: Type inference failed for: r2v0 */
+        /* JADX WARN: Type inference failed for: r2v3, types: [java.lang.String] */
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            ContentLink contentLink;
+            a0 a0Var;
+            T tB;
+            a0 a0Var2;
+            sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+            int i10 = this.f27388i;
+            T tB2 = 0;
+            if (i10 == 0) {
+                androidx.appcompat.widget.p.d0(obj);
+                contentLink = (ContentLink) this.f27389j;
+                a0Var = new a0();
+                try {
+                    tB = contentLink.b();
+                } catch (Exception unused) {
+                    tB = 0;
+                }
+                a0Var.f36665a = tB;
+                if (tB == 0) {
+                    n nVar = n.f23140a;
+                    Uri uri = Uri.parse(contentLink.d());
+                    zh.k.e(uri, "parse(this)");
+                    this.f27389j = contentLink;
+                    this.f27387h = a0Var;
+                    this.f27388i = 1;
+                    nVar.getClass();
+                    Object objR = pb.a.R(this, n0.f22209b, new r(uri, null));
+                    if (objR == aVar) {
+                        return aVar;
+                    }
+                    a0Var2 = a0Var;
+                    obj = objR;
+                }
+                return new nh.j(a0Var.f36665a, contentLink);
+            }
+            if (i10 != 1) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+            a0Var2 = this.f27387h;
+            contentLink = (ContentLink) this.f27389j;
+            androidx.appcompat.widget.p.d0(obj);
+            Uri uri2 = (Uri) obj;
+            if (uri2 != null) {
+                try {
+                    String string = uri2.toString();
+                    zh.k.e(string, "resolvedUri.toString()");
+                    tB2 = ContentLink.a(contentLink, string, null, 5).b();
+                } catch (Exception unused2) {
+                }
+                a0Var2.f36665a = tB2;
+            }
+            a0Var = a0Var2;
+            return new nh.j(a0Var.f36665a, contentLink);
+        }
+    }
+
+    /* JADX INFO: compiled from: LeaguesLocalState.kt */
+    @th.e(c = "org.brilliant.android.ui.leagues.state.LeaguesLocalState$observeCourseLinkStatus$1$4", f = "LeaguesLocalState.kt", l = {94}, m = "invokeSuspend")
+    public static final class b extends th.i implements p<nh.j<? extends String, ? extends ContentLink>, rh.d<? super Unit>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public int f27390h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public /* synthetic */ Object f27391i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public final /* synthetic */ fl.h f27392j;
+
+        /* JADX INFO: compiled from: LeaguesLocalState.kt */
+        public static final class a implements kotlinx.coroutines.flow.e<Boolean> {
+
+            /* JADX INFO: renamed from: a, reason: collision with root package name */
+            public final /* synthetic */ fl.h f27393a;
+
+            /* JADX INFO: renamed from: b, reason: collision with root package name */
+            public final /* synthetic */ ContentLink f27394b;
+
+            public a(fl.h hVar, ContentLink contentLink) {
+                this.f27393a = hVar;
+                this.f27394b = contentLink;
+            }
+
+            @Override // kotlinx.coroutines.flow.e
+            public final Object emit(Boolean bool, rh.d dVar) {
+                fl.b bVar;
+                Boolean bool2 = bool;
+                ContentLink contentLink = this.f27394b;
+                if (bool2 == null) {
+                    bVar = fl.b.Unknown;
+                    ql.a.a("LeaguesLocalState", new ContentLink.UnknownCourseSlugException(contentLink));
+                    Unit unit = Unit.f23236a;
+                } else if (zh.k.a(bool2, Boolean.TRUE)) {
+                    bVar = fl.b.Started;
+                } else {
+                    if (!zh.k.a(bool2, Boolean.FALSE)) {
+                        throw new NoWhenBranchMatchedException();
+                    }
+                    bVar = fl.b.NotStarted;
+                }
+                fl.h hVar = this.f27393a;
+                hVar.getClass();
+                hVar.a(new fl.i(contentLink, bVar));
+                return Unit.f23236a;
+            }
+        }
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public b(fl.h hVar, rh.d<? super b> dVar) {
+            super(2, dVar);
+            this.f27392j = hVar;
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            b bVar = new b(this.f27392j, dVar);
+            bVar.f27391i = obj;
+            return bVar;
+        }
+
+        @Override // yh.p
+        public final Object invoke(nh.j<? extends String, ? extends ContentLink> jVar, rh.d<? super Unit> dVar) {
+            return ((b) create(jVar, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        /* JADX WARN: Multi-variable type inference failed */
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+            int i10 = this.f27390h;
+            if (i10 == 0) {
+                androidx.appcompat.widget.p.d0(obj);
+                nh.j jVar = (nh.j) this.f27391i;
+                String str = (String) jVar.f26088a;
+                ContentLink contentLink = (ContentLink) jVar.f26089b;
+                fl.h hVar = this.f27392j;
+                if (str == null) {
+                    ql.a.a("LeaguesLocalState", new ContentLink.InvalidUrlException(contentLink));
+                    fl.b bVar = fl.b.InvalidUrl;
+                    hVar.getClass();
+                    hVar.a(new fl.i(contentLink, bVar));
+                } else {
+                    kotlinx.coroutines.flow.d dVarD = w.D(hVar.f15962b.v().g(str));
+                    a aVar2 = new a(hVar, contentLink);
+                    this.f27390h = 1;
+                    if (dVarD.collect(aVar2, this) == aVar) {
+                        return aVar;
+                    }
+                }
+            } else {
+                if (i10 != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                androidx.appcompat.widget.p.d0(obj);
+            }
+            return Unit.f23236a;
+        }
+    }
+
+    /* JADX INFO: compiled from: SafeCollector.common.kt */
+    public static final class c implements kotlinx.coroutines.flow.d<ContentLink> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ kotlinx.coroutines.flow.d f27395a;
+
+        /* JADX INFO: compiled from: Emitters.kt */
+        public static final class a<T> implements kotlinx.coroutines.flow.e {
+
+            /* JADX INFO: renamed from: a, reason: collision with root package name */
+            public final /* synthetic */ kotlinx.coroutines.flow.e f27396a;
+
+            /* JADX INFO: renamed from: org.brilliant.android.ui.leagues.state.i$c$a$a, reason: collision with other inner class name */
+            /* JADX INFO: compiled from: Emitters.kt */
+            @th.e(c = "org.brilliant.android.ui.leagues.state.LeaguesLocalState$observeCourseLinkStatus$1$invokeSuspend$$inlined$filter$1$2", f = "LeaguesLocalState.kt", l = {223}, m = "emit")
+            public static final class C0482a extends th.c {
+
+                /* JADX INFO: renamed from: h, reason: collision with root package name */
+                public /* synthetic */ Object f27397h;
+
+                /* JADX INFO: renamed from: i, reason: collision with root package name */
+                public int f27398i;
+
+                public C0482a(rh.d dVar) {
+                    super(dVar);
+                }
+
+                @Override // th.a
+                public final Object invokeSuspend(Object obj) {
+                    this.f27397h = obj;
+                    this.f27398i |= LinearLayoutManager.INVALID_OFFSET;
+                    return a.this.emit(null, this);
+                }
+            }
+
+            public a(kotlinx.coroutines.flow.e eVar) {
+                this.f27396a = eVar;
+            }
+
+            /* JADX WARN: Code duplicated, block: B:7:0x0013  */
+            @Override // kotlinx.coroutines.flow.e
+            public final Object emit(Object obj, rh.d dVar) {
+                C0482a c0482a;
+                if (dVar instanceof C0482a) {
+                    c0482a = (C0482a) dVar;
+                    int i10 = c0482a.f27398i;
+                    if ((i10 & LinearLayoutManager.INVALID_OFFSET) != 0) {
+                        c0482a.f27398i = i10 - LinearLayoutManager.INVALID_OFFSET;
+                    } else {
+                        c0482a = new C0482a(dVar);
+                    }
+                } else {
+                    c0482a = new C0482a(dVar);
+                }
+                Object obj2 = c0482a.f27397h;
+                sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+                int i11 = c0482a.f27398i;
+                if (i11 == 0) {
+                    androidx.appcompat.widget.p.d0(obj2);
+                    if (((ContentLink) obj).f27329c != fl.b.InvalidUrl) {
+                        c0482a.f27398i = 1;
+                        if (this.f27396a.emit(obj, c0482a) == aVar) {
+                            return aVar;
+                        }
+                    }
+                } else {
+                    if (i11 != 1) {
+                        throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                    }
+                    androidx.appcompat.widget.p.d0(obj2);
+                }
+                return Unit.f23236a;
+            }
+        }
+
+        public c(f0 f0Var) {
+            this.f27395a = f0Var;
+        }
+
+        @Override // kotlinx.coroutines.flow.d
+        public final Object collect(kotlinx.coroutines.flow.e<? super ContentLink> eVar, rh.d dVar) {
+            Object objCollect = this.f27395a.collect(new a(eVar), dVar);
+            return objCollect == sh.a.COROUTINE_SUSPENDED ? objCollect : Unit.f23236a;
+        }
+    }
+
+    /* JADX INFO: compiled from: SafeCollector.common.kt */
+    public static final class d implements kotlinx.coroutines.flow.d<ContentLink> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ kotlinx.coroutines.flow.d f27400a;
+
+        /* JADX INFO: compiled from: Emitters.kt */
+        public static final class a<T> implements kotlinx.coroutines.flow.e {
+
+            /* JADX INFO: renamed from: a, reason: collision with root package name */
+            public final /* synthetic */ kotlinx.coroutines.flow.e f27401a;
+
+            /* JADX INFO: renamed from: org.brilliant.android.ui.leagues.state.i$d$a$a, reason: collision with other inner class name */
+            /* JADX INFO: compiled from: Emitters.kt */
+            @th.e(c = "org.brilliant.android.ui.leagues.state.LeaguesLocalState$observeCourseLinkStatus$1$invokeSuspend$$inlined$map$1$2", f = "LeaguesLocalState.kt", l = {223}, m = "emit")
+            public static final class C0483a extends th.c {
+
+                /* JADX INFO: renamed from: h, reason: collision with root package name */
+                public /* synthetic */ Object f27402h;
+
+                /* JADX INFO: renamed from: i, reason: collision with root package name */
+                public int f27403i;
+
+                public C0483a(rh.d dVar) {
+                    super(dVar);
+                }
+
+                @Override // th.a
+                public final Object invokeSuspend(Object obj) {
+                    this.f27402h = obj;
+                    this.f27403i |= LinearLayoutManager.INVALID_OFFSET;
+                    return a.this.emit(null, this);
+                }
+            }
+
+            public a(kotlinx.coroutines.flow.e eVar) {
+                this.f27401a = eVar;
+            }
+
+            /* JADX WARN: Code duplicated, block: B:7:0x0013  */
+            @Override // kotlinx.coroutines.flow.e
+            public final Object emit(Object obj, rh.d dVar) {
+                C0483a c0483a;
+                if (dVar instanceof C0483a) {
+                    c0483a = (C0483a) dVar;
+                    int i10 = c0483a.f27403i;
+                    if ((i10 & LinearLayoutManager.INVALID_OFFSET) != 0) {
+                        c0483a.f27403i = i10 - LinearLayoutManager.INVALID_OFFSET;
+                    } else {
+                        c0483a = new C0483a(dVar);
+                    }
+                } else {
+                    c0483a = new C0483a(dVar);
+                }
+                Object obj2 = c0483a.f27402h;
+                sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+                int i11 = c0483a.f27403i;
+                if (i11 == 0) {
+                    androidx.appcompat.widget.p.d0(obj2);
+                    l lVar = ((h) obj).f27378a;
+                    ContentLink contentLinkK = lVar != null ? lVar.k() : null;
+                    c0483a.f27403i = 1;
+                    if (this.f27401a.emit(contentLinkK, c0483a) == aVar) {
+                        return aVar;
+                    }
+                } else {
+                    if (i11 != 1) {
+                        throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                    }
+                    androidx.appcompat.widget.p.d0(obj2);
+                }
+                return Unit.f23236a;
+            }
+        }
+
+        public d(q0 q0Var) {
+            this.f27400a = q0Var;
+        }
+
+        @Override // kotlinx.coroutines.flow.d
+        public final Object collect(kotlinx.coroutines.flow.e<? super ContentLink> eVar, rh.d dVar) {
+            Object objCollect = this.f27400a.collect(new a(eVar), dVar);
+            return objCollect == sh.a.COROUTINE_SUSPENDED ? objCollect : Unit.f23236a;
+        }
+    }
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public i(fl.h hVar, rh.d<? super i> dVar) {
+        super(2, dVar);
+        this.f27386i = hVar;
+    }
+
+    @Override // th.a
+    public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+        return new i(this.f27386i, dVar);
+    }
+
+    @Override // yh.p
+    public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+        return ((i) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+    }
+
+    @Override // th.a
+    public final Object invokeSuspend(Object obj) {
+        sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+        int i10 = this.f27385h;
+        if (i10 == 0) {
+            androidx.appcompat.widget.p.d0(obj);
+            fl.h hVar = this.f27386i;
+            mi.i iVarT = w.T(new c(new f0(w.D(new d(hVar.f15964d)))), new a(null));
+            b bVar = new b(hVar, null);
+            this.f27385h = 1;
+            if (w.u(iVarT, bVar, this) == aVar) {
+                return aVar;
+            }
+        } else {
+            if (i10 != 1) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+            androidx.appcompat.widget.p.d0(obj);
+        }
+        return Unit.f23236a;
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/j.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import oh.u;
+
+/* JADX INFO: compiled from: LeaguesLocalState.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class j extends zh.l implements yh.l<h, h> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final j f27405a = new j();
+
+    public j() {
+        super(1);
+    }
+
+    @Override // yh.l
+    public final h invoke(h hVar) {
+        h hVar2 = hVar;
+        zh.k.f(hVar2, "it");
+        return h.a(hVar2, null, null, 0, null, u.a1(hVar2.f27382e, new e.b(0)), 7);
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/k.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import oh.u;
+
+/* JADX INFO: compiled from: LeaguesLocalState.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class k extends zh.l implements yh.l<h, h> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final k f27406a = new k();
+
+    public k() {
+        super(1);
+    }
+
+    @Override // yh.l
+    public final h invoke(h hVar) {
+        h hVar2 = hVar;
+        zh.k.f(hVar2, "it");
+        l lVar = hVar2.f27378a;
+        return h.a(hVar2, lVar != null ? l.a(lVar, null, null, null, true, 16319) : null, null, 0, null, u.a1(hVar2.f27382e, new e.c(0)), 14);
+    }
+}
+
+
+=== org/brilliant/android/ui/leagues/state/l.java ===
+package org.brilliant.android.ui.leagues.state;
+
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import java.util.List;
+import oh.w;
+import si.h1;
+import si.x0;
+
+/* JADX INFO: compiled from: Models.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class l {
+    public static final l$$b Companion = new Object() { // from class: org.brilliant.android.ui.leagues.state.l$$b
+        public final oi.b<l> serializer() {
+            return l$$a.f27422a;
+        }
+    };
+
+    /* JADX INFO: renamed from: o, reason: collision with root package name */
+    public static final oi.b<Object>[] f27407o = {null, null, null, null, null, null, null, null, null, new si.d(f$$a.f27371a), null, null, null, null};
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("enable_leagues")
+    private final boolean f27408a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("cohort")
+    private final a f27409b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("suggested_content")
+    private final ContentLink f27410c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    @uf.c("endstate")
+    private final d f27411d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    @uf.c("competitor")
+    private final b f27412e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    @uf.c("has_unlocked_leagues")
+    private final boolean f27413f;
+
+    /* JADX INFO: renamed from: g, reason: collision with root package name */
+    @uf.c("welcome_to_leagues_dismissed")
+    private final boolean f27414g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    @uf.c("countdowns")
+    private final c f27415h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    @uf.c("current_level")
+    private final f f27416i;
+
+    /* JADX INFO: renamed from: j, reason: collision with root package name */
+    @uf.c("levels")
+    private final List<f> f27417j;
+
+    /* JADX INFO: renamed from: k, reason: collision with root package name */
+    @uf.c("advancement_message")
+    private final String f27418k;
+
+    /* JADX INFO: renamed from: l, reason: collision with root package name */
+    @uf.c("show_leaderboard_in_lesson_endstate")
+    private final boolean f27419l;
+
+    /* JADX INFO: renamed from: m, reason: collision with root package name */
+    @uf.c("xp_needed_to_join_leagues")
+    private final int f27420m;
+
+    /* JADX INFO: renamed from: n, reason: collision with root package name */
+    public final long f27421n;
+
+    public l(int i10, boolean z10, a aVar, ContentLink contentLink, d dVar, b bVar, boolean z11, boolean z12, c cVar, f fVar, List list, String str, boolean z13, int i11, long j10) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, l$$a.f27423b);
+            throw null;
+        }
+        if ((i10 & 1) == 0) {
+            this.f27408a = false;
+        } else {
+            this.f27408a = z10;
+        }
+        if ((i10 & 2) == 0) {
+            this.f27409b = null;
+        } else {
+            this.f27409b = aVar;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27410c = null;
+        } else {
+            this.f27410c = contentLink;
+        }
+        if ((i10 & 8) == 0) {
+            this.f27411d = null;
+        } else {
+            this.f27411d = dVar;
+        }
+        if ((i10 & 16) == 0) {
+            this.f27412e = null;
+        } else {
+            this.f27412e = bVar;
+        }
+        if ((i10 & 32) == 0) {
+            this.f27413f = false;
+        } else {
+            this.f27413f = z11;
+        }
+        if ((i10 & 64) == 0) {
+            this.f27414g = false;
+        } else {
+            this.f27414g = z12;
+        }
+        this.f27415h = (i10 & 128) == 0 ? new c(0) : cVar;
+        if ((i10 & 256) == 0) {
+            this.f27416i = null;
+        } else {
+            this.f27416i = fVar;
+        }
+        this.f27417j = (i10 & 512) == 0 ? w.f27000a : list;
+        if ((i10 & 1024) == 0) {
+            this.f27418k = null;
+        } else {
+            this.f27418k = str;
+        }
+        if ((i10 & 2048) == 0) {
+            this.f27419l = false;
+        } else {
+            this.f27419l = z13;
+        }
+        this.f27420m = (i10 & 4096) == 0 ? 300 : i11;
+        this.f27421n = (i10 & 8192) == 0 ? System.currentTimeMillis() : j10;
+    }
+
+    public static l a(l lVar, a aVar, ContentLink contentLink, b bVar, boolean z10, int i10) {
+        boolean z11 = (i10 & 1) != 0 ? lVar.f27408a : false;
+        a aVar2 = (i10 & 2) != 0 ? lVar.f27409b : aVar;
+        ContentLink contentLink2 = (i10 & 4) != 0 ? lVar.f27410c : contentLink;
+        d dVar = (i10 & 8) != 0 ? lVar.f27411d : null;
+        b bVar2 = (i10 & 16) != 0 ? lVar.f27412e : bVar;
+        boolean z12 = (i10 & 32) != 0 ? lVar.f27413f : false;
+        boolean z13 = (i10 & 64) != 0 ? lVar.f27414g : z10;
+        c cVar = (i10 & 128) != 0 ? lVar.f27415h : null;
+        f fVar = (i10 & 256) != 0 ? lVar.f27416i : null;
+        List<f> list = (i10 & 512) != 0 ? lVar.f27417j : null;
+        String str = (i10 & 1024) != 0 ? lVar.f27418k : null;
+        boolean z14 = (i10 & 2048) != 0 ? lVar.f27419l : false;
+        int i11 = (i10 & 4096) != 0 ? lVar.f27420m : 0;
+        long j10 = (i10 & 8192) != 0 ? lVar.f27421n : 0L;
+        lVar.getClass();
+        zh.k.f(cVar, "countdowns");
+        zh.k.f(list, "levels");
+        return new l(z11, aVar2, contentLink2, dVar, bVar2, z12, z13, cVar, fVar, list, str, z14, i11, j10);
+    }
+
+    public static final /* synthetic */ void q(l lVar, ri.b bVar, x0 x0Var) {
+        if (bVar.t(x0Var) || lVar.f27408a) {
+            bVar.H(x0Var, 0, lVar.f27408a);
+        }
+        if (bVar.t(x0Var) || lVar.f27409b != null) {
+            bVar.c0(x0Var, 1, a$$a.f27338a, lVar.f27409b);
+        }
+        if (bVar.t(x0Var) || lVar.f27410c != null) {
+            bVar.c0(x0Var, 2, ContentLink$$a.f27330a, lVar.f27410c);
+        }
+        if (bVar.t(x0Var) || lVar.f27411d != null) {
+            bVar.c0(x0Var, 3, d$$a.f27359a, lVar.f27411d);
+        }
+        if (bVar.t(x0Var) || lVar.f27412e != null) {
+            bVar.c0(x0Var, 4, b$$a.f27349a, lVar.f27412e);
+        }
+        if (bVar.t(x0Var) || lVar.f27413f) {
+            bVar.H(x0Var, 5, lVar.f27413f);
+        }
+        if (bVar.t(x0Var) || lVar.f27414g) {
+            bVar.H(x0Var, 6, lVar.f27414g);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(lVar.f27415h, new c(0))) {
+            bVar.a0(x0Var, 7, c$$a.f27354a, lVar.f27415h);
+        }
+        if (bVar.t(x0Var) || lVar.f27416i != null) {
+            bVar.c0(x0Var, 8, f$$a.f27371a, lVar.f27416i);
+        }
+        if (bVar.t(x0Var) || !zh.k.a(lVar.f27417j, w.f27000a)) {
+            bVar.a0(x0Var, 9, f27407o[9], lVar.f27417j);
+        }
+        if (bVar.t(x0Var) || lVar.f27418k != null) {
+            bVar.c0(x0Var, 10, h1.f30006a, lVar.f27418k);
+        }
+        if (bVar.t(x0Var) || lVar.f27419l) {
+            bVar.H(x0Var, 11, lVar.f27419l);
+        }
+        if (bVar.t(x0Var) || lVar.f27420m != 300) {
+            bVar.j0(12, lVar.f27420m, x0Var);
+        }
+        if (bVar.t(x0Var) || lVar.f27421n != System.currentTimeMillis()) {
+            bVar.g(x0Var, 13, lVar.f27421n);
+        }
+    }
+
+    public final String b() {
+        return this.f27418k;
+    }
+
+    public final a c() {
+        return this.f27409b;
+    }
+
+    public final b d() {
+        return this.f27412e;
+    }
+
+    public final c e() {
+        return this.f27415h;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof l)) {
+            return false;
+        }
+        l lVar = (l) obj;
+        return this.f27408a == lVar.f27408a && zh.k.a(this.f27409b, lVar.f27409b) && zh.k.a(this.f27410c, lVar.f27410c) && zh.k.a(this.f27411d, lVar.f27411d) && zh.k.a(this.f27412e, lVar.f27412e) && this.f27413f == lVar.f27413f && this.f27414g == lVar.f27414g && zh.k.a(this.f27415h, lVar.f27415h) && zh.k.a(this.f27416i, lVar.f27416i) && zh.k.a(this.f27417j, lVar.f27417j) && zh.k.a(this.f27418k, lVar.f27418k) && this.f27419l == lVar.f27419l && this.f27420m == lVar.f27420m && this.f27421n == lVar.f27421n;
+    }
+
+    public final d f() {
+        return this.f27411d;
+    }
+
+    public final boolean g() {
+        return this.f27413f;
+    }
+
+    public final f h() {
+        return this.f27416i;
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r0v1, types: [int] */
+    /* JADX WARN: Type inference failed for: r0v11, types: [int] */
+    /* JADX WARN: Type inference failed for: r0v13, types: [int] */
+    /* JADX WARN: Type inference failed for: r0v22, types: [int] */
+    /* JADX WARN: Type inference failed for: r0v28 */
+    /* JADX WARN: Type inference failed for: r0v29 */
+    /* JADX WARN: Type inference failed for: r1v0 */
+    /* JADX WARN: Type inference failed for: r1v1, types: [int] */
+    /* JADX WARN: Type inference failed for: r1v5 */
+    /* JADX WARN: Type inference failed for: r2v13, types: [int] */
+    /* JADX WARN: Type inference failed for: r2v15, types: [int] */
+    /* JADX WARN: Type inference failed for: r2v26 */
+    /* JADX WARN: Type inference failed for: r2v27 */
+    /* JADX WARN: Type inference failed for: r2v32 */
+    /* JADX WARN: Type inference failed for: r2v33 */
+    public final int hashCode() {
+        boolean z10 = this.f27408a;
+        ?? r10 = z10;
+        if (z10) {
+            r10 = 1;
+        }
+        int i10 = r10 * 31;
+        a aVar = this.f27409b;
+        int iHashCode = (i10 + (aVar == null ? 0 : aVar.hashCode())) * 31;
+        ContentLink contentLink = this.f27410c;
+        int iHashCode2 = (iHashCode + (contentLink == null ? 0 : contentLink.hashCode())) * 31;
+        d dVar = this.f27411d;
+        int iHashCode3 = (iHashCode2 + (dVar == null ? 0 : dVar.hashCode())) * 31;
+        b bVar = this.f27412e;
+        int iHashCode4 = (iHashCode3 + (bVar == null ? 0 : bVar.hashCode())) * 31;
+        boolean z11 = this.f27413f;
+        ?? r11 = z11;
+        if (z11) {
+            r11 = 1;
+        }
+        int i11 = (iHashCode4 + r11) * 31;
+        boolean z12 = this.f27414g;
+        ?? r12 = z12;
+        if (z12) {
+            r12 = 1;
+        }
+        int iHashCode5 = (this.f27415h.hashCode() + ((i11 + r12) * 31)) * 31;
+        f fVar = this.f27416i;
+        int iD = a0.d.d(this.f27417j, (iHashCode5 + (fVar == null ? 0 : fVar.hashCode())) * 31, 31);
+        String str = this.f27418k;
+        int iHashCode6 = (iD + (str != null ? str.hashCode() : 0)) * 31;
+        boolean z13 = this.f27419l;
+        int i12 = (((iHashCode6 + (z13 ? 1 : z13)) * 31) + this.f27420m) * 31;
+        long j10 = this.f27421n;
+        return i12 + ((int) (j10 ^ (j10 >>> 32)));
+    }
+
+    public final List<f> i() {
+        return this.f27417j;
+    }
+
+    public final boolean j() {
+        return this.f27419l;
+    }
+
+    public final ContentLink k() {
+        return this.f27410c;
+    }
+
+    public final boolean l() {
+        return this.f27414g;
+    }
+
+    public final int m() {
+        return this.f27420m;
+    }
+
+    public final long n() {
+        return (((long) this.f27415h.b()) * 1000) + this.f27421n;
+    }
+
+    public final int o() {
+        b bVar = this.f27412e;
+        if (bVar != null) {
+            return bVar.f() + 1;
+        }
+        return -1;
+    }
+
+    public final long p() {
+        return (((long) this.f27415h.a()) * 1000) + this.f27421n;
+    }
+
+    public final String toString() {
+        return "UserLeague(enableLeagues=" + this.f27408a + ", cohort=" + this.f27409b + ", suggestedContentLink=" + this.f27410c + ", endstate=" + this.f27411d + ", competitor=" + this.f27412e + ", hasUnlockedLeagues=" + this.f27413f + ", welcomeToLeaguesDismissed=" + this.f27414g + ", countdowns=" + this.f27415h + ", level=" + this.f27416i + ", levels=" + this.f27417j + ", advancementMessage=" + this.f27418k + ", showLeaderboardInLessonEndstate=" + this.f27419l + ", xpNeededToJoinLeagues=" + this.f27420m + ", timeSynced=" + this.f27421n + ")";
+    }
+
+    public l(boolean z10, a aVar, ContentLink contentLink, d dVar, b bVar, boolean z11, boolean z12, c cVar, f fVar, List<f> list, String str, boolean z13, int i10, long j10) {
+        zh.k.f(cVar, "countdowns");
+        zh.k.f(list, "levels");
+        this.f27408a = z10;
+        this.f27409b = aVar;
+        this.f27410c = contentLink;
+        this.f27411d = dVar;
+        this.f27412e = bVar;
+        this.f27413f = z11;
+        this.f27414g = z12;
+        this.f27415h = cVar;
+        this.f27416i = fVar;
+        this.f27417j = list;
+        this.f27418k = str;
+        this.f27419l = z13;
+        this.f27420m = i10;
+        this.f27421n = j10;
+    }
+
+    public l() {
+        this(false, null, null, null, null, false, false, new c(0), null, w.f27000a, null, false, 300, System.currentTimeMillis());
+    }
+}
+

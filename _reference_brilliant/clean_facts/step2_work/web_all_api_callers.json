@@ -1,0 +1,164 @@
+[
+  {
+    "file": "0vv1eopc-_jyg__mod_511452.js",
+    "bytes": 14393,
+    "matched": [
+      "NARRATE_URL",
+      "CHAT_URL",
+      "CONTENT_ROUTER_URL",
+      "NUX_ROUTER_KOJI_PARSE_URL",
+      "NUX_ROUTER_KOJI_PLAN_URL",
+      "NUX_SAVED_PLAN_REVEAL_URL",
+      "viewedLeaguesPreviousWeekResults",
+      "viewedStreakAnimationApiUrl",
+      "viewedStreakChargeApiUrl",
+      "viewedWelcomeToLeaguesApiUrl",
+      "/api/v"
+    ],
+    "snippets": [
+      {
+        "needle": "NARRATE_URL",
+        "ctx": "_SUBSCRIPTIONS_URL\", 0, \"https://play.google.com/store/account/subscriptions/\", \"IOS_APP_STORE_URL\", 0, v, \"LEAGUES_QUERY_PARAM\", 0, \"show_leagues\", \"LEVEL_CHECK_JUMP_AHEAD_PARAM\", 0, i, \"LEVEL_CHECK_REVIEW_ALL\", 0, l, \"NARRATE_URL\", 0, h, \"NUX_ROUTER_KOJI_PARSE_URL\", 0, _, \"NUX_ROUTER_KOJI_PLAN_URL\", 0, f, \"NUX_SAVED_PLAN_REVEAL_URL\", 0, U, \"aboutUrl\", 0, \"/about/\", \"accountDeactivationUrl\", 0, \"/settings/deactivate/\", \"accountLoginUrl\", 0, \"/account/login/\", \"accountSettingsUrl\", 0, \"/settings/account/\", \"assessmentsUrl\", 0, \"/assessments/\", \"assignmentsUrl\", 0, \"/assignments/\", \"buildAccoun"
+      },
+      {
+        "needle": "CHAT_URL",
+        "ctx": " => (0, o.updateQueryParams)(`/authors/courses/${e}/`, { tab: t }), z = (e, t) => `/authors/courses/${e}/${t}`;\n    e.s([\"APPLE_SUPPORT_SUBSCRIPTIONS_URL\", 0, \"https://support.apple.com/en-us/HT202039/?newwindow=true\", \"CHAT_URL\", 0, b, \"CHILD_CREATED_PARAM\", 0, \"child_created\", \"CONTENT_ROUTER_URL\", 0, y, \"DOWNLOAD_APP_QR_URL\", 0, \"https://brilliant.org/f/external/download-app\", \"FAMILY_MANAGEMENT_SHOW_PAYWALL_PARAM\", 0, \"show_paywall\", \"GOOGLE_PLAY_STORE_URL\", 0, P, \"GOOGLE_PLAY_SUBSCRIPTIONS_URL\", 0, \"https://play.google.com/store/account/subscriptions/\", \"IOS_APP_STORE_URL\", 0, v, \"LEAGUES"
+      },
+      {
+        "needle": "CONTENT_ROUTER_URL",
+        "ctx": " t }), z = (e, t) => `/authors/courses/${e}/${t}`;\n    e.s([\"APPLE_SUPPORT_SUBSCRIPTIONS_URL\", 0, \"https://support.apple.com/en-us/HT202039/?newwindow=true\", \"CHAT_URL\", 0, b, \"CHILD_CREATED_PARAM\", 0, \"child_created\", \"CONTENT_ROUTER_URL\", 0, y, \"DOWNLOAD_APP_QR_URL\", 0, \"https://brilliant.org/f/external/download-app\", \"FAMILY_MANAGEMENT_SHOW_PAYWALL_PARAM\", 0, \"show_paywall\", \"GOOGLE_PLAY_STORE_URL\", 0, P, \"GOOGLE_PLAY_SUBSCRIPTIONS_URL\", 0, \"https://play.google.com/store/account/subscriptions/\", \"IOS_APP_STORE_URL\", 0, v, \"LEAGUES_QUERY_PARAM\", 0, \"show_leagues\", \"LEVEL_CHECK_JUMP_AHEAD_PAR"
+      },
+      {
+        "needle": "NUX_ROUTER_KOJI_PARSE_URL",
+        "ctx": "0, \"https://play.google.com/store/account/subscriptions/\", \"IOS_APP_STORE_URL\", 0, v, \"LEAGUES_QUERY_PARAM\", 0, \"show_leagues\", \"LEVEL_CHECK_JUMP_AHEAD_PARAM\", 0, i, \"LEVEL_CHECK_REVIEW_ALL\", 0, l, \"NARRATE_URL\", 0, h, \"NUX_ROUTER_KOJI_PARSE_URL\", 0, _, \"NUX_ROUTER_KOJI_PLAN_URL\", 0, f, \"NUX_SAVED_PLAN_REVEAL_URL\", 0, U, \"aboutUrl\", 0, \"/about/\", \"accountDeactivationUrl\", 0, \"/settings/deactivate/\", \"accountLoginUrl\", 0, \"/account/login/\", \"accountSettingsUrl\", 0, \"/settings/account/\", \"assessmentsUrl\", 0, \"/assessments/\", \"assignmentsUrl\", 0, \"/assignments/\", \"buildAccountSignupUrl\", 0, e => "
+      },
+      {
+        "needle": "NUX_ROUTER_KOJI_PLAN_URL",
+        "ctx": "ccount/subscriptions/\", \"IOS_APP_STORE_URL\", 0, v, \"LEAGUES_QUERY_PARAM\", 0, \"show_leagues\", \"LEVEL_CHECK_JUMP_AHEAD_PARAM\", 0, i, \"LEVEL_CHECK_REVIEW_ALL\", 0, l, \"NARRATE_URL\", 0, h, \"NUX_ROUTER_KOJI_PARSE_URL\", 0, _, \"NUX_ROUTER_KOJI_PLAN_URL\", 0, f, \"NUX_SAVED_PLAN_REVEAL_URL\", 0, U, \"aboutUrl\", 0, \"/about/\", \"accountDeactivationUrl\", 0, \"/settings/deactivate/\", \"accountLoginUrl\", 0, \"/account/login/\", \"accountSettingsUrl\", 0, \"/settings/account/\", \"assessmentsUrl\", 0, \"/assessments/\", \"assignmentsUrl\", 0, \"/assignments/\", \"buildAccountSignupUrl\", 0, e => `/account/signup/?signup=true&next="
+      },
+      {
+        "needle": "NUX_SAVED_PLAN_REVEAL_URL",
+        "ctx": "TORE_URL\", 0, v, \"LEAGUES_QUERY_PARAM\", 0, \"show_leagues\", \"LEVEL_CHECK_JUMP_AHEAD_PARAM\", 0, i, \"LEVEL_CHECK_REVIEW_ALL\", 0, l, \"NARRATE_URL\", 0, h, \"NUX_ROUTER_KOJI_PARSE_URL\", 0, _, \"NUX_ROUTER_KOJI_PLAN_URL\", 0, f, \"NUX_SAVED_PLAN_REVEAL_URL\", 0, U, \"aboutUrl\", 0, \"/about/\", \"accountDeactivationUrl\", 0, \"/settings/deactivate/\", \"accountLoginUrl\", 0, \"/account/login/\", \"accountSettingsUrl\", 0, \"/settings/account/\", \"assessmentsUrl\", 0, \"/assessments/\", \"assignmentsUrl\", 0, \"/assignments/\", \"buildAccountSignupUrl\", 0, e => `/account/signup/?signup=true&next=${encodeURIComponent(e)}`, \"buildA"
+      },
+      {
+        "needle": "viewedLeaguesPreviousWeekResults",
+        "ctx": "-pro/\", \"subscriptionSettingsUrl\", 0, \"/settings/subscription/\", \"termsOfUseUrl\", 0, \"/terms-of-use/\", \"thinkingInCodeBlogUrl\", 0, \"https://blog.brilliant.org/thinking-in-code/\", \"tutorPreviewUrl\", 0, \"/tutor-preview\", \"viewedLeaguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      },
+      {
+        "needle": "viewedStreakAnimationApiUrl",
+        "ctx": "eUrl\", 0, \"/terms-of-use/\", \"thinkingInCodeBlogUrl\", 0, \"https://blog.brilliant.org/thinking-in-code/\", \"tutorPreviewUrl\", 0, \"/tutor-preview\", \"viewedLeaguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      },
+      {
+        "needle": "viewedStreakChargeApiUrl",
+        "ctx": "ant.org/thinking-in-code/\", \"tutorPreviewUrl\", 0, \"/tutor-preview\", \"viewedLeaguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      },
+      {
+        "needle": "viewedWelcomeToLeaguesApiUrl",
+        "ctx": "aguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      },
+      {
+        "needle": "/api/v",
+        "ctx": "/settings/subscription/\", \"termsOfUseUrl\", 0, \"/terms-of-use/\", \"thinkingInCodeBlogUrl\", 0, \"https://blog.brilliant.org/thinking-in-code/\", \"tutorPreviewUrl\", 0, \"/tutor-preview\", \"viewedLeaguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      },
+      {
+        "needle": "/api/v",
+        "ctx": "ingInCodeBlogUrl\", 0, \"https://blog.brilliant.org/thinking-in-code/\", \"tutorPreviewUrl\", 0, \"/tutor-preview\", \"viewedLeaguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      },
+      {
+        "needle": "/api/v",
+        "ctx": "torPreviewUrl\", 0, \"/tutor-preview\", \"viewedLeaguesPreviousWeekResults\", 0, \"/api/v4/leagues/viewed_endstate/\", \"viewedStreakAnimationApiUrl\", 0, \"/api/v1/profile_card/streak-animation/\", \"viewedStreakChargeApiUrl\", 0, \"/api/v1/profile_card/viewed-streak-charge/\", \"viewedWelcomeToLeaguesApiUrl\", 0, \"/api/v4/leagues/welcome_to_leagues_dismissed/\", \"youUrl\", 0, \"/you/\"]);\n};\n"
+      }
+    ]
+  },
+  {
+    "file": "0vv1eopc-_jyg__mod_581068.js",
+    "bytes": 3242,
+    "matched": [
+      "/graphql"
+    ],
+    "snippets": [
+      {
+        "needle": "/graphql",
+        "ctx": "\n            return new URL(e, t).toString();\n    }\n    catch { } return e; }\n    function o(e, t) { let n; if (!r(e))\n        return t ?? null; let s = e.trim(); n = s.startsWith(\"/\") ? new URL(s, \"https://brilliant.org/graphql\") : new URL(s); try {\n        return a(n);\n    }\n    catch {\n        return t ?? null;\n    } }\n    let i = [\"\", \"/login\", \"/signup\"];\n    function l(e, t) { let r = (e ? o(e) : null) ?? o(t); if (!r)\n        return null; let n = r.split(\"?\")[0].replace(/\\/+$/, \"\"); return i.includes(n) ? null : r; }\n    let c = e => new URLSearchParams((0, t.stringify)(e));\n    e.s([\"b"
+      }
+    ]
+  },
+  {
+    "file": "1k1ptx2u6_6s8__mod_660683.js",
+    "bytes": 10218,
+    "matched": [
+      "/graphql"
+    ],
+    "snippets": [
+      {
+        "needle": "/graphql",
+        "ctx": "JSON input\", \"Unexpected token '<'\", \"Non-recoverable error. Do not retry.\", \"Internal Error. Retry with an exponential backoff.\"], integrations: [n.browserSessionIntegration(), o.graphqlClientIntegration({ endpoints: [\"/graphql\"] })], beforeSendSpan(e) { if (e.op?.startsWith(\"ui.interaction\")) {\n            let t = function (e) { if (e)\n                try {\n                    return document.querySelector(e)?.getAttribute(\"data-inp-name\") ?? undefined;\n                }\n                catch { } }(e.description);\n            if (t)\n                return { ...e, description: t };\n        } "
+      }
+    ]
+  },
+  {
+    "file": "28wrkk6q24kb1__mod_265454.js",
+    "bytes": 40112,
+    "matched": [
+      "viewedLeaguesPreviousWeekResults",
+      "viewedWelcomeToLeaguesApiUrl"
+    ],
+    "snippets": [
+      {
+        "needle": "viewedLeaguesPreviousWeekResults",
+        "ctx": ": n, linearAnimation: b }) }) }, e.uuid)) }) }); }, \"ROW_HEIGHT\", 0, eI], 265454);\n    var eZ = e.i(425594), eG = e.i(511452), eK = e.i(611290);\n    let eJ = async () => { try {\n        let e = await (0, eK.postData)(eG.viewedLeaguesPreviousWeekResults, { headers: { Accept: \"application/json\" } });\n        if (!e.ok) {\n            let t = await e.text();\n            eZ.captureException(`Error updating /viewed_endstate: [${e.status}] ${t}`);\n        }\n    }\n    catch (e) {\n        eZ.captureException(`Error updating /viewed_endstate: ${e}`);\n    } };\n    e.s([\"postViewedLeaguesPreviousWeekResul"
+      },
+      {
+        "needle": "viewedWelcomeToLeaguesApiUrl",
+        "ctx": "        eZ.captureException(`Error updating /viewed_endstate: ${e}`);\n    } };\n    e.s([\"postViewedLeaguesPreviousWeekResults\", 0, eJ], 662055);\n    let eQ = async () => { try {\n        let e = await (0, eK.postData)(eG.viewedWelcomeToLeaguesApiUrl, { headers: { Accept: \"application/json\" } });\n        if (!e.ok) {\n            let t = await e.text();\n            eZ.captureException(`Error updating user's welcome_to_leagues_dismissed flag: [${e.status}] ${t}`);\n        }\n    }\n    catch (e) {\n        eZ.captureException(`Error updating user's welcome_to_leagues_dismissed flag: ${e}`);\n    } };\n"
+      }
+    ]
+  },
+  {
+    "file": "29qnnd350byv1__mod_442776.js",
+    "bytes": 6052,
+    "matched": [
+      "/graphql"
+    ],
+    "snippets": [
+      {
+        "needle": "/graphql",
+        "ctx": "Link)({ credentials: \"include\", fetch: e ? b : fetch, uri: (0, u.isDuringBuild)() ? t.default.env.PRIVATE_BUILD_API_URL : (0, p.isServer)() ? t.default.env.PRIVATE_API_URL : (0, u.isProduction)() ? \"https://brilliant.org/graphql\" : `${window.location.origin}/graphql` })]), ssrMode: !!e, cache: new a.InMemoryCache({ resultCacheMaxSize: 1048576, possibleTypes: { LeaguesLockedLeaguesInactiveLeaguesActive: [\"LeaguesLocked\", \"LeaguesInactive\", \"LeaguesActive\"], Nux: [\"NuxChildOnboarding\"], Rux: [\"RuxQuickReview\", \"RuxPaywallModal\", \"RuxReactivationSurvey\", \"RuxMultiStepPaywallModal\", \"RuxPushToNati"
+      },
+      {
+        "needle": "/graphql",
+        "ctx": " e ? b : fetch, uri: (0, u.isDuringBuild)() ? t.default.env.PRIVATE_BUILD_API_URL : (0, p.isServer)() ? t.default.env.PRIVATE_API_URL : (0, u.isProduction)() ? \"https://brilliant.org/graphql\" : `${window.location.origin}/graphql` })]), ssrMode: !!e, cache: new a.InMemoryCache({ resultCacheMaxSize: 1048576, possibleTypes: { LeaguesLockedLeaguesInactiveLeaguesActive: [\"LeaguesLocked\", \"LeaguesInactive\", \"LeaguesActive\"], Nux: [\"NuxChildOnboarding\"], Rux: [\"RuxQuickReview\", \"RuxPaywallModal\", \"RuxReactivationSurvey\", \"RuxMultiStepPaywallModal\", \"RuxPushToNative\", \"RuxFreeStreakSave\", \"RuxGeneric\""
+      }
+    ]
+  },
+  {
+    "file": "29qnnd350byv1__mod_927717.js",
+    "bytes": 69996,
+    "matched": [
+      "/graphql"
+    ],
+    "snippets": [
+      {
+        "needle": "/graphql",
+        "ctx": "e) {\n        var i = (0, r.newInvariantError)(42, t, e.message);\n        throw i.parseError = e, i;\n    } return n; }, p = function (e, t) { var r = e.getContext().uri; return r || (\"function\" == typeof t ? t(e) : t || \"/graphql\"); }, d = e.i(282472);\n    function v(e) { var t = { next: function () { return e.read(); } }; d.canUseAsyncIteratorSymbol && (t[Symbol.asyncIterator] = function () { return this; }); return t; }\n    var y = function (e, t, r) { var n = Error(r); throw n.name = \"ServerError\", n.response = e, n.statusCode = e.status, n.result = t, n; }, m = e.i(706020), g = e.i(333364),"
+      },
+      {
+        "needle": "/graphql",
+        "ctx": "\", 0, et, \"removeDirectivesFromDocument\", 0, Z], 95979);\n    var en = (0, G.maybe)(function () { return fetch; }), ei = function (e) { if (undefined === e) {\n        (e = {});\n    } var t = e.uri, o = undefined === t ? \"/graphql\" : t, s = e.fetch, c = e.print, l = undefined === c ? U : c, b = e.includeExtensions, _ = e.preserveHeaderCase, O = e.useGETForQueries, S = e.includeUnusedVariables, k = undefined !== S && S, w = (0, i.__rest)(e, [\"uri\", \"fetch\", \"print\", \"includeExtensions\", \"preserveHeaderCase\", \"useGETForQueries\", \"includeUnusedVariables\"]); if (false !== globalThis.__DEV__) {\n     "
+      }
+    ]
+  },
+  {
+    "file": "_buildManifest__raw.js",
+    "bytes": 27299,
+    "matched": [
+      "/graphql"
+    ],
+    "snippets": [
+      {
+        "needle": "/graphql",
+        "ctx": "       },\n            {\n                \"source\": \"/:nextInternalLocale(en)/ai\",\n                \"destination\": \"/:nextInternalLocale/tech\"\n            },\n            {\n                \"source\": \"/:nextInternalLocale(en)/graphql/\"\n            }\n        ],\n        \"fallback\": []\n    },\n    \"sortedPages\": [\n        \"/\",\n        \"/404\",\n        \"/_app\",\n        \"/_error\",\n        \"/about\",\n        \"/accept-gift-subscription/[code]\",\n        \"/api/axiom\",\n        \"/api/axiom.test\",\n        \"/api/cf\",\n        \"/api/env-vars\",\n        \"/api/healthz\",\n        \"/api/help-sitemap.xml\",\n        \"/api/pr"
+      }
+    ]
+  }
+]

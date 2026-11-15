@@ -1,0 +1,975 @@
+{
+  "apkGql": {
+    "totalLines": 467,
+    "headers": [
+      {
+        "line": 2,
+        "text": "=== APK GRAPHQL: q7/c.java ==="
+      },
+      {
+        "line": 284,
+        "text": "=== APK GRAPHQL: g7/c.java ==="
+      }
+    ]
+  },
+  "dbRest": {
+    "totalLines": 13119,
+    "headerCount": 114,
+    "headers": [
+      {
+        "line": 1,
+        "text": "=== BrDatabase.java ==="
+      },
+      {
+        "line": 31,
+        "text": "=== BrDatabase_Impl.java ==="
+      },
+      {
+        "line": 457,
+        "text": "=== API JAVA: org/brilliant/android/api/a$$a.java ==="
+      },
+      {
+        "line": 563,
+        "text": "=== API JAVA: org/brilliant/android/api/a.java ==="
+      },
+      {
+        "line": 667,
+        "text": "=== API JAVA: org/brilliant/android/api/b.java ==="
+      },
+      {
+        "line": 1077,
+        "text": "=== API JAVA: org/brilliant/android/api/c.java ==="
+      },
+      {
+        "line": 1378,
+        "text": "=== API JAVA: org/brilliant/android/api/d.java ==="
+      },
+      {
+        "line": 1458,
+        "text": "=== API JAVA: org/brilliant/android/api/GraphQLException.java ==="
+      },
+      {
+        "line": 1598,
+        "text": "=== API JAVA: org/brilliant/android/api/workers/a.java ==="
+      },
+      {
+        "line": 1666,
+        "text": "=== API JAVA: org/brilliant/android/api/workers/AnalyticsWorker.java ==="
+      },
+      {
+        "line": 1907,
+        "text": "=== API JAVA: org/brilliant/android/api/workers/RegistrationWorker.java ==="
+      },
+      {
+        "line": 2292,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiCourse.java ==="
+      },
+      {
+        "line": 2543,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiCourseChapters$cache$2.java ==="
+      },
+      {
+        "line": 2657,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiCourseChapters.java ==="
+      },
+      {
+        "line": 3200,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiCourseChapterUserData.java ==="
+      },
+      {
+        "line": 3371,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiCourses$cache$2.java ==="
+      },
+      {
+        "line": 3454,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiCourses.java ==="
+      },
+      {
+        "line": 3602,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiData.java ==="
+      },
+      {
+        "line": 3681,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiErrorData.java ==="
+      },
+      {
+        "line": 3738,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiHome.java ==="
+      },
+      {
+        "line": 4028,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiLearningPath$cache$1.java ==="
+      },
+      {
+        "line": 4063,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiLearningPath.java ==="
+      },
+      {
+        "line": 4338,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiMailgun.java ==="
+      },
+      {
+        "line": 4394,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiProducts.java ==="
+      },
+      {
+        "line": 4745,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiRecommendedLearningPaths$cache$2.java ==="
+      },
+      {
+        "line": 4833,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiRecommendedLearningPaths.java ==="
+      },
+      {
+        "line": 4878,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/ApiUserData.java ==="
+      },
+      {
+        "line": 5176,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/Collaborator.java ==="
+      },
+      {
+        "line": 5277,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/Experiment$$serializer.java ==="
+      },
+      {
+        "line": 5369,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/Experiment$asAnalyticsProperties$1.java ==="
+      },
+      {
+        "line": 5403,
+        "text": "=== API JAVA: org/brilliant/android/api/responses/Experiment.java ==="
+      },
+      {
+        "line": 5526,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/ApiException.java ==="
+      },
+      {
+        "line": 5630,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/ApiUnsuccessfulException.java ==="
+      },
+      {
+        "line": 5646,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/AppleOAuthException.java ==="
+      },
+      {
+        "line": 5658,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/FacebookOAuthException.java ==="
+      },
+      {
+        "line": 5670,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/GoogleOAuthException.java ==="
+      },
+      {
+        "line": 5682,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/IncorrectPasswordException.java ==="
+      },
+      {
+        "line": 5698,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/InvalidBirthdayException.java ==="
+      },
+      {
+        "line": 5714,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/InvalidEmailException.java ==="
+      },
+      {
+        "line": 5730,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/InvalidPasswordException.java ==="
+      },
+      {
+        "line": 5746,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/OAuthException.java ==="
+      },
+      {
+        "line": 5758,
+        "text": "=== API JAVA: org/brilliant/android/api/exceptions/PremiumOnlyException.java ==="
+      },
+      {
+        "line": 5774,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyAccessToken.java ==="
+      },
+      {
+        "line": 5819,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyAnalyticsEvent.java ==="
+      },
+      {
+        "line": 6466,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyDeviceId.java ==="
+      },
+      {
+        "line": 6502,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyFeedback.java ==="
+      },
+      {
+        "line": 6557,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyLogin.java ==="
+      },
+      {
+        "line": 6601,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyProductData.java ==="
+      },
+      {
+        "line": 6645,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyPurchase.java ==="
+      },
+      {
+        "line": 6726,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodyPurchases.java ==="
+      },
+      {
+        "line": 6905,
+        "text": "=== API JAVA: org/brilliant/android/api/bodies/BodySignup.java ==="
+      },
+      {
+        "line": 7048,
+        "text": "=== DATA/XJ JAVA: xj/a.java ==="
+      },
+      {
+        "line": 7066,
+        "text": "=== DATA/XJ JAVA: xj/a0.java ==="
+      },
+      {
+        "line": 7168,
+        "text": "=== DATA/XJ JAVA: xj/a1.java ==="
+      },
+      {
+        "line": 7187,
+        "text": "=== DATA/XJ JAVA: xj/b.java ==="
+      },
+      {
+        "line": 7295,
+        "text": "=== DATA/XJ JAVA: xj/b0.java ==="
+      },
+      {
+        "line": 7322,
+        "text": "=== DATA/XJ JAVA: xj/b1.java ==="
+      },
+      {
+        "line": 7341,
+        "text": "=== DATA/XJ JAVA: xj/c.java ==="
+      },
+      {
+        "line": 7370,
+        "text": "=== DATA/XJ JAVA: xj/c0.java ==="
+      },
+      {
+        "line": 8081,
+        "text": "=== DATA/XJ JAVA: xj/c1.java ==="
+      },
+      {
+        "line": 8100,
+        "text": "=== DATA/XJ JAVA: xj/d.java ==="
+      },
+      {
+        "line": 8200,
+        "text": "=== DATA/XJ JAVA: xj/d0.java ==="
+      },
+      {
+        "line": 8335,
+        "text": "=== DATA/XJ JAVA: xj/d1.java ==="
+      },
+      {
+        "line": 8441,
+        "text": "=== DATA/XJ JAVA: xj/e.java ==="
+      },
+      {
+        "line": 8503,
+        "text": "=== DATA/XJ JAVA: xj/e0.java ==="
+      },
+      {
+        "line": 8567,
+        "text": "=== DATA/XJ JAVA: xj/e1.java ==="
+      },
+      {
+        "line": 8590,
+        "text": "=== DATA/XJ JAVA: xj/f.java ==="
+      },
+      {
+        "line": 8716,
+        "text": "=== DATA/XJ JAVA: xj/f0.java ==="
+      },
+      {
+        "line": 8779,
+        "text": "=== DATA/XJ JAVA: xj/f1.java ==="
+      },
+      {
+        "line": 8863,
+        "text": "=== DATA/XJ JAVA: xj/g.java ==="
+      },
+      {
+        "line": 8890,
+        "text": "=== DATA/XJ JAVA: xj/g0.java ==="
+      },
+      {
+        "line": 8953,
+        "text": "=== DATA/XJ JAVA: xj/g1.java ==="
+      },
+      {
+        "line": 8972,
+        "text": "=== DATA/XJ JAVA: xj/h.java ==="
+      },
+      {
+        "line": 9035,
+        "text": "=== DATA/XJ JAVA: xj/h0.java ==="
+      },
+      {
+        "line": 9119,
+        "text": "=== DATA/XJ JAVA: xj/h1.java ==="
+      },
+      {
+        "line": 9138,
+        "text": "=== DATA/XJ JAVA: xj/i.java ==="
+      },
+      {
+        "line": 9218,
+        "text": "=== DATA/XJ JAVA: xj/i0.java ==="
+      },
+      {
+        "line": 9313,
+        "text": "=== DATA/XJ JAVA: xj/i1.java ==="
+      },
+      {
+        "line": 9719,
+        "text": "=== DATA/XJ JAVA: xj/j.java ==="
+      },
+      {
+        "line": 9807,
+        "text": "=== DATA/XJ JAVA: xj/j0.java ==="
+      },
+      {
+        "line": 9885,
+        "text": "=== DATA/XJ JAVA: xj/j1.java ==="
+      },
+      {
+        "line": 9992,
+        "text": "=== DATA/XJ JAVA: xj/k.java ==="
+      },
+      {
+        "line": 10059,
+        "text": "=== DATA/XJ JAVA: xj/k0.java ==="
+      },
+      {
+        "line": 10173,
+        "text": "=== DATA/XJ JAVA: xj/k1.java ==="
+      },
+      {
+        "line": 10280,
+        "text": "=== DATA/XJ JAVA: xj/l.java ==="
+      },
+      {
+        "line": 10299,
+        "text": "=== DATA/XJ JAVA: xj/l0.java ==="
+      },
+      {
+        "line": 10324,
+        "text": "=== DATA/XJ JAVA: xj/m.java ==="
+      },
+      {
+        "line": 10343,
+        "text": "=== DATA/XJ JAVA: xj/m0.java ==="
+      },
+      {
+        "line": 10421,
+        "text": "=== DATA/XJ JAVA: xj/n.java ==="
+      },
+      {
+        "line": 10440,
+        "text": "=== DATA/XJ JAVA: xj/n0.java ==="
+      },
+      {
+        "line": 10529,
+        "text": "=== DATA/XJ JAVA: xj/o.java ==="
+      },
+      {
+        "line": 10865,
+        "text": "=== DATA/XJ JAVA: xj/o0.java ==="
+      },
+      {
+        "line": 10884,
+        "text": "=== DATA/XJ JAVA: xj/p.java ==="
+      },
+      {
+        "line": 10965,
+        "text": "=== DATA/XJ JAVA: xj/p0.java ==="
+      },
+      {
+        "line": 10984,
+        "text": "=== DATA/XJ JAVA: xj/q.java ==="
+      },
+      {
+        "line": 11047,
+        "text": "=== DATA/XJ JAVA: xj/q0.java ==="
+      },
+      {
+        "line": 11359,
+        "text": "=== DATA/XJ JAVA: xj/r.java ==="
+      },
+      {
+        "line": 11383,
+        "text": "=== DATA/XJ JAVA: xj/r0.java ==="
+      },
+      {
+        "line": 11471,
+        "text": "=== DATA/XJ JAVA: xj/s.java ==="
+      },
+      {
+        "line": 11524,
+        "text": "=== DATA/XJ JAVA: xj/s0.java ==="
+      },
+      {
+        "line": 11602,
+        "text": "=== DATA/XJ JAVA: xj/t.java ==="
+      },
+      {
+        "line": 11621,
+        "text": "=== DATA/XJ JAVA: xj/t0.java ==="
+      },
+      {
+        "line": 11699,
+        "text": "=== DATA/XJ JAVA: xj/u.java ==="
+      },
+      {
+        "line": 11760,
+        "text": "=== DATA/XJ JAVA: xj/u0.java ==="
+      },
+      {
+        "line": 11787,
+        "text": "=== DATA/XJ JAVA: xj/v.java ==="
+      },
+      {
+        "line": 11972,
+        "text": "=== DATA/XJ JAVA: xj/v0.java ==="
+      },
+      {
+        "line": 12448,
+        "text": "=== DATA/XJ JAVA: xj/w.java ==="
+      },
+      {
+        "line": 12529,
+        "text": "=== DATA/XJ JAVA: xj/w0.java ==="
+      },
+      {
+        "line": 12633,
+        "text": "=== DATA/XJ JAVA: xj/x.java ==="
+      },
+      {
+        "line": 12713,
+        "text": "=== DATA/XJ JAVA: xj/x0.java ==="
+      },
+      {
+        "line": 12817,
+        "text": "=== DATA/XJ JAVA: xj/y.java ==="
+      },
+      {
+        "line": 12895,
+        "text": "=== DATA/XJ JAVA: xj/y0.java ==="
+      },
+      {
+        "line": 12973,
+        "text": "=== DATA/XJ JAVA: xj/z.java ==="
+      },
+      {
+        "line": 13102,
+        "text": "=== DATA/XJ JAVA: xj/z0.java ==="
+      }
+    ]
+  },
+  "task3": {
+    "totalLines": 4271,
+    "headerCount": 123,
+    "headers": [
+      {
+        "line": 1,
+        "text": "=== course_search_html.html ==="
+      },
+      {
+        "line": 4,
+        "text": "=== SEARCH MODULE: mod_000.js (6578 bytes) ==="
+      },
+      {
+        "line": 133,
+        "text": "=== SEARCH MODULE: mod_001.js (10981 bytes) ==="
+      },
+      {
+        "line": 395,
+        "text": "=== SEARCH LARGE MODULE: mod_002.js (71343 bytes, saved to search_large_mod_002.js) ==="
+      },
+      {
+        "line": 484,
+        "text": "=== SEARCH MODULE: mod_003.js (7748 bytes) ==="
+      },
+      {
+        "line": 687,
+        "text": "=== SEARCH MODULE: mod_004.js (25452 bytes) ==="
+      },
+      {
+        "line": 1321,
+        "text": "=== SEARCH MODULE: mod_005.js (10312 bytes) ==="
+      },
+      {
+        "line": 1613,
+        "text": "=== SEARCH MODULE: mod_006.js (1266 bytes) ==="
+      },
+      {
+        "line": 1657,
+        "text": "=== SEARCH MODULE: mod_007.js (3474 bytes) ==="
+      },
+      {
+        "line": 1768,
+        "text": "=== SEARCH MODULE: mod_008.js (319 bytes) ==="
+      },
+      {
+        "line": 1779,
+        "text": "=== SEARCH MODULE: mod_009.js (617 bytes) ==="
+      },
+      {
+        "line": 1798,
+        "text": "=== SEARCH MODULE: mod_010.js (239 bytes) ==="
+      },
+      {
+        "line": 1812,
+        "text": "=== SEARCH MODULE: mod_011.js (263 bytes) ==="
+      },
+      {
+        "line": 1829,
+        "text": "=== SEARCH MODULE: mod_012.js (445 bytes) ==="
+      },
+      {
+        "line": 1847,
+        "text": "=== SEARCH MODULE: mod_013.js (142 bytes) ==="
+      },
+      {
+        "line": 1852,
+        "text": "=== SEARCH MODULE: mod_014.js (7908 bytes) ==="
+      },
+      {
+        "line": 2028,
+        "text": "=== SEARCH MODULE: mod_015.js (4941 bytes) ==="
+      },
+      {
+        "line": 2144,
+        "text": "=== SEARCH MODULE: mod_016.js (322 bytes) ==="
+      },
+      {
+        "line": 2155,
+        "text": "=== SEARCH MODULE: mod_017.js (322 bytes) ==="
+      },
+      {
+        "line": 2166,
+        "text": "=== SEARCH MODULE: mod_018.js (322 bytes) ==="
+      },
+      {
+        "line": 2177,
+        "text": "=== SEARCH MODULE: mod_019.js (322 bytes) ==="
+      },
+      {
+        "line": 2188,
+        "text": "=== SEARCH MODULE: mod_020.js (322 bytes) ==="
+      },
+      {
+        "line": 2199,
+        "text": "=== SEARCH MODULE: mod_021.js (322 bytes) ==="
+      },
+      {
+        "line": 2210,
+        "text": "=== SEARCH MODULE: mod_022.js (55 bytes) ==="
+      },
+      {
+        "line": 2215,
+        "text": "=== SEARCH MODULE: mod_023.js (55 bytes) ==="
+      },
+      {
+        "line": 2220,
+        "text": "=== SEARCH MODULE: mod_024.js (507 bytes) ==="
+      },
+      {
+        "line": 2232,
+        "text": "=== SEARCH MODULE: mod_025.js (269 bytes) ==="
+      },
+      {
+        "line": 2242,
+        "text": "=== SEARCH MODULE: mod_026.js (3595 bytes) ==="
+      },
+      {
+        "line": 2289,
+        "text": "=== SEARCH MODULE: mod_027.js (1433 bytes) ==="
+      },
+      {
+        "line": 2320,
+        "text": "=== SEARCH MODULE: mod_028.js (180 bytes) ==="
+      },
+      {
+        "line": 2325,
+        "text": "=== SEARCH MODULE: mod_029.js (196 bytes) ==="
+      },
+      {
+        "line": 2330,
+        "text": "=== SEARCH MODULE: mod_030.js (2071 bytes) ==="
+      },
+      {
+        "line": 2390,
+        "text": "=== SEARCH MODULE: mod_031.js (632 bytes) ==="
+      },
+      {
+        "line": 2400,
+        "text": "=== SEARCH MODULE: mod_032.js (1312 bytes) ==="
+      },
+      {
+        "line": 2422,
+        "text": "=== SEARCH MODULE: mod_033.js (1663 bytes) ==="
+      },
+      {
+        "line": 2448,
+        "text": "=== SEARCH MODULE: mod_034.js (240 bytes) ==="
+      },
+      {
+        "line": 2462,
+        "text": "=== SEARCH MODULE: mod_035.js (240 bytes) ==="
+      },
+      {
+        "line": 2476,
+        "text": "=== SEARCH MODULE: mod_036.js (240 bytes) ==="
+      },
+      {
+        "line": 2490,
+        "text": "=== SEARCH MODULE: mod_037.js (885 bytes) ==="
+      },
+      {
+        "line": 2500,
+        "text": "=== SEARCH MODULE: mod_038.js (240 bytes) ==="
+      },
+      {
+        "line": 2514,
+        "text": "=== SEARCH MODULE: mod_039.js (496 bytes) ==="
+      },
+      {
+        "line": 2524,
+        "text": "=== SEARCH MODULE: mod_040.js (240 bytes) ==="
+      },
+      {
+        "line": 2538,
+        "text": "=== SEARCH MODULE: mod_041.js (240 bytes) ==="
+      },
+      {
+        "line": 2552,
+        "text": "=== SEARCH MODULE: mod_042.js (55 bytes) ==="
+      },
+      {
+        "line": 2557,
+        "text": "=== SEARCH MODULE: mod_043.js (55 bytes) ==="
+      },
+      {
+        "line": 2562,
+        "text": "=== SEARCH MODULE: mod_044.js (55 bytes) ==="
+      },
+      {
+        "line": 2567,
+        "text": "=== SEARCH MODULE: mod_045.js (55 bytes) ==="
+      },
+      {
+        "line": 2572,
+        "text": "=== SEARCH MODULE: mod_046.js (55 bytes) ==="
+      },
+      {
+        "line": 2577,
+        "text": "=== SEARCH MODULE: mod_047.js (2368 bytes) ==="
+      },
+      {
+        "line": 2685,
+        "text": "=== SEARCH MODULE: mod_048.js (314 bytes) ==="
+      },
+      {
+        "line": 2699,
+        "text": "=== SEARCH MODULE: mod_049.js (639 bytes) ==="
+      },
+      {
+        "line": 2723,
+        "text": "=== SEARCH MODULE: mod_050.js (106 bytes) ==="
+      },
+      {
+        "line": 2731,
+        "text": "=== SEARCH MODULE: mod_051.js (3655 bytes) ==="
+      },
+      {
+        "line": 2736,
+        "text": "=== SEARCH MODULE: mod_052.js (401 bytes) ==="
+      },
+      {
+        "line": 2744,
+        "text": "=== SEARCH MODULE: mod_053.js (142 bytes) ==="
+      },
+      {
+        "line": 2749,
+        "text": "=== SEARCH MODULE: mod_054.js (139 bytes) ==="
+      },
+      {
+        "line": 2754,
+        "text": "=== SEARCH MODULE: mod_055.js (143 bytes) ==="
+      },
+      {
+        "line": 2759,
+        "text": "=== SEARCH MODULE: mod_056.js (141 bytes) ==="
+      },
+      {
+        "line": 2764,
+        "text": "=== SEARCH MODULE: mod_057.js (156 bytes) ==="
+      },
+      {
+        "line": 2769,
+        "text": "=== SEARCH MODULE: mod_058.js (153 bytes) ==="
+      },
+      {
+        "line": 2774,
+        "text": "=== SEARCH MODULE: mod_059.js (155 bytes) ==="
+      },
+      {
+        "line": 2779,
+        "text": "=== SEARCH MODULE: mod_060.js (159 bytes) ==="
+      },
+      {
+        "line": 2784,
+        "text": "=== SEARCH MODULE: mod_061.js (436 bytes) ==="
+      },
+      {
+        "line": 2789,
+        "text": "=== SEARCH MODULE: mod_062.js (782 bytes) ==="
+      },
+      {
+        "line": 2808,
+        "text": "=== SEARCH MODULE: mod_063.js (225 bytes) ==="
+      },
+      {
+        "line": 2823,
+        "text": "=== SEARCH MODULE: mod_064.js (1117 bytes) ==="
+      },
+      {
+        "line": 2853,
+        "text": "=== SEARCH MODULE: mod_065.js (689 bytes) ==="
+      },
+      {
+        "line": 2864,
+        "text": "=== SEARCH MODULE: mod_066.js (361 bytes) ==="
+      },
+      {
+        "line": 2879,
+        "text": "=== SEARCH MODULE: mod_067.js (361 bytes) ==="
+      },
+      {
+        "line": 2894,
+        "text": "=== SEARCH MODULE: mod_068.js (454 bytes) ==="
+      },
+      {
+        "line": 2899,
+        "text": "=== SEARCH MODULE: mod_069.js (438 bytes) ==="
+      },
+      {
+        "line": 2904,
+        "text": "=== SEARCH MODULE: mod_070.js (314 bytes) ==="
+      },
+      {
+        "line": 2909,
+        "text": "=== SEARCH MODULE: mod_071.js (12038 bytes) ==="
+      },
+      {
+        "line": 2914,
+        "text": "=== SEARCH MODULE: mod_072.js (3257 bytes) ==="
+      },
+      {
+        "line": 2928,
+        "text": "=== SEARCH MODULE: mod_073.js (55 bytes) ==="
+      },
+      {
+        "line": 2933,
+        "text": "=== SEARCH MODULE: mod_074.js (1147 bytes) ==="
+      },
+      {
+        "line": 2947,
+        "text": "=== SEARCH MODULE: mod_075.js (778 bytes) ==="
+      },
+      {
+        "line": 2961,
+        "text": "=== SEARCH MODULE: mod_076.js (1243 bytes) ==="
+      },
+      {
+        "line": 2975,
+        "text": "=== SEARCH MODULE: mod_077.js (651 bytes) ==="
+      },
+      {
+        "line": 2989,
+        "text": "=== SEARCH MODULE: mod_078.js (55 bytes) ==="
+      },
+      {
+        "line": 2994,
+        "text": "=== SEARCH MODULE: mod_079.js (403 bytes) ==="
+      },
+      {
+        "line": 3004,
+        "text": "=== SEARCH MODULE: mod_080.js (55 bytes) ==="
+      },
+      {
+        "line": 3009,
+        "text": "=== SEARCH MODULE: mod_081.js (287 bytes) ==="
+      },
+      {
+        "line": 3020,
+        "text": "=== SEARCH MODULE: mod_082.js (361 bytes) ==="
+      },
+      {
+        "line": 3035,
+        "text": "=== SEARCH MODULE: mod_083.js (2388 bytes) ==="
+      },
+      {
+        "line": 3077,
+        "text": "=== SEARCH MODULE: mod_084.js (165 bytes) ==="
+      },
+      {
+        "line": 3086,
+        "text": "=== SEARCH MODULE: mod_085.js (13180 bytes) ==="
+      },
+      {
+        "line": 3296,
+        "text": "=== SEARCH MODULE: mod_086.js (116 bytes) ==="
+      },
+      {
+        "line": 3301,
+        "text": "=== SEARCH MODULE: mod_087.js (3865 bytes) ==="
+      },
+      {
+        "line": 3348,
+        "text": "=== SEARCH MODULE: mod_088.js (213 bytes) ==="
+      },
+      {
+        "line": 3353,
+        "text": "=== SEARCH MODULE: mod_089.js (314 bytes) ==="
+      },
+      {
+        "line": 3358,
+        "text": "=== SEARCH MODULE: mod_090.js (369 bytes) ==="
+      },
+      {
+        "line": 3373,
+        "text": "=== SEARCH MODULE: mod_091.js (2641 bytes) ==="
+      },
+      {
+        "line": 3437,
+        "text": "=== SEARCH MODULE: mod_092.js (394 bytes) ==="
+      },
+      {
+        "line": 3446,
+        "text": "=== SEARCH MODULE: mod_093.js (1331 bytes) ==="
+      },
+      {
+        "line": 3494,
+        "text": "=== SEARCH MODULE: mod_094.js (1887 bytes) ==="
+      },
+      {
+        "line": 3569,
+        "text": "=== SEARCH MODULE: mod_095.js (1864 bytes) ==="
+      },
+      {
+        "line": 3637,
+        "text": "=== SEARCH MODULE: mod_096.js (2938 bytes) ==="
+      },
+      {
+        "line": 3706,
+        "text": "=== SEARCH MODULE: mod_097.js (243 bytes) ==="
+      },
+      {
+        "line": 3711,
+        "text": "=== SEARCH MODULE: mod_098.js (10256 bytes) ==="
+      },
+      {
+        "line": 3969,
+        "text": "=== SEARCH MODULE: mod_099.js (204 bytes) ==="
+      },
+      {
+        "line": 3978,
+        "text": "=== SEARCH MODULE: mod_100.js (1611 bytes) ==="
+      },
+      {
+        "line": 4020,
+        "text": "=== SEARCH MODULE: mod_101.js (872 bytes) ==="
+      },
+      {
+        "line": 4025,
+        "text": "=== SEARCH MODULE: mod_102.js (166 bytes) ==="
+      },
+      {
+        "line": 4034,
+        "text": "=== SEARCH MODULE: mod_103.js (943 bytes) ==="
+      },
+      {
+        "line": 4068,
+        "text": "=== SEARCH MODULE: mod_104.js (123 bytes) ==="
+      },
+      {
+        "line": 4076,
+        "text": "=== SEARCH MODULE: mod_105.js (363 bytes) ==="
+      },
+      {
+        "line": 4091,
+        "text": "=== SEARCH MODULE: mod_106.js (3657 bytes) ==="
+      },
+      {
+        "line": 4156,
+        "text": "=== SEARCH MODULE: mod_107.js (108 bytes) ==="
+      },
+      {
+        "line": 4164,
+        "text": "=== SEARCH MODULE: mod_108.js (774 bytes) ==="
+      },
+      {
+        "line": 4169,
+        "text": "=== SEARCH MODULE: mod_109.js (108 bytes) ==="
+      },
+      {
+        "line": 4177,
+        "text": "=== SEARCH MODULE: mod_110.js (341 bytes) ==="
+      },
+      {
+        "line": 4182,
+        "text": "=== SEARCH MODULE: mod_111.js (108 bytes) ==="
+      },
+      {
+        "line": 4190,
+        "text": "=== SEARCH MODULE: mod_112.js (671 bytes) ==="
+      },
+      {
+        "line": 4195,
+        "text": "=== SEARCH MODULE: mod_113.js (363 bytes) ==="
+      },
+      {
+        "line": 4210,
+        "text": "=== SEARCH MODULE: mod_114.js (108 bytes) ==="
+      },
+      {
+        "line": 4218,
+        "text": "=== SEARCH MODULE: mod_115.js (480 bytes) ==="
+      },
+      {
+        "line": 4223,
+        "text": "=== SEARCH MODULE: mod_116.js (363 bytes) ==="
+      },
+      {
+        "line": 4238,
+        "text": "=== SEARCH MODULE: mod_117.js (108 bytes) ==="
+      },
+      {
+        "line": 4246,
+        "text": "=== SEARCH MODULE: mod_118.js (458 bytes) ==="
+      },
+      {
+        "line": 4251,
+        "text": "=== SEARCH MODULE: mod_119.js (108 bytes) ==="
+      },
+      {
+        "line": 4259,
+        "text": "=== SEARCH MODULE: mod_120.js (1881 bytes) ==="
+      },
+      {
+        "line": 4264,
+        "text": "=== SEARCH MODULE: mod_121.js (178 bytes) ==="
+      }
+    ]
+  }
+}

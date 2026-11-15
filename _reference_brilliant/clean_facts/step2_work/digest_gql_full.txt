@@ -1,0 +1,438 @@
+Total items: 49
+
+=== GQL #1 ===
+{
+  "files": [
+    "08_ckwmt4dkvw__mod_153939.js",
+    "08_ckwmt4dkvw__mod_153939.js"
+  ],
+  "query": "mutation UpdateSoundEffects($enableSoundEffects: Boolean!) {\n  sessionMutation {\n    updateSoundEffectsSetting(input: {enableSoundEffects: $enableSoundEffects}) {\n      ... on UpdateSoundEffectsSettingPayload {\n        __typename\n      }\n      ... on APIErrorNoActiveUser {\n        __typename\n        message\n      }\n    }\n  }\n}"
+}
+
+=== GQL #2 ===
+{
+  "files": [
+    "08_ckwmt4dkvw__mod_84410.js",
+    "08_ckwmt4dkvw__mod_84410.js"
+  ],
+  "query": "mutation UpdateTutorPreferences($voiceName: String, $enableSound: Boolean) {\n  updateTutorPreferences(\n    input: {voiceName: $voiceName, enableSound: $enableSound}\n  ) {\n    __typename\n    ... on UpdateTutorPreferencesPayload {\n      tutorPreferences {\n        voiceName\n        enableSound\n      }\n    }\n    ... on APIErrorInvalidInput {\n      message\n      fieldName\n    }\n  }\n}"
+}
+
+=== GQL #3 ===
+{
+  "files": [
+    "08_ckwmt4dkvw__mod_984237.js",
+    "08_ckwmt4dkvw__mod_984237.js"
+  ],
+  "query": "mutation UpdateUserMarketingTags($gclid: String, $irclickid: String, $gbraid: String, $wbraid: String, $fbp: String, $fbc: String) {\n  updateUserMarketingTags(\n    input: {gclid: $gclid, irclickid: $irclickid, gbraid: $gbraid, wbraid: $wbraid, fbp: $fbp, fbc: $fbc}\n  )\n}"
+}
+
+=== GQL #4 ===
+{
+  "files": [
+    "08_ckwmt4dkvw__mod_984237.js"
+  ],
+  "query": "mutation UpdateSessionUtmParams($gaMatch: String, $gaReferrer: String, $utmCampaign: String, $utmContent: String, $utmMedium: String, $utmSource: String, $utmTerm: String) {\n  updateSessionUtmParams(\n    input: {gaMatch: $gaMatch, gaReferrer: $gaReferrer, utmCampaign: $utmCampaign, utmContent: $utmContent, utmMedium: $utmMedium, utmSource: $utmSource, utmTerm: $utmTerm}\n  ) {\n    utmParams {\n      ...UTMParamParts\n    }\n  }\n}\n    ${$.UtmParamPartsFragmentDoc}"
+}
+
+=== GQL #5 ===
+{
+  "files": [
+    "0a_ljp4ajq8em__mod_292305.js",
+    "0a_ljp4ajq8em__mod_292305.js",
+    "2nhr9b7bzdw-n__mod_292305.js",
+    "2nhr9b7bzdw-n__mod_292305.js",
+    "2v_5k01rcaskm__mod_292305.js",
+    "2v_5k01rcaskm__mod_292305.js"
+  ],
+  "query": "mutation UpdateMotionPreference($motionPreference: MotionPreference!) {\n  sessionMutation {\n    updateMotionPreference(input: {motionPreference: $motionPreference}) {\n      __typename\n      ... on UpdateMotionPreferencePayload {\n        motionPreference\n      }\n      ... on APIErrorNoActiveUser {\n        message\n      }\n    }\n  }\n}"
+}
+
+=== GQL #6 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment AnalyticsParts on Analytics {\n  accountType\n  analyticsIdentity\n  anonIdentLatest\n  client\n}"
+}
+
+=== GQL #7 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment TrialOfferingParts on TrialOffering {\n  expires\n  lengthInDays\n}"
+}
+
+=== GQL #8 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment StreakCalendarParts on StreakDay {\n  code\n  highlighted\n  currentDay\n  streakChargeUsed\n}"
+}
+
+=== GQL #9 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment StreakParts on StreakInfo {\n  currentStreakLength\n  canIncreaseStreak\n  problemsRequiredToday\n  problemsAttemptedToday\n  maxNumStreakCharges\n  numAvailableStreakCharges\n  longestStreakDays\n  calendar {\n    ...StreakCalendarParts\n  }\n}\n    ${i}"
+}
+
+=== GQL #10 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment ActivityParts on Activity {\n  attemptsMade\n  tries\n  daysInactive\n  lastLoginAt\n  joinedAt\n  lessonsCompleted\n  streak {\n    ...StreakParts\n  }\n}\n    ${o}"
+}
+
+=== GQL #11 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment PaymentParts on PaymentInfo {\n  canPurchasePremium\n  canUpgradeToFamilyPlan\n  isManagedSubscriptionOwner\n  canUpgradeToProPlan\n  hasBrilliantPremium\n  shouldSeeNuxPaywall\n}"
+}
+
+=== GQL #12 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment ActiveUserParts on ActiveUser {\n  id\n  email\n  firstName\n  lastName\n  isStaff\n  isCreator\n  gradeLevel\n  hideAdminFeatures\n  profileUrl\n  countryName\n  isClassroomTeacher\n  isClassroomStudent\n  assignmentsOnly\n  canAccessEducatorApp\n  hasEducatorNextStep\n  isMobileAppInstalled\n  learningPathPinsInitialized\n  hasBeenOnboardedToTutor\n  accountType\n  aiFeaturesEnabled\n  capabilities {\n    billingSurfaces {\n      allowed\n    }\n  }\n  activity {\n    ...ActivityParts\n  }\n  payment {\n    ...PaymentParts\n  }\n  plan {\n    entitlement {\n      hasAccess\n      tier\n    }\n    payment {\n      provider\n      recurring {\n        interval\n      }\n      cancelAtPeriodEnd\n      trialEnd\n    }\n    actions {\n      type\n    }\n    group {\n      ownerType\n    }\n  }\n  timezone\n}\n    ${a}\n${s}"
+}
+
+=== GQL #13 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment PrivacyParts on PrivacyProperties {\n  thirdPartyCookiesDisabled\n  viewedPrivacyBanner\n  under17\n  onetrustJwt\n  onetrustUserId\n  isMinorAge\n}"
+}
+
+=== GQL #14 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment ExperimentParts on Experiment {\n  experimentName\n  treatmentName\n  experimentState\n  isUserInPopulation\n}"
+}
+
+=== GQL #15 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment UTMParamParts on UTMParams {\n  gaMatch\n  gaMatchLatest\n  gaReferrer\n  gaReferrerLatest\n  utmCampaign\n  utmCampaignLatest\n  utmContent\n  utmContentLatest\n  utmMedium\n  utmMediumLatest\n  utmSource\n  utmSourceLatest\n  utmTerm\n  utmTermLatest\n}"
+}
+
+=== GQL #16 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment SessionParts on Session {\n  sessionId\n  enableSoundEffects\n  motionPreference\n  trialOffering {\n    ...TrialOfferingParts\n  }\n  activeUser {\n    ...ActiveUserParts\n  }\n  privacy {\n    ...PrivacyParts\n  }\n  experiments {\n    ...ExperimentParts\n  }\n  utmParams {\n    ...UTMParamParts\n  }\n  flags {\n    name\n    value\n  }\n  featureSwitches {\n    name\n    value\n  }\n  provisionalUser {\n    id\n  }\n}\n    ${n}\n${c}\n${u}\n${l}\n${f}"
+}
+
+=== GQL #17 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js",
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment ContentMeteringParts on ContentMetering {\n  quota\n  quotaRemaining\n  quotaResetsAt\n}"
+}
+
+=== GQL #18 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "fragment CommonData on Queries {\n  contentLocale\n  uiStringCatalogRef {\n    url\n    catalogHash\n  }\n  analytics {\n    ...AnalyticsParts\n  }\n  session {\n    ...SessionParts\n  }\n  contentMetering {\n    ...ContentMeteringParts\n  }\n  learningAccess {\n    __typename\n  }\n  tutorPreferences {\n    enableSound\n    voiceName\n  }\n}\n    ${r}\n${h}\n${p}"
+}
+
+=== GQL #19 ===
+{
+  "files": [
+    "0h1yep0_1co0y__mod_97693.js"
+  ],
+  "query": "query GetCommonData {\n  ...CommonData\n}\n    ${g}"
+}
+
+=== GQL #20 ===
+{
+  "files": [
+    "0xl4_q3xpb6i6__mod_431609.js",
+    "0xl4_q3xpb6i6__mod_431609.js"
+  ],
+  "query": "query GetLeaguesHeader {\n  leagues {\n    __typename\n    ... on LeaguesActive {\n      currentLeague {\n        iconUrl\n        level\n        name\n      }\n    }\n    ... on LeaguesInactive {\n      currentLeague {\n        iconUrl\n        level\n        name\n      }\n    }\n    ... on LeaguesLocked {\n      xpToUnlockLeagues\n    }\n  }\n}"
+}
+
+=== GQL #21 ===
+{
+  "files": [
+    "0xl4_q3xpb6i6__mod_431609.js",
+    "0xl4_q3xpb6i6__mod_431609.js"
+  ],
+  "query": "fragment MobileLeaguesData on LeaguesLockedLeaguesInactiveLeaguesActive {\n  __typename\n  ... on LeaguesLocked {\n    xpToUnlockLeagues\n  }\n  ... on LeaguesInactive {\n    advancementMessage\n    advancementTitle\n    currentLeague {\n      name\n      iconUrl\n      level\n    }\n    currentWeek {\n      joinBy\n      endsAt\n      startedAt\n    }\n    leagues {\n      iconUrl\n      level\n      name\n    }\n    previousCohortResults {\n      league {\n        iconUrl\n        level\n        name\n      }\n      subtitle\n      title\n      status\n    }\n    welcomeToLeaguesDismissed\n  }\n  ... on LeaguesActive {\n    advancementState\n    advancementMessage\n    advancementTitle\n    highestRankToDemote\n    currentWeek {\n      endsAt\n      joinBy\n      startedAt\n    }\n    currentLeague {\n      level\n      iconUrl\n      name\n    }\n    leagues {\n      iconUrl\n      level\n      name\n    }\n    lowestRankToPromote\n    maxPlayers\n    player {\n      uuid\n      rank\n      avatarColor\n    }\n    leaderboard {\n      name\n      rank\n      uuid\n      activeCohortXp\n      avatarColor\n    }\n    previousCohortResults {\n      league {\n        iconUrl\n        level\n        name\n      }\n      subtitle\n      title\n      status\n    }\n    welcomeToLeaguesDismissed\n  }\n}"
+}
+
+=== GQL #22 ===
+{
+  "files": [
+    "0xl4_q3xpb6i6__mod_431609.js"
+  ],
+  "query": "query GetMobileLeagues {\n  leagues {\n    ...MobileLeaguesData\n  }\n}\n    ${e8}"
+}
+
+=== GQL #23 ===
+{
+  "files": [
+    "0xl4_q3xpb6i6__mod_548507.js",
+    "0xl4_q3xpb6i6__mod_548507.js"
+  ],
+  "query": "query HasLearnerAssignments {\n  hasLearnerAssignments\n  learnerAssignmentsOnly\n}"
+}
+
+=== GQL #24 ===
+{
+  "files": [
+    "0xl4_q3xpb6i6__mod_63196.js",
+    "0xl4_q3xpb6i6__mod_63196.js"
+  ],
+  "query": "query GetSingleChildUpgradeState {\n  session {\n    activeUser {\n      id\n      children {\n        id\n      }\n      payment {\n        subscriptionIsActiveTrial\n      }\n    }\n  }\n}"
+}
+
+=== GQL #25 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "mutation ResetLevelCheckState($input: ResetLevelCheckStateInput!) {\n  resetLevelCheckState(input: $input) {\n    __typename\n    ... on ResetLevelCheckStatePayload {\n      status {\n        state\n        attemptUuid\n      }\n    }\n    ... on APIErrorObjectNotFound {\n      message\n    }\n  }\n}"
+}
+
+=== GQL #26 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "mutation ResetPracticeTestState($input: ResetPracticeTestStateInput!) {\n  resetPracticeTestState(input: $input) {\n    __typename\n    ... on ResetPracticeTestStatePayload {\n      deletedPracticeUserStates\n      deletedAttempts\n    }\n    ... on APIErrorObjectNotFound {\n      message\n    }\n  }\n}"
+}
+
+=== GQL #27 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "mutation ClaimCourseProgressCopyOffer($input: ClaimCourseProgressCopyOfferInput!) {\n  courseMutation {\n    claimCourseProgressCopyOffer(input: $input) {\n      __typename\n      ... on ProgressCopyOfferPayload {\n        sourceCourseSlug\n        sourceCourseTitle\n        sourceCourseImageUrl\n        destinationCourseSlug\n        destinationCourseTitle\n        destinationCourseImageUrl\n        lessonCount\n      }\n      ... on APIErrorInvalidInput {\n        message\n      }\n    }\n  }\n}"
+}
+
+=== GQL #28 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "mutation CopyCourseProgress($input: CopyCourseProgressInput!) {\n  courseMutation {\n    copyCourseProgress(input: $input) {\n      __typename\n      ... on CopyCourseProgressPayload {\n        newDestinationPercentComplete\n        counts {\n          lessonUserStates\n        }\n        affectedLessons {\n          lessonSlug\n          versionName\n        }\n      }\n      ... on APIErrorInvalidInput {\n        message\n      }\n    }\n  }\n}"
+}
+
+=== GQL #29 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "query GetCourseProgressCopyOffer($destinationCourseSlug: String!) {\n  courseProgressCopyOffer(destinationCourseSlug: $destinationCourseSlug) {\n    __typename\n    ... on ProgressCopyOfferPayload {\n      sourceCourseSlug\n      sourceCourseTitle\n      sourceCourseImageUrl\n      destinationCourseSlug\n      destinationCourseTitle\n      destinationCourseImageUrl\n      lessonCount\n    }\n  }\n}"
+}
+
+=== GQL #30 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment Authenticated on Queries {\n  session {\n    activeUser {\n      id\n    }\n  }\n}"
+}
+
+=== GQL #31 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment StaffFeatures on Queries {\n  session {\n    activeUser {\n      id\n      isStaff\n      hideAdminFeatures\n    }\n  }\n}"
+}
+
+=== GQL #32 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment IcpMetadata on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      description\n      imageUrl\n      title\n    }\n  }\n}"
+}
+
+=== GQL #33 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment AuthorButtons on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      slug\n      versionName\n      versionStateName\n    }\n  }\n}"
+}
+
+=== GQL #34 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment LevelInfo on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      gameboardV2(\n        includeComingSoonNodes: true\n        includeInsertions: true\n        includePracticeTestNodes: true\n      ) {\n        levels {\n          slug\n          contentAccessStatus\n          name\n          descriptionBullet1\n          descriptionBullet2\n        }\n      }\n      learningPathContext(learningPathSlug: $learningPathSlug) {\n        learningPath {\n          id\n          colorScheme {\n            s300\n          }\n        }\n      }\n    }\n  }\n}"
+}
+
+=== GQL #35 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment RedoLessonPrompt on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      slug\n      gameboardV2(\n        includeComingSoonNodes: true\n        includeInsertions: true\n        includePracticeTestNodes: true\n      ) {\n        levels {\n          slug\n          nodesV2 {\n            __typename\n            ... on GameboardLessonNode {\n              lessonSlug\n            }\n          }\n        }\n      }\n      learningPathContext(learningPathSlug: $learningPathSlug) {\n        learningPath {\n          id\n          colorScheme {\n            s300\n          }\n        }\n      }\n    }\n  }\n}"
+}
+
+=== GQL #36 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment CourseInfo on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      title\n      imageUrl\n      collaborators {\n        image\n        link\n        name\n      }\n      desktopOnly\n      introText\n      percentComplete\n      premiumOnly\n      lessonCount\n      exerciseCount\n      retiringOn\n    }\n  }\n}"
+}
+
+=== GQL #37 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment LessonPath on Queries {\n  learningAccess {\n    freeLevel {\n      courseSlug\n      levelSlug\n    }\n  }\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      premiumOnly\n      gameboardV2(\n        includeComingSoonNodes: true\n        includeInsertions: true\n        includePracticeTestNodes: true\n      ) {\n        currentNodeKey\n        levels {\n          slug\n          displayNumber\n          insertion {\n            sourceCourseSlug\n          }\n          contentAccessStatus\n          name\n          descriptionBullet1\n          descriptionBullet2\n          hideNameAndDescription\n          percentComplete\n          nodesV2 {\n            __typename\n            nodeKey\n            title\n            ... on GameboardLessonNode {\n              contentUrl\n              hasOverviewVideo\n              isMeterLocked\n              isPremiumLocked\n              lessonNodeAction\n              lessonNodeStatus\n              lessonSlug\n              lessonVersionName\n              nextPracticeSlug\n              nodeKey\n              title\n              gatingLevelCheck {\n                nodeKey\n                contentUrl\n                practiceSlug\n                levelCheckNodeStatus\n                levelCheckNodeAction\n              }\n            }\n            ... on GameboardLevelReviewNode {\n              nodeKey\n              title\n              practiceSlug\n              hasOverviewVideo\n              isMeterLocked\n              isPremiumLocked\n              levelReviewNodeAction\n              levelReviewNodeStatus\n              contentUrl\n              displayAsLesson\n            }\n            ... on GameboardPracticeTestNode {\n              specSlug\n              assessmentType\n              practiceTestNodeAction\n              contentUrl\n              selectedPracticeSlug: practiceSlug\n              status\n              isMeterLocked\n              isPremiumLocked\n              latestResults {\n                composite\n              }\n            }\n            ... on GameboardLevelCheckNode {\n              nodeKey\n              title\n              hasOverviewVideo\n              isMeterLocked\n              isPremiumLocked\n              contentUrl\n              practiceSlug\n              numPreviousAttempts\n              levelCheckNodeStatus\n              levelCheckNodeAction\n            }\n          }\n        }\n        personalizedPractice {\n          availability\n          isCompleted\n          practiceSetSlug\n          source\n          chapterSlug\n          versionName\n        }\n      }\n      learningPathContext(learningPathSlug: $learningPathSlug) {\n        learningPath {\n          id\n          colorScheme {\n            s300\n          }\n        }\n      }\n    }\n  }\n}"
+}
+
+=== GQL #38 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment DaisyChain on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      learningPathContext(learningPathSlug: $learningPathSlug) {\n        nextCourse {\n          slug\n          title\n          introText\n          desktopOnly\n          premiumOnly\n          lessonCount\n        }\n        learningPath {\n          id\n          slug\n          colorScheme {\n            s300\n          }\n        }\n      }\n    }\n  }\n}"
+}
+
+=== GQL #39 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment CourseDetails on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      description\n      conceptsInclude\n      prereqAndNextStepNotes\n      prerequisites {\n        absoluteUrl\n        title\n      }\n      nextSteps {\n        absoluteUrl\n        title\n      }\n    }\n  }\n}"
+}
+
+=== GQL #40 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment UserAccess on Queries {\n  session {\n    activeUser {\n      isClassroomStudent\n      payment {\n        canPurchasePremium\n        hasBrilliantPremium\n      }\n    }\n  }\n}"
+}
+
+=== GQL #41 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js",
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "fragment ContentExperiment on Queries {\n  courseV2(input: {by: $courseBy}) {\n    ... on Course {\n      id\n      slug\n      previouslyEnrolled\n    }\n  }\n}"
+}
+
+=== GQL #42 ===
+{
+  "files": [
+    "1i3itd-2ldg21__mod_177783.js"
+  ],
+  "query": "query GetNewIndividualCoursePage($courseBy: CourseBy!, $learningPathSlug: String) {\n  ...Authenticated\n  ...StaffFeatures\n  ...IcpMetadata\n  ...AuthorButtons\n  ...LevelInfo\n  ...RedoLessonPrompt\n  ...CourseInfo\n  ...LessonPath\n  ...DaisyChain\n  ...CourseDetails\n  ...UserAccess\n  ...ContentExperiment\n}\n    ${aF}\n${aO}\n${aG}\n${aE}\n${aR}\n${aZ}\n${a$}\n${aI}\n${aV}\n${aD}\n${aH}\n${aq}"
+}
+
+=== GQL #43 ===
+{
+  "files": [
+    "1tjm4gvguwv29__mod_186622.js",
+    "1tjm4gvguwv29__mod_186622.js"
+  ],
+  "query": "fragment BannerFull on Banner {\n  bannerClass\n  countdownRemainingSeconds\n  comparisonDiscount {\n    percentOff\n  }\n  discountId\n  discountName\n  discountPercentOff\n  sponsorPromotionName\n  theme\n}"
+}
+
+=== GQL #44 ===
+{
+  "files": [
+    "1tjm4gvguwv29__mod_186622.js"
+  ],
+  "query": "query GetBanner($route: String!) {\n  banner(route: $route) {\n    ...BannerFull\n  }\n}\n    ${a}"
+}
+
+=== GQL #45 ===
+{
+  "files": [
+    "1tjm4gvguwv29__mod_412587.js",
+    "1tjm4gvguwv29__mod_412587.js"
+  ],
+  "query": "mutation RecordConsent($input: RecordConsentInput!) {\n  recordConsent(input: $input) {\n    __typename\n    ... on RecordConsentPayload {\n      consent {\n        consentType\n        consentedAt\n      }\n    }\n    ... on APIErrorRateLimit {\n      message\n    }\n  }\n}"
+}
+
+=== GQL #46 ===
+{
+  "files": [
+    "1tjm4gvguwv29__mod_588897.js",
+    "1tjm4gvguwv29__mod_588897.js"
+  ],
+  "query": "fragment ApiPlanAttributes on ApiPlan {\n  amount\n  trialPeriodDays\n  checkoutHref\n  discount {\n    type\n    name\n    percentOff\n    percentOffDecimal\n  }\n  recurring {\n    interval\n    intervalCount\n  }\n  tier\n  planType\n  numSeats\n  requiresParentConsent\n  priceDisplayAmounts {\n    familyPlanUpgradeMonthlyAmount\n    yearUpgradeMonthlyAmount\n    savingsPreview {\n      percentOffDecimal\n    }\n  }\n}"
+}
+
+=== GQL #47 ===
+{
+  "files": [
+    "1tjm4gvguwv29__mod_588897.js"
+  ],
+  "query": "query GetPaywall($route: String!, $location: Location!, $context: PaywallContext) {\n  session {\n    activeUser {\n      id\n      capabilities {\n        billingSurfaces {\n          allowed\n        }\n      }\n      plan {\n        entitlement {\n          hasAccess\n        }\n      }\n      activity {\n        joinedAt\n      }\n      payment {\n        subscriptionIsActiveTrial\n      }\n    }\n    utmParams {\n      ...UTMParamParts\n    }\n  }\n  paywall(location: $location, context: $context) {\n    __typename\n    ... on ClassicPaywallType {\n      __typename\n    }\n    ... on UpgradePaywallType {\n      currency\n      allPlansExperimentKey\n      offers {\n        ...ApiPlanAttributes\n      }\n      year {\n        ...ApiPlanAttributes\n      }\n      lifetime {\n        ...ApiPlanAttributes\n      }\n      family {\n        ...ApiPlanAttributes\n      }\n      proMonth {\n        ...ApiPlanAttributes\n      }\n      proYear {\n        ...ApiPlanAttributes\n      }\n      familyProYear {\n        ...ApiPlanAttributes\n      }\n      highlightFamily\n    }\n    ... on MaturePaywallType {\n      currency\n      allPlansExperimentKey\n      offers {\n        ...ApiPlanAttributes\n      }\n      month {\n        ...ApiPlanAttributes\n      }\n      year {\n        ...ApiPlanAttributes\n      }\n      lifetime {\n        ...ApiPlanAttributes\n      }\n      family {\n        ...ApiPlanAttributes\n      }\n      proMonth {\n        ...ApiPlanAttributes\n      }\n      proYear {\n        ...ApiPlanAttributes\n        discount {\n          discountId\n        }\n      }\n      familyProYear {\n        ...ApiPlanAttributes\n        discount {\n          discountId\n        }\n      }\n      highlightFamily\n      moneyBackGuaranteeDays\n      nuxDismissible\n    }\n    ... on StandardTrialPaywall {\n      currency\n      allPlansExperimentKey\n      offers {\n        ...ApiPlanAttributes\n      }\n      plan {\n        ...ApiPlanAttributes\n        discount {\n          discountId\n        }\n      }\n      family {\n        ...ApiPlanAttributes\n        discount {\n          discountId\n        }\n      }\n      highlightFamily\n      trialLength\n      nuxDismissible\n    }\n  }\n  analytics {\n    ...AnalyticsParts\n  }\n  banner(route: $route) {\n    ...BannerFull\n  }\n}\n    ${eD.UtmParamPartsFragmentDoc}\n${eB}\n${e_.AnalyticsPartsFragmentDoc}\n${eH.BannerFullFragmentDoc}"
+}
+
+=== GQL #48 ===
+{
+  "files": [
+    "2nhr9b7bzdw-n__mod_161325.js",
+    "2nhr9b7bzdw-n__mod_161325.js"
+  ],
+  "query": "mutation AutoLogin($key: String!) {\n  autoLogin(key: $key) {\n    isCreator\n    message\n    success\n  }\n}"
+}
+
+=== GQL #49 ===
+{
+  "files": [
+    "3-scrarlkhkk5__mod_860134.js",
+    "3-scrarlkhkk5__mod_860134.js",
+    "3y-4ubnmv18ty__mod_860134.js",
+    "3y-4ubnmv18ty__mod_860134.js"
+  ],
+  "query": "query GetLearnerAssignments($courseSlug: String) {\n  learnerAssignments(courseSlug: $courseSlug) {\n    id\n    target\n    coveredLessonCount\n    title\n    breadcrumb\n    url\n    nextLessonUrl\n    courseSlug\n    courseImageUrl\n    levelSlug\n    lessonSlug\n    dueDate\n    isRequired\n    requiresFreshCompletion\n    completionPercentage\n    studentNote\n    assignedAt\n    started\n    completed\n    status\n  }\n}"
+}
+

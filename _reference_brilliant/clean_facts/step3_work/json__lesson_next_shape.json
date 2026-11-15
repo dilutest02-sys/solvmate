@@ -1,0 +1,234 @@
+{
+  "props": {
+    "pageProps": {
+      "apolloState": {
+        "Course:BoKkobnzboc3Girbe": {
+          "__typename": "Course",
+          "id": "BoKkobnzboc3Girbe",
+          "description": "Use diagrams and words to explore the very start of algebra, with puzzles and intuition guiding the way.\r\n\r\nBy the end o...(380)",
+          "imageUrl": "https://ds055uzetaobb.cloudfront.net/brioche/chapter/pre-algebra-LxbQq6.png",
+          "title": "Solving Equations",
+          "slug": "pre-algebra",
+          "versionName": "V145",
+          "versionStateName": "Default",
+          "gameboardV2({\"includeComingSoonNodes\":true,\"includeInsertions\":true,\"includePracticeTestNodes\":true})": {
+            "__typename": "Gameboard",
+            "levels": {
+              "_arrayLen": 13
+            },
+            "currentNodeKey": "understanding-variables-2",
+            "personalizedPractice": {
+              "_keys": [
+                "__typename",
+                "availability",
+                "isCompleted",
+                "practiceSetSlug",
+                "source",
+                "chapterSlug",
+                "versionName"
+              ]
+            }
+          },
+          "learningPathContext({})": {
+            "__typename": "CourseLearningPathContext",
+            "learningPath": {
+              "_keys": [
+                "__ref"
+              ]
+            },
+            "nextCourse": {
+              "_keys": [
+                "__typename",
+                "slug",
+                "title",
+                "introText",
+                "desktopOnly",
+                "premiumOnly",
+                "lessonCount"
+              ]
+            }
+          },
+          "collaborators": {
+            "_arrayLen": 0
+          },
+          "desktopOnly": false,
+          "introText": "Start your algebra journey here with an introduction to variables and equations.",
+          "percentComplete": 0,
+          "premiumOnly": false,
+          "lessonCount": 68,
+          "exerciseCount": 1157,
+          "retiringOn": null,
+          "conceptsInclude": {
+            "_arrayLen": 10
+          },
+          "prereqAndNextStepNotes": "This is a great course to use for starting or re-starting your study of math. Before you get started, you should be comf...(340)",
+          "prerequisites": {
+            "_arrayLen": 0
+          },
+          "nextSteps": {
+            "_arrayLen": 1
+          },
+          "previouslyEnrolled": false
+        },
+        "LearningPath:R7ZxQLlAeLb0v7vb88ATmTeZz": {
+          "__typename": "LearningPath",
+          "id": "R7ZxQLlAeLb0v7vb88ATmTeZz",
+          "colorScheme": {
+            "__typename": "ColorScheme",
+            "s300": "#ABBDFF"
+          },
+          "slug": "foundational-math"
+        },
+        "ROOT_QUERY": {
+          "__typename": "Queries",
+          "session": {
+            "__typename": "Session",
+            "activeUser": null,
+            "sessionId": "85kv2f",
+            "enableSoundEffects": true,
+            "motionPreference": "SYSTEM",
+            "trialOffering": null,
+            "privacy": {
+              "_keys": [
+                "__typename",
+                "thirdPartyCookiesDisabled",
+                "viewedPrivacyBanner",
+                "under17",
+                "onetrustJwt",
+                "onetrustUserId",
+                "isMinorAge"
+              ]
+            },
+            "experiments": {
+              "_arrayLen": 0
+            },
+            "utmParams": {
+              "_keys": [
+                "__typename",
+                "gaMatch",
+                "gaMatchLatest",
+                "gaReferrer",
+                "gaReferrerLatest",
+                "utmCampaign",
+                "utmCampaignLatest",
+                "utmContent",
+                "utmContentLatest",
+                "utmMedium",
+                "utmMediumLatest",
+                "utmSource",
+                "utmSourceLatest",
+                "utmTerm",
+                "utmTermLatest"
+              ]
+            },
+            "flags": {
+              "_arrayLen": 1
+            },
+            "featureSwitches": {
+              "_arrayLen": 5
+            },
+            "provisionalUser": null
+          },
+          "courseV2({\"input\":{\"by\":{\"slug\":{\"slug\":\"pre-algebra\"}}}})": {
+            "__ref": "Course:BoKkobnzboc3Girbe"
+          },
+          "learningAccess": null,
+          "contentLocale": "EN",
+          "uiStringCatalogRef": null,
+          "analytics": {
+            "__typename": "Analytics",
+            "accountType": "ANONYMOUS",
+            "analyticsIdentity": "YLWj9smxj56FXVtvCSVj3UsGPE7drqpG",
+            "anonIdentLatest": "YLWj9smxj56FXVtvCSVj3UsGPE7drqpG",
+            "client": "DESKTOP_BROWSER"
+          },
+          "contentMetering": null,
+          "tutorPreferences": {
+            "__ref": "TutorPreferences:{}"
+          }
+        },
+        "TutorPreferences:{}": {
+          "__typename": "TutorPreferences",
+          "enableSound": true,
+          "voiceName": null
+        }
+      },
+      "pageProps": {
+        "data": {
+          "session": {
+            "__typename": "Session",
+            "activeUser": null
+          },
+          "__typename": "Queries",
+          "courseV2": {
+            "__typename": "Course",
+            "id": "BoKkobnzboc3Girbe",
+            "description": "Use diagrams and words to explore the very start of algebra, with puzzles and intuition guiding the way.\r\n\r\nBy the end o...(380)",
+            "imageUrl": "https://ds055uzetaobb.cloudfront.net/brioche/chapter/pre-algebra-LxbQq6.png",
+            "title": "Solving Equations",
+            "slug": "pre-algebra",
+            "versionName": "V145",
+            "versionStateName": "Default",
+            "gameboardV2": {
+              "_keys": [
+                "__typename",
+                "levels",
+                "currentNodeKey",
+                "personalizedPractice"
+              ]
+            },
+            "learningPathContext": {
+              "_keys": [
+                "__typename",
+                "learningPath",
+                "nextCourse"
+              ]
+            },
+            "collaborators": {
+              "_arrayLen": 0
+            },
+            "desktopOnly": false,
+            "introText": "Start your algebra journey here with an introduction to variables and equations.",
+            "percentComplete": 0,
+            "premiumOnly": false,
+            "lessonCount": 68,
+            "exerciseCount": 1157,
+            "retiringOn": null,
+            "conceptsInclude": {
+              "_arrayLen": 10
+            },
+            "prereqAndNextStepNotes": "This is a great course to use for starting or re-starting your study of math. Before you get started, you should be comf...(340)",
+            "prerequisites": {
+              "_arrayLen": 0
+            },
+            "nextSteps": {
+              "_arrayLen": 1
+            },
+            "previouslyEnrolled": false
+          },
+          "learningAccess": null
+        }
+      }
+    },
+    "__N_SSP": true
+  },
+  "page": "/courses/[courseSlug]/[chapterSlug]",
+  "query": {
+    "lesson": "understanding-variables-2",
+    "courseSlug": "pre-algebra",
+    "chapterSlug": "variables"
+  },
+  "buildId": "ure8aXIUHGSCT2vN_Zl6W",
+  "isFallback": false,
+  "isExperimentalCompile": false,
+  "gssp": true,
+  "locale": "en",
+  "locales": {
+    "_arrayLen": 1,
+    "_sample0": "en"
+  },
+  "defaultLocale": "en",
+  "scriptLoader": {
+    "_arrayLen": 0
+  }
+}

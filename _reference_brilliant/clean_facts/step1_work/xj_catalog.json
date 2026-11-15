@@ -1,0 +1,588 @@
+[
+  {
+    "file": "a.java",
+    "compiledFrom": "AnalyticsEventDao.kt",
+    "lines": 16,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "a0.java",
+    "compiledFrom": "SafeCollector.common.kt",
+    "lines": 100,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "a1.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Lesson SET name = ?, description = ?, lessonId = ?, nextLessonSlug = COALESCE(?, nextLessonSlug) WHERE slug = ? AND chapterSlug = ? AND courseSlug = ?"
+    ]
+  },
+  {
+    "file": "b.java",
+    "compiledFrom": "AnalyticsEventDao_Impl.java",
+    "lines": 106,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "INSERT OR ABORT INTO `AnalyticsEvent` (`messageId`,`payloadType`,`timestamp`,`userId`,`event`,`properties`,`advertisingId`,`osVersion`,`hasCellular`,`hasWifi`,`hasBluetooth`,`carrier`,`locale`,`userAgent`,`timezone`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ]
+  },
+  {
+    "file": "b0.java",
+    "compiledFrom": "Comparisons.kt",
+    "lines": 25,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "b1.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Lesson SET progress = ?, versionId = COALESCE(?, versionId) WHERE slug = ? AND chapterSlug = ? AND courseSlug = ?"
+    ]
+  },
+  {
+    "file": "c.java",
+    "compiledFrom": "AnalyticsEventDao_Impl.java",
+    "lines": 27,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "DELETE FROM `AnalyticsEvent` WHERE `messageId` = ?"
+    ]
+  },
+  {
+    "file": "c0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 709,
+    "toStringPreview": null,
+    "sqlCount": 12,
+    "sqlSamples": [
+      "INSERT OR REPLACE INTO `Course` (`slug`,`name`,`intro`,`blurb`,`imageUrl`,`numLessons`,`collaborators`,`percentComplete`,`nextSteps`,`prerequisites`,`isWhatShouldYouKnowHtml`,`whatShouldYouKnow`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+      "UPDATE OR IGNORE Course SET name = ?, intro = ?, blurb = ?, imageUrl = ?, percentComplete = ? WHERE slug = ?",
+      "UPDATE OR IGNORE Course SET name = ?, intro = ?, blurb = ?, imageUrl = ?, numLessons = ?, percentComplete = ? WHERE slug = ?",
+      "UPDATE OR IGNORE Course SET name = ?, intro = ?, blurb = ?, imageUrl = COALESCE(?, imageUrl), numLessons = ?, percentComplete = ?, collaborators = ?, nextSteps = ?, prerequisites = ?, isWhatShouldYouKnowHtml = ?, whatShouldYouKnow = ? WHERE slug = ?",
+      "UPDATE OR IGNORE Course SET percentComplete = 0",
+      "SELECT `nextSteps`, `prerequisites`, `isWhatShouldYouKnowHtml`, `whatShouldYouKnow`, `Course`.`slug` AS `slug`, `Course`.`name` AS `name`, `Course`.`intro` AS `intro`, `Course`.`blurb` AS `blurb`, `Course`.`imageUrl` AS `imageUrl`, `Course`.`numLessons` AS `numLessons`, `Course`.`collaborators` AS `collaborators`, `Course`.`percentComplete` AS `percentComplete` FROM Course",
+      "SELECT * FROM Course WHERE slug = ? LIMIT 1",
+      "SELECT * FROM Course WHERE slug IN(",
+      "SELECT percentComplete > 0 FROM Course WHERE slug = ? LIMIT 1",
+      "SELECT imageUrl FROM Course",
+      "SELECT slug, name, imageUrl FROM Course WHERE slug IN(",
+      "SELECT slug, name, imageUrl FROM Course"
+    ]
+  },
+  {
+    "file": "c1.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Lesson SET progress = 0, isLocked = 0, versionId = -1"
+    ]
+  },
+  {
+    "file": "d.java",
+    "compiledFrom": "AnalyticsEventDao_Impl.java",
+    "lines": 98,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "SELECT * FROM AnalyticsEvent ORDER BY timestamp LIMIT ?"
+    ]
+  },
+  {
+    "file": "d0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 133,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "d1.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 104,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "e.java",
+    "compiledFrom": "AnalyticsEventDao_Impl.java",
+    "lines": 60,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "e0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 62,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "e1.java",
+    "compiledFrom": "PracticeLessonDao.kt",
+    "lines": 21,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "f.java",
+    "compiledFrom": "AnalyticsEventDao_Impl.java",
+    "lines": 124,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "f0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 61,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "f1.java",
+    "compiledFrom": "PracticeLessonDao_Impl.java",
+    "lines": 82,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "INSERT OR REPLACE INTO `PracticeLesson` (`slug`,`lessonSlug`,`chapterSlug`,`courseSlug`,`versionId`,`name`,`description`,`imageUrl`,`nextLessonSlug`,`lessonNumber`,`lessonId`,`isPublished`,`isLocked`,`progress`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ]
+  },
+  {
+    "file": "g.java",
+    "compiledFrom": "ChapterDao.kt",
+    "lines": 25,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "g0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 61,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "g1.java",
+    "compiledFrom": "PracticeLessonDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE PracticeLesson SET name = ?, description = ?, imageUrl = ?, lessonNumber = ?, isPublished = ?, isLocked = COALESCE(?, isLocked), progress = COALESCE(?, progress) WHERE slug = ? AND lessonSlug = ? AND chapterSlug = ? AND courseSlug = ?"
+    ]
+  },
+  {
+    "file": "h.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 61,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "h0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 82,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "h1.java",
+    "compiledFrom": "PracticeLessonDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE PracticeLesson SET progress = 0, isLocked = 0, versionId = -1"
+    ]
+  },
+  {
+    "file": "i.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 78,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "i0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 93,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "i1.java",
+    "compiledFrom": "PracticeLessonDao_Impl.java",
+    "lines": 404,
+    "toStringPreview": null,
+    "sqlCount": 3,
+    "sqlSamples": [
+      "DELETE FROM PracticeLesson WHERE chapterSlug = ? AND courseSlug = ? AND slug NOT IN(",
+      "SELECT * FROM PracticeLesson WHERE courseSlug = ? ORDER BY lessonNumber",
+      "SELECT * FROM PracticeLesson WHERE chapterSlug = ? AND courseSlug = ? ORDER BY lessonNumber"
+    ]
+  },
+  {
+    "file": "j.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 86,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "DELETE FROM Chapter WHERE courseSlug = ? AND slug NOT IN("
+    ]
+  },
+  {
+    "file": "j0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 76,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "DELETE FROM Course WHERE slug NOT IN("
+    ]
+  },
+  {
+    "file": "j1.java",
+    "compiledFrom": "PracticeLessonDao_Impl.java",
+    "lines": 105,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "k.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 65,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "INSERT OR REPLACE INTO `Chapter` (`slug`,`courseSlug`,`index`,`name`,`blurb`,`imageUrl`,`chapterNumber`,`isPublished`,`isCompleted`,`isNotify`,`isStarted`) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+    ]
+  },
+  {
+    "file": "k0.java",
+    "compiledFrom": "CourseDao_Impl.java",
+    "lines": 112,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "k1.java",
+    "compiledFrom": "PracticeLessonDao_Impl.java",
+    "lines": 105,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "l.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Chapter SET `index` = ?, name = ?, blurb = ?, imageUrl = ?, chapterNumber = ?, isPublished = ?, isCompleted = COALESCE(?, isCompleted), isNotify = COALESCE(?, isNotify), isStarted = COALESCE(?, isStarted) WHERE slug = ? AND courseSlug = ?"
+    ]
+  },
+  {
+    "file": "l0.java",
+    "compiledFrom": "LearningPathDao.kt",
+    "lines": 23,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "m.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Chapter SET isStarted = ?, isCompleted = ? WHERE slug = ?"
+    ]
+  },
+  {
+    "file": "m0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 76,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "DELETE FROM LearningPath WHERE slug NOT IN("
+    ]
+  },
+  {
+    "file": "n.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Chapter SET isCompleted = 0, isNotify = 0, isStarted = 0"
+    ]
+  },
+  {
+    "file": "n0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 87,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "INSERT OR REPLACE INTO `LearningPath` (`slug`,`recommendedIndex`,`popularIndex`,`name`,`imageUrl`,`description`,`blurb`,`isMostPopular`,`courseSlugs`,`numCourses`,`progress`) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+    ]
+  },
+  {
+    "file": "o.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 334,
+    "toStringPreview": null,
+    "sqlCount": 3,
+    "sqlSamples": [
+      "SELECT NOT EXISTS(SELECT 1 FROM Lesson WHERE chapterSlug = ? AND progress < 100)",
+      "SELECT EXISTS(SELECT 1 FROM Lesson WHERE chapterSlug = ? AND progress > 0)",
+      "SELECT * FROM Chapter WHERE courseSlug = ? ORDER BY `index`"
+    ]
+  },
+  {
+    "file": "o0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE LearningPath SET recommendedIndex = COALESCE(?, recommendedIndex), popularIndex = COALESCE(?, popularIndex), name = ?, imageUrl = COALESCE(?, imageUrl), description = COALESCE(?, description), blurb = COALESCE(?, blurb), isMostPopular = COALESCE(?, isMostPopular), courseSlugs = COALESCE(?, courseSlugs) WHERE slug = ?"
+    ]
+  },
+  {
+    "file": "p.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 79,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "p0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE LearningPath SET recommendedIndex = NULL, popularIndex = NULL"
+    ]
+  },
+  {
+    "file": "q.java",
+    "compiledFrom": "ChapterDao_Impl.java",
+    "lines": 61,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "q0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 310,
+    "toStringPreview": null,
+    "sqlCount": 3,
+    "sqlSamples": [
+      "SELECT `LearningPath`.`slug` AS `slug`, `LearningPath`.`recommendedIndex` AS `recommendedIndex`, `LearningPath`.`popularIndex` AS `popularIndex`, `LearningPath`.`name` AS `name`, `LearningPath`.`imageUrl` AS `imageUrl`, `LearningPath`.`description` AS `description`, `LearningPath`.`blurb` AS `blurb`, `LearningPath`.`isMostPopular` AS `isMostPopular`, `LearningPath`.`courseSlugs` AS `courseSlugs`, `LearningPath`.`numCourses` AS `numCourses`, `LearningPath`.`progress` AS `progress` FROM LearningPath WHERE popularIndex IS NOT NULL ORDER BY popularIndex",
+      "SELECT * FROM LearningPath WHERE slug = ? LIMIT 1",
+      "SELECT `LearningPath`.`slug` AS `slug`, `LearningPath`.`recommendedIndex` AS `recommendedIndex`, `LearningPath`.`popularIndex` AS `popularIndex`, `LearningPath`.`name` AS `name`, `LearningPath`.`imageUrl` AS `imageUrl`, `LearningPath`.`description` AS `description`, `LearningPath`.`blurb` AS `blurb`, `LearningPath`.`isMostPopular` AS `isMostPopular`, `LearningPath`.`courseSlugs` AS `courseSlugs`, `LearningPath`.`numCourses` AS `numCourses`, `LearningPath`.`progress` AS `progress` FROM LearningPath WHERE recommendedIndex IS NOT NULL ORDER BY recommendedIndex"
+    ]
+  },
+  {
+    "file": "r.java",
+    "compiledFrom": "CourseCategoryDao.kt",
+    "lines": 22,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "r0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 86,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "s.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 51,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "INSERT OR REPLACE INTO `CourseCategory` (`category`,`index`,`subject`,`showOnPaywall`,`courseSlugs`) VALUES (?,?,?,?,?)"
+    ]
+  },
+  {
+    "file": "s0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 76,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "t.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "DELETE FROM CourseCategory WHERE subject IS NULL"
+    ]
+  },
+  {
+    "file": "t0.java",
+    "compiledFrom": "LearningPathDao_Impl.java",
+    "lines": 76,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "u.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 59,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "u0.java",
+    "compiledFrom": "LessonDao.kt",
+    "lines": 25,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "v.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 183,
+    "toStringPreview": null,
+    "sqlCount": 3,
+    "sqlSamples": [
+      "SELECT `CourseCategory`.`category` AS `category`, `CourseCategory`.`index` AS `index`, `CourseCategory`.`subject` AS `subject`, `CourseCategory`.`showOnPaywall` AS `showOnPaywall`, `CourseCategory`.`courseSlugs` AS `courseSlugs` FROM CourseCategory ORDER BY `index`",
+      "SELECT * FROM CourseCategory WHERE category LIKE ? || '%' LIMIT 1",
+      "SELECT * FROM CourseCategory WHERE showOnPaywall = 1 AND subject LIKE ? ORDER BY `index`"
+    ]
+  },
+  {
+    "file": "v0.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 474,
+    "toStringPreview": null,
+    "sqlCount": 4,
+    "sqlSamples": [
+      "DELETE FROM Lesson WHERE chapterSlug = ? AND courseSlug = ? AND slug NOT IN(",
+      "SELECT * FROM Lesson WHERE courseSlug = ? ORDER BY lessonNumber",
+      "SELECT * FROM Lesson WHERE chapterSlug = ? AND courseSlug = ? ORDER BY lessonNumber",
+      "SELECT Lesson.slug, Lesson.chapterSlug, Lesson.courseSlug, Lesson.name, Lesson.isLocked FROM Lesson JOIN Chapter ON Chapter.slug = Lesson.chapterSlug AND Chapter.courseSlug = Lesson.courseSlug WHERE Lesson.courseSlug = ? AND Lesson.isPublished = 1 AND Chapter.isPublished = 1 AND progress < 100 AND (? IS NULL OR Lesson.lessonNumber > IFNULL((SELECT lessonNumber FROM Lesson WHERE slug = ? LIMIT 1), 0)) ORDER BY chapterNumber, lessonNumber LIMIT 1"
+    ]
+  },
+  {
+    "file": "w.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 79,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "w0.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 102,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "x.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 78,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "x0.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 102,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "y.java",
+    "compiledFrom": "CourseCategoryDao_Impl.java",
+    "lines": 76,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "DELETE FROM CourseCategory WHERE category NOT IN("
+    ]
+  },
+  {
+    "file": "y0.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 76,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "INSERT OR REPLACE INTO `Lesson` (`slug`,`chapterSlug`,`courseSlug`,`versionId`,`name`,`description`,`imageUrl`,`nextLessonSlug`,`lessonNumber`,`lessonId`,`isPublished`,`isLocked`,`progress`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ]
+  },
+  {
+    "file": "z.java",
+    "compiledFrom": "CourseDao.kt",
+    "lines": 127,
+    "toStringPreview": null,
+    "sqlCount": 0,
+    "sqlSamples": []
+  },
+  {
+    "file": "z0.java",
+    "compiledFrom": "LessonDao_Impl.java",
+    "lines": 17,
+    "toStringPreview": null,
+    "sqlCount": 1,
+    "sqlSamples": [
+      "UPDATE OR IGNORE Lesson SET name = ?, description = ?, imageUrl = ?, lessonNumber = ?, isPublished = ?, isLocked = COALESCE(?, isLocked), progress = COALESCE(?, progress) WHERE slug = ? AND chapterSlug = ? AND courseSlug = ?"
+    ]
+  }
+]

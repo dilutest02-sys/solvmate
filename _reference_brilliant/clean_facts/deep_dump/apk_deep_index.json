@@ -1,0 +1,28 @@
+{
+  "apkGqlCount": 2,
+  "apkGqlQueries": [
+    {
+      "file": "g7/c.java",
+      "preview": "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...cou"
+    },
+    {
+      "file": "q7/c.java",
+      "preview": "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...cou"
+    }
+  ],
+  "apkKojiHits": [],
+  "apkRiveHits": [
+    "com/shakebugs/shake/R.java",
+    "hb/b.java",
+    "org/brilliant/android/R.java",
+    "p0/p0.java",
+    "p0/q0.java",
+    "p0/w2.java",
+    "r4/c.java",
+    "u2/d.java"
+  ],
+  "apkAllApiPaths": [
+    "em/b0.java",
+    "w7/b.java"
+  ]
+}

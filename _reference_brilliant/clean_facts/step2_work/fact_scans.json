@@ -1,0 +1,653 @@
+{
+  "scan1": {
+    "name": "task1_facts.txt",
+    "totalLines": 615,
+    "headerCount": 10,
+    "headers": [
+      {
+        "line": 1,
+        "header": "=== MOD 524779 ==="
+      },
+      {
+        "line": 92,
+        "header": "=== WEB HIT: 0a_ljp4ajq8em__mod_180462.js (/180462/, /askKojiRiveHref/) ==="
+      },
+      {
+        "line": 101,
+        "header": "=== WEB HIT: 0fr06-mqas8-j__mod_320585.js (/AskKoji/, /mathBlank|MathBlank|katex/i) ==="
+      },
+      {
+        "line": 112,
+        "header": "=== WEB HIT: 0vv1eopc-_jyg__mod_526719.js (/LessonComponent|ComponentRenderer|LessonProblem|LessonInteractive|LessonConceptBox|steppableInteractiveExplanation/) ==="
+      },
+      {
+        "line": 122,
+        "header": "=== WEB HIT: 1d0wmjzc3n8ix__mod_93206.js (/180462/) ==="
+      },
+      {
+        "line": 197,
+        "header": "=== WEB HIT: 2v_5k01rcaskm__mod_180462.js (/180462/, /askKojiRiveHref/) ==="
+      },
+      {
+        "line": 206,
+        "header": "=== WEB HIT: 3-scrarlkhkk5__mod_567316.js (/180462/) ==="
+      },
+      {
+        "line": 233,
+        "header": "=== WEB HIT: 3y-4ubnmv18ty__mod_567316.js (/180462/) ==="
+      },
+      {
+        "line": 260,
+        "header": "=== CLONE src/types/index.ts ==="
+      },
+      {
+        "line": 437,
+        "header": "=== CLONE src/components/koji/KojiCompanion.tsx ==="
+      }
+    ],
+    "retrofitAnnotations": [],
+    "gqlStrings": []
+  },
+  "scan2": {
+    "name": "task2_db_rest.txt",
+    "totalLines": 13119,
+    "headerCount": 114,
+    "headers": [
+      {
+        "line": 1,
+        "header": "=== BrDatabase.java ==="
+      },
+      {
+        "line": 31,
+        "header": "=== BrDatabase_Impl.java ==="
+      },
+      {
+        "line": 457,
+        "header": "=== API JAVA: org/brilliant/android/api/a$$a.java ==="
+      },
+      {
+        "line": 563,
+        "header": "=== API JAVA: org/brilliant/android/api/a.java ==="
+      },
+      {
+        "line": 667,
+        "header": "=== API JAVA: org/brilliant/android/api/b.java ==="
+      },
+      {
+        "line": 1077,
+        "header": "=== API JAVA: org/brilliant/android/api/c.java ==="
+      },
+      {
+        "line": 1378,
+        "header": "=== API JAVA: org/brilliant/android/api/d.java ==="
+      },
+      {
+        "line": 1458,
+        "header": "=== API JAVA: org/brilliant/android/api/GraphQLException.java ==="
+      },
+      {
+        "line": 1598,
+        "header": "=== API JAVA: org/brilliant/android/api/workers/a.java ==="
+      },
+      {
+        "line": 1666,
+        "header": "=== API JAVA: org/brilliant/android/api/workers/AnalyticsWorker.java ==="
+      },
+      {
+        "line": 1907,
+        "header": "=== API JAVA: org/brilliant/android/api/workers/RegistrationWorker.java ==="
+      },
+      {
+        "line": 2292,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiCourse.java ==="
+      },
+      {
+        "line": 2543,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiCourseChapters$cache$2.java ==="
+      },
+      {
+        "line": 2657,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiCourseChapters.java ==="
+      },
+      {
+        "line": 3200,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiCourseChapterUserData.java ==="
+      },
+      {
+        "line": 3371,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiCourses$cache$2.java ==="
+      },
+      {
+        "line": 3454,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiCourses.java ==="
+      },
+      {
+        "line": 3602,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiData.java ==="
+      },
+      {
+        "line": 3681,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiErrorData.java ==="
+      },
+      {
+        "line": 3738,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiHome.java ==="
+      },
+      {
+        "line": 4028,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiLearningPath$cache$1.java ==="
+      },
+      {
+        "line": 4063,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiLearningPath.java ==="
+      },
+      {
+        "line": 4338,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiMailgun.java ==="
+      },
+      {
+        "line": 4394,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiProducts.java ==="
+      },
+      {
+        "line": 4745,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiRecommendedLearningPaths$cache$2.java ==="
+      },
+      {
+        "line": 4833,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiRecommendedLearningPaths.java ==="
+      },
+      {
+        "line": 4878,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/ApiUserData.java ==="
+      },
+      {
+        "line": 5176,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/Collaborator.java ==="
+      },
+      {
+        "line": 5277,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/Experiment$$serializer.java ==="
+      },
+      {
+        "line": 5369,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/Experiment$asAnalyticsProperties$1.java ==="
+      },
+      {
+        "line": 5403,
+        "header": "=== API JAVA: org/brilliant/android/api/responses/Experiment.java ==="
+      },
+      {
+        "line": 5526,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/ApiException.java ==="
+      },
+      {
+        "line": 5630,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/ApiUnsuccessfulException.java ==="
+      },
+      {
+        "line": 5646,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/AppleOAuthException.java ==="
+      },
+      {
+        "line": 5658,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/FacebookOAuthException.java ==="
+      },
+      {
+        "line": 5670,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/GoogleOAuthException.java ==="
+      },
+      {
+        "line": 5682,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/IncorrectPasswordException.java ==="
+      },
+      {
+        "line": 5698,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/InvalidBirthdayException.java ==="
+      },
+      {
+        "line": 5714,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/InvalidEmailException.java ==="
+      },
+      {
+        "line": 5730,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/InvalidPasswordException.java ==="
+      },
+      {
+        "line": 5746,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/OAuthException.java ==="
+      },
+      {
+        "line": 5758,
+        "header": "=== API JAVA: org/brilliant/android/api/exceptions/PremiumOnlyException.java ==="
+      },
+      {
+        "line": 5774,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyAccessToken.java ==="
+      },
+      {
+        "line": 5819,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyAnalyticsEvent.java ==="
+      },
+      {
+        "line": 6466,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyDeviceId.java ==="
+      },
+      {
+        "line": 6502,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyFeedback.java ==="
+      },
+      {
+        "line": 6557,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyLogin.java ==="
+      },
+      {
+        "line": 6601,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyProductData.java ==="
+      },
+      {
+        "line": 6645,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyPurchase.java ==="
+      },
+      {
+        "line": 6726,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodyPurchases.java ==="
+      },
+      {
+        "line": 6905,
+        "header": "=== API JAVA: org/brilliant/android/api/bodies/BodySignup.java ==="
+      },
+      {
+        "line": 7048,
+        "header": "=== DATA/XJ JAVA: xj/a.java ==="
+      },
+      {
+        "line": 7066,
+        "header": "=== DATA/XJ JAVA: xj/a0.java ==="
+      },
+      {
+        "line": 7168,
+        "header": "=== DATA/XJ JAVA: xj/a1.java ==="
+      },
+      {
+        "line": 7187,
+        "header": "=== DATA/XJ JAVA: xj/b.java ==="
+      },
+      {
+        "line": 7295,
+        "header": "=== DATA/XJ JAVA: xj/b0.java ==="
+      },
+      {
+        "line": 7322,
+        "header": "=== DATA/XJ JAVA: xj/b1.java ==="
+      },
+      {
+        "line": 7341,
+        "header": "=== DATA/XJ JAVA: xj/c.java ==="
+      },
+      {
+        "line": 7370,
+        "header": "=== DATA/XJ JAVA: xj/c0.java ==="
+      },
+      {
+        "line": 8081,
+        "header": "=== DATA/XJ JAVA: xj/c1.java ==="
+      },
+      {
+        "line": 8100,
+        "header": "=== DATA/XJ JAVA: xj/d.java ==="
+      },
+      {
+        "line": 8200,
+        "header": "=== DATA/XJ JAVA: xj/d0.java ==="
+      },
+      {
+        "line": 8335,
+        "header": "=== DATA/XJ JAVA: xj/d1.java ==="
+      },
+      {
+        "line": 8441,
+        "header": "=== DATA/XJ JAVA: xj/e.java ==="
+      },
+      {
+        "line": 8503,
+        "header": "=== DATA/XJ JAVA: xj/e0.java ==="
+      },
+      {
+        "line": 8567,
+        "header": "=== DATA/XJ JAVA: xj/e1.java ==="
+      },
+      {
+        "line": 8590,
+        "header": "=== DATA/XJ JAVA: xj/f.java ==="
+      },
+      {
+        "line": 8716,
+        "header": "=== DATA/XJ JAVA: xj/f0.java ==="
+      },
+      {
+        "line": 8779,
+        "header": "=== DATA/XJ JAVA: xj/f1.java ==="
+      },
+      {
+        "line": 8863,
+        "header": "=== DATA/XJ JAVA: xj/g.java ==="
+      },
+      {
+        "line": 8890,
+        "header": "=== DATA/XJ JAVA: xj/g0.java ==="
+      },
+      {
+        "line": 8953,
+        "header": "=== DATA/XJ JAVA: xj/g1.java ==="
+      },
+      {
+        "line": 8972,
+        "header": "=== DATA/XJ JAVA: xj/h.java ==="
+      },
+      {
+        "line": 9035,
+        "header": "=== DATA/XJ JAVA: xj/h0.java ==="
+      },
+      {
+        "line": 9119,
+        "header": "=== DATA/XJ JAVA: xj/h1.java ==="
+      },
+      {
+        "line": 9138,
+        "header": "=== DATA/XJ JAVA: xj/i.java ==="
+      },
+      {
+        "line": 9218,
+        "header": "=== DATA/XJ JAVA: xj/i0.java ==="
+      },
+      {
+        "line": 9313,
+        "header": "=== DATA/XJ JAVA: xj/i1.java ==="
+      },
+      {
+        "line": 9719,
+        "header": "=== DATA/XJ JAVA: xj/j.java ==="
+      },
+      {
+        "line": 9807,
+        "header": "=== DATA/XJ JAVA: xj/j0.java ==="
+      }
+    ],
+    "retrofitAnnotations": [],
+    "gqlStrings": []
+  },
+  "scan4": {
+    "name": "task4_facts.txt",
+    "totalLines": 21448,
+    "headerCount": 66,
+    "headers": [
+      {
+        "line": 2,
+        "header": "=== BRIDGE JAVA: yk/a.java ==="
+      },
+      {
+        "line": 265,
+        "header": "=== BRIDGE JAVA: yk/a0.java ==="
+      },
+      {
+        "line": 407,
+        "header": "=== BRIDGE JAVA: yk/b.java ==="
+      },
+      {
+        "line": 439,
+        "header": "=== BRIDGE JAVA: yk/b0.java ==="
+      },
+      {
+        "line": 581,
+        "header": "=== BRIDGE JAVA: yk/c.java ==="
+      },
+      {
+        "line": 619,
+        "header": "=== BRIDGE JAVA: yk/d.java ==="
+      },
+      {
+        "line": 675,
+        "header": "=== BRIDGE JAVA: yk/e.java ==="
+      },
+      {
+        "line": 719,
+        "header": "=== BRIDGE JAVA: yk/f.java ==="
+      },
+      {
+        "line": 911,
+        "header": "=== BRIDGE JAVA: yk/g.java ==="
+      },
+      {
+        "line": 1053,
+        "header": "=== BRIDGE JAVA: yk/h.java ==="
+      },
+      {
+        "line": 1073,
+        "header": "=== BRIDGE JAVA: yk/i.java ==="
+      },
+      {
+        "line": 1117,
+        "header": "=== BRIDGE JAVA: yk/j.java ==="
+      },
+      {
+        "line": 1558,
+        "header": "=== BRIDGE JAVA: yk/k.java ==="
+      },
+      {
+        "line": 1587,
+        "header": "=== BRIDGE JAVA: yk/l.java ==="
+      },
+      {
+        "line": 1872,
+        "header": "=== BRIDGE JAVA: yk/m.java ==="
+      },
+      {
+        "line": 1914,
+        "header": "=== BRIDGE JAVA: yk/n.java ==="
+      },
+      {
+        "line": 1946,
+        "header": "=== BRIDGE JAVA: yk/o.java ==="
+      },
+      {
+        "line": 1972,
+        "header": "=== BRIDGE JAVA: yk/p.java ==="
+      },
+      {
+        "line": 1994,
+        "header": "=== BRIDGE JAVA: yk/q.java ==="
+      },
+      {
+        "line": 2078,
+        "header": "=== BRIDGE JAVA: yk/r.java ==="
+      },
+      {
+        "line": 2113,
+        "header": "=== BRIDGE JAVA: yk/s.java ==="
+      },
+      {
+        "line": 2179,
+        "header": "=== BRIDGE JAVA: yk/t.java ==="
+      },
+      {
+        "line": 2214,
+        "header": "=== BRIDGE JAVA: yk/u.java ==="
+      },
+      {
+        "line": 2241,
+        "header": "=== BRIDGE JAVA: yk/v.java ==="
+      },
+      {
+        "line": 2308,
+        "header": "=== BRIDGE JAVA: yk/w.java ==="
+      },
+      {
+        "line": 3996,
+        "header": "=== BRIDGE JAVA: yk/x.java ==="
+      },
+      {
+        "line": 4055,
+        "header": "=== BRIDGE JAVA: yk/y.java ==="
+      },
+      {
+        "line": 4148,
+        "header": "=== BRIDGE JAVA: yk/z.java ==="
+      },
+      {
+        "line": 4662,
+        "header": "=== BRIDGE JAVA: y8/a.java ==="
+      },
+      {
+        "line": 4784,
+        "header": "=== BRIDGE JAVA: y8/c.java ==="
+      },
+      {
+        "line": 5926,
+        "header": "=== BRIDGE JAVA: y8/d.java ==="
+      },
+      {
+        "line": 5949,
+        "header": "=== BRIDGE JAVA: y8/e.java ==="
+      },
+      {
+        "line": 5978,
+        "header": "=== BRIDGE JAVA: y8/f.java ==="
+      },
+      {
+        "line": 6007,
+        "header": "=== BRIDGE JAVA: x8/d.java ==="
+      },
+      {
+        "line": 6067,
+        "header": "=== BRIDGE JAVA: x8/f.java ==="
+      },
+      {
+        "line": 6127,
+        "header": "=== BRIDGE JAVA: pk/a.java ==="
+      },
+      {
+        "line": 6187,
+        "header": "=== BRIDGE JAVA: pk/b.java ==="
+      },
+      {
+        "line": 6282,
+        "header": "=== BRIDGE JAVA: pk/c.java ==="
+      },
+      {
+        "line": 6298,
+        "header": "=== BRIDGE JAVA: pk/d.java ==="
+      },
+      {
+        "line": 6432,
+        "header": "=== BRIDGE JAVA: pk/e.java ==="
+      },
+      {
+        "line": 6490,
+        "header": "=== BRIDGE JAVA: pk/f.java ==="
+      },
+      {
+        "line": 6554,
+        "header": "=== BRIDGE JAVA: pk/g.java ==="
+      },
+      {
+        "line": 6592,
+        "header": "=== BRIDGE JAVA: pk/h.java ==="
+      },
+      {
+        "line": 6908,
+        "header": "=== BRIDGE JAVA: pk/i.java ==="
+      },
+      {
+        "line": 6950,
+        "header": "=== BRIDGE JAVA: pk/j.java ==="
+      },
+      {
+        "line": 7009,
+        "header": "=== BRIDGE JAVA: pk/k.java ==="
+      },
+      {
+        "line": 7166,
+        "header": "=== BRIDGE JAVA: pk/l.java ==="
+      },
+      {
+        "line": 7206,
+        "header": "=== BRIDGE JAVA: pk/m.java ==="
+      },
+      {
+        "line": 7246,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/a.java ==="
+      },
+      {
+        "line": 7430,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/b.java ==="
+      },
+      {
+        "line": 7542,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/c.java ==="
+      },
+      {
+        "line": 8071,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/d.java ==="
+      },
+      {
+        "line": 8118,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/e.java ==="
+      },
+      {
+        "line": 8191,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/f.java ==="
+      },
+      {
+        "line": 18953,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/g.java ==="
+      },
+      {
+        "line": 19673,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/h.java ==="
+      },
+      {
+        "line": 19699,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/i.java ==="
+      },
+      {
+        "line": 19799,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/j.java ==="
+      },
+      {
+        "line": 19837,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/k.java ==="
+      },
+      {
+        "line": 19869,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/MissingFileException.java ==="
+      },
+      {
+        "line": 19970,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/WebViewException.java ==="
+      },
+      {
+        "line": 20042,
+        "header": "=== BRIDGE JAVA: org/brilliant/android/ui/leagues/state/l.java ==="
+      },
+      {
+        "line": 20402,
+        "header": "=== BRIDGE JAVA: lk/b.java ==="
+      },
+      {
+        "line": 21009,
+        "header": "=== BRIDGE JAVA: com/google/android/recaptcha/internal/zzcu.java ==="
+      },
+      {
+        "line": 21092,
+        "header": "=== BRIDGE JAVA: com/google/android/recaptcha/internal/zzda.java ==="
+      },
+      {
+        "line": 21388,
+        "header": "=== WEB FANCYBRIDGE mod_485210 ==="
+      }
+    ],
+    "retrofitAnnotations": [],
+    "gqlStrings": []
+  }
+}

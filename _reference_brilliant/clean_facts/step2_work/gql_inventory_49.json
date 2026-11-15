@@ -1,0 +1,397 @@
+[
+  {
+    "idx": 1,
+    "firstLine": "mutation UpdateSoundEffects($enableSoundEffects: Boolean!) {",
+    "files": [
+      "08_ckwmt4dkvw__mod_153939.js"
+    ],
+    "chars": 328
+  },
+  {
+    "idx": 2,
+    "firstLine": "mutation UpdateTutorPreferences($voiceName: String, $enableSound: Boolean) {",
+    "files": [
+      "08_ckwmt4dkvw__mod_84410.js"
+    ],
+    "chars": 381
+  },
+  {
+    "idx": 3,
+    "firstLine": "mutation UpdateUserMarketingTags($gclid: String, $irclickid: String, $gbraid: String, $wbraid: String, $fbp: String, $fbc: String) {",
+    "files": [
+      "08_ckwmt4dkvw__mod_984237.js"
+    ],
+    "chars": 271
+  },
+  {
+    "idx": 4,
+    "firstLine": "mutation UpdateSessionUtmParams($gaMatch: String, $gaReferrer: String, $utmCampaign: String, $utmContent: String, $utmMedium: String, $utmSource: String, $utmTerm: String) {",
+    "files": [
+      "08_ckwmt4dkvw__mod_984237.js"
+    ],
+    "chars": 463
+  },
+  {
+    "idx": 5,
+    "firstLine": "mutation UpdateMotionPreference($motionPreference: MotionPreference!) {",
+    "files": [
+      "0a_ljp4ajq8em__mod_292305.js",
+      "2nhr9b7bzdw-n__mod_292305.js",
+      "2v_5k01rcaskm__mod_292305.js"
+    ],
+    "chars": 333
+  },
+  {
+    "idx": 6,
+    "firstLine": "fragment AnalyticsParts on Analytics {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 101
+  },
+  {
+    "idx": 7,
+    "firstLine": "fragment TrialOfferingParts on TrialOffering {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 73
+  },
+  {
+    "idx": 8,
+    "firstLine": "fragment StreakCalendarParts on StreakDay {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 98
+  },
+  {
+    "idx": 9,
+    "firstLine": "fragment StreakParts on StreakInfo {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 252
+  },
+  {
+    "idx": 10,
+    "firstLine": "fragment ActivityParts on Activity {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 163
+  },
+  {
+    "idx": 11,
+    "firstLine": "fragment PaymentParts on PaymentInfo {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 181
+  },
+  {
+    "idx": 12,
+    "firstLine": "fragment ActiveUserParts on ActiveUser {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 786
+  },
+  {
+    "idx": 13,
+    "firstLine": "fragment PrivacyParts on PrivacyProperties {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 150
+  },
+  {
+    "idx": 14,
+    "firstLine": "fragment ExperimentParts on Experiment {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 114
+  },
+  {
+    "idx": 15,
+    "firstLine": "fragment UTMParamParts on UTMParams {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 249
+  },
+  {
+    "idx": 16,
+    "firstLine": "fragment SessionParts on Session {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 432
+  },
+  {
+    "idx": 17,
+    "firstLine": "fragment ContentMeteringParts on ContentMetering {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 93
+  },
+  {
+    "idx": 18,
+    "firstLine": "fragment CommonData on Queries {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 341
+  },
+  {
+    "idx": 19,
+    "firstLine": "query GetCommonData {",
+    "files": [
+      "0h1yep0_1co0y__mod_97693.js"
+    ],
+    "chars": 48
+  },
+  {
+    "idx": 20,
+    "firstLine": "query GetLeaguesHeader {",
+    "files": [
+      "0xl4_q3xpb6i6__mod_431609.js"
+    ],
+    "chars": 328
+  },
+  {
+    "idx": 21,
+    "firstLine": "fragment MobileLeaguesData on LeaguesLockedLeaguesInactiveLeaguesActive {",
+    "files": [
+      "0xl4_q3xpb6i6__mod_431609.js"
+    ],
+    "chars": 1238
+  },
+  {
+    "idx": 22,
+    "firstLine": "query GetMobileLeagues {",
+    "files": [
+      "0xl4_q3xpb6i6__mod_431609.js"
+    ],
+    "chars": 77
+  },
+  {
+    "idx": 23,
+    "firstLine": "query HasLearnerAssignments {",
+    "files": [
+      "0xl4_q3xpb6i6__mod_548507.js"
+    ],
+    "chars": 80
+  },
+  {
+    "idx": 24,
+    "firstLine": "query GetSingleChildUpgradeState {",
+    "files": [
+      "0xl4_q3xpb6i6__mod_63196.js"
+    ],
+    "chars": 178
+  },
+  {
+    "idx": 25,
+    "firstLine": "mutation ResetLevelCheckState($input: ResetLevelCheckStateInput!) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 288
+  },
+  {
+    "idx": 26,
+    "firstLine": "mutation ResetPracticeTestState($input: ResetPracticeTestStateInput!) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 293
+  },
+  {
+    "idx": 27,
+    "firstLine": "mutation ClaimCourseProgressCopyOffer($input: ClaimCourseProgressCopyOfferInput!) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 484
+  },
+  {
+    "idx": 28,
+    "firstLine": "mutation CopyCourseProgress($input: CopyCourseProgressInput!) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 431
+  },
+  {
+    "idx": 29,
+    "firstLine": "query GetCourseProgressCopyOffer($destinationCourseSlug: String!) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 388
+  },
+  {
+    "idx": 30,
+    "firstLine": "fragment Authenticated on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 85
+  },
+  {
+    "idx": 31,
+    "firstLine": "fragment StaffFeatures on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 123
+  },
+  {
+    "idx": 32,
+    "firstLine": "fragment IcpMetadata on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 156
+  },
+  {
+    "idx": 33,
+    "firstLine": "fragment AuthorButtons on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 165
+  },
+  {
+    "idx": 34,
+    "firstLine": "fragment LevelInfo on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 571
+  },
+  {
+    "idx": 35,
+    "firstLine": "fragment RedoLessonPrompt on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 621
+  },
+  {
+    "idx": 36,
+    "firstLine": "fragment CourseInfo on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 336
+  },
+  {
+    "idx": 37,
+    "firstLine": "fragment LessonPath on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 2733
+  },
+  {
+    "idx": 38,
+    "firstLine": "fragment DaisyChain on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 445
+  },
+  {
+    "idx": 39,
+    "firstLine": "fragment CourseDetails on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 297
+  },
+  {
+    "idx": 40,
+    "firstLine": "fragment UserAccess on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 177
+  },
+  {
+    "idx": 41,
+    "firstLine": "fragment ContentExperiment on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 153
+  },
+  {
+    "idx": 42,
+    "firstLine": "query GetNewIndividualCoursePage($courseBy: CourseBy!, $learningPathSlug: String) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 378
+  },
+  {
+    "idx": 43,
+    "firstLine": "fragment BannerFull on Banner {",
+    "files": [
+      "1tjm4gvguwv29__mod_186622.js"
+    ],
+    "chars": 197
+  },
+  {
+    "idx": 44,
+    "firstLine": "query GetBanner($route: String!) {",
+    "files": [
+      "1tjm4gvguwv29__mod_186622.js"
+    ],
+    "chars": 93
+  },
+  {
+    "idx": 45,
+    "firstLine": "mutation RecordConsent($input: RecordConsentInput!) {",
+    "files": [
+      "1tjm4gvguwv29__mod_412587.js"
+    ],
+    "chars": 262
+  },
+  {
+    "idx": 46,
+    "firstLine": "fragment ApiPlanAttributes on ApiPlan {",
+    "files": [
+      "1tjm4gvguwv29__mod_588897.js"
+    ],
+    "chars": 400
+  },
+  {
+    "idx": 47,
+    "firstLine": "query GetPaywall($route: String!, $location: Location!, $context: PaywallContext) {",
+    "files": [
+      "1tjm4gvguwv29__mod_588897.js"
+    ],
+    "chars": 2301
+  },
+  {
+    "idx": 48,
+    "firstLine": "mutation AutoLogin($key: String!) {",
+    "files": [
+      "2nhr9b7bzdw-n__mod_161325.js"
+    ],
+    "chars": 104
+  },
+  {
+    "idx": 49,
+    "firstLine": "query GetLearnerAssignments($courseSlug: String) {",
+    "files": [
+      "3-scrarlkhkk5__mod_860134.js",
+      "3y-4ubnmv18ty__mod_860134.js"
+    ],
+    "chars": 407
+  }
+]

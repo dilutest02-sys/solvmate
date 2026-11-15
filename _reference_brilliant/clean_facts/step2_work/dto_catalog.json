@@ -1,0 +1,1244 @@
+[
+  {
+    "file": "org/brilliant/android/api/a$$a.java",
+    "compiledFrom": "ApiConfig.kt",
+    "lines": 106,
+    "serialNames": [],
+    "ktxFields": [
+      {
+        "name": "name",
+        "optional": true
+      },
+      {
+        "name": "scheme",
+        "optional": true
+      },
+      {
+        "name": "domain",
+        "optional": true
+      }
+    ],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/a.java",
+    "compiledFrom": "ApiConfig.kt",
+    "lines": 104,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [
+      {
+        "javaType": "String",
+        "name": "f27177a"
+      },
+      {
+        "javaType": "String",
+        "name": "f27178b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27179c"
+      }
+    ],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/b.java",
+    "compiledFrom": "CourseDirectoryQuery.kt",
+    "lines": 410,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [
+      {
+        "javaType": "C0479b",
+        "name": "f27182a"
+      },
+      {
+        "javaType": "i",
+        "name": "f27183a"
+      },
+      {
+        "javaType": "String",
+        "name": "f27184a"
+      },
+      {
+        "javaType": "tj.a",
+        "name": "f27185b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27186a"
+      },
+      {
+        "javaType": "tj.a",
+        "name": "f27187b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27188a"
+      },
+      {
+        "javaType": "String",
+        "name": "f27189a"
+      },
+      {
+        "javaType": "List<k>",
+        "name": "f27190b"
+      },
+      {
+        "javaType": "j",
+        "name": "f27191a"
+      },
+      {
+        "javaType": "List<f>",
+        "name": "f27192b"
+      },
+      {
+        "javaType": "List<h>",
+        "name": "f27193c"
+      },
+      {
+        "javaType": "List<c>",
+        "name": "f27194d"
+      },
+      {
+        "javaType": "List<d>",
+        "name": "f27195e"
+      },
+      {
+        "javaType": "String",
+        "name": "f27196a"
+      },
+      {
+        "javaType": "tj.a",
+        "name": "f27197b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27198a"
+      },
+      {
+        "javaType": "tj.c",
+        "name": "f27199b"
+      },
+      {
+        "javaType": "a",
+        "name": "f27200a"
+      },
+      {
+        "javaType": "String",
+        "name": "f27201a"
+      },
+      {
+        "javaType": "List<e>",
+        "name": "f27202b"
+      }
+    ],
+    "toStrings": [
+      "return \"ActiveUser(activity=\" + this.f27182a + \")\";",
+      "return \"Activity(streak=\" + this.f27183a + \")\";",
+      "return \"CompletedCourse(__typename=\" + this.f27184a + \", courseBrief=\" + this.f27185b + \")\";",
+      "return \"Course1(__typename=\" + this.f27186a + \", courseBrief=\" + this.f27187b + \")\";",
+      "return \"CourseGroup(name=\" + this.f27189a + \", subgroups=\" + this.f27190b + \")\";",
+      "return \"Data(streaks=\" + this.f27191a + \", courseGroups=\" + this.f27192b + \", inProgressCourses=\" + this.f27193c + \", completedCourses=\" + this.f27194d + \", cou",
+      "return \"InProgressCourse(__typename=\" + this.f27196a + \", courseBrief=\" + this.f27197b + \")\";",
+      "return \"Streak(__typename=\" + this.f27198a + \", streak=\" + this.f27199b + \")\";",
+      "return \"Streaks(activeUser=\" + this.f27200a + \")\";",
+      "return \"Subgroup(name=\" + this.f27201a + \", courses=\" + this.f27202b + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/c.java",
+    "compiledFrom": "GraphQLClient.kt",
+    "lines": 301,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/d.java",
+    "compiledFrom": "RestAdapter.kt",
+    "lines": 80,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [
+      {
+        "javaType": "qj.a",
+        "name": "f27215a"
+      },
+      {
+        "javaType": "qj.b",
+        "name": "f27216b"
+      },
+      {
+        "javaType": "qj.c",
+        "name": "f27217c"
+      },
+      {
+        "javaType": "qj.d",
+        "name": "f27218d"
+      },
+      {
+        "javaType": "e",
+        "name": "f27219e"
+      },
+      {
+        "javaType": "f",
+        "name": "f27220f"
+      },
+      {
+        "javaType": "g",
+        "name": "f27221g"
+      },
+      {
+        "javaType": "h",
+        "name": "f27222h"
+      },
+      {
+        "javaType": "i",
+        "name": "f27223i"
+      }
+    ],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/GraphQLException.java",
+    "compiledFrom": "GraphQLException.kt",
+    "lines": 140,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [
+      {
+        "javaType": "q<?>",
+        "name": "f27168a"
+      },
+      {
+        "javaType": "List<Error>",
+        "name": "f27169b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27170a"
+      },
+      {
+        "javaType": "List<k.a>",
+        "name": "f27171b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27172c"
+      },
+      {
+        "javaType": "Map<String, Object>",
+        "name": "f27173d"
+      },
+      {
+        "javaType": "Map<String, Object>",
+        "name": "f27174e"
+      }
+    ],
+    "toStrings": [
+      "return \"Error(message=\" + this.f27170a + \", locations=\" + this.f27171b + \", path=\" + this.f27172c + \", extensions=\" + this.f27173d + \", nonStandardFields=\" + th",
+      "return \"GraphQLException(operation=\" + this.f27168a + \", errors=\" + this.f27169b + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/workers/a.java",
+    "compiledFrom": "AnalyticsWorker.kt",
+    "lines": 68,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/workers/AnalyticsWorker.java",
+    "compiledFrom": "AnalyticsWorker.kt",
+    "lines": 241,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/workers/RegistrationWorker.java",
+    "compiledFrom": "RegistrationWorker.kt",
+    "lines": 385,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiCourse.java",
+    "compiledFrom": "ApiCourse.kt",
+    "lines": 251,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiCourseMap(nextSteps=\" + this.nextSteps + \", prerequisites=\" + this.prerequisites + \", isWhatShouldYouKnowHtml=\" + this.isWhatShouldYouKnowHtml + \", w"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiCourseChapters$cache$2.java",
+    "compiledFrom": "ApiCourseChapters.kt",
+    "lines": 114,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiCourseChapters.java",
+    "compiledFrom": "ApiCourseChapters.kt",
+    "lines": 543,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiUserData(chapters=\" + this.chapters + \")\";",
+      "return \"ApiCourseChapters(chapters=\" + this.chapters + \", course=\" + this.course + \", showShoppingVersion=\" + this.showShoppingVersion + \", userData=\" + this.us"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiCourseChapterUserData.java",
+    "compiledFrom": "ApiCourseChapterUserData.kt",
+    "lines": 171,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiLessonUserData(slug=\" + this.slug + \", progress=\" + this.progress + \", paid=\" + this.paid + \", locked=\" + this.locked + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiCourses$cache$2.java",
+    "compiledFrom": "ApiCourses.kt",
+    "lines": 83,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiCourses.java",
+    "compiledFrom": "ApiCourses.kt",
+    "lines": 148,
+    "serialNames": [
+      {
+        "jsonName": "course_categories",
+        "javaType": "List<ApiCourseCategory>",
+        "fieldVar": "courseCategories"
+      },
+      {
+        "jsonName": "learning_paths",
+        "javaType": "List<ApiLearningPath>",
+        "fieldVar": "learningPaths"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiCourseCategory(category=\" + this.category + \", courses=\" + this.courses + \", subject=\" + this.subject + \", showOnPaywall=\" + this.showOnPaywall + \")\"",
+      "return \"ApiCourses(courseCategories=\" + this.courseCategories + \", learningPaths=\" + this.learningPaths + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiData.java",
+    "compiledFrom": "ApiData.kt",
+    "lines": 79,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiData(data=\" + this.data + \", success=\" + this.success + \", error=\" + this.error + \", errorField=\" + this.errorField + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiErrorData.java",
+    "compiledFrom": "ApiErrorData.kt",
+    "lines": 57,
+    "serialNames": [
+      {
+        "jsonName": "error",
+        "javaType": "String",
+        "fieldVar": "error"
+      },
+      {
+        "jsonName": "error_field",
+        "javaType": "String",
+        "fieldVar": "errorField"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiErrorData(error=\" + this.error + \", errorField=\" + this.errorField + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiHome.java",
+    "compiledFrom": "ApiHome.kt",
+    "lines": 290,
+    "serialNames": [
+      {
+        "jsonName": "globals",
+        "javaType": "GlobalShim",
+        "fieldVar": "globals"
+      },
+      {
+        "jsonName": "results",
+        "javaType": "HomeData",
+        "fieldVar": "results"
+      },
+      {
+        "jsonName": "user",
+        "javaType": "UserShim",
+        "fieldVar": "user"
+      },
+      {
+        "jsonName": "first_name",
+        "javaType": "String",
+        "fieldVar": "firstName"
+      },
+      {
+        "jsonName": "streak",
+        "javaType": "b",
+        "fieldVar": "streak"
+      },
+      {
+        "jsonName": "user_category",
+        "javaType": "String",
+        "fieldVar": "userCategory"
+      },
+      {
+        "jsonName": "continue_learning",
+        "javaType": "List<al.g>",
+        "fieldVar": "continueLearning"
+      },
+      {
+        "jsonName": "learning_paths",
+        "javaType": "List<ApiLearningPath>",
+        "fieldVar": "learningPaths"
+      },
+      {
+        "jsonName": "recent_lesson_info",
+        "javaType": "List<al.g>",
+        "fieldVar": "recentLessonInfo"
+      },
+      {
+        "jsonName": "recommended_lessons_info",
+        "javaType": "List<al.g>",
+        "fieldVar": "recommendedLessonsInfo"
+      },
+      {
+        "jsonName": "user_home",
+        "javaType": "UserHome",
+        "fieldVar": "userHome"
+      },
+      {
+        "jsonName": "lessons_completed",
+        "javaType": "int",
+        "fieldVar": "lessonsCompleted"
+      },
+      {
+        "jsonName": "longest_streak",
+        "javaType": "int",
+        "fieldVar": "longestStreak"
+      },
+      {
+        "jsonName": "problems_attempted",
+        "javaType": "int",
+        "fieldVar": "problemsAttempted"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"GlobalShim(user=\" + this.user + \")\";",
+      "return \"HomeData(userHome=\" + this.userHome + \", recentLessonInfo=\" + this.recentLessonInfo + \", continueLearning=\" + this.continueLearning + \", recommendedLess",
+      "return \"ApiHome(globals=\" + this.globals + \", results=\" + this.results + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiLearningPath$cache$1.java",
+    "compiledFrom": "ApiLearningPath.kt",
+    "lines": 35,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiLearningPath.java",
+    "compiledFrom": "ApiLearningPath.kt",
+    "lines": 275,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiMailgun.java",
+    "compiledFrom": "ApiMailgun.kt",
+    "lines": 56,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiMailgun(isValid=\" + this.isValid + \", suggestedEmail=\" + this.suggestedEmail + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiProducts.java",
+    "compiledFrom": "ApiProducts.kt",
+    "lines": 351,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiProducts(products=\" + this.products + \", isPremiumMember=\" + this.isPremiumMember + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiRecommendedLearningPaths$cache$2.java",
+    "compiledFrom": "ApiRecommendedLearningPaths.kt",
+    "lines": 88,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiRecommendedLearningPaths.java",
+    "compiledFrom": "ApiRecommendedLearningPaths.kt",
+    "lines": 45,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"ApiRecommendedLearningPaths(recommendations=\" + this.recommendations + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/responses/ApiUserData.java",
+    "compiledFrom": "ApiUserData.kt",
+    "lines": 298,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/Collaborator.java",
+    "compiledFrom": "Collaborator.kt",
+    "lines": 101,
+    "serialNames": [
+      {
+        "jsonName": "image",
+        "javaType": "String",
+        "fieldVar": "imageUrl"
+      },
+      {
+        "jsonName": "link",
+        "javaType": "String",
+        "fieldVar": "link"
+      },
+      {
+        "jsonName": "name",
+        "javaType": "String",
+        "fieldVar": "name"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/Experiment$$serializer.java",
+    "compiledFrom": "Experiment.kt",
+    "lines": 92,
+    "serialNames": [],
+    "ktxFields": [
+      {
+        "name": "treatment",
+        "optional": true
+      },
+      {
+        "name": "state",
+        "optional": true
+      },
+      {
+        "name": "isInPopulation",
+        "optional": true
+      }
+    ],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/Experiment$asAnalyticsProperties$1.java",
+    "compiledFrom": "Experiment.kt",
+    "lines": 34,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/responses/Experiment.java",
+    "compiledFrom": "Experiment.kt",
+    "lines": 123,
+    "serialNames": [
+      {
+        "jsonName": "is_user_in_population",
+        "javaType": "boolean",
+        "fieldVar": "isInPopulation"
+      },
+      {
+        "jsonName": "experiment_state",
+        "javaType": "String",
+        "fieldVar": "state"
+      },
+      {
+        "jsonName": "treatment_name",
+        "javaType": "String",
+        "fieldVar": "treatment"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/ApiException.java",
+    "compiledFrom": "ApiException.kt",
+    "lines": 104,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [
+      {
+        "javaType": "e",
+        "name": "f27224a"
+      },
+      {
+        "javaType": "String",
+        "name": "f27225b"
+      },
+      {
+        "javaType": "String",
+        "name": "f27226c"
+      },
+      {
+        "javaType": "String",
+        "name": "f27227d"
+      }
+    ],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/ApiUnsuccessfulException.java",
+    "compiledFrom": "ApiUnsuccessfulException.kt",
+    "lines": 16,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/AppleOAuthException.java",
+    "compiledFrom": "OAuthException.kt",
+    "lines": 12,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/FacebookOAuthException.java",
+    "compiledFrom": "OAuthException.kt",
+    "lines": 12,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/GoogleOAuthException.java",
+    "compiledFrom": "OAuthException.kt",
+    "lines": 12,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/IncorrectPasswordException.java",
+    "compiledFrom": "IncorrectPasswordException.kt",
+    "lines": 16,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/InvalidBirthdayException.java",
+    "compiledFrom": "InvalidBirthdayException.kt",
+    "lines": 16,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/InvalidEmailException.java",
+    "compiledFrom": "InvalidEmailException.kt",
+    "lines": 16,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/InvalidPasswordException.java",
+    "compiledFrom": "InvalidPasswordException.kt",
+    "lines": 16,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/OAuthException.java",
+    "compiledFrom": "OAuthException.kt",
+    "lines": 12,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/exceptions/PremiumOnlyException.java",
+    "compiledFrom": "PremiumOnlyException.kt",
+    "lines": 16,
+    "serialNames": [],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyAccessToken.java",
+    "compiledFrom": "BodyAccessToken.kt",
+    "lines": 45,
+    "serialNames": [
+      {
+        "jsonName": "access_token",
+        "javaType": "String",
+        "fieldVar": "accessToken"
+      },
+      {
+        "jsonName": "id_token",
+        "javaType": "String",
+        "fieldVar": "idToken"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"BodyAccessToken(accessToken=\" + this.accessToken + \", idToken=\" + this.idToken + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyAnalyticsEvent.java",
+    "compiledFrom": "BodyAnalyticsEvent.kt",
+    "lines": 647,
+    "serialNames": [
+      {
+        "jsonName": "batch",
+        "javaType": "List<Payload>",
+        "fieldVar": "batch"
+      },
+      {
+        "jsonName": "sentAt",
+        "javaType": "String",
+        "fieldVar": "sentAt"
+      },
+      {
+        "jsonName": "app",
+        "javaType": "App",
+        "fieldVar": "app"
+      },
+      {
+        "jsonName": "device",
+        "javaType": "Device",
+        "fieldVar": "device"
+      },
+      {
+        "jsonName": "library",
+        "javaType": "Library",
+        "fieldVar": "library"
+      },
+      {
+        "jsonName": "locale",
+        "javaType": "String",
+        "fieldVar": "locale"
+      },
+      {
+        "jsonName": "network",
+        "javaType": "Network",
+        "fieldVar": "network"
+      },
+      {
+        "jsonName": "os",
+        "javaType": "Os",
+        "fieldVar": "os"
+      },
+      {
+        "jsonName": "screen",
+        "javaType": "Screen",
+        "fieldVar": "screen"
+      },
+      {
+        "jsonName": "timezone",
+        "javaType": "String",
+        "fieldVar": "timezone"
+      },
+      {
+        "jsonName": "traits",
+        "javaType": "Traits",
+        "fieldVar": "traits"
+      },
+      {
+        "jsonName": "userAgent",
+        "javaType": "String",
+        "fieldVar": "userAgent"
+      },
+      {
+        "jsonName": "build",
+        "javaType": "int",
+        "fieldVar": "build"
+      },
+      {
+        "jsonName": "name",
+        "javaType": "String",
+        "fieldVar": "name"
+      },
+      {
+        "jsonName": "namespace",
+        "javaType": "String",
+        "fieldVar": "namespace"
+      },
+      {
+        "jsonName": "version",
+        "javaType": "String",
+        "fieldVar": "version"
+      },
+      {
+        "jsonName": "adTrackingEnabled",
+        "javaType": "boolean",
+        "fieldVar": "adTrackingEnabled"
+      },
+      {
+        "jsonName": "advertisingId",
+        "javaType": "String",
+        "fieldVar": "advertisingId"
+      },
+      {
+        "jsonName": "id",
+        "javaType": "String",
+        "fieldVar": "f27203id"
+      },
+      {
+        "jsonName": "manufacturer",
+        "javaType": "String",
+        "fieldVar": "manufacturer"
+      },
+      {
+        "jsonName": "model",
+        "javaType": "String",
+        "fieldVar": "model"
+      },
+      {
+        "jsonName": "name",
+        "javaType": "String",
+        "fieldVar": "name"
+      },
+      {
+        "jsonName": "type",
+        "javaType": "String",
+        "fieldVar": "type"
+      },
+      {
+        "jsonName": "name",
+        "javaType": "String",
+        "fieldVar": "name"
+      },
+      {
+        "jsonName": "version",
+        "javaType": "String",
+        "fieldVar": "version"
+      },
+      {
+        "jsonName": "bluetooth",
+        "javaType": "boolean",
+        "fieldVar": "bluetooth"
+      },
+      {
+        "jsonName": "carrier",
+        "javaType": "String",
+        "fieldVar": "carrier"
+      },
+      {
+        "jsonName": "cellular",
+        "javaType": "boolean",
+        "fieldVar": "cellular"
+      },
+      {
+        "jsonName": "wifi",
+        "javaType": "boolean",
+        "fieldVar": "wifi"
+      },
+      {
+        "jsonName": "name",
+        "javaType": "String",
+        "fieldVar": "name"
+      },
+      {
+        "jsonName": "version",
+        "javaType": "String",
+        "fieldVar": "version"
+      },
+      {
+        "jsonName": "anonymousId",
+        "javaType": "String",
+        "fieldVar": "anonymousId"
+      },
+      {
+        "jsonName": "channel",
+        "javaType": "String",
+        "fieldVar": "channel"
+      },
+      {
+        "jsonName": "context",
+        "javaType": "AnalyticsContext",
+        "fieldVar": "context"
+      },
+      {
+        "jsonName": "event",
+        "javaType": "String",
+        "fieldVar": "event"
+      },
+      {
+        "jsonName": "messageId",
+        "javaType": "String",
+        "fieldVar": "messageId"
+      },
+      {
+        "jsonName": "properties",
+        "javaType": "Map<?, ?>",
+        "fieldVar": "properties"
+      },
+      {
+        "jsonName": "timestamp",
+        "javaType": "String",
+        "fieldVar": "timestamp"
+      },
+      {
+        "jsonName": "traits",
+        "javaType": "Traits",
+        "fieldVar": "traits"
+      },
+      {
+        "jsonName": "type",
+        "javaType": "String",
+        "fieldVar": "type"
+      },
+      {
+        "jsonName": "userId",
+        "javaType": "String",
+        "fieldVar": "userId"
+      },
+      {
+        "jsonName": "density",
+        "javaType": "float",
+        "fieldVar": "density"
+      },
+      {
+        "jsonName": "height",
+        "javaType": "int",
+        "fieldVar": "height"
+      },
+      {
+        "jsonName": "width",
+        "javaType": "int",
+        "fieldVar": "width"
+      },
+      {
+        "jsonName": "anonymousId",
+        "javaType": "String",
+        "fieldVar": "anonymousId"
+      },
+      {
+        "jsonName": "userId",
+        "javaType": "String",
+        "fieldVar": "userId"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"AnalyticsContext(app=\" + this.app + \", device=\" + this.device + \", library=\" + this.library + \", network=\" + this.network + \", os=\" + this.os + \", scree",
+      "return \"Library(name=\" + this.name + \", version=\" + this.version + \")\";",
+      "return \"Network(cellular=\" + this.cellular + \", wifi=\" + this.wifi + \", bluetooth=\" + this.bluetooth + \", carrier=\" + this.carrier + \")\";",
+      "return \"Os(name=\" + this.name + \", version=\" + this.version + \")\";",
+      "return \"Traits(anonymousId=\" + this.anonymousId + \", userId=\" + this.userId + \")\";",
+      "return \"BodyAnalyticsEvent(batch=\" + this.batch + \", sentAt=\" + this.sentAt + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyDeviceId.java",
+    "compiledFrom": "BodyDeviceId.kt",
+    "lines": 36,
+    "serialNames": [
+      {
+        "jsonName": "device_id",
+        "javaType": "String",
+        "fieldVar": "deviceId"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyFeedback.java",
+    "compiledFrom": "BodyFeedback.kt",
+    "lines": 55,
+    "serialNames": [
+      {
+        "jsonName": "feedback",
+        "javaType": "String",
+        "fieldVar": "comment"
+      },
+      {
+        "jsonName": "id",
+        "javaType": "int",
+        "fieldVar": "f27204id"
+      },
+      {
+        "jsonName": "type",
+        "javaType": "String",
+        "fieldVar": "type"
+      },
+      {
+        "jsonName": "vote",
+        "javaType": "String",
+        "fieldVar": "vote"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"BodyFeedback(id=\" + this.f27204id + \", type=\" + this.type + \", vote=\" + this.vote + \", comment=\" + this.comment + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyLogin.java",
+    "compiledFrom": "BodyLogin.kt",
+    "lines": 44,
+    "serialNames": [
+      {
+        "jsonName": "login",
+        "javaType": "String",
+        "fieldVar": "login"
+      },
+      {
+        "jsonName": "password",
+        "javaType": "String",
+        "fieldVar": "password"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"BodyLogin(login=\" + this.login + \", password=\" + this.password + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyProductData.java",
+    "compiledFrom": "BodyProductData.kt",
+    "lines": 44,
+    "serialNames": [
+      {
+        "jsonName": "country",
+        "javaType": "String",
+        "fieldVar": "country"
+      },
+      {
+        "jsonName": "currency",
+        "javaType": "String",
+        "fieldVar": "currency"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"BodyProductData(country=\" + this.country + \", currency=\" + this.currency + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyPurchase.java",
+    "compiledFrom": "BodyPurchase.kt",
+    "lines": 81,
+    "serialNames": [
+      {
+        "jsonName": "additional",
+        "javaType": "Map<String, String>",
+        "fieldVar": "additional"
+      },
+      {
+        "jsonName": "currency",
+        "javaType": "String",
+        "fieldVar": "currency"
+      },
+      {
+        "jsonName": "interval",
+        "javaType": "String",
+        "fieldVar": "interval"
+      },
+      {
+        "jsonName": "ltv",
+        "javaType": "String",
+        "fieldVar": "ltv"
+      },
+      {
+        "jsonName": "price",
+        "javaType": "String",
+        "fieldVar": "price"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodyPurchases.java",
+    "compiledFrom": "BodyPurchases.kt",
+    "lines": 179,
+    "serialNames": [
+      {
+        "jsonName": "products",
+        "javaType": "List<BodyPurchase>",
+        "fieldVar": "products"
+      },
+      {
+        "jsonName": "auto_renewing",
+        "javaType": "boolean",
+        "fieldVar": "autoRenewing"
+      },
+      {
+        "jsonName": "developer_payload",
+        "javaType": "String",
+        "fieldVar": "developerPayload"
+      },
+      {
+        "jsonName": "order_id",
+        "javaType": "String",
+        "fieldVar": "orderId"
+      },
+      {
+        "jsonName": "package_name",
+        "javaType": "String",
+        "fieldVar": "packageName"
+      },
+      {
+        "jsonName": "product_id",
+        "javaType": "String",
+        "fieldVar": "productId"
+      },
+      {
+        "jsonName": "purchase_signature",
+        "javaType": "String",
+        "fieldVar": "purchaseSignature"
+      },
+      {
+        "jsonName": "purchase_state",
+        "javaType": "int",
+        "fieldVar": "purchaseState"
+      },
+      {
+        "jsonName": "purchase_time",
+        "javaType": "long",
+        "fieldVar": "purchaseTime"
+      },
+      {
+        "jsonName": "token",
+        "javaType": "String",
+        "fieldVar": "purchaseToken"
+      },
+      {
+        "jsonName": "rooted",
+        "javaType": "boolean",
+        "fieldVar": "rooted"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": [
+      "return \"BodyPurchases(products=\" + this.products + \")\";"
+    ]
+  },
+  {
+    "file": "org/brilliant/android/api/bodies/BodySignup.java",
+    "compiledFrom": "BodySignup.kt",
+    "lines": 142,
+    "serialNames": [
+      {
+        "jsonName": "birthday",
+        "javaType": "Object",
+        "fieldVar": "birthday"
+      },
+      {
+        "jsonName": "city",
+        "javaType": "String",
+        "fieldVar": "city"
+      },
+      {
+        "jsonName": "country_of_residence",
+        "javaType": "String",
+        "fieldVar": "country"
+      },
+      {
+        "jsonName": "first_name",
+        "javaType": "String",
+        "fieldVar": "firstName"
+      },
+      {
+        "jsonName": "institution_type",
+        "javaType": "int",
+        "fieldVar": "institutionType"
+      },
+      {
+        "jsonName": "last_name",
+        "javaType": "String",
+        "fieldVar": "lastName"
+      },
+      {
+        "jsonName": "password1",
+        "javaType": "String",
+        "fieldVar": "password"
+      },
+      {
+        "jsonName": "school",
+        "javaType": "String",
+        "fieldVar": "school"
+      }
+    ],
+    "ktxFields": [],
+    "publicFields": [],
+    "toStrings": []
+  }
+]

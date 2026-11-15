@@ -1,0 +1,219 @@
+[
+  {
+    "file": "0a_ljp4ajq8em__mod_180462.js",
+    "size": 2206,
+    "matches": [
+      "    e.s([\"askKojiRiveHref\", 0, \"/rive/ask_koji.410199b8.riv\", \"endstateLeagueBadgeRiveAssetHref\", 0, \"/rive/leagues-badges.45867fa0.riv\", \"endstateRefreshRiveAssetHref\", 0, \"/rive/endsta",
+      "tes.e233a7c3.riv\", \"kojiGameboardRiveHref\", 0, \"/rive/koji-gameboard.e2320c48.riv\", \"kojiJumpBackInRiveHref\", 0, \"/rive/koji-jump-back-in.7a4d3c18.riv\", \"kojiSpeechBubbleRiveHref\", 0, \"/rive/koji-speech-",
+      "bubble.5abaf0ba.riv\", \"lcrKojiTransitionHref\", 0, \"/rive/lcr-koji-transition.c8f8f68d.riv\", \"lessonLoaderRiveHref\", 0, \"/rive/lesson-loader.ac940c03.riv\", \"",
+      "levelCheckAssessmentIntroRiveHref\", 0, \"/rive/level-check-assessment-intro.1dfae46f.riv\", \"levelCheckRiveHref\", 0, \"/rive/level-check.e74e7d3c.ri",
+      "v\", \"levelInsertionAcceptanceRiveHref\", 0, \"/rive/level-insertion-acceptance.0b247613.riv\", \"levelInsertionIntroRiveHref\", 0, \"/rive/level-insertion-",
+      "intro.fb376b71.riv\", \"lightningRiveHref\", 0, \"/rive/lightning.6513fd63.riv\", \"lohpCtaKojiRiveAssetHref\", 0, \"/rive/lohp-cta-koji-rive.ad3fb542.riv\", \"lohpKojiEntranceRiveHref\", 0, \"/rive/lohp_k",
+      "oji_entrance.344647d5.riv\", \"newYearEndstateRiveHref\", 0, \"/rive/new_year_endstate_promo.32852c2a.riv\", \"nuxKojiOnboardingRiveHref\", 0, \"/rive/nux-koji-onboarding.6",
+      "a89f9a2.riv\", \"nuxKojiReactionsAssetHref\", 0, \"/rive/nux_koji_reactions_v2.c14662ad.riv\", \"nuxKojiRiveAssetHref\", 0, \"/rive/nux-koji.2611eb62.riv\", \"nuxLoadersRiveHref\", 0, \"/rive/nux_loaders.51875c1e.r",
+      "iv\", \"nuxRefreshRiveHref\", 0, \"/rive/nux-refresh.62cd2c8c.riv\", \"nuxRevampRiveHref\", 0, \"/rive/nux_revamp.d192d940.riv\", \"odpLoadingGamifiedRiveHref\", 0, \"/rive/ondemand-gamified.e9b9a0f3.riv\", ",
+      "\"onboardingKojiRiveHref\", 0, \"/rive/onboarding-koji.4bd87127.riv\", \"personalizedPracticeNudgeRiveHref\", 0, \"/rive/personalized-practice-nudge.8d7e7c26.riv\", \"postCheckoutFlowPremiumProRiveHref\", 0,",
+      " \"/rive/post-checkout-flow-premium-pro.a15dbd04.riv\", \"progressCheckNodeRiveHref\", 0, \"/rive/icp-node.add6a472.riv\", \"progressCheckRiveHref\", 0, \"/rive/progress-check.ae37b864.riv\", \"ruxKojiRi",
+      "veBookHref\", 0, \"/rive/rux-koji-book.bc252df9.riv\", \"ruxKojiRiveBriefcaseHref\", 0, \"/rive/rux-koji-briefcase.ed4e6e67.riv\"]);"
+    ]
+  },
+  {
+    "file": "0a_ljp4ajq8em__mod_776636.js",
+    "size": 1274,
+    "matches": [
+      "    e.s([\"useBufferedRiveFile\", 0, e => { let [r, i] = (0, t.useState)(); (0, t.useEffect)(() => { if (!e)",
+      "            n.captureException(`Error fetching Rive file: ${e}`);",
+      "        } }; r || t(); }, [r, e]); return r; }, \"useRiveObservable\", 0, (e, t) => { let i = { useOffscreenRenderer: true, ...t }; return (0, r.useRive)(e ? ",
+      "calling cleanup.\", \"Unable to create the renderer, your environment may not support WebGL. Try the @rive-app/canvas runtime as an alternative.\"].includes(r) || n.captureMessage(`Error loading Rive: ${r}`)"
+    ]
+  },
+  {
+    "file": "0fr06-mqas8-j__mod_320585.js",
+    "size": 30478,
+    "matches": [
+      ".helpSearchResults\": \"10\", \"zIndex.hide\": \"-1\", \"zIndex.inContentAdminMenu\": \"22\", \"zIndex.inContentAskKojiAnimation\": \"31\", \"zIndex.inContentAssetEditLink\": \"900\", \"zIndex.inContentDebugMenu\": \"1901\", \"zInd",
+      "entInteractiveShield\": \"25\", \"zIndex.inContentMobileTutorSheet\": \"860\", \"zIndex.inContentMobileTutorTrigger\": \"861\", \"zIndex.inContentMobileTutorTriggerBehindSheet\": \"859\", \"zIndex.inContentMobileTutorTrigge"
+    ]
+  },
+  {
+    "file": "0_wxg5v1a5x6z__mod_231931.js",
+    "size": 274202,
+    "matches": [
+      "            performance.mark(\"rive:wasm-init:start\");",
+      " ? { wasmBinary: n } : {})).then(function (t) { var n; for (e.enablePerfMarks && (performance.mark(\"rive:wasm-init:end\"), performance.measure(\"rive:wasm-init\", \"rive:wasm-init:start\", \"rive:wasm-init:end\"",
+      "bAssembly.CompileError || n instanceof WebAssembly.RuntimeError, originalError: n }; console.debug(\"Rive WASM load error details:\", r); var i = e.wasmFallbackURL, a = null !== i && t.toLowerCase() === i.t",
+      "   var o = a ? \"the configured WASM URL or its fallback (\".concat(i, \")\") : t, s = [\"Could not load Rive WASM file from \".concat(o, \".\"), \"Possible reasons:\\n- Network connection is down\\n- WebAssembly is",
+      "lse; e.callBackQueue = []; e.wasmURL = \"https://unpkg.com/\".concat(i.name, \"@\").concat(i.version, \"/rive.wasm\"); e.wasmFallbackURL = \"https://cdn.jsdelivr.net/npm/\".concat(i.name, \"@\").concat(i.version, \"",
+      "/rive_fallback.wasm\"); e.wasmBinary = null; e.errorCallbackQueue = []; e.enablePerfMarks = false; return ",
+      ".style.right = 0, a.style.top = 0, a.style.color = \"white\", a.style.padding = \"4px\", a.innerHTML = \"RIVE FPS\", e = function (e) { a.innerHTML = \"RIVE FPS \" + e.toFixed(1); }, document.body.appendChild(a))",
+      "            throw \"Unable to create WebGL context, your environment may not support WebGL. Try out @rive-app/canvas as an alternative.\";",
+      "n F ? e : new Promise((e, t) => { v = e; b = t; }); }); }, e => { e.exports = JSON.parse('{\"name\":\"@rive-app/webgl2\",\"version\":\"2.43.0\",\"description\":\"Rive\\'s webgl2 based web api.\",\"main\":\"rive.js\",\"home",
+      "page\":\"https://rive.app\",\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/rive-app/rive-wasm/tree/master/js\"},\"keywords\":[\"rive\",\"animation\"],\"author\":\"Rive\",\"contributors\":[\"Luigi Rosso ",
+      "<luigi@rive.app> (https://rive.app)\",\"Maxwell Talbot <max@rive.app> (https://rive.app)\",\"Arthur Vivian <arthur@rive.app> (https://rive.app)\",\"Umberto Sonnino <umberto@rive.app> (htt",
+      "ps://rive.app)\",\"Matthew Sullivan <matt.j.sullivan@gmail.com> (mailto:matt.j.sullivan@gmail.com)\",\"Chris Dalt",
+      "on <chris@rive.app> (https://rive.app)\"],\"license\":\"MIT\",\"files\":[\"rive.js\",\"rive.wasm\",\"rive_fallback.wasm\",\"rive.js.map\",\"rive.d.ts\",\"rive_advanced.mjs.d.ts\",\"runtimeLoader.d.ts\",\"utils\",\"sem",
+      "antics\"],\"typings\":\"rive.d.ts\",\"dependencies\":{},\"browser\":{\"fs\":false,\"path\":false}}'); }, (e, t, n) => { n.r(t); n.d(t, { ",
+      "numerable: false, configurable: true }); e.prototype.logDiff = function (e, t, n) { for (var i = [\"[rive:semantics] semantic v\".concat(this._semanticVersion) + (n ? \" geometry v\".concat(this._geometryVers",
+      "; e.prototype.createContainer = function (e) { var t, n, r = document.createElement(\"div\"); r.id = \"rive-a11y-\".concat(this.instanceId); r.setAttribute(\"role\", \"region\"); r.setAttribute(\"aria-label\", null",
+      " != (n = null == (t = this.semanticsOptions) ? undefined : t.riveCanvasLabel) ? n : \"Rive animation\"); var i = e.getBoundingClientRect(); r.style.cssText = [\"position:absolute\", \"top:\".conc",
+      "  } return null; }; Object.defineProperty(e.prototype, \"nodeIdPrefix\", { get: function () { return \"rive-\".concat(this.instanceId, \"-sem-\"); }, enumerable: false, configurable: true }); e.prototype.nodeId",
+      "            var C = \"rive-\".concat(this.instanceId, \"-desc-\").concat(t.id), A = this.descElements.get(t.id);",
+      "setWrapper, ImageWrapper: () => o.ImageWrapper, KeyboardInteractions: () => i.KeyboardInteractions, RiveFont: () => s.RiveFont, createFinalization: () => o.createFinalization, finalizationRegistry: () => "
+    ]
+  },
+  {
+    "file": "0_wxg5v1a5x6z__mod_733373.js",
+    "size": 24333,
+    "matches": [
+      "    console.warn(\"[Rive] \" + e + \" threw while cleaning up Rive; contained. \", t);",
+      "} } function v(e) { var t, n, r, a, o, l, u, f = e.riveLoaded, m = undefined !== f && f, v = e.canvasElem, b = e.containerRef, g = e.options, y = e.onCanva",
+      "screenRenderer, R = !!(null == e ? undefined : e.enableGPUCanvas) || !!(null == e || null == (r = e.riveFile) ? undefined : r.deferredRequested), x = null != M ? M : !R && f.useOffscreenRenderer; i.useEff",
+      "    console.warn(\"[Rive] GPU Canvas and `useOffscreenRenderer` cannot both be on. A GPU Canvas session records for a single",
+      "} }, [y, F]); v({ riveLoaded: !!y, canvasElem: u, containerRef: d, options: I, onCanvasHasResized: P, artboardBounds: null",
+      "        var r = e.onRiveReady, i = S(e, [\"onRiveReady\"]);",
+      "        t = new a.Rive(_({}, i, { useOffscreenRenderer: x, canvas: u }));",
+      " }, e)); }, [k, T]); return { canvas: u, container: d.current, setCanvasRef: k, setContainerRef: T, rive: y, RiveComponent: D }; } function E() { return (E = Object.assign || function (e) { for (var t = 1",
+      " : Promise.resolve(l).then(r, i); } n.default = function (e) { var t = e.src, n = e.artboard, r = e.stateMachine, i = e.animations, a = e.stateMachines, s = e.layout, l = e.useOffscreenRenderer, u = e.enableGPUCa",
+      "nvas, c = e.shouldDisableRiveListeners, d = e.shouldResizeCanvasToContainer, h = e.automaticallyHandleEvents, f = e.children, p =",
+      "ect.prototype.propertyIsEnumerable.call(e, n) && (i[n] = e[n]); return i; }(e, [\"src\", \"artboard\", \"stateMachine\", \"animations\", \"stateMachines\", \"layout\", \"useOffscreenRenderer\", \"enableGPUCanvas\", \"shouldDisabl",
+      "eRiveListeners\", \"shouldResizeCanvasToContainer\", \"automaticallyHandleEvents\", \"children\"]), m = A({ src:",
+      " t, artboard: n, stateMachine: r, animations: i, layout: s, stateMachines: a, autoplay: true, shouldDisableRiveListeners: undefined !== c && c, automaticallyHandleEvents: u",
+      "ldResizeCanvasToContainer: undefined === d || d }, undefined !== l && { useOffscreenRenderer: l })).RiveComponent; return o.default.createElement(m, p, f); }; n.useGlobalViewModelInstance = function (e, t",
+      "ll != n ? n : {}, a = r.instanceName, o = r.useNew, s = undefined !== o && o, l = r.instance, u = r.rive, c = i.useState(null), d = c[0], h = c[1]; i.useEffect(function () { var n = R(e, { name: a, useNew",
+      ": s, instance: l }); h(n); if (u && t && n && u.setGlobalViewModelInstance(t, n)) {",
+      "} }, [e, t, a, s, l, u]); return d; }; n.useResizeCanvas = v; n.useRive = A; n.useRiveFile = function (e) { var t = i.useState(null), n = t[0], r = t[1], o = i.useState(\"idle\"), s = o[0]",
+      "    (n = new a.RiveFile(e)).init();",
+      "; } function s(e) { P(a, r, i, o, s, \"throw\", e); } o(undefined); }); })(); return function () { m(\"RiveFile unmount\", function () { return null == n ? undefined : n.cleanup(); }); }; }, [e.src, e.buffer,",
+      " e.enableGPUCanvas]); return { riveFile: n, status: s }; }; n.useStateMachineInput = function (e, t, n, r) { var o = i.useState(null), s = o[0], l = o[1]; i.useEffect(function ("
+    ]
+  },
+  {
+    "file": "1d0wmjzc3n8ix__mod_93206.js",
+    "size": 7206,
+    "matches": [
+      "   let g = \"KojiEntranceVM\", h = { boolean: { darkMode: \"darkMode\" }, string: { events: \"events\" }, trigger: { endAnimation: \"endAnimation\", playAnimation: \"playAnimation\", reset: \"reset\" } };",
+      "let { endAnimation: H, hasLoadError: S, hasTextIn: k, isPlaying: T, isReady: I, resumeAnimation: B, RiveComponent: Z, start: E } = (({ darkMode: e = false } = {}) => { let [t, s] = (0, a.useState)(false),",
+      " { rive: i, RiveComponent: r } = (0, m.useRiveObservable)({ artboard: \"MAIN_KojiEntrance\", autoplay: false, src: x.lohpKojiEntranceRiveHref, state",
+      "s: \"KojiEntrance\", onLoadError: () => s(true) }, { fitCanvasToArtboardHeight: true }), l = (0, u.useViewModel)(i, { name: g }), n = (0, u.useViewModelInstance)(l, { rive: i }), { value: o } = (0, u.useViewMode",
+      "ng)(y.string.events, n), d = (0, b.useStableVmBoolean)(y.boolean.darkMode, n), C = (0, b.useStableVmTrigger)(y.trigger.playAnimation, n), p = (0, b.useStableVmTrigger)(y.trigger.endAnimation, n), c = (0, b.u",
+      "seStableVmTrigger)(y.trigger.reset, n), h = !!(n && i), [w, v] = (0, a.useState)(\"not-ready\"), [V, j] = (0, a.useState)(false), ",
+      "        } (0, f.safeTrigger)(C); v(\"playing\"); }, [C, w]), H = (0, a.useCallback)(() => { let e = L.current; if (e && !e.isPlay",
+      "        } (0, f.safeTrigger)(C); }, [C]), S = (0, a.useCallback)(() => (0, f.safeTrigger)(p), [p]); (0, a.useEffect)(() => { if (\"playing\" === w && \"textIn\" === o) {",
+      "LoadError: t, hasTextIn: V, isPlaying: \"playing\" === w, isReady: \"ready\" === w, resumeAnimation: H, RiveComponent: r, start: M, reset: () => (0, f.safeTrigger)(c) }; })(), P = (0, a.useRef)(null), F = (0,"
+    ]
+  },
+  {
+    "file": "1i3itd-2ldg21__mod_177783.js",
+    "size": 273917,
+    "matches": [
+      "        throw TypeError(\"Derived constructors may only return object or undefined\"); return W(this); }; }",
+      "ransparent\", backgroundGradient: \"paywall.upsellBg\" }), sm = ({ isOpen: e, onClose: s }) => { let { RiveComponent: a } = (() => { let e = \"personalized-practice-nudge\", { rive: t, RiveComponent: s } = (0,",
+      " sa.useRiveObservable)({ artboard: \"MAIN_personalized-practice-nudge\", autoplay: true, src: ss.personalizedPrac",
+      "ticeNudgeRiveHref, stateMachines: e, onLoadError: () => { r.captureMessage(\"Failed to load ICP personalized practice Rive animation",
+      "\"); } }, { fitCanvasToArtboardHeight: false }), a = (0, sr.useStateMachineInput)(t, e, \"play-animation\"); (0, m.useEffect)(() => { if (t && a) {",
+      "    } }, [t, a]); return { RiveComponent: s }; })(), { openPaywall: i } = (0, sl.usePaywallModal)(); (0, m.useEffect)(() => { if (e",
+      "Mastered: s = false, isSelected: a, llpColorScheme: i, onLoad: n, onLoadError: o, onStateChange: l, riveBuffer: c }) { let d = (0, r0.learningPathColorSchemeToRiveColorInput)(i), u = (0, m.useMemo)(() => ",
+      "O]: s, [sN]: false, [sA]: true, [sU]: a }, numbers: { [sE]: d, [sR]: 0 } }), [d, e, t, r, s, a]), { rive: p, RiveComponent: h } = (0, sa.useRiveObservable)(c ? { artboard: \"Gameboard Node\", autoBind: true",
+      ", autoplay: true, buffer: c, onLoad: n, onLoadError: o, onStateChange: l, stateMachines: \"ICPNode\", onRiveReady: e => { (0, sT.setBoundVmValues)(e, u); (0, sT.setBoundVmValues)(e, { bool",
+      "    } }, [p, u]); let f = (0, sT.useBoundVmTrigger)(p, sZ), x = (0, sT.useBoundVmTrigger)(p, s$), C = (0, sT.useBoundVmTrigger)(p, sI), g = (0, sT.useBoundVmTrigger)(p, sV), y = (0, m.useM",
+      "    } }, [p]); return { isPlaying: !!p?.isPlaying, RiveComponent: h, setIsHovered: v, setIsSelected: L, triggerInputs: y }; }",
+      "elReview: s, isMeterLocked: a, isSelected: i, isStarted: n, llpColorScheme: o, node: l, onClick: c, riveBuffer: d }, u) => { var p; let h, f, { title: x } = l, C = (0, m.useRef)(null), [v, L] = (0, m.useS",
+      "\" === l.__typename && l.assessmentType === j.PracticeTestAssessmentType.ProgressCheck ? l : null, { RiveComponent: k, setIsHovered: M, setIsSelected: S, triggerInputs: T } = (p = { isCompleted: e, isDarkM",
+      "? 0) >= 70, isMeterLocked: a, isProgressCheck: !!b, isSelected: i, isStarted: n, llpColorScheme: o, riveBuffer: d, onLoad: () => L(e => \"loading\" === e ? \"ready\" : e), onLoadError: () => L(\"error\") }, h =",
+      " (0, sS.useKojiGameboardRive)({ ...p, riveBuffer: p.isProgressCheck ? undefined : p.riveBuffer }), f = sD({ ...p, riveBuffer: p.isProgressCheck ? p.riveBuffer : undefined }), p.isProgressC",
+      " s, isCurrent: a, isLocked: i, isSelected: n, llpColorScheme: o, node: l, onClick: c, portalRef: d, riveBuffer: u }, p) => { let h = (0, m.useId)(), f = l.status === j.PracticeTestStatus.Complete, x = (0,",
+      " m.useRef)(null), [C, y] = (0, m.useState)(\"loading\"), { RiveComponent: v, setIsHovered: L, triggerInputs: w } = sD({ isCompleted: f, isDarkMode: \"dark\" === (0, rX.useResolvedColorMode)(), isLockedPr",
+      "essCheck: i, isMastered: (l.latestResults?.composite ?? 0) >= 70, isSelected: n, llpColorScheme: o, riveBuffer: u, onLoad: () => y(e => \"loading\" === e ? \"ready\" : e), onLoadError: () => y(\"error\") }); (0",
+      "_typename && e.assessmentType === j.PracticeTestAssessmentType.ProgressCheck, K = (0, sa.useBufferedRiveFile)(q.some(e => !z(e) && \"GameboardComingSoonNode\" !== e.__typename) ? ss.kojiGameboardRiveHref : ",
+      "undefined), W = (0, sa.useBufferedRiveFile)(q.some(z) ? ss.progressCheckNodeRiveHref : undefined), J = (0, m.useRef)(null), Q = (0, m.useRef)(null), Y = (0, m.useRef)(null), X = (0"
+    ]
+  },
+  {
+    "file": "2v_5k01rcaskm__mod_180462.js",
+    "size": 2206,
+    "matches": [
+      "    e.s([\"askKojiRiveHref\", 0, \"/rive/ask_koji.410199b8.riv\", \"endstateLeagueBadgeRiveAssetHref\", 0, \"/rive/leagues-badges.45867fa0.riv\", \"endstateRefreshRiveAssetHref\", 0, \"/rive/endsta",
+      "tes.e233a7c3.riv\", \"kojiGameboardRiveHref\", 0, \"/rive/koji-gameboard.e2320c48.riv\", \"kojiJumpBackInRiveHref\", 0, \"/rive/koji-jump-back-in.7a4d3c18.riv\", \"kojiSpeechBubbleRiveHref\", 0, \"/rive/koji-speech-",
+      "bubble.5abaf0ba.riv\", \"lcrKojiTransitionHref\", 0, \"/rive/lcr-koji-transition.c8f8f68d.riv\", \"lessonLoaderRiveHref\", 0, \"/rive/lesson-loader.ac940c03.riv\", \"",
+      "levelCheckAssessmentIntroRiveHref\", 0, \"/rive/level-check-assessment-intro.1dfae46f.riv\", \"levelCheckRiveHref\", 0, \"/rive/level-check.e74e7d3c.ri",
+      "v\", \"levelInsertionAcceptanceRiveHref\", 0, \"/rive/level-insertion-acceptance.0b247613.riv\", \"levelInsertionIntroRiveHref\", 0, \"/rive/level-insertion-",
+      "intro.fb376b71.riv\", \"lightningRiveHref\", 0, \"/rive/lightning.6513fd63.riv\", \"lohpCtaKojiRiveAssetHref\", 0, \"/rive/lohp-cta-koji-rive.ad3fb542.riv\", \"lohpKojiEntranceRiveHref\", 0, \"/rive/lohp_k",
+      "oji_entrance.344647d5.riv\", \"newYearEndstateRiveHref\", 0, \"/rive/new_year_endstate_promo.32852c2a.riv\", \"nuxKojiOnboardingRiveHref\", 0, \"/rive/nux-koji-onboarding.6",
+      "a89f9a2.riv\", \"nuxKojiReactionsAssetHref\", 0, \"/rive/nux_koji_reactions_v2.c14662ad.riv\", \"nuxKojiRiveAssetHref\", 0, \"/rive/nux-koji.2611eb62.riv\", \"nuxLoadersRiveHref\", 0, \"/rive/nux_loaders.51875c1e.r",
+      "iv\", \"nuxRefreshRiveHref\", 0, \"/rive/nux-refresh.62cd2c8c.riv\", \"nuxRevampRiveHref\", 0, \"/rive/nux_revamp.d192d940.riv\", \"odpLoadingGamifiedRiveHref\", 0, \"/rive/ondemand-gamified.e9b9a0f3.riv\", ",
+      "\"onboardingKojiRiveHref\", 0, \"/rive/onboarding-koji.4bd87127.riv\", \"personalizedPracticeNudgeRiveHref\", 0, \"/rive/personalized-practice-nudge.8d7e7c26.riv\", \"postCheckoutFlowPremiumProRiveHref\", 0,",
+      " \"/rive/post-checkout-flow-premium-pro.a15dbd04.riv\", \"progressCheckNodeRiveHref\", 0, \"/rive/icp-node.add6a472.riv\", \"progressCheckRiveHref\", 0, \"/rive/progress-check.ae37b864.riv\", \"ruxKojiRi",
+      "veBookHref\", 0, \"/rive/rux-koji-book.bc252df9.riv\", \"ruxKojiRiveBriefcaseHref\", 0, \"/rive/rux-koji-briefcase.ed4e6e67.riv\"]);"
+    ]
+  },
+  {
+    "file": "2v_5k01rcaskm__mod_776636.js",
+    "size": 1274,
+    "matches": [
+      "    e.s([\"useBufferedRiveFile\", 0, e => { let [a, s] = (0, t.useState)(); (0, t.useEffect)(() => { if (!e)",
+      "            i.captureException(`Error fetching Rive file: ${e}`);",
+      "        } }; a || t(); }, [a, e]); return a; }, \"useRiveObservable\", 0, (e, t) => { let s = { useOffscreenRenderer: true, ...t }; return (0, a.useRive)(e ? ",
+      "calling cleanup.\", \"Unable to create the renderer, your environment may not support WebGL. Try the @rive-app/canvas runtime as an alternative.\"].includes(a) || i.captureMessage(`Error loading Rive: ${a}`)"
+    ]
+  },
+  {
+    "file": "2v_5k01rcaskm__mod_792493.js",
+    "size": 885,
+    "matches": [
+      "    e.s([\"useStableVmBoolean\", 0, function (e, i) { let s = (0, a.useViewModelInstanceBoolean)(e, i), r = (0, t.useRef)(s.setValue); (0, t.useEffect)(() => { r.current = s.setVal",
+      "seCallback)(e => r.current?.(e), []); }, \"useStableVmNumber\", 0, function (e, i) { let s = (0, a.useViewModelInstanceNumber)(e, i), r = (0, t.useRef)(s.setValue); (0, t.useEffect)(() => { r.current = s.setValu",
+      "e; }, [s.setValue]); return (0, t.useCallback)(e => r.current?.(e), []); }, \"useStableVmTrigger\", 0, function (e, i) { let s = (0, a.useViewModelInstanceTrigger)(e, i), r = (0, t.useRef)(s.trigge",
+      "r); (0, t.useEffect)(() => { r.current = s.trigger; }, [s.trigger]); return (0, t.useCallback)(() => r.current?.(), []); }]);"
+    ]
+  },
+  {
+    "file": "3-scrarlkhkk5__mod_567316.js",
+    "size": 13427,
+    "matches": [
+      "    d.riveWasmPreload;",
+      "    (0, d.getPreloadForRiveAsset)(l.kojiGameboardRiveHref);",
+      "    e.s([\"useKojiGameboardRive\", 0, function ({ isCompleted: e, isDarkMode: t = false, isLevelReview: s, isMeterLocked: i, isSelec",
+      "ted: a, isStarted: l, llpColorScheme: d, onLoad: C, onLoadError: m, onStateChange: f, riveBuffer: g }) { let { rive: v, RiveComponent: x } = (0, p.useRiveObservable)(g ? { artboard: \"Gameboa",
+      "rd Node\", autoplay: false, buffer: g, onLoad: C, onLoadError: m, onStateChange: f, stateMachines: o } : null, { fitCanvasToArtboardHeight: false }), j = (0, c.learningPathColorSchemeToRiveColorIn",
+      "put)(d), y = (0, n.useStateMachineInput)(v, o, \"color\", j), k = (0, n.useStateMachineInput)(v, o, \"icon\", e && !s ? 1 : 0), w = (0, n.useStateMachineInput)(v, o, \"select\", a), M = (0, n",
+      ".useStateMachineInput)(v, o, \"dark-mode\", t), S = (0, n.useStateMachineInput)(v, o, \"hover\", false), P = (0, n.useStateMachineInput)(v, o, \"level\", s), I = (0, n.useStateM",
+      "achineInput)(v, o, \"padlock\", !e && i), N = (0, n.useStateMachineInput)(v, o, \"completed\", e || l), T = (0, n.useStateMachineInput)(v, o, \"koji_appear\"), b = (0, n.u",
+      "seStateMachineInput)(v, o, \"koji_enter_lesson\"), _ = (0, n.useStateMachineInput)(v, o, \"koji_disappear\"), L = (0, n.useStateMachineInput)(v, o, \"koji_appear_enter\"), H = (0, ",
+      "& !v.isPlaying && v.play(); v?.isPlaying && M && (M.value = t); return { isPlaying: !!v?.isPlaying, RiveComponent: x, triggerInputs: H, valueInputs: V, setIsHovered: e => h(S, e), setIsSelected: e => h(w,"
+    ]
+  },
+  {
+    "file": "3-scrarlkhkk5__mod_969296.js",
+    "size": 720,
+    "matches": [
+      "    e.s([\"setBoundVmValues\", 0, function (e, t) { let r = e.viewModelInstance; if (r) {",
+      "        } }, \"useBoundVmTrigger\", 0, function (e, r) { let s = (0, t.useRef)(e); (0, t.useEffect)(() => { s.current = e; }, [e]); r",
+      "eturn (0, t.useCallback)(() => s.current?.viewModelInstance?.trigger(r)?.trigger(), [r]); }]);"
+    ]
+  },
+  {
+    "file": "3y-4ubnmv18ty__mod_567316.js",
+    "size": 13427,
+    "matches": [
+      "    d.riveWasmPreload;",
+      "    (0, d.getPreloadForRiveAsset)(l.kojiGameboardRiveHref);",
+      "    e.s([\"useKojiGameboardRive\", 0, function ({ isCompleted: e, isDarkMode: t = false, isLevelReview: s, isMeterLocked: i, isSelec",
+      "ted: a, isStarted: l, llpColorScheme: d, onLoad: C, onLoadError: m, onStateChange: f, riveBuffer: g }) { let { rive: v, RiveComponent: x } = (0, p.useRiveObservable)(g ? { artboard: \"Gameboa",
+      "rd Node\", autoplay: false, buffer: g, onLoad: C, onLoadError: m, onStateChange: f, stateMachines: o } : null, { fitCanvasToArtboardHeight: false }), j = (0, c.learningPathColorSchemeToRiveColorIn",
+      "put)(d), y = (0, n.useStateMachineInput)(v, o, \"color\", j), k = (0, n.useStateMachineInput)(v, o, \"icon\", e && !s ? 1 : 0), w = (0, n.useStateMachineInput)(v, o, \"select\", a), M = (0, n",
+      ".useStateMachineInput)(v, o, \"dark-mode\", t), S = (0, n.useStateMachineInput)(v, o, \"hover\", false), P = (0, n.useStateMachineInput)(v, o, \"level\", s), I = (0, n.useStateM",
+      "achineInput)(v, o, \"padlock\", !e && i), N = (0, n.useStateMachineInput)(v, o, \"completed\", e || l), T = (0, n.useStateMachineInput)(v, o, \"koji_appear\"), b = (0, n.u",
+      "seStateMachineInput)(v, o, \"koji_enter_lesson\"), _ = (0, n.useStateMachineInput)(v, o, \"koji_disappear\"), L = (0, n.useStateMachineInput)(v, o, \"koji_appear_enter\"), H = (0, ",
+      "& !v.isPlaying && v.play(); v?.isPlaying && M && (M.value = t); return { isPlaying: !!v?.isPlaying, RiveComponent: x, triggerInputs: H, valueInputs: V, setIsHovered: e => h(S, e), setIsSelected: e => h(w,"
+    ]
+  },
+  {
+    "file": "3y-4ubnmv18ty__mod_969296.js",
+    "size": 720,
+    "matches": [
+      "    e.s([\"setBoundVmValues\", 0, function (e, t) { let r = e.viewModelInstance; if (r) {",
+      "        } }, \"useBoundVmTrigger\", 0, function (e, r) { let s = (0, t.useRef)(e); (0, t.useEffect)(() => { s.current = e; }, [e]); r",
+      "eturn (0, t.useCallback)(() => s.current?.viewModelInstance?.trigger(r)?.trigger(), [r]); }]);"
+    ]
+  }
+]

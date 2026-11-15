@@ -1,0 +1,424 @@
+{
+  "dbFiles": [
+    {
+      "rel": "sources\\org\\brilliant\\android\\data\\BrDatabase.java",
+      "lines": 29
+    },
+    {
+      "rel": "sources\\org\\brilliant\\android\\data\\BrDatabase_Impl.java",
+      "lines": 424
+    },
+    {
+      "rel": "sources\\xj\\a.java",
+      "lines": 16
+    },
+    {
+      "rel": "sources\\xj\\a0.java",
+      "lines": 100
+    },
+    {
+      "rel": "sources\\xj\\a1.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\b.java",
+      "lines": 106
+    },
+    {
+      "rel": "sources\\xj\\b0.java",
+      "lines": 25
+    },
+    {
+      "rel": "sources\\xj\\b1.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\c.java",
+      "lines": 27
+    },
+    {
+      "rel": "sources\\xj\\c0.java",
+      "lines": 709
+    },
+    {
+      "rel": "sources\\xj\\c1.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\d.java",
+      "lines": 98
+    },
+    {
+      "rel": "sources\\xj\\d0.java",
+      "lines": 133
+    },
+    {
+      "rel": "sources\\xj\\d1.java",
+      "lines": 104
+    },
+    {
+      "rel": "sources\\xj\\e.java",
+      "lines": 60
+    },
+    {
+      "rel": "sources\\xj\\e0.java",
+      "lines": 62
+    },
+    {
+      "rel": "sources\\xj\\e1.java",
+      "lines": 21
+    },
+    {
+      "rel": "sources\\xj\\f.java",
+      "lines": 124
+    },
+    {
+      "rel": "sources\\xj\\f0.java",
+      "lines": 61
+    },
+    {
+      "rel": "sources\\xj\\f1.java",
+      "lines": 82
+    },
+    {
+      "rel": "sources\\xj\\g.java",
+      "lines": 25
+    },
+    {
+      "rel": "sources\\xj\\g0.java",
+      "lines": 61
+    },
+    {
+      "rel": "sources\\xj\\g1.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\h.java",
+      "lines": 61
+    },
+    {
+      "rel": "sources\\xj\\h0.java",
+      "lines": 82
+    },
+    {
+      "rel": "sources\\xj\\h1.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\i.java",
+      "lines": 78
+    },
+    {
+      "rel": "sources\\xj\\i0.java",
+      "lines": 93
+    },
+    {
+      "rel": "sources\\xj\\i1.java",
+      "lines": 404
+    },
+    {
+      "rel": "sources\\xj\\j.java",
+      "lines": 86
+    },
+    {
+      "rel": "sources\\xj\\j0.java",
+      "lines": 76
+    },
+    {
+      "rel": "sources\\xj\\j1.java",
+      "lines": 105
+    },
+    {
+      "rel": "sources\\xj\\k.java",
+      "lines": 65
+    },
+    {
+      "rel": "sources\\xj\\k0.java",
+      "lines": 112
+    },
+    {
+      "rel": "sources\\xj\\k1.java",
+      "lines": 105
+    },
+    {
+      "rel": "sources\\xj\\l.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\l0.java",
+      "lines": 23
+    },
+    {
+      "rel": "sources\\xj\\m.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\m0.java",
+      "lines": 76
+    },
+    {
+      "rel": "sources\\xj\\n.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\n0.java",
+      "lines": 87
+    },
+    {
+      "rel": "sources\\xj\\o.java",
+      "lines": 334
+    },
+    {
+      "rel": "sources\\xj\\o0.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\p.java",
+      "lines": 79
+    },
+    {
+      "rel": "sources\\xj\\p0.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\q.java",
+      "lines": 61
+    },
+    {
+      "rel": "sources\\xj\\q0.java",
+      "lines": 310
+    },
+    {
+      "rel": "sources\\xj\\r.java",
+      "lines": 22
+    },
+    {
+      "rel": "sources\\xj\\r0.java",
+      "lines": 86
+    },
+    {
+      "rel": "sources\\xj\\s.java",
+      "lines": 51
+    },
+    {
+      "rel": "sources\\xj\\s0.java",
+      "lines": 76
+    },
+    {
+      "rel": "sources\\xj\\t.java",
+      "lines": 17
+    },
+    {
+      "rel": "sources\\xj\\t0.java",
+      "lines": 76
+    },
+    {
+      "rel": "sources\\xj\\u.java",
+      "lines": 59
+    },
+    {
+      "rel": "sources\\xj\\u0.java",
+      "lines": 25
+    },
+    {
+      "rel": "sources\\xj\\v.java",
+      "lines": 183
+    },
+    {
+      "rel": "sources\\xj\\v0.java",
+      "lines": 474
+    },
+    {
+      "rel": "sources\\xj\\w.java",
+      "lines": 79
+    },
+    {
+      "rel": "sources\\xj\\w0.java",
+      "lines": 102
+    },
+    {
+      "rel": "sources\\xj\\x.java",
+      "lines": 78
+    },
+    {
+      "rel": "sources\\xj\\x0.java",
+      "lines": 102
+    },
+    {
+      "rel": "sources\\xj\\y.java",
+      "lines": 76
+    },
+    {
+      "rel": "sources\\xj\\y0.java",
+      "lines": 76
+    },
+    {
+      "rel": "sources\\xj\\z.java",
+      "lines": 127
+    },
+    {
+      "rel": "sources\\xj\\z0.java",
+      "lines": 17
+    }
+  ],
+  "extraImports": [
+    "da.b",
+    "io.sentry.n1",
+    "io.sentry.u2",
+    "m4.f",
+    "m4.l",
+    "m4.u",
+    "m4.x",
+    "org.brilliant.android.api.responses.Collaborator",
+    "org.brilliant.android.api.workers.AnalyticsWorker",
+    "org.brilliant.android.data.BrDatabase",
+    "q4.c",
+    "xj.a",
+    "xj.c0",
+    "xj.d",
+    "xj.e1",
+    "xj.g",
+    "xj.i1",
+    "xj.l0",
+    "xj.o",
+    "xj.q0",
+    "xj.r",
+    "xj.u0",
+    "xj.v",
+    "xj.v0",
+    "xj.z",
+    "zh.k"
+  ],
+  "extraImportFiles": [
+    {
+      "imp": "m4.u",
+      "rel": "sources\\m4\\u.java",
+      "lines": 551
+    },
+    {
+      "imp": "xj.a",
+      "rel": "sources\\xj\\a.java",
+      "lines": 16
+    },
+    {
+      "imp": "xj.e1",
+      "rel": "sources\\xj\\e1.java",
+      "lines": 21
+    },
+    {
+      "imp": "xj.g",
+      "rel": "sources\\xj\\g.java",
+      "lines": 25
+    },
+    {
+      "imp": "xj.l0",
+      "rel": "sources\\xj\\l0.java",
+      "lines": 23
+    },
+    {
+      "imp": "xj.r",
+      "rel": "sources\\xj\\r.java",
+      "lines": 22
+    },
+    {
+      "imp": "xj.u0",
+      "rel": "sources\\xj\\u0.java",
+      "lines": 25
+    },
+    {
+      "imp": "xj.z",
+      "rel": "sources\\xj\\z.java",
+      "lines": 127
+    },
+    {
+      "imp": "da.b",
+      "rel": "sources\\da\\b.java",
+      "lines": 760
+    },
+    {
+      "imp": "m4.f",
+      "rel": "sources\\m4\\f.java",
+      "lines": 100
+    },
+    {
+      "imp": "m4.l",
+      "rel": "sources\\m4\\l.java",
+      "lines": 515
+    },
+    {
+      "imp": "m4.x",
+      "rel": "sources\\m4\\x.java",
+      "lines": 255
+    },
+    {
+      "imp": "q4.c",
+      "rel": "sources\\q4\\c.java",
+      "lines": 109
+    },
+    {
+      "imp": "xj.c0",
+      "rel": "sources\\xj\\c0.java",
+      "lines": 709
+    },
+    {
+      "imp": "xj.d",
+      "rel": "sources\\xj\\d.java",
+      "lines": 98
+    },
+    {
+      "imp": "xj.i1",
+      "rel": "sources\\xj\\i1.java",
+      "lines": 404
+    },
+    {
+      "imp": "xj.o",
+      "rel": "sources\\xj\\o.java",
+      "lines": 334
+    },
+    {
+      "imp": "xj.q0",
+      "rel": "sources\\xj\\q0.java",
+      "lines": 310
+    },
+    {
+      "imp": "xj.v",
+      "rel": "sources\\xj\\v.java",
+      "lines": 183
+    },
+    {
+      "imp": "xj.v0",
+      "rel": "sources\\xj\\v0.java",
+      "lines": 474
+    },
+    {
+      "imp": "zh.k",
+      "rel": "sources\\zh\\k.java",
+      "lines": 120
+    },
+    {
+      "imp": "org.brilliant.android.api.workers.AnalyticsWorker",
+      "rel": "sources\\org\\brilliant\\android\\api\\workers\\AnalyticsWorker.java",
+      "lines": 239
+    },
+    {
+      "imp": "org.brilliant.android.data.BrDatabase",
+      "rel": "sources\\org\\brilliant\\android\\data\\BrDatabase.java",
+      "lines": 29
+    },
+    {
+      "imp": "io.sentry.n1",
+      "rel": "sources\\io\\sentry\\n1.java",
+      "lines": 314
+    },
+    {
+      "imp": "io.sentry.u2",
+      "rel": "sources\\io\\sentry\\u2.java",
+      "lines": 72
+    },
+    {
+      "imp": "org.brilliant.android.api.responses.Collaborator",
+      "rel": "sources\\org\\brilliant\\android\\api\\responses\\Collaborator.java",
+      "lines": 99
+    }
+  ]
+}

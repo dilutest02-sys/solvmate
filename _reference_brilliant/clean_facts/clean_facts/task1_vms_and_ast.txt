@@ -1,0 +1,1271 @@
+
+=== 0a_ljp4ajq8em__mod_180462.js ===
+// Chunk: 0a_ljp4ajq8em.js
+// Module IDs: 180462
+const moduleFactory = e => {
+    "use strict";
+    e.s(["askKojiRiveHref",
+  0,
+  "/rive/ask_koji.410199b8.riv",
+  "endstateLeagueBadgeRiveAssetHref",
+  0,
+  "/rive/leagues-badges.45867fa0.riv",
+  "endstateRefreshRiveAssetHref",
+  0,
+  "/rive/endstates.e233a7c3.riv",
+  "kojiGameboardRiveHref",
+  0,
+  "/rive/koji-gameboard.e2320c48.riv",
+  "kojiJumpBackInRiveHref",
+  0,
+  "/rive/koji-jump-back-in.7a4d3c18.riv",
+  "kojiSpeechBubbleRiveHref",
+  0,
+  "/rive/koji-speech-bubble.5abaf0ba.riv",
+  "lcrKojiTransitionHref",
+  0,
+  "/rive/lcr-koji-transition.c8f8f68d.riv",
+  "lessonLoaderRiveHref",
+  0,
+  "/rive/lesson-loader.ac940c03.riv",
+  "levelCheckAssessmentIntroRiveHref",
+  0,
+  "/rive/level-check-assessment-intro.1dfae46f.riv",
+  "levelCheckRiveHref",
+  0,
+  "/rive/level-check.e74e7d3c.riv",
+  "levelInsertionAcceptanceRiveHref",
+  0,
+  "/rive/level-insertion-acceptance.0b247613.riv",
+  "levelInsertionIntroRiveHref",
+  0,
+  "/rive/level-insertion-intro.fb376b71.riv",
+  "lightningRiveHref",
+  0,
+  "/rive/lightning.6513fd63.riv",
+  "lohpCtaKojiRiveAssetHref",
+  0,
+  "/rive/lohp-cta-koji-rive.ad3fb542.riv",
+  "lohpKojiEntranceRiveHref",
+  0,
+  "/rive/lohp_koji_entrance.344647d5.riv",
+  "newYearEndstateRiveHref",
+  0,
+  "/rive/new_year_endstate_promo.32852c2a.riv",
+  "nuxKojiOnboardingRiveHref",
+  0,
+  "/rive/nux-koji-onboarding.6a89f9a2.riv",
+  "nuxKojiReactionsAssetHref",
+  0,
+  "/rive/nux_koji_reactions_v2.c14662ad.riv",
+  "nuxKojiRiveAssetHref",
+  0,
+  "/rive/nux-koji.2611eb62.riv",
+  "nuxLoadersRiveHref",
+  0,
+  "/rive/nux_loaders.51875c1e.riv",
+  "nuxRefreshRiveHref",
+  0,
+  "/rive/nux-refresh.62cd2c8c.riv",
+  "nuxRevampRiveHref",
+  0,
+  "/rive/nux_revamp.d192d940.riv",
+  "odpLoadingGamifiedRiveHref",
+  0,
+  "/rive/ondemand-gamified.e9b9a0f3.riv",
+  "onboardingKojiRiveHref",
+  0,
+  "/rive/onboarding-koji.4bd87127.riv",
+  "personalizedPracticeNudgeRiveHref",
+  0,
+  "/rive/personalized-practice-nudge.8d7e7c26.riv",
+  "postCheckoutFlowPremiumProRiveHref",
+  0,
+  "/rive/post-checkout-flow-premium-pro.a15dbd04.riv",
+  "progressCheckNodeRiveHref",
+  0,
+  "/rive/icp-node.add6a472.riv",
+  "progressCheckRiveHref",
+  0,
+  "/rive/progress-check.ae37b864.riv",
+  "ruxKojiRiveBookHref",
+  0,
+  "/rive/rux-koji-book.bc252df9.riv",
+  "ruxKojiRiveBriefcaseHref",
+  0,
+  "/rive/rux-koji-briefcase.ed4e6e67.riv"]);
+};
+
+
+=== 0vv1eopc-_jyg__mod_511452.js ===
+// Chunk: 0vv1eopc-_jyg.js
+// Module IDs: 511452
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(425594);
+    var r = e.i(524779);
+    e.i(305826);
+    var n = e.i(430815);
+    var a = e.i(571587);
+    var s = e.i(919038);
+    var o = e.i(581068);
+    let i = "jump_ahead";
+    let l = "review_all";
+    let c = { from: "parent-dashboard" };
+    let u = "/settings/groups/";
+    let p = "/settings/family-management/";
+    let d = (0, o.updateQueryParams)(p, c);
+    (0, o.updateQueryParams)(u, c);
+    let m = "/welcome/";
+    let g = "https://brilliant.org/smarts";
+    let h = `${g}/narrate`;
+    let b = `${g}/chat`;
+    let y = `${g}/content-router`;
+    let _ = `${g}/nux/parse`;
+    let f = `${g}/nux/plan`;
+    let U = `${g}/nux/reveal`;
+    let v = "https://apps.apple.com/app/apple-store/id913335252?pt=105095803&ct=nux_qr_code&mt=8";
+    let P = "https://play.google.com/store/apps/details?id=org.brilliant.android&listing=try-brilliant-app";
+    let L = ({ ignoreCompletion: e, lessonRuntime: t, lessonSlug: r, versionName: n }) => (0, o.updateQueryParams)(`/courses/none/none/${r}/`, { ignoreCompletion: e, lessonRuntime: t, version_name: n });
+    let x = ({ chapterSlug: e, courseSlug: t, courseVersionName: r, from: n, learningPathSlug: a, page: s, slug: i, versionName: l }) => { let c = `/courses/${t}/${e}/${s}/${i}/`; return (0, o.updateQueryParams)(c, { course_version_name: r, from: n, from_llp: a, version: l }); };
+    let $ = ({ chapterSlug: e, courseSlug: t, courseVersionName: r, from: n, learningPathSlug: a, practiceSlug: s, versionName: o }) => x({ chapterSlug: e, courseSlug: t, courseVersionName: r, from: n, learningPathSlug: a, page: "practice", slug: s, versionName: o });
+    let S = ({ chapterSlug: e,
+  courseSlug: t,
+  from: r,
+  justCompletedContentSlugs: n,
+  learningPathSlug: a,
+  selectedLessonSlug: s }) => { let i = n && n.length > 0 && n.every(e => !!e); let l = e ? `/courses/${t}/${e}/` : `/courses/${t}/`; return (0,
+  o.updateQueryParams)(l,
+  { from: r,
+  from_llp: a || undefined,
+  just_completed: i ? n : undefined,
+  lesson: s || undefined }); };
+    let E = ({ courseSlug: e, versionName: t }) => (0, o.updateQueryParams)(S({ courseSlug: e, learningPathSlug: null }), { version_name: t });
+    let R = ({ chapterSlug: e,
+  courseSlug: t,
+  courseVersionName: r,
+  forceRuntime: n,
+  from: a,
+  learningPathSlug: s,
+  lessonSlug: i,
+  versionName: l }) => (0,
+  o.updateQueryParams)((({ chapterSlug: e,
+  courseSlug: t,
+  lessonSlug: r }) => `${S({ courseSlug: t,
+  learningPathSlug: null })}${e}/${r}/`)({ chapterSlug: e,
+  courseSlug: t,
+  lessonSlug: i }),
+  { course_version_name: r,
+  from: a,
+  from_llp: s,
+  lessonRuntime: n,
+  version_name: l });
+    let w = (e, { tab: t } = {}) => (0, o.updateQueryParams)(`/authors/courses/${e}/`, { tab: t });
+    let z = (e, t) => `/authors/courses/${e}/${t}`;
+    e.s(["APPLE_SUPPORT_SUBSCRIPTIONS_URL",
+  0,
+  "https://support.apple.com/en-us/HT202039/?newwindow=true",
+  "CHAT_URL",
+  0,
+  b,
+  "CHILD_CREATED_PARAM",
+  0,
+  "child_created",
+  "CONTENT_ROUTER_URL",
+  0,
+  y,
+  "DOWNLOAD_APP_QR_URL",
+  0,
+  "https://brilliant.org/f/external/download-app",
+  "FAMILY_MANAGEMENT_SHOW_PAYWALL_PARAM",
+  0,
+  "show_paywall",
+  "GOOGLE_PLAY_STORE_URL",
+  0,
+  P,
+  "GOOGLE_PLAY_SUBSCRIPTIONS_URL",
+  0,
+  "https://play.google.com/store/account/subscriptions/",
+  "IOS_APP_STORE_URL",
+  0,
+  v,
+  "LEAGUES_QUERY_PARAM",
+  0,
+  "show_leagues",
+  "LEVEL_CHECK_JUMP_AHEAD_PARAM",
+  0,
+  i,
+  "LEVEL_CHECK_REVIEW_ALL",
+  0,
+  l,
+  "NARRATE_URL",
+  0,
+  h,
+  "NUX_ROUTER_KOJI_PARSE_URL",
+  0,
+  _,
+  "NUX_ROUTER_KOJI_PLAN_URL",
+  0,
+  f,
+  "NUX_SAVED_PLAN_REVEAL_URL",
+  0,
+  U,
+  "aboutUrl",
+  0,
+  "/about/",
+  "accountDeactivationUrl",
+  0,
+  "/settings/deactivate/",
+  "accountLoginUrl",
+  0,
+  "/account/login/",
+  "accountSettingsUrl",
+  0,
+  "/settings/account/",
+  "assessmentsUrl",
+  0,
+  "/assessments/",
+  "assignmentsUrl",
+  0,
+  "/assignments/",
+  "buildAccountSignupUrl",
+  0,
+  e => `/account/signup/?signup=true&next=${encodeURIComponent(e)}`,
+  "buildAllCanvasesUrl",
+  0,
+  ({ courseSlug: e } = {}) => (0,
+  o.updateQueryParams)("/authors/canvases",
+  { course: e }),
+  "buildAuthorCourseContextUrl",
+  0,
+  ({ courseSlug: e,
+  courseVersionName: t }) => e ? t ? z(e,
+  t) : w(e) : null,
+  "buildAuthorCourseProbesUrl",
+  0,
+  () => "/authors/course-sequences/probes/",
+  "buildAuthorCourseSequencesUrl",
+  0,
+  () => "/authors/course-sequences/",
+  "buildAuthorCourseVersionsUrl",
+  0,
+  w,
+  "buildAuthorLearningPathVersionsUrl",
+  0,
+  e => `/authors/learning-paths/${e}/`,
+  "buildAuthorLearningPathsUrl",
+  0,
+  () => "/authors/learning-paths/",
+  "buildAuthorLessonsCatalogUrl",
+  0,
+  ({ search: e } = {}) => (0,
+  o.updateQueryParams)("/authors/lessons/",
+  { search: e }),
+  "buildAuthorPracticeSetsCatalogUrl",
+  0,
+  ({ search: e } = {}) => (0,
+  o.updateQueryParams)("/authors/practice-sets/browse/",
+  { search: e }),
+  "buildAuthorPracticeTestSpecUrl",
+  0,
+  e => `/authors/practice-test-specs/${encodeURIComponent(e)}/`,
+  "buildAuthorPracticeTestSpecsUrl",
+  0,
+  ({ create: e } = {}) => (0,
+  o.updateQueryParams)("/authors/practice-test-specs/",
+  { create: e ? "1" : undefined }),
+  "buildBugTriageUrl",
+  0,
+  ({ after: e,
+  courseSlug: t }) => `https://retool.brilliant.org/rr/app/bug-triage?search=${encodeURIComponent(JSON.stringify({ after: e,
+  course: [t] }))}`,
+  "buildBulkReviewUrl",
+  0,
+  ({ content: e,
+  courseSlug: t,
+  taskSlug: r }) => { let a = new URLSearchParams({ taskSlug: r }); t && a.set("course",
+  t); e && a.set(e.type === n.ContentType.PracticeSet ? "practice" : "lesson",
+  e.slug); return `/authors/bulk-review?${a}`; },
+  "buildContentReviewUrl",
+  0,
+  ({ taskSlug: e }) => { let t = new URLSearchParams({ taskSlug: e }); return `/authors/content-review?${t}`; },
+  "buildContentUrlFromLihpContentItem",
+  0,
+  (e,
+  a) => {
+            switch (e.contentType) {
+                case n.ContentType.Lesson: return R({ chapterSlug: e.chapterSlug, courseSlug: a, from: r.LearningExperience.LihpRecommendation, learningPathSlug: null, lessonSlug: e.contentSlug });
+                case n.ContentType.PracticeSet: return x({ chapterSlug: e.chapterSlug, courseSlug: a, from: r.LearningExperience.LihpRecommendation, learningPathSlug: null, page: e.practiceSetFlavor === n.PracticeSetFlavor.LevelCheckNode ? "level-check" : "practice", slug: e.contentSlug });
+                default: {
+                    let r = e.contentType;
+                    t.captureException(`Unhandled content type: ${r}`);
+                    return S({ courseSlug: a, learningPathSlug: null });
+                }
+            }
+        },
+  "buildCourseInfoAdminUrl",
+  0,
+  e => `/nexus/admin/courses/courseinfo/${e}/change/`,
+  "buildCoursePreviewUrl",
+  0,
+  E,
+  "buildCourseUrl",
+  0,
+  S,
+  "buildCourseVersionAdminUrl",
+  0,
+  e => `/nexus/admin/courses/courseversion/${e}/change/`,
+  "buildCreateLearningPathAdminUrl",
+  0,
+  () => "/nexus/admin/categories/categoryinfo/add/",
+  "buildCreatorDashboardUrl",
+  0,
+  () => "/creator",
+  "buildEditCourseVersion",
+  0,
+  z,
+  "buildLearningPathInfoAdminUrl",
+  0,
+  e => `/nexus/admin/categories/categoryinfo/${e}/change/`,
+  "buildLearningPathVersionAdminUrl",
+  0,
+  e => `/nexus/admin/categories/categoryversion/${e}/change/`,
+  "buildLessonEditorUrl",
+  0,
+  ({ assetAlias: e,
+  componentIndex: t,
+  courseSlug: r,
+  courseVersionName: n,
+  lessonSlug: a,
+  levelSlug: i,
+  pageIndex: l,
+  versionName: c }) => { let u; undefined !== l && undefined !== t ? u = (0,
+  s.formatLessonEditorSelection)({ componentIndex: t,
+  pageIndex: l }) : undefined !== l && (u = (0,
+  s.formatLessonEditorSelection)({ pageIndex: l })); return (0,
+  o.updateQueryParams)("/authors/lessons/edit/",
+  { asset_alias: e,
+  course_slug: r,
+  course_version: n,
+  lesson_slug: a,
+  lesson_version: c,
+  level_slug: i,
+  selection: u }); },
+  "buildLessonInfoAdminUrl",
+  0,
+  e => `/nexus/admin/courses/lessoninfo/${e}/change/`,
+  "buildLessonPreviewUrl",
+  0,
+  L,
+  "buildLessonScreenshotUrl",
+  0,
+  ({ lessonSlug: e,
+  mode: t,
+  problemId: r,
+  versionName: n }) => `/staff/screenshots/lesson/${e}/${n}/${r}/${t}/`,
+  "buildLessonUrl",
+  0,
+  R,
+  "buildLevelCheckReviewAllUrl",
+  0,
+  e => (0,
+  o.updateQueryParams)(e,
+  { [l]: true }),
+  "buildLevelCheckUrl",
+  0,
+  (e,
+  { courseVersionName: t,
+  from: r,
+  isJumpAhead: n = false }) => (0,
+  o.updateQueryParams)(e,
+  { course_version_name: t,
+  from: r,
+  [i]: !!n || undefined }),
+  "buildLoginUrl",
+  0,
+  e => `/login/?next=${encodeURIComponent(e)}`,
+  "buildMultiStepPremiumUrl",
+  0,
+  ({ closeButtonType: e,
+  closePath: t,
+  context: r,
+  isMultiStep: n,
+  multiStepReferrer: a,
+  skipMultiStepComparisonTable: s,
+  ...i }) => (0,
+  o.updateQueryParams)("/subscribe/",
+  { ...e && { close_button_type: e },
+  close_path: t,
+  context: r,
+  is_multi_step: n,
+  multi_step_referrer: a,
+  skip_multi_step_comparison_table: s,
+  ...i }),
+  "buildNuxWelcomeUrl",
+  0,
+  ({ ctaPersona: e,
+  from: t,
+  sem: r }) => (0,
+  o.updateQueryParams)(m,
+  { cta_persona: e,
+  from: t,
+  sem: r }),
+  "buildPasswordResetUrl",
+  0,
+  e => (0,
+  o.updateQueryParams)("/password/reset/",
+  e ? { next: e } : {}),
+  "buildPersonalizedPracticeUrl",
+  0,
+  ({ courseSlug: e,
+  from: t,
+  practiceSlug: r }) => { let n = `/courses/${e}/none/practice/${r}/`; return (0,
+  o.updateQueryParams)(n,
+  { from: t }); },
+  "buildPracticeScreenshotUrl",
+  0,
+  ({ mode: e,
+  practiceSlug: t,
+  questionIndex: r,
+  versionName: n }) => `/staff/screenshots/practice/${t}/${n}/${r}/${e}/`,
+  "buildPracticeSetAuthoringUrl",
+  0,
+  ({ courseSlug: e,
+  courseVersionName: t,
+  lessonSlug: r,
+  lessonVersionName: n,
+  levelSlug: a,
+  practiceSetSlug: s,
+  practiceSetVersion: i,
+  problemIndex: l,
+  terminalNodeType: c }) => (0,
+  o.updateQueryParams)("/authors/practice-sets/",
+  { course_slug: e,
+  course_version: t,
+  lesson_slug: r,
+  lesson_version: n,
+  level_slug: a,
+  practice_set_slug: s,
+  practice_set_version: i,
+  problem_idx: l,
+  terminal_node_type: c }),
+  "buildPracticeSetUrl",
+  0,
+  (e,
+  t) => { let { host: r } = window.location; let n = r.includes("localhost") ? "http://" : "https://"; let a = t ? `?version=${t}` : ""; return `${n}${r}/courses/none/none/practice/${e}${a}`; },
+  "buildPracticeTestUrl",
+  0,
+  (e,
+  { courseVersionName: t,
+  from: r,
+  learningPathSlug: n }) => (0,
+  o.updateQueryParams)(e,
+  { course_version_name: t,
+  from: r,
+  from_llp: n }),
+  "buildPracticeUrl",
+  0,
+  $,
+  "buildPremiumSuccessUrl",
+  0,
+  ({ gift: e } = {}) => { let t = "/premium/success/"; return e ? (0,
+  o.updateQueryParams)(t,
+  { gift: e }) : t; },
+  "buildPremiumUrl",
+  0,
+  ({ closePath: e,
+  context: t,
+  ...r } = {}) => (0,
+  o.updateQueryParams)("/subscribe/",
+  { close_path: e,
+  context: t,
+  ...r }),
+  "buildPreviewUrl",
+  0,
+  ({ forceRuntime: e,
+  ignoreCompletion: t,
+  lessonSlug: r,
+  versionName: n }) => L({ ignoreCompletion: t,
+  lessonRuntime: e,
+  lessonSlug: r,
+  versionName: n }),
+  "buildRedeemGiftSubscriptionUrl",
+  0,
+  ({ autoAccept: e,
+  code: t }) => { let r = `/accept-gift-subscription/${t}/`; return e ? (0,
+  o.updateQueryParams)(r,
+  { "auto-accept": "yes" }) : r; },
+  "buildReviewedContentUrl",
+  0,
+  ({ kind: e,
+  slug: t,
+  versionName: r }) => { let n = r?.trim() || null; return "lesson" === e ? R({ chapterSlug: "none",
+  courseSlug: "none",
+  from: null,
+  learningPathSlug: null,
+  lessonSlug: t,
+  versionName: n }) : "practice" === e ? $({ chapterSlug: "none",
+  courseSlug: "none",
+  from: null,
+  learningPathSlug: null,
+  practiceSlug: t,
+  versionName: n }) : n ? E({ courseSlug: t,
+  versionName: n }) : S({ courseSlug: t,
+  learningPathSlug: null }); },
+  "buildScreenshotCanvasUrl",
+  0,
+  ({ canvasId: e }) => `/authors/canvases/${e}`,
+  "buildScreenshotUrl",
+  0,
+  e => { let { contentSlug: t,
+  contentType: r,
+  contentVersion: n,
+  courseSlug: a,
+  courseVersion: s,
+  identifier: o,
+  source: i } = e; let l = `/staff/screenshots/course/${a}/${s}/${i}/${r}/${t}/${n}`; return "scenegraphs" === e.screenshotType ? `${l}/scenegraphs/${o}/` : `${l}/${e.mode}/${e.screenshotType}/${o}/`; },
+  "buildSignupUrl",
+  0,
+  ({ skipNux: e,
+  via: t,
+  ...r } = {}) => (0,
+  o.updateQueryParams)("/signup/",
+  { ...r,
+  skip_nux: e,
+  via: t }),
+  "buildSinglePageLessonViewerUrl",
+  0,
+  ({ lessonSlug: e,
+  versionName: t }) => (0,
+  o.updateQueryParams)("/authors/single-page-lesson",
+  { lesson_slug: e,
+  version_name: t }),
+  "buildSocialAuthUrl",
+  0,
+  (e,
+  t,
+  r) => (0,
+  o.updateQueryParams)(`/account/${e.toLowerCase()}/login/`,
+  { intent: r,
+  next: t }),
+  "buildTriggerEndstateUrl",
+  0,
+  ({ contentUrl: e,
+  demoConfig: t,
+  endstateNodeIds: n }) => (0,
+  o.updateQueryParams)(e,
+  { blockId: 9999,
+  complete_all: true,
+  from: r.LearningExperience.IcpNode,
+  skip_context: true,
+  trigger_endstate: n.join(",
+  "),
+  ...t ? (0,
+  a.progressPercentileDemoConfigToParams)(t) : {} }),
+  "buildUniViteContextUrl",
+  0,
+  ({ packageName: e,
+  version: t }) => e && t ? `https://uni-vite.tailfcf7e.ts.net/${e}/${t}/Default` : null,
+  "careersUrl",
+  0,
+  "/careers/",
+  "codingSkillsArticleUrl",
+  0,
+  "/coding-skills/",
+  "coursesUrl",
+  0,
+  "/courses",
+  "educatorsPrivacyUrl",
+  0,
+  "/educators/privacy/",
+  "educatorsUrl",
+  0,
+  "/educators/?from=brilliant",
+  "emailVerificationSuccessUrl",
+  0,
+  "/welcome/email-verification/success/",
+  "emailVerificationUrl",
+  0,
+  "/email/verify/",
+  "familyManagementUrl",
+  0,
+  p,
+  "getAppDownloadUrl",
+  0,
+  e => "apple" === e ? v : "google" === e ? P : "https://brilliant.org/download-app",
+  "giftPremiumUrl",
+  0,
+  "/gift-premium/",
+  "givePremiumMessageUrl",
+  0,
+  "/gift-premium/message",
+  "groupAddAdultUrl",
+  0,
+  "/settings/groups/add-adult/",
+  "groupAddChildUrl",
+  0,
+  "/settings/groups/add-child/",
+  "groupInviteProfileUrl",
+  0,
+  e => `/settings/groups/invite/${e}/`,
+  "groupManagementUrl",
+  0,
+  u,
+  "groupMemberUrl",
+  0,
+  e => `/settings/groups/member/${e}/`,
+  "handCraftedMachineMadeBlogUrl",
+  0,
+  "https://blog.brilliant.org/hand-crafted-machine-made/",
+  "helpUrl",
+  0,
+  "/help/",
+  "homeUrl",
+  0,
+  "/home/",
+  "isParentDashboardManagementEntry",
+  0,
+  e => e.from === c.from,
+  "kojiUrl",
+  0,
+  "/koji/",
+  "loginUrl",
+  0,
+  "/login/",
+  "nuxRecommendationsUrl",
+  0,
+  "/welcome/recommendations/",
+  "nuxWelcomeUrl",
+  0,
+  m,
+  "parentDashboardFamilyManagementUrl",
+  0,
+  d,
+  "passwordResetCompleteUrl",
+  0,
+  "/password/reset/complete/",
+  "passwordResetDoneUrl",
+  0,
+  "/password/reset/done/",
+  "phoneUploadUrl",
+  0,
+  e => `/phone-upload/#${e}`,
+  "preferencesSettingsUrl",
+  0,
+  "/settings/preferences/",
+  "privacyPolicy20260209Url",
+  0,
+  "/privacy/02-09-2026/",
+  "privacyUrl",
+  0,
+  "/privacy/",
+  "rootUrl",
+  0,
+  "/",
+  "signupEmailVerificationUrl",
+  0,
+  "/signup/verification/",
+  "solvingEquationsBlogUrl",
+  0,
+  "https://blog.brilliant.org/solving-equations/",
+  "streakChargesFAQUrl",
+  0,
+  "https://brilliant.org/help/using-brilliant/what-is-a-streak-charge/",
+  "stripeUpgradeToFamilyProUrl",
+  0,
+  "/stripe-upgrade-to-family-pro/",
+  "subscriptionSettingsUrl",
+  0,
+  "/settings/subscription/",
+  "termsOfUseUrl",
+  0,
+  "/terms-of-use/",
+  "thinkingInCodeBlogUrl",
+  0,
+  "https://blog.brilliant.org/thinking-in-code/",
+  "tutorPreviewUrl",
+  0,
+  "/tutor-preview",
+  "viewedLeaguesPreviousWeekResults",
+  0,
+  "/api/v4/leagues/viewed_endstate/",
+  "viewedStreakAnimationApiUrl",
+  0,
+  "/api/v1/profile_card/streak-animation/",
+  "viewedStreakChargeApiUrl",
+  0,
+  "/api/v1/profile_card/viewed-streak-charge/",
+  "viewedWelcomeToLeaguesApiUrl",
+  0,
+  "/api/v4/leagues/welcome_to_leagues_dismissed/",
+  "youUrl",
+  0,
+  "/you/"]);
+};
+
+
+=== 0vv1eopc-_jyg__mod_524779.js ===
+// Chunk: 0vv1eopc-_jyg.js
+// Module IDs: 524779, 480246, 441065
+const moduleFactory = e => {
+    "use strict";
+    var t;
+    var r = e.i(526719);
+    var n = e.i(681677);
+    e.i(333818);
+    var a = e.i(332025);
+    var s = e.i(755226);
+    let o = n.z.object({ authoredName: n.z.string(), behavior: n.z.string(), forceLightMode: n.z.boolean().optional(), poster: n.z.string().optional(), type: n.z.literal("video"), url: n.z.string() }).transform(e => ({ ...e, __typename: e.type }));
+    let i = n.z.object({ authoredName: n.z.string(), forceLightMode: n.z.boolean().optional(), interactiveLabel: n.z.string(), type: n.z.literal("explorableInteractive") }).transform(e => ({ ...e, __typename: e.type }));
+    let l = n.z.object({ text: n.z.string(), type: n.z.literal("text") }).transform(e => ({ ...e, __typename: e.type }));
+    let c = n.z.object({ contents: n.z.union([n.z.string(), n.z.array(n.z.discriminatedUnion("type", [l, i]))]), icon: n.z.object({ alt: n.z.string(), url: n.z.string() }).optional(), type: n.z.literal("conceptBox") }).transform(e => ({ ...e, __typename: e.type }));
+    let u = n.z.object({ alt: n.z.string(), authoredName: n.z.string(), caption: n.z.string().optional(), forceLightMode: n.z.boolean().optional(), type: n.z.literal("image"), url: n.z.string(), width: n.z.union([n.z.number(), n.z.literal("auto")]) }).transform(e => ({ ...e, __typename: e.type }));
+    let p = n.z.object({ border: n.z.boolean(), rows: n.z.array(n.z.array(n.z.string())), type: n.z.literal("table") }).transform(e => ({ ...e, __typename: e.type }));
+    let d = n.z.object({ choices: n.z.array(n.z.object({ label: n.z.string(), response: n.z.string().nullable() })), selectedChoice: n.z.number().optional(), type: n.z.literal("choice") }).transform(e => ({ ...e, __typename: e.type }));
+    let m = n.z.discriminatedUnion("type", [l, i, u, o, p]);
+    let g = n.z.object({ steps: n.z.array(n.z.array(n.z.discriminatedUnion("type", [l, i, u, o, p]))), type: n.z.literal("steppableNonInteractiveExplanation") }).transform(e => ({ ...e, __typename: e.type }));
+    let h = n.z.object({ authoredName: n.z.string(), interactiveLabel: n.z.string(), type: n.z.literal("steppableInteractiveExplanation") }).transform(e => ({ ...e, __typename: e.type }));
+    let b = n.z.object({ authoredName: n.z.string(),
+  difficulty: a.difficultySchema,
+  explanation: n.z.discriminatedUnion("type",
+  [g,
+  h]),
+  forceLightMode: n.z.boolean().optional(),
+  interactiveLabel: n.z.string(),
+  questionText: n.z.array(m),
+  type: n.z.literal("problem") }).transform(e => ({ ...e,
+  __typename: e.type }));
+    let y = n.z.object({ type: n.z.literal("continue") }).transform(e => ({ ...e, __typename: e.type }));
+    function _(e) {
+        switch (e.__typename) {
+            case "explorableInteractive":
+            case "problem":
+            case "steppableInteractiveExplanation":
+            case "image":
+            case "video": return e.authoredName;
+            case "LessonInteractive":
+            case "LessonExplanationAsset": return e.asset.name;
+            case "LessonProblem": return e.solvable.name;
+            case "LessonImage":
+            case "LessonVideo": return e.url;
+            default: return (0, s.unreachableFallback)({ destination: "axiom", message: "unable to find asset id", unreachableValue: e }), "";
+        }
+    }
+    function f(e) { return _(e); }
+    function U(e) {
+        switch (e.__typename) {
+            case "LessonProblem": return [e.solvable.name];
+            case "LessonInteractive": return [e.asset.name];
+            case "LessonConceptBox": return e.contents.filter(e => "LessonInteractive" === e.__typename).map(e => e.asset.name);
+            default: return [];
+        }
+    }
+    n.z.object({ blockId: n.z.string(), stepId: n.z.string(), type: n.z.literal("setAnalyticsIds") }).transform(e => ({ ...e, __typename: e.type }));
+    n.z.discriminatedUnion("type", [c, i, u, p, l, o]);
+    n.z.discriminatedUnion("type", [b, d, y]);
+    e.s(["getAssetId", 0, _, "getComponentInteractiveIds", 0, U, "getInteractiveId", 0, function (e) { return _(e); }, "getProblemId", 0, f, "getProblemName", 0, function (e) {
+            switch (e.__typename) {
+                case "LessonProblem": return e.name;
+                case "problem": return null;
+                default: return (0, s.unreachableFallback)({ destination: "axiom", message: "invalid problem component type", unreachableValue: e }), null;
+            }
+        }], 480246);
+    e.s([], 441065);
+    e.i(305826);
+    var v = e.i(430815);
+    var P = e.i(581068);
+    var L = ((t = {}).ContentRouter = "content_router",
+  t.Deeplink = "deeplink",
+  t.IcpNode = "icp_node",
+  t.LearnCheckReward = "learn_check_reward",
+  t.LihpRecommendation = "lihp_recommendation",
+  t.LoggedOutLesson = "logged_out_lesson",
+  t.NuxRecs = "nux_recs",
+  t.OnDemandPractice = "on_demand_practice",
+  t.ReviewMistakesTutor = "review_mistakes_tutor",
+  t.Rux = "rux",
+  t.TutorDemo = "tutor_demo",
+  t.Unknown = "unknown",
+  t);
+    e.s(["LearningExperience", () => L, "createInteractivePageIndexMap", 0, function (e) {
+            let t = {};
+            e.pages.forEach((e, r) => {
+                e.components.forEach(e => {
+                    U(e).forEach(e => { t[e] = r; });
+                    if ("LessonProblem" === e.__typename && "LessonExplanationAsset" === e.explanation.__typename) {
+                        (t[e.explanation.asset.name] = r);
+                    }
+                });
+            });
+            return t;
+        }, "createInteractiveTestId", 0, e => `interactive-${e.replace(/V\d+(?:[p.]\d+)*(?=_)/g, "")}`, "createProblemPositionMap", 0, function ({ lessonContent: e, logger: t }) {
+            let n = {};
+            let a = 1;
+            e.pages.forEach((e, s) => {
+                if ("check" === (0, r.getPageType)(e)) {
+                    let r = e.components.find(e => "LessonProblem" === e.__typename);
+                    r ? (n[f(r)] = { pageIndex: s, problemIndex: a }, a += 1) : t.warn("problem position map was unable to find the associated problem for a check page", { problemIndex: a });
+                }
+            });
+            return n;
+        },
+  "createProblemTestId",
+  0,
+  e => `problem-${e.replace(/V\d+(?:[p.]\d+)*(?=_)/g,
+  "")}`,
+  "parseLearningExperience",
+  0,
+  function (e) { let t = ((0,
+  P.normalizeParam)(e?.from) ?? "unknown").toUpperCase(); return Object.values(v.LearningExperience).some(e => e === t) ? t : v.LearningExperience.Unknown; },
+  "toKey",
+  0,
+  function (e,
+  t) {
+            switch (e.__typename) {
+                case "text":
+                case "LessonText": return `${e.__typename}-${e.text}`;
+                case "explorableInteractive":
+                case "LessonInteractive":
+                case "image":
+                case "LessonImage":
+                case "video":
+                case "LessonVideo":
+                case "problem":
+                case "LessonProblem": return `${e.__typename}-${_(e)}`;
+                case "conceptBox":
+                case "LessonConceptBox": return `${e.__typename}-${e.icon ? "icon" : "no-icon"}-${t}`;
+                case "table":
+                case "LessonTable": return `${e.__typename}-${e.border ? "border" : "no-border"}-${t}`;
+                case "choice":
+                case "LessonChoice": return `${e.__typename}-${e.selectedChoice}-${t}`;
+                case "continue": return `continue-${t}`;
+                default: return (0, s.unreachableFallback)({ destination: "axiom", unreachableValue: e }), `unknown-${t}`;
+            }
+        }], 524779);
+};
+
+
+=== 0vv1eopc-_jyg__mod_526719.js ===
+// Chunk: 0vv1eopc-_jyg.js
+// Module IDs: 526719
+const moduleFactory = e => {
+    "use strict";
+    let t = (0, e.i(397884).createLogger)("lesson-content-helpers");
+    e.s(["getPageType", 0, function (e) { let r = e.components.at(e.components.length - 1); return r ? "LessonProblem" === r.__typename ? "check" : "LessonChoice" === r.__typename ? "none" : "continue" : (t.warn("found empty page"), "continue"); }]);
+};
+
+
+=== 1d0wmjzc3n8ix__mod_93206.js ===
+// Chunk: 1d0wmjzc3n8ix.js
+// Module IDs: 93206
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(566806);
+    var a = e.i(130197);
+    var s = e.i(61739);
+    var i = e.i(738619);
+    var r = e.i(183645);
+    e.i(862996);
+    var l = e.i(743043);
+    var n = e.i(198833);
+    var o = e.i(463866);
+    var d = e.i(270985);
+    e.i(135548);
+    var C = e.i(77511);
+    var p = e.i(759995);
+    e.i(622015);
+    var c = e.i(252333);
+    var u = e.i(733373);
+    var x = e.i(180462);
+    let g = "KojiEntranceVM";
+    let h = { boolean: { darkMode: "darkMode" }, string: { events: "events" }, trigger: { endAnimation: "endAnimation", playAnimation: "playAnimation", reset: "reset" } };
+    var m = e.i(776636);
+    var f = e.i(925909);
+    var b = e.i(792493);
+    let y = h;
+    let w = c.css.raw({ opacity: 0, position: "relative", transform: "[translateY(40px)]", transition: "[opacity 1.5s ease-out, transform 1.5s ease-out]", zIndex: "relativeFront" });
+    let v = c.css.raw({ opacity: 1, position: "relative", transform: "[translateY(0)]", transition: "[opacity 1.5s ease-out, transform 1.5s ease-out]", zIndex: "relativeFront" });
+    let V = { compact: c.css.raw({ paddingBottom: { base: "10",
+  lg: "12" },
+  paddingTop: { base: "10",
+  lg: "12" } }),
+  default: c.css.raw({ paddingBottom: { base: "16",
+  lg: "[108px]" },
+  paddingTop: { base: "[60px]",
+  lg: "[80px]" } }),
+  expanded: c.css.raw({ paddingBottom: { base: "[109px]",
+  lg: "[184px]" },
+  paddingTop: { base: "[102px]",
+  lg: "[136px]" } }) };
+    let j = { compact: c.css.raw({ top: { base: "[calc(40px + 44px)]",
+  lg: "[calc(48px + 44px)]",
+  xl: "[calc(48px + 54px)]" } }),
+  default: c.css.raw({ top: { base: "[calc(60px + 44px)]",
+  lg: "[calc(80px + 44px)]",
+  xl: "[calc(80px + 54px)]" } }),
+  expanded: c.css.raw({ top: { base: "[calc(102px + 44px)]",
+  lg: "[calc(136px + 44px)]",
+  xl: "[calc(136px + 54px)]" } }) };
+    function L({ spacing: e }) { return (0,
+  t.jsx)(C.Box,
+  { "aria-hidden": true,
+  "data-slot": "lohp-koji-glow",
+  styles: c.css.raw({ background: "[linear-gradient(180deg,
+  #8CC8AA 2.59%,
+  #DDEBC2 46.57%,
+  #DAE1E1 100%)]",
+  boxShadow: "[0 3.165px 3.165px 0 rgba(0,
+  0,
+  0,
+  0.25)]",
+  filter: "[blur(2px)]",
+  height: "466px",
+  left: "[50%]",
+  opacity: .14,
+  position: "absolute",
+  transform: "[translateX(-50%)]",
+  width: { base: "88px",
+  xl: "108px" } },
+  j[e]) }); }
+    function M() { return (0,
+  t.jsx)(C.Box,
+  { "data-slot": "lohp-koji-avatar",
+  styles: c.css.raw({ height: { base: "88px",
+  xl: "108px" },
+  position: "relative",
+  width: { base: "88px",
+  xl: "108px" },
+  zIndex: "relativeFront" }),
+  children: (0,
+  t.jsx)(n.Img,
+  { alt: "",
+  src: r.default,
+  styles: c.css.raw({ display: "block",
+  height: "full",
+  width: "full" }) }) }); }
+    e.s(["MeetKojiSection", 0, function ({ afterHeading: e, children: r, heading: n, spacing: h = "default", subtitle: j }) {
+            let { endAnimation: H, hasLoadError: S, hasTextIn: k, isPlaying: T, isReady: I, resumeAnimation: B, RiveComponent: Z, start: E } = (({ darkMode: e = false } = {}) => {
+                let [t, s] = (0, a.useState)(false);
+                let { rive: i, RiveComponent: r } = (0, m.useRiveObservable)({ artboard: "MAIN_KojiEntrance", autoplay: false, src: x.lohpKojiEntranceRiveHref, stateMachines: "KojiEntrance", onLoadError: () => s(true) }, { fitCanvasToArtboardHeight: true });
+                let l = (0, u.useViewModel)(i, { name: g });
+                let n = (0, u.useViewModelInstance)(l, { rive: i });
+                let { value: o } = (0, u.useViewModelInstanceString)(y.string.events, n);
+                let d = (0, b.useStableVmBoolean)(y.boolean.darkMode, n);
+                let C = (0, b.useStableVmTrigger)(y.trigger.playAnimation, n);
+                let p = (0, b.useStableVmTrigger)(y.trigger.endAnimation, n);
+                let c = (0, b.useStableVmTrigger)(y.trigger.reset, n);
+                let h = !!(n && i);
+                let [w, v] = (0, a.useState)("not-ready");
+                let [V, j] = (0, a.useState)(false);
+                let L = (0, a.useRef)(i);
+                L.current = i;
+                (0, a.useEffect)(() => {
+                    if (t) {
+                        j(true);
+                    }
+                }, [t]);
+                (0, a.useEffect)(() => {
+                    if ("not-ready" === w && h) {
+                        (d(e), v("ready"));
+                    }
+                }, [h, e, w, d]);
+                let M = (0, a.useCallback)(() => {
+                    if ("ready" !== w)
+                        return;
+                    let e = L.current;
+                    if (e && !e.isPlaying) {
+                        e.play();
+                    }
+                    (0, f.safeTrigger)(C);
+                    v("playing");
+                }, [C, w]);
+                let H = (0, a.useCallback)(() => {
+                    let e = L.current;
+                    if (e && !e.isPlaying) {
+                        e.play();
+                    }
+                    (0, f.safeTrigger)(C);
+                }, [C]);
+                let S = (0, a.useCallback)(() => (0, f.safeTrigger)(p), [p]);
+                (0, a.useEffect)(() => {
+                    if ("playing" === w && "textIn" === o) {
+                        j(true);
+                    }
+                }, [w, o]);
+                (0, a.useEffect)(() => {
+                    if ("playing" !== w || V)
+                        return;
+                    let e = setTimeout(() => j(true), 5e3);
+                    return () => clearTimeout(e);
+                }, [w, V]);
+                return { endAnimation: S, hasLoadError: t, hasTextIn: V, isPlaying: "playing" === w, isReady: "ready" === w, resumeAnimation: H, RiveComponent: r, start: M, reset: () => (0, f.safeTrigger)(c) };
+            })();
+            let P = (0, a.useRef)(null);
+            let F = (0, a.useRef)(false);
+            let A = (0, i.useIntersectionObserver)(P, { threshold: .33 });
+            (0, a.useEffect)(() => {
+                if (!F.current && I && A?.isIntersecting) {
+                    (F.current = true, E());
+                }
+            }, [I, A?.isIntersecting, E]);
+            let D = (0, p.useMediaCoordinator)();
+            let N = (0, a.useId)();
+            let W = (0, a.useRef)(false);
+            (0, a.useEffect)(() => {
+                if (T && D)
+                    return D.register(N, { pause: H, play: B, skipBottomThreshold: true, userPausedRef: W, getContainer: () => P.current }), () => D.unregister(N);
+            }, [T, D, N, B, H]);
+            return (0,
+  t.jsxs)(d.Section,
+  { "data-slot": "lohp-meet-koji",
+  styles: c.css.raw({ bg: "bg.primary",
+  display: "flex",
+  flexDirection: "column",
+  overflow: "visible",
+  position: "relative",
+  width: "full" }),
+  children: [S && (0,
+  t.jsx)(L,
+  { spacing: h }),
+  (0,
+  t.jsxs)(C.Box,
+  { ref: P,
+  "data-slot": "lohp-koji-entrance",
+  styles: c.css.raw({ alignItems: "center",
+  display: "flex",
+  flexDirection: "column",
+  gap: { base: "8",
+  lg: "12" },
+  paddingX: { base: "7",
+  xl: "0" },
+  position: "relative",
+  width: "full" },
+  V[h]),
+  children: [S ? (0,
+  t.jsx)(M,
+  {}) : (0,
+  t.jsx)(C.Box,
+  { "aria-hidden": true,
+  "data-slot": "lohp-koji-avatar",
+  styles: c.css.raw({ height: { base: "88px",
+  xl: "108px" },
+  maxWidth: "full",
+  overflow: "visible",
+  position: "relative",
+  width: { base: "280px",
+  xl: "340px" } }),
+  children: (0,
+  t.jsx)(Z,
+  {}) }),
+  (0,
+  t.jsxs)(C.Box,
+  { styles: c.css.raw(k ? v : w,
+  { alignItems: "center",
+  display: "flex",
+  flexDirection: "column",
+  gap: "6" }),
+  children: [(0,
+  t.jsx)(l.Heading,
+  { as: "h2",
+  styles: c.css.raw({ color: "text.primary",
+  textAlign: "center",
+  textStyle: { base: "display.3xl",
+  md: "display.4xl",
+  xl: "display.5xl" } }),
+  children: n ?? (0,
+  t.jsx)(s.FormattedMessage,
+  { defaultMessage: "Meet Koji,
+  {smBr}your {mdBr}personal {smBr}tutor",
+  id: "AAICSC",
+  values: { mdBr: (0,
+  t.jsx)("br",
+  { className: (0,
+  c.css)({ display: { base: "none",
+  md: "block",
+  lg: "none" } }) }),
+  smBr: (0,
+  t.jsx)("br",
+  { className: (0,
+  c.css)({ display: { md: "none" } }) }) } }) }),
+  j && (0,
+  t.jsx)(o.P,
+  { styles: c.css.raw({ color: "text.secondary",
+  fontSize: { base: "[16px]",
+  xl: "[18px]" },
+  letterSpacing: "[-0.18px]",
+  lineHeight: "1.5",
+  maxWidth: "621px",
+  textAlign: "center" }),
+  children: j })] }),
+  e && (0,
+  t.jsx)(C.Box,
+  { "data-slot": "lohp-koji-after-heading",
+  styles: c.css.raw({ alignItems: "center",
+  display: "flex",
+  flexDirection: "column",
+  marginTop: { base: "2",
+  lg: "3" },
+  position: "relative",
+  width: "full",
+  zIndex: "relativeFront" }),
+  children: e })] }),
+  r] });
+        }], 93206);
+};
+
+
+=== 2v_5k01rcaskm__mod_180462.js ===
+// Chunk: 2v_5k01rcaskm.js
+// Module IDs: 180462
+const moduleFactory = e => {
+    "use strict";
+    e.s(["askKojiRiveHref",
+  0,
+  "/rive/ask_koji.410199b8.riv",
+  "endstateLeagueBadgeRiveAssetHref",
+  0,
+  "/rive/leagues-badges.45867fa0.riv",
+  "endstateRefreshRiveAssetHref",
+  0,
+  "/rive/endstates.e233a7c3.riv",
+  "kojiGameboardRiveHref",
+  0,
+  "/rive/koji-gameboard.e2320c48.riv",
+  "kojiJumpBackInRiveHref",
+  0,
+  "/rive/koji-jump-back-in.7a4d3c18.riv",
+  "kojiSpeechBubbleRiveHref",
+  0,
+  "/rive/koji-speech-bubble.5abaf0ba.riv",
+  "lcrKojiTransitionHref",
+  0,
+  "/rive/lcr-koji-transition.c8f8f68d.riv",
+  "lessonLoaderRiveHref",
+  0,
+  "/rive/lesson-loader.ac940c03.riv",
+  "levelCheckAssessmentIntroRiveHref",
+  0,
+  "/rive/level-check-assessment-intro.1dfae46f.riv",
+  "levelCheckRiveHref",
+  0,
+  "/rive/level-check.e74e7d3c.riv",
+  "levelInsertionAcceptanceRiveHref",
+  0,
+  "/rive/level-insertion-acceptance.0b247613.riv",
+  "levelInsertionIntroRiveHref",
+  0,
+  "/rive/level-insertion-intro.fb376b71.riv",
+  "lightningRiveHref",
+  0,
+  "/rive/lightning.6513fd63.riv",
+  "lohpCtaKojiRiveAssetHref",
+  0,
+  "/rive/lohp-cta-koji-rive.ad3fb542.riv",
+  "lohpKojiEntranceRiveHref",
+  0,
+  "/rive/lohp_koji_entrance.344647d5.riv",
+  "newYearEndstateRiveHref",
+  0,
+  "/rive/new_year_endstate_promo.32852c2a.riv",
+  "nuxKojiOnboardingRiveHref",
+  0,
+  "/rive/nux-koji-onboarding.6a89f9a2.riv",
+  "nuxKojiReactionsAssetHref",
+  0,
+  "/rive/nux_koji_reactions_v2.c14662ad.riv",
+  "nuxKojiRiveAssetHref",
+  0,
+  "/rive/nux-koji.2611eb62.riv",
+  "nuxLoadersRiveHref",
+  0,
+  "/rive/nux_loaders.51875c1e.riv",
+  "nuxRefreshRiveHref",
+  0,
+  "/rive/nux-refresh.62cd2c8c.riv",
+  "nuxRevampRiveHref",
+  0,
+  "/rive/nux_revamp.d192d940.riv",
+  "odpLoadingGamifiedRiveHref",
+  0,
+  "/rive/ondemand-gamified.e9b9a0f3.riv",
+  "onboardingKojiRiveHref",
+  0,
+  "/rive/onboarding-koji.4bd87127.riv",
+  "personalizedPracticeNudgeRiveHref",
+  0,
+  "/rive/personalized-practice-nudge.8d7e7c26.riv",
+  "postCheckoutFlowPremiumProRiveHref",
+  0,
+  "/rive/post-checkout-flow-premium-pro.a15dbd04.riv",
+  "progressCheckNodeRiveHref",
+  0,
+  "/rive/icp-node.add6a472.riv",
+  "progressCheckRiveHref",
+  0,
+  "/rive/progress-check.ae37b864.riv",
+  "ruxKojiRiveBookHref",
+  0,
+  "/rive/rux-koji-book.bc252df9.riv",
+  "ruxKojiRiveBriefcaseHref",
+  0,
+  "/rive/rux-koji-briefcase.ed4e6e67.riv"]);
+};
+
+
+=== 2v_5k01rcaskm__mod_792493.js ===
+// Chunk: 2v_5k01rcaskm.js
+// Module IDs: 792493
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(130197);
+    var a = e.i(733373);
+    e.s(["useStableVmBoolean",
+  0,
+  function (e,
+  i) { let s = (0,
+  a.useViewModelInstanceBoolean)(e,
+  i); let r = (0,
+  t.useRef)(s.setValue); (0,
+  t.useEffect)(() => { r.current = s.setValue; },
+  [s.setValue]); return (0,
+  t.useCallback)(e => r.current?.(e),
+  []); },
+  "useStableVmNumber",
+  0,
+  function (e,
+  i) { let s = (0,
+  a.useViewModelInstanceNumber)(e,
+  i); let r = (0,
+  t.useRef)(s.setValue); (0,
+  t.useEffect)(() => { r.current = s.setValue; },
+  [s.setValue]); return (0,
+  t.useCallback)(e => r.current?.(e),
+  []); },
+  "useStableVmTrigger",
+  0,
+  function (e,
+  i) { let s = (0,
+  a.useViewModelInstanceTrigger)(e,
+  i); let r = (0,
+  t.useRef)(s.trigger); (0,
+  t.useEffect)(() => { r.current = s.trigger; },
+  [s.trigger]); return (0,
+  t.useCallback)(() => r.current?.(),
+  []); }]);
+};
+
+
+=== 2v_5k01rcaskm__mod_925909.js ===
+// Chunk: 2v_5k01rcaskm.js
+// Module IDs: 925909
+const moduleFactory = e => {
+    "use strict";
+    e.s(["safeTrigger", 0, function (e) {
+            requestAnimationFrame(() => {
+                try {
+                    e?.();
+                }
+                catch { }
+            });
+        }]);
+};

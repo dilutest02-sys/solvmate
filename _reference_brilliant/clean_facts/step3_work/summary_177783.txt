@@ -1,0 +1,67 @@
+8: function f() { let e = (0, h.useRouter)(), t = (0, p.default)((0, u.default)(e.query.chapterSlug)), r = (0, p.default)((0, u.default)(e.quer
+995: function tH({ numExercises: e = 0, numLessons: r }) { return (0, t.jsxs)(tF.HStack, { styles: N.css.raw({ flexWrap: "wrap", gap: "4" }), chi
+1000: let tY = N.css.raw({ background: { base: "[linear-gradient(to bottom, rgb(from token(colors.green.500) r g b / 0.2), token(colors.whiteAlpha
+1004: let t8 = N.css.raw({ maxW: "392px", position: "relative", px: "0", scrollSnapAlign: "center", width: "full" }), t6 = [N.css.raw({ justifyCon
+1018: let r = e.find(e => e.nodesV2.some(e => "GameboardLessonNode" === e.__typename && e.lessonSlug === t)), s = r?.nodesV2.find(e => "GameboardL
+1021: let rn = () => ({ actionData: { action: j.GameboardNodeAction.TooFarToJump, type: "GameboardNode" }, contentSlug: "", contentType: "lesson",
+1032: if ("GameboardLessonNode" === e.__typename) {
+1033: let s, a, i, n = e.lessonNodeAction === j.GameboardNodeAction.Practice || e.lessonNodeAction === j.GameboardNodeAction.ContinuePractice, o =
+1034: return { actionData: { action: e.lessonNodeAction, type: "GameboardNode", ...o }, contentSlug: e.lessonSlug, contentType: "lesson", nodeKey:
+1056: let rM = { name: "clicked_lesson_tooltip", queue: "action_ui", flag: "is_action_ui", destinations: ["amplitude", "kinesis"], props: { chapte
+1058: let rT = (0, rL.defineMessage)({ defaultMessage: "Start level check", id: "Io9Rbj" }), rP = (0, rL.defineMessage)({ defaultMessage: "Jump he
+1059: let p = r_[s], f = { isLoading: n, shimmer: "animated", styles: rB(n) }, m = (t, r) => { let s = r ? (0, rk.convertPracticeSetFlavorToAnalyt
+1063: return (0, t.jsx)(t1.Button3D, { ...y(r ? rS.TooltipContext.UNLOCK_ALL_LESSONS_NOW : rS.TooltipContext.JUMP_AHEAD_WITH_PREMIUM, j.PracticeSe
+1076: case j.GameboardLevelReviewNodeAction.OutOfKeys: return (0, t.jsx)(t1.Button3D, { ...y(rS.TooltipContext.UNLOCK_ALL_LESSONS_NOW), colorPalet
+1092: return (0, t.jsx)(t1.Button3D, { ...y(rS.TooltipContext.UNLOCK_ALL_LESSONS_NOW), colorPalette: "iridescent", children: (0, t.jsx)(b.Formatte
+1106: case j.GameboardNodeAction.OutOfKeys: return (0, t.jsx)(t1.Button3D, { ...y(rS.TooltipContext.UNLOCK_ALL_LESSONS_NOW), colorPalette: "irides
+1107: case j.GameboardNodeAction.Practice: return (0, t.jsx)(t1.Button3D, { ...C(rS.TooltipContext.PRACTICE, j.PracticeSetFlavor.LessonNode), colo
+1109: case j.GameboardNodeAction.ContinuePractice: return (0, t.jsx)(t1.Button3D, { ...C(rS.TooltipContext.CONTINUE, j.PracticeSetFlavor.LessonNod
+1118: default: return r.captureMessage("Unhandled lesson action", { extra: { exhaustiveCheck: e } }), (0, t.jsx)(t1.Button3D, { ...C(rS.TooltipCon
+1130: return (0, t.jsx)(S.P, { styles: rI, children: (0, t.jsx)(b.FormattedMessage, { defaultMessage: "Complete all lessons in Level to start revi
+1132: return (0, t.jsxs)(tF.HStack, { styles: N.css.raw({ gap: "2" }), children: [(0, t.jsx)(rR.TimerIcon, {}), (0, t.jsx)(S.P, { styles: rI, chil
+1152: })(), G = "GameboardNode" === e.type && e.action === j.GameboardNodeAction.Practice && y && (0, t.jsx)(k.default, { href: y, children: (0, t
+1153: return (0, t.jsxs)(A.VStack, { styles: N.css.raw({ gap: "4", maxW: "590px", paddingTop: d && L ? "6" : undefined, position: "relative", text
+1177: let sn = { name: "personalized_practice_drawer_clicked", queue: "action_ui", flag: "is_action_ui", destinations: ["amplitude", "kinesis"], p
+1181: let e = "personalized-practice-nudge", { rive: t, RiveComponent: s } = (0, sa.useRiveObservable)({ artboard: "MAIN_personalized-practice-nud
+1241: let sP = "darkMode", s_ = "level", sA = "progressCheck", sN = "padlock", sU = "select", sB = "lockedProgressCheck", sF = "completed", sO = "
+1243: let d = (0, r0.learningPathColorSchemeToRiveColorInput)(i), u = (0, m.useMemo)(() => ({ booleans: { [sF]: e, [sP]: t, [s_]: false, [sB]: !e 
+1249: let f = (0, sT.useBoundVmTrigger)(p, sZ), x = (0, sT.useBoundVmTrigger)(p, s$), C = (0, sT.useBoundVmTrigger)(p, sI), g = (0, sT.useBoundVmT
+1262: let h, f, { title: x } = l, C = (0, m.useRef)(null), [v, L] = (0, m.useState)("loading"), w = (0, rX.useResolvedColorMode)(), b = "Gameboard
+1290: return (0, t.jsx)(g.Box, { ref: p, styles: N.css.raw({ px: "4", scrollMarginBlock: "24", width: "full" }), children: (0, t.jsxs)(s1.Button, 
+1321: `, an = { name: "clicked_lesson_node", queue: "action_ui", flag: "is_action_ui", destinations: ["amplitude", "kinesis"], props: { chapterSlu
+1323: let ad = { s300: e.i(428949).colors.teal["300"] }, au = ({ assignments: e, canPurchasePremium: s, course: a, courseInfoRef: i, currentGamebo
+1332: let E = (0, h.useRouter)(), [, { chapterSlug: R, lessonSlug: Z }] = f(), $ = !(0, t4.useMediaQuery)("(min-width: 80em)", { defaultValue: tru
+1358: (({ currentNode: e, setKojigationButtonDirection: t }) => {
+1366: })({ currentNode: X.current?.find(e => e.nodeKey === ex)?.element ?? null, setKojigationButtonDirection: eo });
+1431: if ("GameboardLessonNode" === d.__typename)
+1432: return d.lessonNodeAction === j.GameboardNodeAction.OutOfKeys || d.lessonNodeAction === j.GameboardNodeAction.JumpAheadLocked ? (0, c.buildP
+1457: if ("lesson" === eT.contentType && eT.contentSlug)
+1458: return (0, c.buildLessonUrl)({ chapterSlug: ek.slug, courseSlug: a.slug, courseVersionName: e_, from: eA, learningPathSlug: C || null, lesso
+1488: e?.enterLesson();
+1513: return m ? (0, t.jsx)(rc.Section, { styles: N.css.raw({ mb: "12", width: "full" }), children: (0, t.jsx)(s6, { assignmentDueDate: i ? i.dueD
+1527: if ("GameboardLessonNode" !== e.__typename && "GameboardLevelReviewNode" !== e.__typename && "GameboardPracticeTestNode" !== e.__typename)
+1529: let c = "GameboardPracticeTestNode" === e.__typename ? e.status : "GameboardLevelReviewNode" === e.__typename ? e.levelReviewNodeStatus : e.
+1574: lessonCount
+1590: lessonUserStates
+1592: affectedLessons {
+1593: lessonSlug
+1619: lessonCount
+1678: await Promise.all(i.affectedLessons.map(e => aj.remove(e.lessonSlug, e.versionName, { allowWeb: true, courseSlug: t })));
+1698: }({ courseSlug: S?.slug ?? "", enabled: !k && _ && !!S && "Draft" !== S.versionStateName, userId: M?.session?.activeUser?.id ?? null, onCopi
+1701: let K = V.gameboardV2.levels.flatMap(e => e.nodesV2), W = e => "GameboardPracticeTestNode" === e.__typename && e.assessmentType === j.Practi
+1702: return (0, t.jsxs)(t.Fragment, { children: [(0, t.jsxs)(C.default, { children: [(0, t.jsx)("link", { ...ak.riveWasmPreload }, ak.riveWasmPre
+1776: fragment RedoLessonPrompt on Queries {
+1790: ... on GameboardLessonNode {
+1791: lessonSlug
+1823: lessonCount
+1830: fragment LessonPath on Queries {
+1863: ... on GameboardLessonNode {
+1868: lessonNodeAction
+1869: lessonNodeStatus
+1870: lessonSlug
+1871: lessonVersionName
+1893: displayAsLesson
+1954: lessonCount
+2014: ...RedoLessonPrompt
+2016: ...LessonPath
+2042: e.s(["IndividualCoursePageWrapper", 0, ({ pageProps: { data: e } }) => { var s; let a, [i, { courseSlug: n, learningPathSlug: o, versionName

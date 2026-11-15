@@ -1,0 +1,614 @@
+=== MOD 524779 ===
+// Chunk: 0vv1eopc-_jyg.js
+// Module IDs: 524779, 480246, 441065
+const moduleFactory = e => {
+    "use strict";
+    var t, r = e.i(526719), n = e.i(681677);
+    e.i(333818);
+    var a = e.i(332025), s = e.i(755226);
+    let o = n.z.object({ authoredName: n.z.string(), behavior: n.z.string(), forceLightMode: n.z.boolean().optional(), poster: n.z.string().optional(), type: n.z.literal("video"), url: n.z.string() }).transform(e => ({ ...e, __typename: e.type })), i = n.z.object({ authoredName: n.z.string(), forceLightMode: n.z.boolean().optional(), interactiveLabel: n.z.string(), type: n.z.literal("explorableInteractive") }).transform(e => ({ ...e, __typename: e.type })), l = n.z.object({ text: n.z.string(), type: n.z.literal("text") }).transform(e => ({ ...e, __typename: e.type })), c = n.z.object({ contents: n.z.union([n.z.string(), n.z.array(n.z.discriminatedUnion("type", [l, i]))]), icon: n.z.object({ alt: n.z.string(), url: n.z.string() }).optional(), type: n.z.literal("conceptBox") }).transform(e => ({ ...e, __typename: e.type })), u = n.z.object({ alt: n.z.string(), authoredName: n.z.string(), caption: n.z.string().optional(), forceLightMode: n.z.boolean().optional(), type: n.z.literal("image"), url: n.z.string(), width: n.z.union([n.z.number(), n.z.literal("auto")]) }).transform(e => ({ ...e, __typename: e.type })), p = n.z.object({ border: n.z.boolean(), rows: n.z.array(n.z.array(n.z.string())), type: n.z.literal("table") }).transform(e => ({ ...e, __typename: e.type })), d = n.z.object({ choices: n.z.array(n.z.object({ label: n.z.string(), response: n.z.string().nullable() })), selectedChoice: n.z.number().optional(), type: n.z.literal("choice") }).transform(e => ({ ...e, __typename: e.type })), m = n.z.discriminatedUnion("type", [l, i, u, o, p]), g = n.z.object({ steps: n.z.array(n.z.array(n.z.discriminatedUnion("type", [l, i, u, o, p]))), type: n.z.literal("steppableNonInteractiveExplanation") }).transform(e => ({ ...e, __typename: e.type })), h = n.z.object({ authoredName: n.z.string(), interactiveLabel: n.z.string(), type: n.z.literal("steppableInteractiveExplanation") }).transform(e => ({ ...e, __typename: e.type })), b = n.z.object({ authoredName: n.z.string(), difficulty: a.difficultySchema, explanation: n.z.discriminatedUnion("type", [g, h]), forceLightMode: n.z.boolean().optional(), interactiveLabel: n.z.string(), questionText: n.z.array(m), type: n.z.literal("problem") }).transform(e => ({ ...e, __typename: e.type })), y = n.z.object({ type: n.z.literal("continue") }).transform(e => ({ ...e, __typename: e.type }));
+    function _(e) {
+        switch (e.__typename) {
+            case "explorableInteractive":
+            case "problem":
+            case "steppableInteractiveExplanation":
+            case "image":
+            case "video": return e.authoredName;
+            case "LessonInteractive":
+            case "LessonExplanationAsset": return e.asset.name;
+            case "LessonProblem": return e.solvable.name;
+            case "LessonImage":
+            case "LessonVideo": return e.url;
+            default: return (0, s.unreachableFallback)({ destination: "axiom", message: "unable to find asset id", unreachableValue: e }), "";
+        }
+    }
+    function f(e) { return _(e); }
+    function U(e) {
+        switch (e.__typename) {
+            case "LessonProblem": return [e.solvable.name];
+            case "LessonInteractive": return [e.asset.name];
+            case "LessonConceptBox": return e.contents.filter(e => "LessonInteractive" === e.__typename).map(e => e.asset.name);
+            default: return [];
+        }
+    }
+    n.z.object({ blockId: n.z.string(), stepId: n.z.string(), type: n.z.literal("setAnalyticsIds") }).transform(e => ({ ...e, __typename: e.type }));
+    n.z.discriminatedUnion("type", [c, i, u, p, l, o]);
+    n.z.discriminatedUnion("type", [b, d, y]);
+    e.s(["getAssetId", 0, _, "getComponentInteractiveIds", 0, U, "getInteractiveId", 0, function (e) { return _(e); }, "getProblemId", 0, f, "getProblemName", 0, function (e) {
+            switch (e.__typename) {
+                case "LessonProblem": return e.name;
+                case "problem": return null;
+                default: return (0, s.unreachableFallback)({ destination: "axiom", message: "invalid problem component type", unreachableValue: e }), null;
+            }
+        }], 480246);
+    e.s([], 441065);
+    e.i(305826);
+    var v = e.i(430815), P = e.i(581068), L = ((t = {}).ContentRouter = "content_router", t.Deeplink = "deeplink", t.IcpNode = "icp_node", t.LearnCheckReward = "learn_check_reward", t.LihpRecommendation = "lihp_recommendation", t.LoggedOutLesson = "logged_out_lesson", t.NuxRecs = "nux_recs", t.OnDemandPractice = "on_demand_practice", t.ReviewMistakesTutor = "review_mistakes_tutor", t.Rux = "rux", t.TutorDemo = "tutor_demo", t.Unknown = "unknown", t);
+    e.s(["LearningExperience", () => L, "createInteractivePageIndexMap", 0, function (e) {
+            let t = {};
+            e.pages.forEach((e, r) => {
+                e.components.forEach(e => {
+                    U(e).forEach(e => { t[e] = r; });
+                    if ("LessonProblem" === e.__typename && "LessonExplanationAsset" === e.explanation.__typename) {
+                        (t[e.explanation.asset.name] = r);
+                    }
+                });
+            });
+            return t;
+        }, "createInteractiveTestId", 0, e => `interactive-${e.replace(/V\d+(?:[p.]\d+)*(?=_)/g, "")}`, "createProblemPositionMap", 0, function ({ lessonContent: e, logger: t }) {
+            let n = {}, a = 1;
+            e.pages.forEach((e, s) => {
+                if ("check" === (0, r.getPageType)(e)) {
+                    let r = e.components.find(e => "LessonProblem" === e.__typename);
+                    r ? (n[f(r)] = { pageIndex: s, problemIndex: a }, a += 1) : t.warn("problem position map was unable to find the associated problem for a check page", { problemIndex: a });
+                }
+            });
+            return n;
+        }, "createProblemTestId", 0, e => `problem-${e.replace(/V\d+(?:[p.]\d+)*(?=_)/g, "")}`, "parseLearningExperience", 0, function (e) { let t = ((0, P.normalizeParam)(e?.from) ?? "unknown").toUpperCase(); return Object.values(v.LearningExperience).some(e => e === t) ? t : v.LearningExperience.Unknown; }, "toKey", 0, function (e, t) {
+            switch (e.__typename) {
+                case "text":
+                case "LessonText": return `${e.__typename}-${e.text}`;
+                case "explorableInteractive":
+                case "LessonInteractive":
+                case "image":
+                case "LessonImage":
+                case "video":
+                case "LessonVideo":
+                case "problem":
+                case "LessonProblem": return `${e.__typename}-${_(e)}`;
+                case "conceptBox":
+                case "LessonConceptBox": return `${e.__typename}-${e.icon ? "icon" : "no-icon"}-${t}`;
+                case "table":
+                case "LessonTable": return `${e.__typename}-${e.border ? "border" : "no-border"}-${t}`;
+                case "choice":
+                case "LessonChoice": return `${e.__typename}-${e.selectedChoice}-${t}`;
+                case "continue": return `continue-${t}`;
+                default: return (0, s.unreachableFallback)({ destination: "axiom", unreachableValue: e }), `unknown-${t}`;
+            }
+        }], 524779);
+};
+
+
+=== WEB HIT: 0a_ljp4ajq8em__mod_180462.js (/180462/, /askKojiRiveHref/) ===
+// Chunk: 0a_ljp4ajq8em.js
+// Module IDs: 180462
+const moduleFactory = e => {
+    "use strict";
+    e.s(["askKojiRiveHref", 0, "/rive/ask_koji.410199b8.riv", "endstateLeagueBadgeRiveAssetHref", 0, "/rive/leagues-badges.45867fa0.riv", "endstateRefreshRiveAssetHref", 0, "/rive/endstates.e233a7c3.riv", "kojiGameboardRiveHref", 0, "/rive/koji-gameboard.e2320c48.riv", "kojiJumpBackInRiveHref", 0, "/rive/koji-jump-back-in.7a4d3c18.riv", "kojiSpeechBubbleRiveHref", 0, "/rive/koji-speech-bubble.5abaf0ba.riv", "lcrKojiTransitionHref", 0, "/rive/lcr-koji-transition.c8f8f68d.riv", "lessonLoaderRiveHref", 0, "/rive/lesson-loader.ac940c03.riv", "levelCheckAssessmentIntroRiveHref", 0, "/rive/level-check-assessment-intro.1dfae46f.riv", "levelCheckRiveHref", 0, "/rive/level-check.e74e7d3c.riv", "levelInsertionAcceptanceRiveHref", 0, "/rive/level-insertion-acceptance.0b247613.riv", "levelInsertionIntroRiveHref", 0, "/rive/level-insertion-intro.fb376b71.riv", "lightningRiveHref", 0, "/rive/lightning.6513fd63.riv", "lohpCtaKojiRiveAssetHref", 0, "/rive/lohp-cta-koji-rive.ad3fb542.riv", "lohpKojiEntranceRiveHref", 0, "/rive/lohp_koji_entrance.344647d5.riv", "newYearEndstateRiveHref", 0, "/rive/new_year_endstate_promo.32852c2a.riv", "nuxKojiOnboardingRiveHref", 0, "/rive/nux-koji-onboarding.6a89f9a2.riv", "nuxKojiReactionsAssetHref", 0, "/rive/nux_koji_reactions_v2.c14662ad.riv", "nuxKojiRiveAssetHref", 0, "/rive/nux-koji.2611eb62.riv", "nuxLoadersRiveHref", 0, "/rive/nux_loaders.51875c1e.riv", "nuxRefreshRiveHref", 0, "/rive/nux-refresh.62cd2c8c.riv", "nuxRevampRiveHref", 0, "/rive/nux_revamp.d192d940.riv", "odpLoadingGamifiedRiveHref", 0, "/rive/ondemand-gamified.e9b9a0f3.riv", "onboardingKojiRiveHref", 0, "/rive/onboarding-koji.4bd87127.riv", "personalizedPracticeNudgeRiveHref", 0, "/rive/personalized-practice-nudge.8d7e7c26.riv", "postCheckoutFlowPremiumProRiveHref", 0, "/rive/post-checkout-flow-premium-pro.a15dbd04.riv", "progressCheckNodeRiveHref", 0, "/rive/icp-node.add6a472.riv", "progressCheckRiveHref", 0, "/rive/progress-check.ae37b864.riv", "ruxKojiRiveBookHref", 0, "/rive/rux-koji-book.bc252df9.riv", "ruxKojiRiveBriefcaseHref", 0, "/rive/rux-koji-briefcase.ed4e6e67.riv"]);
+};
+
+
+=== WEB HIT: 0fr06-mqas8-j__mod_320585.js (/AskKoji/, /mathBlank|MathBlank|katex/i) ===
+// Chunk: 0fr06-mqas8-j.js
+// Module IDs: 320585
+const moduleFactory = e => {
+    "use strict";
+    var r = e.i(901628);
+    let o = { "assets.cardCorner": 'url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjEiIGhlaWdodD0iMjciIHZpZXdCb3g9IjAgMCA2MSAyNyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTU1IDE1LjY1NDFDNTUgMTAuMjUwNiA1MC41MjI5IDUuODcwMjcgNDUgNS44NzAyN0gwVjBINDVDNTMuODM2NSAwIDYxIDcuMDA4NTYgNjEgMTUuNjU0MVYyNi4xNTY4SDU1VjE1LjY1NDFaIiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjMiLz4KPHBhdGggZD0iTTU1IDE1LjY1NDFDNTUgMTAuMjUwNiA1MC41MjI5IDUuODcwMjcgNDUgNS44NzAyN0gyNFYwSDQ1QzUzLjgzNjUgMCA2MSA3LjAwODU2IDYxIDE1LjY1NDFWMTcuNTAyN0g1NVYxNS42NTQxWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC40Ii8+Cjwvc3ZnPgo=")', "assets.cardShine": 'url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjg2IiBoZWlnaHQ9IjMzMyIgdmlld0JveD0iMCAwIDI4NiAzMzMiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGcgb3BhY2l0eT0iMC41IiBjbGlwLXBhdGg9InVybCgjY2xpcDApIj4KICAgIDxyZWN0IHg9IjE2Ny43NDIiIHk9Ii0wLjA1MzcxMDkiIHdpZHRoPSI4MC4wMTcxIiBoZWlnaHQ9IjMzNSIgdHJhbnNmb3JtPSJyb3RhdGUoMzAgMTY3Ljc0MiAtMC4wNTM3MTA5KSIgZmlsbD0idXJsKCNwYWludDBfbGluZWFyKSIvPgogICAgPHJlY3QgeD0iMjUwLjYyMyIgeT0iNDcuODAxMyIgd2lkdGg9IjQwLjc5MyIgaGVpZ2h0PSIzMzUiIHRyYW5zZm9ybT0icm90YXRlKDMwIDI1MC42MjMgNDcuODAxMykiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcikiLz4KICA8L2c+CiAgPGRlZnM+CiAgICA8Y2xpcFBhdGggaWQ9ImNsaXAwIj4KICAgICAgPHJlY3Qgd2lkdGg9IjI4NiIgaGVpZ2h0PSIzMzMiIGZpbGw9IndoaXRlIi8+CiAgICA8L2NsaXBQYXRoPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyIiB4MT0iMTY4Ljc1MSIgeTE9Ii0wLjA1MzcxMDkiIHgyPSIxNjguNzUxIiB5Mj0iMzM0Ljk0NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuMjciIHN0b3AtY29sb3I9IiNGNUVGRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjcxIiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyIiB4MT0iMjMyLjAyIiB5MT0iNDcuODAxMyIgeDI9IjIzMi4wMiIgeTI9IjM4Mi44MDEzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMC4wODEzMDIiIHN0b3AtY29sb3I9IiNGNUVGRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU3MDg0NCIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+Cjwvc3ZnPgo=")', "breakpoints.2xl": "1280px", "breakpoints.lg": "769px", "breakpoints.md": "481px", "breakpoints.sm": "360px", "breakpoints.xl": "992px", "breakpoints.xs": "320px", "colors.autoflip.black.100": "", "colors.autoflip.black.1000": "", "colors.autoflip.black.200": "", "colors.autoflip.black.300": "", "colors.autoflip.black.400": "", "colors.autoflip.black.50": "", "colors.autoflip.black.500": "", "colors.autoflip.black.600": "", "colors.autoflip.black.700": "", "colors.autoflip.black.800": "", "colors.autoflip.black.900": "", "colors.autoflip.black.950": "", "colors.autoflip.gray.100": "", "colors.autoflip.gray.200": "", "colors.autoflip.gray.300": "", "colors.autoflip.gray.400": "", "colors.autoflip.gray.50": "", "colors.autoflip.gray.500": "", "colors.autoflip.gray.600": "", "colors.autoflip.gray.700": "", "colors.autoflip.green.100": "", "colors.autoflip.green.200": "", "colors.autoflip.green.300": "", "colors.autoflip.green.400": "", "colors.autoflip.green.50": "", "colors.autoflip.green.500": "", "colors.autoflip.green.600": "", "colors.autoflip.green.700": "", "colors.autoflip.green.800": "", "colors.autoflip.green.900": "", "colors.autoflip.green.950": "", "colors.autoflip.teal.100": "", "colors.autoflip.teal.200": "", "colors.autoflip.teal.300": "", "colors.autoflip.teal.400": "", "colors.autoflip.teal.50": "", "colors.autoflip.teal.500": "", "colors.autoflip.teal.600": "", "colors.autoflip.teal.700": "", "colors.autoflip.teal.800": "", "colors.autoflip.teal.900": "", "colors.autoflip.teal.950": "", "colors.autoflip.white.100": "", "colors.autoflip.white.1000": "", "colors.autoflip.white.200": "", "colors.autoflip.white.300": "", "colors.autoflip.white.400": "", "colors.autoflip.white.50": "", "colors.autoflip.white.500": "", "colors.autoflip.white.600": "", "colors.autoflip.white.700": "", "colors.autoflip.white.800": "", "colors.autoflip.white.900": "", "colors.autoflip.white.950": "", "colors.autoflip.yellow.100": "", "colors.autoflip.yellow.200": "", "colors.autoflip.yellow.300": "", "colors.autoflip.yellow.400": "", "colors.autoflip.yellow.50": "", "colors.autoflip.yellow.500": "", "colors.autoflip.yellow.600": "", "colors.autoflip.yellow.700": "", "colors.autoflip.yellow.800": "", "colors.autoflip.yellow.900": "", "colors.autoflip.yellow.950": "", "colors.bg.active": "", "colors.bg.alpha": "", "colors.bg.blue.primary": "", "colors.bg.blue.secondary": "", "colors.bg.blue.tertiary": "", "colors.bg.danger.active": "", "colors.bg.danger.disabled": "", "colors.bg.danger.hover": "", "colors.bg.danger.primary": "", "colors.bg.danger.secondary": "", "colors.bg.danger.secondaryActive": "", "colors.bg.danger.secondaryHover": "", "colors.bg.disabled": "", "colors.bg.elevated": "", "colors.bg.green.primary": "", "colors.bg.green.secondary": "", "colors.bg.green.tertiary": "", "colors.bg.hover": "", "colors.bg.inverse.primary": "", "colors.bg.inverse.secondary": "", "colors.bg.mint.primary": "", "colors.bg.oat": "", "colors.bg.orange.primary": "", "colors.bg.orange.secondary": "", "colors.bg.orange.tertiary": "", "colors.bg.papaya.primary": "", "colors.bg.papaya.secondary": "", "colors.bg.papaya.tertiary": "", "colors.bg.pear.primary": "", "colors.bg.pear.secondary": "", "colors.bg.pear.tertiary": "", "colors.bg.pink.primary": "", "colors.bg.pink.secondary": "", "colors.bg.pink.tertiary": "", "colors.bg.primary": "", "colors.bg.purple.primary": "", "colors.bg.purple.secondary": "", "colors.bg.purple.tertiary": "", "colors.bg.quip": "", "colors.bg.red.primary": "", "colors.bg.red.secondary": "", "colors.bg.red.tertiary": "", "colors.bg.secondary": "", "colors.bg.success.active": "", "colors.bg.success.disabled": "", "colors.bg.success.hover": "", "colors.bg.success.primary": "", "colors.bg.success.secondary": "", "colors.bg.success.secondaryActive": "", "colors.bg.success.secondaryHover": "", "colors.bg.table.header": "", "colors.bg.teal.primary": "", "colors.bg.teal.secondary": "", "colors.bg.teal.tertiary": "", "colors.bg.tertiary": "", "colors.bg.warning.active": "", "colors.bg.warning.disabled": "", "colors.bg.warning.hover": "", "colors.bg.warning.primary": "", "colors.bg.warning.secondary": "", "colors.bg.yellow.primary": "", "colors.bg.yellow.secondary": "", "colors.bg.yellow.tertiary": "", "colors.black": "#000000", "colors.blackAlpha.100": "rgba(0, 0, 0, 0.05)", "colors.blackAlpha.1000": "#000", "colors.blackAlpha.200": "rgba(0, 0, 0, 0.1)", "colors.blackAlpha.300": "rgba(0, 0, 0, 0.2)", "colors.blackAlpha.400": "rgba(0, 0, 0, 0.3)", "colors.blackAlpha.50": "rgba(0, 0, 0, 0.025)", "colors.blackAlpha.500": "rgba(0, 0, 0, 0.4)", "colors.blackAlpha.600": "rgba(0, 0, 0, 0.5)", "colors.blackAlpha.700": "rgba(0, 0, 0, 0.6)", "colors.blackAlpha.800": "rgba(0, 0, 0, 0.7)", "colors.blackAlpha.900": "rgba(0, 0, 0, 0.78)", "colors.blackAlpha.950": "rgba(0, 0, 0, 0.9)", "colors.blue.100": "#ECF0FF", "colors.blue.200": "#DAE2FF", "colors.blue.300": "#ABBDFF", "colors.blue.400": "#7491FF", "colors.blue.50": "#F6F8FF", "colors.blue.500": "#456DFF", "colors.blue.600": "#375CE3", "colors.blue.700": "#294BC6", "colors.blue.800": "#213C9E", "colors.blue.900": "#142563", "colors.blue.950": "#080F28", "colors.border.active": "", "colors.border.blue.bold": "", "colors.border.blue.primary": "", "colors.border.danger.primary": "", "colors.border.danger.secondary": "", "colors.border.gray.bold": "", "colors.border.gray.primary": "", "colors.border.green.bold": "", "colors.border.green.primary": "", "colors.border.hover": "", "colors.border.oat": "", "colors.border.orange.bold": "", "colors.border.orange.primary": "", "colors.border.papaya.bold": "", "colors.border.papaya.primary": "", "colors.border.pear.bold": "", "colors.border.pear.primary": "", "colors.border.primary": "", "colors.border.purple.bold": "", "colors.border.purple.primary": "", "colors.border.quip": "", "colors.border.red.bold": "", "colors.border.red.primary": "", "colors.border.secondary": "", "colors.border.select": "", "colors.border.solid": "", "colors.border.success.primary": "", "colors.border.success.secondary": "", "colors.border.teal.bold": "", "colors.border.teal.primary": "", "colors.border.warning.primary": "", "colors.border.warning.secondary": "", "colors.border.yellow.bold": "", "colors.border.yellow.primary": "", "colors.colorPalette.100": "", "colors.colorPalette.1000": "", "colors.colorPalette.200": "", "colors.colorPalette.300": "", "colors.colorPalette.400": "", "colors.colorPalette.50": "", "colors.colorPalette.500": "", "colors.colorPalette.600": "", "colors.colorPalette.700": "", "colors.colorPalette.800": "", "colors.colorPalette.850": "", "colors.colorPalette.900": "", "colors.colorPalette.950": "", "colors.currentColor": "currentColor", "colors.cyan.100": "#EBFCFB", "colors.cyan.200": "#D9FAF7", "colors.cyan.300": "#C1F6F2", "colors.cyan.400": "#9BF1EB", "colors.cyan.50": "#F7FEFD", "colors.cyan.500": "#82EDE6", "colors.cyan.600": "#75D5CF", "colors.cyan.700": "#5BA6A1", "colors.cyan.800": "#417773", "colors.cyan.900": "#274745", "colors.cyan.950": "#142422", "colors.darkGray": "#1E1E1E", "colors.darkGrayAlpha": "rgba(11,11,11, 0.8)", "colors.default": "default", "colors.elevation.shadow.base": "", "colors.elevation.shadow.cta.default": "", "colors.elevation.shadow.cta.secondaryFill": "", "colors.elevation.shadow.cta.secondaryOutline": "", "colors.elevation.shadow.medium": "", "colors.gray.100": "#F2F2F2", "colors.gray.200": "#E5E5E5", "colors.gray.300": "#CCCCCC", "colors.gray.400": "#B3B3B3", "colors.gray.50": "#F8F8F8", "colors.gray.500": "#999999", "colors.gray.600": "#808080", "colors.gray.700": "#666666", "colors.gray.800": "#4c4c4c", "colors.gray.900": "#383838", "colors.gray.950": "#141414", "colors.green.100": "#EAFAEE", "colors.green.200": "#D4F5DD", "colors.green.300": "#9FE8B3", "colors.green.400": "#5ED981", "colors.green.50": "#F4FCF7", "colors.green.500": "#29CC57", "colors.green.600": "#15B441", "colors.green.700": "#009B2B", "colors.green.800": "#007C23", "colors.green.900": "#004E16", "colors.green.950": "#001F09", "colors.icon.active": "", "colors.icon.blue.decorative": "var(--panda-colors-blue-400)", "colors.icon.blue.primary": "", "colors.icon.cyan.primary": "", "colors.icon.danger.disabled": "", "colors.icon.danger.primary": "", "colors.icon.disabled": "", "colors.icon.green.primary": "", "colors.icon.hover": "", "colors.icon.inverse": "", "colors.icon.inverseSecondary": "", "colors.icon.lessons.actual": "", "colors.icon.lessons.correct": "", "colors.icon.lessons.disabledfill": "", "colors.icon.lessons.disabledicon": "", "colors.icon.lessons.icononfill": "", "colors.icon.lessons.incorrect": "", "colors.icon.lessons.retryable": "", "colors.icon.mint.primary": "", "colors.icon.onColor.inverse": "", "colors.icon.onColor.primary": "", "colors.icon.orange.primary": "", "colors.icon.papaya.primary": "", "colors.icon.pear.primary": "", "colors.icon.primary": "", "colors.icon.purple.primary": "", "colors.icon.red.primary": "", "colors.icon.secondary": "", "colors.icon.success.disabled": "", "colors.icon.success.primary": "", "colors.icon.teal.primary": "", "colors.icon.tertiary": "", "colors.icon.warning.primary": "", "colors.icon.yellow.primary": "", "colors.mint.100": "#E7FDF4", "colors.mint.200": "#CBFAE8", "colors.mint.300": "#AAF7D9", "colors.mint.400": "#7DF3C5", "colors.mint.50": "#F5FEFB", "colors.mint.500": "#5CF0B6", "colors.mint.600": "#53D8A4", "colors.mint.700": "#48BB8E", "colors.mint.800": "#37906D", "colors.mint.900": "#205440", "colors.mint.950": "#123024", "colors.none": "none", "colors.oat.200": "#E4E4E4", "colors.oat.50": "#F5F3F1", "colors.orange.100": "#FFF4E9", "colors.orange.200": "#FFE8D3", "colors.orange.300": "#FFCC9C", "colors.orange.400": "#FFA95A", "colors.orange.50": "#FFF9F4", "colors.orange.500": "#FF8D23", "colors.orange.600": "#E77A16", "colors.orange.700": "#CE6809", "colors.orange.800": "#A55307", "colors.orange.900": "#673404", "colors.orange.950": "#291502", "colors.papaya.100": "#FFF0ED", "colors.papaya.200": "#FFE1DB", "colors.papaya.300": "#FFC3B8", "colors.papaya.400": "#FF8871", "colors.papaya.50": "#FFF8F6", "colors.papaya.500": "#FF775C", "colors.papaya.600": "#E55F45", "colors.papaya.700": "#CC563D", "colors.papaya.800": "#99412E", "colors.papaya.900": "#662A1F", "colors.papaya.950": "#33150F", "colors.pear.100": "#FBFDEA", "colors.pear.200": "#F7FAD5", "colors.pear.300": "#EDF5A1", "colors.pear.400": "#E2EE62", "colors.pear.50": "#FDFEF5", "colors.pear.500": "#D8E82E", "colors.pear.600": "#BBCC00", "colors.pear.700": "#9EAD00", "colors.pear.800": "#758000", "colors.pear.900": "#5B6300", "colors.pear.950": "#212400", "colors.pink.100": "#FFF0FB", "colors.pink.200": "#FFE1F7", "colors.pink.300": "#FFBDEC", "colors.pink.400": "#FF90E0", "colors.pink.50": "#FFF8FD", "colors.pink.500": "#FF6BD5", "colors.pink.600": "#E05FBC", "colors.pink.700": "#BF51A0", "colors.pink.800": "#994080", "colors.pink.900": "#662B55", "colors.pink.950": "#33152B", "colors.purple.100": "#F5EFFF", "colors.purple.200": "#EBE0FF", "colors.purple.300": "#D3B8FF", "colors.purple.400": "#B689FF", "colors.purple.50": "#FAF7FF", "colors.purple.500": "#9D62FF", "colors.purple.600": "#874DE5", "colors.purple.700": "#7139CC", "colors.purple.800": "#5A2EA3", "colors.purple.900": "#381D66", "colors.purple.950": "#170B29", "colors.red.100": "#FFEFEF", "colors.red.200": "#FFDFDF", "colors.red.300": "#FFB6B6", "colors.red.400": "#FF8585", "colors.red.50": "#FFF7F7", "colors.red.500": "#FF5D5D", "colors.red.600": "#E14B4B", "colors.red.700": "#C43939", "colors.red.800": "#9C2E2E", "colors.red.900": "#621C1C", "colors.red.950": "#270B0B", "colors.special.bg.primary.0": "", "colors.special.endstate.sale.bg": "", "colors.special.endstate.streak.counter": "", "colors.special.endstate.streak.outline": "", "colors.special.endstate.upsell.bg": "", "colors.special.endstate.upsell.countdown.bg": "", "colors.special.endstate.upsell.countdown.text": "", "colors.special.endstate.upsell.ctaBg": "", "colors.special.endstate.upsell.ctaShadow": "", "colors.special.endstate.upsell.ctaText": "", "colors.special.endstate.videoAd.bg": "", "colors.special.endstate.videoAd.shadow": "", "colors.special.lesson.feedback.correct": "", "colors.special.lesson.feedback.incorrect": "", "colors.special.lesson.feedback.retryable": "", "colors.special.lesson.progress.active": "var(--panda-colors-autoflip-black-300)", "colors.special.lesson.progress.incorrect": "", "colors.special.overlay.default": "", "colors.special.overlay.practice": "", "colors.special.probe.code.background": "", "colors.special.probe.code.comment": "", "colors.special.probe.code.controlFlow": "", "colors.special.probe.code.foreground": "", "colors.special.probe.code.functionCall": "", "colors.special.probe.code.functionDefinition": "", "colors.special.probe.code.number": "", "colors.special.probe.code.string": "", "colors.special.probe.expand.background": "", "colors.special.probe.expand.foreground": "", "colors.special.scratchpad.black": "", "colors.special.scratchpad.blue": "", "colors.special.scratchpad.control": "", "colors.special.scratchpad.papaya": "", "colors.special.scratchpad.pill": "", "colors.special.tutor.bg": "#383838", "colors.status.error": "#FF5D5D", "colors.status.promo": "#456DFF", "colors.status.success": "#29CC57", "colors.status.warning": "#F7C325", "colors.teal.100": "#EAF7F6", "colors.teal.200": "#D5EFEC", "colors.teal.300": "#A0DCD5", "colors.teal.400": "#61C4B8", "colors.teal.50": "#F4FBFA", "colors.teal.500": "#2CB0A1", "colors.teal.600": "#279B8D", "colors.teal.700": "#218478", "colors.teal.800": "#1A6A60", "colors.teal.900": "#124740", "colors.teal.950": "#092320", "colors.text.blue.primary": "", "colors.text.cyan.primary": "", "colors.text.danger.disabled": "", "colors.text.danger.primary": "", "colors.text.danger.secondary": "", "colors.text.disabled": "", "colors.text.green.primary": "", "colors.text.inverse": "", "colors.text.iridescent.primary": "", "colors.text.iridescent.secondary": "", "colors.text.link": "", "colors.text.mint.primary": "", "colors.text.onColor.primary": "", "colors.text.onColor.secondary": "", "colors.text.orange.primary": "", "colors.text.papaya.primary": "", "colors.text.pear.primary": "", "colors.text.pink.primary": "", "colors.text.placeholder": "#999999", "colors.text.primary": "", "colors.text.purple.primary": "", "colors.text.red.primary": "", "colors.text.secondary": "", "colors.text.success.disabled": "", "colors.text.success.primary": "", "colors.text.teal.link": "", "colors.text.teal.primary": "", "colors.text.tertiary": "", "colors.text.warning.primary": "", "colors.text.yellow.primary": "", "colors.text.yellow.secondary": "", "colors.transparent": "transparent", "colors.white": "#FFFFFF", "colors.whiteAlpha.100": "rgba(255, 255, 255, 0.05)", "colors.whiteAlpha.1000": "#FFF", "colors.whiteAlpha.200": "rgba(255, 255, 255, 0.1)", "colors.whiteAlpha.300": "rgba(255, 255, 255, 0.2)", "colors.whiteAlpha.400": "rgba(255, 255, 255, 0.3)", "colors.whiteAlpha.50": "rgba(255, 255, 255, 0.025)", "colors.whiteAlpha.500": "rgba(255, 255, 255, 0.4)", "colors.whiteAlpha.600": "rgba(255, 255, 255, 0.5)", "colors.whiteAlpha.700": "rgba(255, 255, 255, 0.6)", "colors.whiteAlpha.800": "rgba(255, 255, 255, 0.7)", "colors.whiteAlpha.900": "rgba(255, 255, 255, 0.8)", "colors.whiteAlpha.950": "rgba(255, 255, 255, 0.9)", "colors.yellow.100": "#FEF9E9", "colors.yellow.200": "#FDF3D3", "colors.yellow.300": "#FCE49D", "colors.yellow.400": "#F9D25C", "colors.yellow.50": "#FFFCF4", "colors.yellow.500": "#F7C325", "colors.yellow.600": "#D7A613", "colors.yellow.700": "#B78900", "colors.yellow.800": "#926D00", "colors.yellow.850": "#755600", "colors.yellow.900": "#5C4400", "colors.yellow.950": "#251B00", "fonts.brilliant": "CoFo Brilliant, sans-serif", "fonts.code": "Source Code Pro, monospace", "fonts.math": "KaTeX_Main, serif", "fonts.monospace": "monospace", "fonts.robert": "CoFo Robert, sans-serif", "fonts.semiMono": "CoFo Semi Mono, monospace", "gradients.discountGold": "linear-gradient(45deg, #FFDC73 0%, #FBA51A 100%)", "gradients.discountPinkToGold": "linear-gradient(45deg, var(--panda-colors-pink-300) 0%, var(--panda-colors-yellow-400) 100%)", "gradients.endstate.progressPercentileBg": "", "gradients.endstate.streakBg": "", "gradients.endstate.videoAdBg": "linear-gradient(0deg, var(--panda-colors-purple-900) 0%, var(--panda-colors-purple-950) 98.04%)", "gradients.hueShift.action.gray": "", "gradients.hueShift.color.blue.primary": "", "gradients.hueShift.color.blue.secondary": "", "gradients.hueShift.color.orange.primary": "", "gradients.hueShift.color.orange.secondary": "", "gradients.hueShift.color.papaya.primary": "", "gradients.hueShift.color.papaya.secondary": "", "gradients.hueShift.color.pear.primary": "", "gradients.hueShift.color.pear.secondary": "", "gradients.hueShift.color.purple.primary": "", "gradients.hueShift.color.purple.secondary": "", "gradients.hueShift.color.teal.primary": "", "gradients.hueShift.color.teal.secondary": "", "gradients.hueShift.color.yellow.primary": "", "gradients.hueShift.color.yellow.secondary": "", "gradients.hueShift.upgrade.iridescent.primary": "", "gradients.hueShift.upgrade.iridescent.secondary": "", "gradients.hueShift.upgrade.trainer.primary": "", "gradients.hueShift.upgrade.trainer.secondary": "", "gradients.iridescentBgLight": "linear-gradient(0deg, rgba(255, 255, 255, 0.00) 0%, var(--panda-colors-white) 50.81%), linear-gradient(0deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.75) 100%), linear-gradient(66deg, var(--panda-colors-blue-400) 14.55%, var(--panda-colors-pink-400) 42.56%, var(--panda-colors-yellow-500) 73.53%)", "gradients.iridescentFrame": "linear-gradient(86deg, var(--panda-colors-blue-400) -7.44%, var(--panda-colors-pink-400) 44.8%, var(--panda-colors-yellow-500) 102.54%)", "gradients.iridescentFrameFaded": "linear-gradient(86deg, rgba(116, 145, 255, 0.20) -7.44%, rgba(255, 144, 224, 0.20) 44.8%, rgba(247, 195, 37, 0.20) 102.54%)", "gradients.iridescentFrameMuted": "linear-gradient(86deg, rgba(116, 145, 255, 0.10) -7.44%, rgba(255, 144, 224, 0.10) 44.8%, rgba(247, 195, 37, 0.10) 102.54%)", "gradients.iridescentPremiumCopy": "linear-gradient(30deg, var(--panda-colors-blue-400) 21.95%, var(--panda-colors-pink-400) 67.27%, var(--panda-colors-yellow-500) 94%)", "gradients.iridescentPremiumCopyWide": "linear-gradient(30deg, var(--panda-colors-blue-400) 21.95%, var(--panda-colors-pink-400) 67.27%, var(--panda-colors-yellow-500) 110%)", "gradients.iridescentSecondary": "linear-gradient(87deg, var(--panda-colors-pink-300) 4.66%, var(--panda-colors-yellow-400) 94.88%)", "gradients.kojiSendButton": "linear-gradient(0deg, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.20) 100%), linear-gradient(193deg, var(--panda-colors-blue-400) -91.21%, var(--panda-colors-mint-500) 113.42%)", "gradients.lohpDarkBg": "linear-gradient(180deg, var(--panda-colors-gray-950) 66%, rgba(20, 20, 20, 0.70) 100%), linear-gradient(90deg, var(--panda-colors-teal-300) 0%, var(--panda-colors-pear-300) 100%)", "gradients.paywall.iridescentBg": "", "gradients.paywall.iridescentBgFlipped": "", "gradients.paywall.upsellBg": "", "letterSpacings.normal": "0em", "letterSpacings.tight": "-0.025em", "letterSpacings.tighter": "-0.05em", "letterSpacings.wide": "0.025em", "letterSpacings.wider": "0.04em", "letterSpacings.widest": "0.1em", "radii.2xl": "1.25rem", "radii.3xl": "2rem", "radii.base": "0.25rem", "radii.circle": "50%", "radii.full": "9999px", "radii.lg": "0.75rem", "radii.md": "0.5rem", "radii.none": "0", "radii.sm": "0.125rem", "radii.xl": "1rem", "radii.xs": "0.375rem", "shadows.elevation.base": "0px 0px 15px 0px var(--panda-colors-elevation-shadow-base)", "shadows.elevation.lg": "0px 0px 40px 0px var(--panda-colors-elevation-shadow-medium)", "shadows.elevation.md": "0px 0px 25px 0px var(--panda-colors-elevation-shadow-medium)", "shadows.elevation.outline": "0px 0px 0px 3px var(--panda-colors-border-select)", "shadows.elevation.subtle": "0 1px 3px rgba(0, 0, 0, 0.04)", "shadows.none": "none", "shadows.planCardBase": "0px -6px 0px 0px rgba(0, 0, 0, 0.15) inset", "sizes.0": "0rem", "sizes.0.5": "0.125rem", "sizes.1": "0.25rem", "sizes.1.5": "0.375rem", "sizes.10": "2.5rem", "sizes.11": "2.75rem", "sizes.12": "3rem", "sizes.14": "3.5rem", "sizes.16": "4rem", "sizes.2": "0.5rem", "sizes.2.5": "0.625rem", "sizes.20": "5rem", "sizes.24": "6rem", "sizes.28": "7rem", "sizes.2xl": "42rem", "sizes.3": "0.75rem", "sizes.3.5": "0.875rem", "sizes.32": "8rem", "sizes.36": "9rem", "sizes.3xl": "48rem", "sizes.4": "1rem", "sizes.4.5": "1.125rem", "sizes.40": "10rem", "sizes.44": "11rem", "sizes.48": "12rem", "sizes.4xl": "56rem", "sizes.5": "1.25rem", "sizes.5.5": "1.375rem", "sizes.52": "13rem", "sizes.56": "14rem", "sizes.5xl": "64rem", "sizes.6": "1.5rem", "sizes.60": "15rem", "sizes.64": "16rem", "sizes.6xl": "72rem", "sizes.7": "1.75rem", "sizes.72": "18rem", "sizes.7xl": "80rem", "sizes.8": "2rem", "sizes.80": "20rem", "sizes.8xl": "90rem", "sizes.9": "2.25rem", "sizes.96": "24rem", "sizes.appBar": "64px", "sizes.breakpoint-2xl": "1280px", "sizes.breakpoint-lg": "769px", "sizes.breakpoint-md": "481px", "sizes.breakpoint-sm": "360px", "sizes.breakpoint-xl": "992px", "sizes.breakpoint-xs": "320px", "sizes.container.lg": "1216px", "sizes.container.md": "432px", "sizes.container.sm": "432px", "sizes.container.xl": "1216px", "sizes.fit": "fit-content", "sizes.full": "100%", "sizes.lg": "32rem", "sizes.max": "max-content", "sizes.md": "28rem", "sizes.min": "min-content", "sizes.nux.headerHeight": "44px", "sizes.prose": "60ch", "sizes.sm": "24rem", "sizes.xl": "36rem", "sizes.xs": "20rem", "spacing.-0.5": "calc(var(--panda-spacing-0\\.5) * -1)", "spacing.-1": "calc(var(--panda-spacing-1) * -1)", "spacing.-1.5": "calc(var(--panda-spacing-1\\.5) * -1)", "spacing.-10": "calc(var(--panda-spacing-10) * -1)", "spacing.-11": "calc(var(--panda-spacing-11) * -1)", "spacing.-12": "calc(var(--panda-spacing-12) * -1)", "spacing.-14": "calc(var(--panda-spacing-14) * -1)", "spacing.-16": "calc(var(--panda-spacing-16) * -1)", "spacing.-2": "calc(var(--panda-spacing-2) * -1)", "spacing.-2.5": "calc(var(--panda-spacing-2\\.5) * -1)", "spacing.-20": "calc(var(--panda-spacing-20) * -1)", "spacing.-24": "calc(var(--panda-spacing-24) * -1)", "spacing.-28": "calc(var(--panda-spacing-28) * -1)", "spacing.-3": "calc(var(--panda-spacing-3) * -1)", "spacing.-3.5": "calc(var(--panda-spacing-3\\.5) * -1)", "spacing.-32": "calc(var(--panda-spacing-32) * -1)", "spacing.-36": "calc(var(--panda-spacing-36) * -1)", "spacing.-4": "calc(var(--panda-spacing-4) * -1)", "spacing.-4.5": "calc(var(--panda-spacing-4\\.5) * -1)", "spacing.-40": "calc(var(--panda-spacing-40) * -1)", "spacing.-44": "calc(var(--panda-spacing-44) * -1)", "spacing.-48": "calc(var(--panda-spacing-48) * -1)", "spacing.-5": "calc(var(--panda-spacing-5) * -1)", "spacing.-5.5": "calc(var(--panda-spacing-5\\.5) * -1)", "spacing.-52": "calc(var(--panda-spacing-52) * -1)", "spacing.-56": "calc(var(--panda-spacing-56) * -1)", "spacing.-6": "calc(var(--panda-spacing-6) * -1)", "spacing.-60": "calc(var(--panda-spacing-60) * -1)", "spacing.-64": "calc(var(--panda-spacing-64) * -1)", "spacing.-7": "calc(var(--panda-spacing-7) * -1)", "spacing.-72": "calc(var(--panda-spacing-72) * -1)", "spacing.-8": "calc(var(--panda-spacing-8) * -1)", "spacing.-80": "calc(var(--panda-spacing-80) * -1)", "spacing.-9": "calc(var(--panda-spacing-9) * -1)", "spacing.-96": "calc(var(--panda-spacing-96) * -1)", "spacing.0": "0rem", "spacing.0.5": "0.125rem", "spacing.1": "0.25rem", "spacing.1.5": "0.375rem", "spacing.10": "2.5rem", "spacing.11": "2.75rem", "spacing.12": "3rem", "spacing.14": "3.5rem", "spacing.16": "4rem", "spacing.2": "0.5rem", "spacing.2.5": "0.625rem", "spacing.20": "5rem", "spacing.24": "6rem", "spacing.28": "7rem", "spacing.3": "0.75rem", "spacing.3.5": "0.875rem", "spacing.32": "8rem", "spacing.36": "9rem", "spacing.4": "1rem", "spacing.4.5": "1.125rem", "spacing.40": "10rem", "spacing.44": "11rem", "spacing.48": "12rem", "spacing.5": "1.25rem", "spacing.5.5": "1.375rem", "spacing.52": "13rem", "spacing.56": "14rem", "spacing.6": "1.5rem", "spacing.60": "15rem", "spacing.64": "16rem", "spacing.7": "1.75rem", "spacing.72": "18rem", "spacing.8": "2rem", "spacing.80": "20rem", "spacing.9": "2.25rem", "spacing.96": "24rem", "zIndex.appBar": "999", "zIndex.authoringPreviewOverlay": "10", "zIndex.auto": "auto", "zIndex.banner": "1200", "zIndex.base": "0", "zIndex.devDrawerButton": "1000", "zIndex.docked": "10", "zIndex.dropdown": "1000", "zIndex.helpSearchResults": "10", "zIndex.hide": "-1", "zIndex.inContentAdminMenu": "22", "zIndex.inContentAskKojiAnimation": "31", "zIndex.inContentAssetEditLink": "900", "zIndex.inContentDebugMenu": "1901", "zIndex.inContentEventDebugger": "1900", "zIndex.inContentFeedbackBanner": "41", "zIndex.inContentFooterControls": "40", "zIndex.inContentGlossaryCard": "895", "zIndex.inContentInteractiveShield": "25", "zIndex.inContentMobileTutorSheet": "860", "zIndex.inContentMobileTutorTrigger": "861", "zIndex.inContentMobileTutorTriggerBehindSheet": "859", "zIndex.inContentMobileTutorTriggerBeneathSoundSettings": "1350", "zIndex.inContentNavbar": "855", "zIndex.inContentOverlay": "857", "zIndex.lessonContentPane": "93", "zIndex.lessonCurrentMessage": "91", "zIndex.lessonMessageFade": "90", "zIndex.lessonMessagePeekFade": "92", "zIndex.lessonStaffControls": "94", "zIndex.lessonTransitionOverlay": "10", "zIndex.modal": "1400", "zIndex.overlay": "1300", "zIndex.popover": "1500", "zIndex.practiceFeedbackBanner": "30", "zIndex.relativeBack": "-1", "zIndex.relativeBack2": "-2", "zIndex.relativeFront": "1", "zIndex.relativeFront2": "2", "zIndex.relativeFront3": "3", "zIndex.shimmerContainer": "0", "zIndex.shimmerSvg": "100", "zIndex.skipNav": "1600", "zIndex.sticky": "1100", "zIndex.toast": "1700", "zIndex.tooltip": "1800", "zIndex.tutorFooter": "856", "zIndex.tutorSidebar": "95" }, a = { "sizes.0.5": "var(--panda-sizes-0\\.5)", "sizes.1.5": "var(--panda-sizes-1\\.5)", "sizes.2.5": "var(--panda-sizes-2\\.5)", "sizes.3.5": "var(--panda-sizes-3\\.5)", "sizes.4.5": "var(--panda-sizes-4\\.5)", "sizes.5.5": "var(--panda-sizes-5\\.5)", "spacing.-0.5": "var(--panda-spacing-0\\.5)", "spacing.-1": "var(--panda-spacing-1)", "spacing.-1.5": "var(--panda-spacing-1\\.5)", "spacing.-10": "var(--panda-spacing-10)", "spacing.-11": "var(--panda-spacing-11)", "spacing.-12": "var(--panda-spacing-12)", "spacing.-14": "var(--panda-spacing-14)", "spacing.-16": "var(--panda-spacing-16)", "spacing.-2": "var(--panda-spacing-2)", "spacing.-2.5": "var(--panda-spacing-2\\.5)", "spacing.-20": "var(--panda-spacing-20)", "spacing.-24": "var(--panda-spacing-24)", "spacing.-28": "var(--panda-spacing-28)", "spacing.-3": "var(--panda-spacing-3)", "spacing.-3.5": "var(--panda-spacing-3\\.5)", "spacing.-32": "var(--panda-spacing-32)", "spacing.-36": "var(--panda-spacing-36)", "spacing.-4": "var(--panda-spacing-4)", "spacing.-4.5": "var(--panda-spacing-4\\.5)", "spacing.-40": "var(--panda-spacing-40)", "spacing.-44": "var(--panda-spacing-44)", "spacing.-48": "var(--panda-spacing-48)", "spacing.-5": "var(--panda-spacing-5)", "spacing.-5.5": "var(--panda-spacing-5\\.5)", "spacing.-52": "var(--panda-spacing-52)", "spacing.-56": "var(--panda-spacing-56)", "spacing.-6": "var(--panda-spacing-6)", "spacing.-60": "var(--panda-spacing-60)", "spacing.-64": "var(--panda-spacing-64)", "spacing.-7": "var(--panda-spacing-7)", "spacing.-72": "var(--panda-spacing-72)", "spacing.-8": "var(--panda-spacing-8)", "spacing.-80": "var(--panda-spacing-80)", "spacing.-9": "var(--panda-spacing-9)", "spacing.-96": "var(--panda-spacing-96)", "spacing.0.5": "var(--panda-spacing-0\\.5)", "spacing.1.5": "var(--panda-spacing-1\\.5)", "spacing.2.5": "var(--panda-spacing-2\\.5)", "spacing.3.5": "var(--panda-spacing-3\\.5)", "spacing.4.5": "var(--panda-spacing-4\\.5)", "spacing.5.5": "var(--panda-spacing-5\\.5)" }, s = e => a[e] || (0, r.toCssVar)(e), l = Object.assign(function (e, a) { let l = o[e]; return undefined === l ? (0, r.colorMix)(o, e, s) || a : l || s(e); }, { var: function (e, r) { return undefined === o[e] ? r : s(e); } });
+    e.s(["token", 0, l]);
+};
+
+
+=== WEB HIT: 0vv1eopc-_jyg__mod_526719.js (/LessonComponent|ComponentRenderer|LessonProblem|LessonInteractive|LessonConceptBox|steppableInteractiveExplanation/) ===
+// Chunk: 0vv1eopc-_jyg.js
+// Module IDs: 526719
+const moduleFactory = e => {
+    "use strict";
+    let t = (0, e.i(397884).createLogger)("lesson-content-helpers");
+    e.s(["getPageType", 0, function (e) { let r = e.components.at(e.components.length - 1); return r ? "LessonProblem" === r.__typename ? "check" : "LessonChoice" === r.__typename ? "none" : "continue" : (t.warn("found empty page"), "continue"); }]);
+};
+
+
+=== WEB HIT: 1d0wmjzc3n8ix__mod_93206.js (/180462/) ===
+// Chunk: 1d0wmjzc3n8ix.js
+// Module IDs: 93206
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(566806), a = e.i(130197), s = e.i(61739), i = e.i(738619), r = e.i(183645);
+    e.i(862996);
+    var l = e.i(743043), n = e.i(198833), o = e.i(463866), d = e.i(270985);
+    e.i(135548);
+    var C = e.i(77511), p = e.i(759995);
+    e.i(622015);
+    var c = e.i(252333), u = e.i(733373), x = e.i(180462);
+    let g = "KojiEntranceVM", h = { boolean: { darkMode: "darkMode" }, string: { events: "events" }, trigger: { endAnimation: "endAnimation", playAnimation: "playAnimation", reset: "reset" } };
+    var m = e.i(776636), f = e.i(925909), b = e.i(792493);
+    let y = h, w = c.css.raw({ opacity: 0, position: "relative", transform: "[translateY(40px)]", transition: "[opacity 1.5s ease-out, transform 1.5s ease-out]", zIndex: "relativeFront" }), v = c.css.raw({ opacity: 1, position: "relative", transform: "[translateY(0)]", transition: "[opacity 1.5s ease-out, transform 1.5s ease-out]", zIndex: "relativeFront" }), V = { compact: c.css.raw({ paddingBottom: { base: "10", lg: "12" }, paddingTop: { base: "10", lg: "12" } }), default: c.css.raw({ paddingBottom: { base: "16", lg: "[108px]" }, paddingTop: { base: "[60px]", lg: "[80px]" } }), expanded: c.css.raw({ paddingBottom: { base: "[109px]", lg: "[184px]" }, paddingTop: { base: "[102px]", lg: "[136px]" } }) }, j = { compact: c.css.raw({ top: { base: "[calc(40px + 44px)]", lg: "[calc(48px + 44px)]", xl: "[calc(48px + 54px)]" } }), default: c.css.raw({ top: { base: "[calc(60px + 44px)]", lg: "[calc(80px + 44px)]", xl: "[calc(80px + 54px)]" } }), expanded: c.css.raw({ top: { base: "[calc(102px + 44px)]", lg: "[calc(136px + 44px)]", xl: "[calc(136px + 54px)]" } }) };
+    function L({ spacing: e }) { return (0, t.jsx)(C.Box, { "aria-hidden": true, "data-slot": "lohp-koji-glow", styles: c.css.raw({ background: "[linear-gradient(180deg, #8CC8AA 2.59%, #DDEBC2 46.57%, #DAE1E1 100%)]", boxShadow: "[0 3.165px 3.165px 0 rgba(0, 0, 0, 0.25)]", filter: "[blur(2px)]", height: "466px", left: "[50%]", opacity: .14, position: "absolute", transform: "[translateX(-50%)]", width: { base: "88px", xl: "108px" } }, j[e]) }); }
+    function M() { return (0, t.jsx)(C.Box, { "data-slot": "lohp-koji-avatar", styles: c.css.raw({ height: { base: "88px", xl: "108px" }, position: "relative", width: { base: "88px", xl: "108px" }, zIndex: "relativeFront" }), children: (0, t.jsx)(n.Img, { alt: "", src: r.default, styles: c.css.raw({ display: "block", height: "full", width: "full" }) }) }); }
+    e.s(["MeetKojiSection", 0, function ({ afterHeading: e, children: r, heading: n, spacing: h = "default", subtitle: j }) {
+            let { endAnimation: H, hasLoadError: S, hasTextIn: k, isPlaying: T, isReady: I, resumeAnimation: B, RiveComponent: Z, start: E } = (({ darkMode: e = false } = {}) => {
+                let [t, s] = (0, a.useState)(false), { rive: i, RiveComponent: r } = (0, m.useRiveObservable)({ artboard: "MAIN_KojiEntrance", autoplay: false, src: x.lohpKojiEntranceRiveHref, stateMachines: "KojiEntrance", onLoadError: () => s(true) }, { fitCanvasToArtboardHeight: true }), l = (0, u.useViewModel)(i, { name: g }), n = (0, u.useViewModelInstance)(l, { rive: i }), { value: o } = (0, u.useViewModelInstanceString)(y.string.events, n), d = (0, b.useStableVmBoolean)(y.boolean.darkMode, n), C = (0, b.useStableVmTrigger)(y.trigger.playAnimation, n), p = (0, b.useStableVmTrigger)(y.trigger.endAnimation, n), c = (0, b.useStableVmTrigger)(y.trigger.reset, n), h = !!(n && i), [w, v] = (0, a.useState)("not-ready"), [V, j] = (0, a.useState)(false), L = (0, a.useRef)(i);
+                L.current = i;
+                (0, a.useEffect)(() => {
+                    if (t) {
+                        j(true);
+                    }
+                }, [t]);
+                (0, a.useEffect)(() => {
+                    if ("not-ready" === w && h) {
+                        (d(e), v("ready"));
+                    }
+                }, [h, e, w, d]);
+                let M = (0, a.useCallback)(() => {
+                    if ("ready" !== w)
+                        return;
+                    let e = L.current;
+                    if (e && !e.isPlaying) {
+                        e.play();
+                    }
+                    (0, f.safeTrigger)(C);
+                    v("playing");
+                }, [C, w]), H = (0, a.useCallback)(() => {
+                    let e = L.current;
+                    if (e && !e.isPlaying) {
+                        e.play();
+                    }
+                    (0, f.safeTrigger)(C);
+                }, [C]), S = (0, a.useCallback)(() => (0, f.safeTrigger)(p), [p]);
+                (0, a.useEffect)(() => {
+                    if ("playing" === w && "textIn" === o) {
+                        j(true);
+                    }
+                }, [w, o]);
+                (0, a.useEffect)(() => {
+                    if ("playing" !== w || V)
+                        return;
+                    let e = setTimeout(() => j(true), 5e3);
+                    return () => clearTimeout(e);
+                }, [w, V]);
+                return { endAnimation: S, hasLoadError: t, hasTextIn: V, isPlaying: "playing" === w, isReady: "ready" === w, resumeAnimation: H, RiveComponent: r, start: M, reset: () => (0, f.safeTrigger)(c) };
+            })(), P = (0, a.useRef)(null), F = (0, a.useRef)(false), A = (0, i.useIntersectionObserver)(P, { threshold: .33 });
+            (0, a.useEffect)(() => {
+                if (!F.current && I && A?.isIntersecting) {
+                    (F.current = true, E());
+                }
+            }, [I, A?.isIntersecting, E]);
+            let D = (0, p.useMediaCoordinator)(), N = (0, a.useId)(), W = (0, a.useRef)(false);
+            (0, a.useEffect)(() => {
+                if (T && D)
+                    return D.register(N, { pause: H, play: B, skipBottomThreshold: true, userPausedRef: W, getContainer: () => P.current }), () => D.unregister(N);
+            }, [T, D, N, B, H]);
+            return (0, t.jsxs)(d.Section, { "data-slot": "lohp-meet-koji", styles: c.css.raw({ bg: "bg.primary", display: "flex", flexDirection: "column", overflow: "visible", position: "relative", width: "full" }), children: [S && (0, t.jsx)(L, { spacing: h }), (0, t.jsxs)(C.Box, { ref: P, "data-slot": "lohp-koji-entrance", styles: c.css.raw({ alignItems: "center", display: "flex", flexDirection: "column", gap: { base: "8", lg: "12" }, paddingX: { base: "7", xl: "0" }, position: "relative", width: "full" }, V[h]), children: [S ? (0, t.jsx)(M, {}) : (0, t.jsx)(C.Box, { "aria-hidden": true, "data-slot": "lohp-koji-avatar", styles: c.css.raw({ height: { base: "88px", xl: "108px" }, maxWidth: "full", overflow: "visible", position: "relative", width: { base: "280px", xl: "340px" } }), children: (0, t.jsx)(Z, {}) }), (0, t.jsxs)(C.Box, { styles: c.css.raw(k ? v : w, { alignItems: "center", display: "flex", flexDirection: "column", gap: "6" }), children: [(0, t.jsx)(l.Heading, { as: "h2", styles: c.css.raw({ color: "text.primary", textAlign: "center", textStyle: { base: "display.3xl", md: "display.4xl", xl: "display.5xl" } }), children: n ?? (0, t.jsx)(s.FormattedMessage, { defaultMessage: "Meet Koji, {smBr}your {mdBr}personal {smBr}tutor", id: "AAICSC", values: { mdBr: (0, t.jsx)("br", { className: (0, c.css)({ display: { base: "none", md: "block", lg: "none" } }) }), smBr: (0, t.jsx)("br", { className: (0, c.css)({ display: { md: "none" } }) }) } }) }), j && (0, t.jsx)(o.P, { styles: c.css.raw({ color: "text.secondary", fontSize: { base: "[16px]", xl: "[18px]" }, letterSpacing: "[-0.18px]", lineHeight: "1.5", maxWidth: "621px", textAlign: "center" }), children: j })] }), e && (0, t.jsx)(C.Box, { "data-slot": "lohp-koji-after-heading", styles: c.css.raw({ alignItems: "center", display: "flex", flexDirection: "column", marginTop: { base: "2", lg: "3" }, position: "relative", width: "full", zIndex: "relativeFront" }), children: e })] }), r] });
+        }], 93206);
+};
+
+
+=== WEB HIT: 2v_5k01rcaskm__mod_180462.js (/180462/, /askKojiRiveHref/) ===
+// Chunk: 2v_5k01rcaskm.js
+// Module IDs: 180462
+const moduleFactory = e => {
+    "use strict";
+    e.s(["askKojiRiveHref", 0, "/rive/ask_koji.410199b8.riv", "endstateLeagueBadgeRiveAssetHref", 0, "/rive/leagues-badges.45867fa0.riv", "endstateRefreshRiveAssetHref", 0, "/rive/endstates.e233a7c3.riv", "kojiGameboardRiveHref", 0, "/rive/koji-gameboard.e2320c48.riv", "kojiJumpBackInRiveHref", 0, "/rive/koji-jump-back-in.7a4d3c18.riv", "kojiSpeechBubbleRiveHref", 0, "/rive/koji-speech-bubble.5abaf0ba.riv", "lcrKojiTransitionHref", 0, "/rive/lcr-koji-transition.c8f8f68d.riv", "lessonLoaderRiveHref", 0, "/rive/lesson-loader.ac940c03.riv", "levelCheckAssessmentIntroRiveHref", 0, "/rive/level-check-assessment-intro.1dfae46f.riv", "levelCheckRiveHref", 0, "/rive/level-check.e74e7d3c.riv", "levelInsertionAcceptanceRiveHref", 0, "/rive/level-insertion-acceptance.0b247613.riv", "levelInsertionIntroRiveHref", 0, "/rive/level-insertion-intro.fb376b71.riv", "lightningRiveHref", 0, "/rive/lightning.6513fd63.riv", "lohpCtaKojiRiveAssetHref", 0, "/rive/lohp-cta-koji-rive.ad3fb542.riv", "lohpKojiEntranceRiveHref", 0, "/rive/lohp_koji_entrance.344647d5.riv", "newYearEndstateRiveHref", 0, "/rive/new_year_endstate_promo.32852c2a.riv", "nuxKojiOnboardingRiveHref", 0, "/rive/nux-koji-onboarding.6a89f9a2.riv", "nuxKojiReactionsAssetHref", 0, "/rive/nux_koji_reactions_v2.c14662ad.riv", "nuxKojiRiveAssetHref", 0, "/rive/nux-koji.2611eb62.riv", "nuxLoadersRiveHref", 0, "/rive/nux_loaders.51875c1e.riv", "nuxRefreshRiveHref", 0, "/rive/nux-refresh.62cd2c8c.riv", "nuxRevampRiveHref", 0, "/rive/nux_revamp.d192d940.riv", "odpLoadingGamifiedRiveHref", 0, "/rive/ondemand-gamified.e9b9a0f3.riv", "onboardingKojiRiveHref", 0, "/rive/onboarding-koji.4bd87127.riv", "personalizedPracticeNudgeRiveHref", 0, "/rive/personalized-practice-nudge.8d7e7c26.riv", "postCheckoutFlowPremiumProRiveHref", 0, "/rive/post-checkout-flow-premium-pro.a15dbd04.riv", "progressCheckNodeRiveHref", 0, "/rive/icp-node.add6a472.riv", "progressCheckRiveHref", 0, "/rive/progress-check.ae37b864.riv", "ruxKojiRiveBookHref", 0, "/rive/rux-koji-book.bc252df9.riv", "ruxKojiRiveBriefcaseHref", 0, "/rive/rux-koji-briefcase.ed4e6e67.riv"]);
+};
+
+
+=== WEB HIT: 3-scrarlkhkk5__mod_567316.js (/180462/) ===
+// Chunk: 3-scrarlkhkk5.js
+// Module IDs: 567316, 441294
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(566806), r = e.i(130197), s = e.i(744735), i = e.i(320585);
+    let a = (0, r.memo)(({ colorScheme: e, isCompleted: a = false, isMeterLocked: n = false, isSelected: l = false, ...o }) => { let u = (0, r.useId)(), c = i.token.var(`colors.${e}.500`); return (0, t.jsxs)(s.Icon, { width: "186px", height: "195px", viewBox: "0 0 186 195", ...o, children: [l && (0, t.jsxs)(t.Fragment, { children: [(0, t.jsx)("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M158.76 179.075C122.442 201.375 63.5577 201.375 27.239 179.075C-9.07968 156.776 -9.07968 120.623 27.239 98.3243C63.5577 76.0252 122.442 76.0253 158.76 98.3243C195.08 120.623 195.08 156.776 158.76 179.075ZM150.685 103.677C118.826 84.882 67.1732 84.882 35.3148 103.677C3.45644 122.471 3.45644 152.943 35.3148 171.738C67.1732 190.534 118.826 190.534 150.685 171.738C182.543 152.943 182.543 122.471 150.685 103.677Z", fill: `url(#${u}-paint-0-linear)` }), (0, t.jsx)("mask", { id: `${u}-mask-0`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "0", y: "81", width: "186", height: "115", children: (0, t.jsx)("path", { d: "M158.76 179.075C122.442 201.375 63.5576 201.375 27.2389 179.075C-9.07963 156.777 -9.07963 120.624 27.2389 98.3242C63.5576 76.0257 122.442 76.0257 158.76 98.3242C195.079 120.624 195.079 156.777 158.76 179.075ZM150.685 103.678C118.826 84.8825 67.1731 84.8825 35.3147 103.678C3.45641 122.472 3.45641 152.944 35.3147 171.739C67.1731 190.534 118.826 190.534 150.685 171.739C182.543 152.944 182.543 122.472 150.685 103.678Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-0)`, children: [(0, t.jsx)("path", { d: "M94.7567 147.252C121.566 147.252 143.299 168.982 143.299 195.79C143.299 222.596 121.566 244.328 94.7567 244.328C67.9473 244.328 46.2142 222.596 46.2142 195.79C46.2142 168.982 67.9473 147.252 94.7567 147.252Z", fill: `url(#${u}-paint-1-radial)` }), (0, t.jsx)("g", { style: { mixBlendMode: "color" }, children: (0, t.jsx)("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M158.76 179.075C122.442 201.375 63.5577 201.375 27.239 179.075C-9.07968 156.776 -9.07968 120.623 27.239 98.3243C63.5577 76.0252 122.442 76.0253 158.76 98.3243C195.08 120.623 195.08 156.776 158.76 179.075Z", fill: c }) })] })] }), (0, t.jsx)("path", { d: "M131.173 151.336C110.114 163.858 75.9705 163.857 54.9115 151.336C33.8521 138.814 33.8521 118.512 54.9115 105.991C75.9705 93.4696 110.114 93.4695 131.173 105.991C152.232 118.513 152.232 138.814 131.173 151.336ZM140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: "black" }), (0, t.jsx)("path", { d: "M140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M54.9114 151.336C75.9704 163.858 110.114 163.858 131.173 151.336C152.232 138.815 152.232 118.513 131.173 105.992C110.114 93.4701 75.9704 93.4703 54.9114 105.992C33.8521 118.513 33.8521 138.815 54.9114 151.336Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M54.9114 151.336C75.9704 163.858 110.114 163.858 131.173 151.336C152.232 138.815 152.232 118.513 131.173 105.992C110.114 93.4701 75.9704 93.4703 54.9114 105.992C33.8521 118.513 33.8521 138.815 54.9114 151.336Z", fill: "white", fillOpacity: "0.74902" }), (0, t.jsx)("path", { d: "M140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: "#666666" }), (0, t.jsx)("mask", { id: `${u}-mask-1`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "26", y: "98", width: "135", height: "79", children: (0, t.jsx)("path", { d: "M140.448 165.234C114.266 180.601 71.8179 180.601 45.6364 165.234C19.4549 149.866 19.4549 124.951 45.6364 109.583C71.8179 94.2161 114.266 94.2161 140.448 109.583C166.629 124.951 166.629 149.866 140.448 165.234Z", fill: "white" }) }), (0, t.jsx)("g", { mask: `url(#${u}-mask-1)`, children: (0, t.jsx)("path", { d: "M93.0423 90.7703L162.999 184.046H23.0852L93.0423 90.7703Z", fill: "white", fillOpacity: "0.2" }) }), (0, t.jsx)("mask", { id: `${u}-mask-2`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "39", y: "96", width: "108", height: "65", children: (0, t.jsx)("path", { d: "M131.173 151.336C110.114 163.858 75.9706 163.858 54.9116 151.336C33.8524 138.814 33.8524 118.513 54.9116 105.991C75.9706 93.47 110.114 93.47 131.173 105.991C152.232 118.513 152.232 138.814 131.173 151.336Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-2)`, children: [(0, t.jsx)("path", { d: "M25.7317 96.1954H160V162.079H25.7317V96.1954Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M25.7317 96.1954H160V162.079H25.7317V96.1954Z", fill: "white", fillOpacity: "0.25098" })] }), (0, t.jsx)("path", { d: "M62.1253 111.144C79.2002 101.469 106.884 101.469 123.959 111.144C141.034 120.82 141.034 136.508 123.959 146.184C106.884 155.859 79.2002 155.859 62.1253 146.184C45.0504 136.508 45.0504 120.82 62.1253 111.144Z", fill: "white" }), (0, t.jsx)("mask", { id: `${u}-mask-3`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "48", y: "103", width: "90", height: "51", children: (0, t.jsx)("path", { d: "M61.8163 110.969C79.062 101.196 107.022 101.196 124.268 110.969C141.514 120.741 141.514 136.586 124.268 146.358C107.022 156.131 79.062 156.131 61.8163 146.358C44.5707 136.586 44.5707 120.741 61.8163 110.969Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-3)`, children: [(0, t.jsx)("path", { d: "M89.8113 103.886H137.179V153.497H89.8113V103.886ZM116.718 142.09C103.544 149.489 82.1859 149.489 69.0124 142.09C55.839 134.691 55.839 122.694 69.0124 115.295C82.1859 107.896 103.544 107.896 116.718 115.295C129.891 122.694 129.891 134.691 116.718 142.09Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M89.8113 103.886H137.179V153.497H89.8113V103.886ZM116.718 142.09C103.544 149.489 82.1859 149.489 69.0124 142.09C55.839 134.691 55.839 122.694 69.0124 115.295C82.1859 107.896 103.544 107.896 116.718 115.295C129.891 122.694 129.891 134.691 116.718 142.09Z", fill: "white", fillOpacity: "0.25098" }), (0, t.jsx)("path", { d: "M46.4641 103.886H90.0708V153.497H46.4641V103.886Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M46.4641 103.886H90.0708V153.497H46.4641V103.886Z", fill: "white", fillOpacity: "0.25098" })] }), (0, t.jsx)("mask", { id: `${u}-mask-4`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "49", y: "103", width: "88", height: "51", children: (0, t.jsx)("path", { d: "M96.0666 153.447C104.059 153.447 121.965 150.233 131.268 140.93C138.559 133.639 138.636 123.913 131.268 116.546C123.093 108.371 106.733 103.996 96.0526 103.996V109.817C100.854 109.816 110.75 111.852 116.84 115.295C129.792 122.708 129.792 134.704 116.84 142.089C111.037 145.369 100.353 147.567 96.0526 147.567L96.0666 153.447ZM89.9937 153.448C82.0014 153.448 64.0946 150.234 54.7917 140.931C47.501 133.64 47.4245 123.915 54.7917 116.548C62.9667 108.373 79.3269 103.998 90.0076 103.998V109.818C85.9959 109.818 75.31 111.854 69.2198 115.296C56.1289 122.695 56.1289 134.691 69.2198 142.091C75.023 145.371 85.3228 147.569 90.0076 147.569L89.9937 153.448Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-4)`, children: [(0, t.jsx)("path", { d: "M62.1253 111.201C79.2002 101.526 106.884 101.526 123.959 111.201C141.034 120.877 141.034 136.565 123.959 146.241C106.884 155.916 79.2002 155.916 62.1253 146.241C45.0504 136.565 45.0504 120.877 62.1253 111.201Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M62.1253 111.201C79.2002 101.526 106.884 101.526 123.959 111.201C141.034 120.877 141.034 136.565 123.959 146.241C106.884 155.916 79.2002 155.916 62.1253 146.241C45.0504 136.565 45.0504 120.877 62.1253 111.201Z", fill: "white", fillOpacity: l ? undefined : "0.74902" })] }), (0, t.jsx)("g", { style: { mixBlendMode: "color" }, children: (0, t.jsx)("path", { d: "M131.173 150.633C110.114 162.994 75.9702 162.994 54.9111 150.633C33.8518 138.272 33.8518 118.231 54.9111 105.87C75.9702 93.51 110.114 93.51 131.173 105.87C152.232 118.231 152.232 138.272 131.173 150.633ZM140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: c }) }), a && (0, t.jsxs)(t.Fragment, { children: [(0, t.jsx)("mask", { id: `${u}-mask-5`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "48", y: "103", width: "90", height: "51", children: (0, t.jsx)("path", { d: "M61.8163 110.969C79.062 101.196 107.022 101.196 124.268 110.969C141.514 120.741 141.514 136.586 124.268 146.358C107.022 156.131 79.062 156.131 61.8163 146.358C44.5707 136.586 44.5707 120.741 61.8163 110.969Z", fill: "white" }) }), (0, t.jsx)("g", { mask: `url(#${u}-mask-5)`, children: (0, t.jsx)("path", { d: "M104.942 122.956L102.056 120.772L89.9368 129.999L84.7426 126.155L81.8569 128.123L89.9368 134.152L104.942 122.956Z", fill: "white" }) })] }), n && !a && (0, t.jsx)("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M94.4423 136.277C93.7756 136.324 93.0963 136.349 92.407 136.349C83.5674 136.349 76.4016 132.344 76.4016 127.404C76.4016 122.464 83.5674 118.46 92.407 118.46C101.084 118.46 108.147 122.318 108.405 127.131H112.809C112.549 120.959 103.515 116 92.407 116C81.1364 116 72 121.106 72 127.404C72 133.702 81.1364 139.45 92.407 139.45C93.0938 139.45 93.7727 139.431 94.4423 139.393V136.277ZM94.5702 121.026V128.657L87.0839 133.335L84.4052 131.661L91.2385 127.153V121.025L94.5702 121.026ZM100.401 130.857C100.401 129.128 102.334 127.724 104.718 127.724C107.102 127.724 109.035 129.128 109.035 130.857V131.362H109.234C109.609 131.362 109.965 131.541 110.205 131.851L112.489 134.796C112.88 135.3 112.88 136.031 112.489 136.534L110.205 139.479C109.965 139.789 109.609 139.968 109.234 139.968H100.2C99.8246 139.968 99.4688 139.789 99.2286 139.479L96.9444 136.534C96.5538 136.031 96.5538 135.3 96.9444 134.796L99.2286 131.851C99.4688 131.541 99.8246 131.362 100.2 131.362H100.401V130.857ZM106.736 130.831V131.362H102.7V130.831C102.7 130.023 103.604 129.367 104.718 129.367C105.833 129.367 106.736 130.023 106.736 130.831Z", fill: "black", fillOpacity: "0.2" }), (0, t.jsxs)("defs", { children: [(0, t.jsxs)("linearGradient", { id: `${u}-paint-0-linear`, x1: "92.9994", y1: "195.799", x2: "92.9994", y2: "81.6", gradientUnits: "userSpaceOnUse", children: [(0, t.jsx)("stop", { stopColor: "#999999" }), (0, t.jsx)("stop", { offset: "1", stopColor: "#999999", stopOpacity: "0" })] }), (0, t.jsxs)("radialGradient", { id: `${u}-paint-1-radial`, cx: "0", cy: "0", r: "1", gradientUnits: "userSpaceOnUse", gradientTransform: "translate(95.4061 195.79) scale(47.8932 47.8888)", children: [(0, t.jsx)("stop", { stopColor: "white" }), (0, t.jsx)("stop", { offset: "1", stopColor: "white", stopOpacity: "0" })] })] })] }); });
+    e.s(["StartedNode", 0, a], 567316);
+    var n = e.i(733373), l = e.i(180462);
+    let o = "node_all";
+    var u = e.i(564268), c = e.i(266579), d = e.i(608523), p = e.i(776636);
+    let h = (e, t) => {
+        requestAnimationFrame(() => {
+            try {
+                if (e) {
+                    (e.value = t);
+                }
+            }
+            catch { }
+        });
+    };
+    d.riveWasmPreload;
+    (0, d.getPreloadForRiveAsset)(l.kojiGameboardRiveHref);
+    e.s(["useKojiGameboardRive", 0, function ({ isCompleted: e, isDarkMode: t = false, isLevelReview: s, isMeterLocked: i, isSelected: a, isStarted: l, llpColorScheme: d, onLoad: C, onLoadError: m, onStateChange: f, riveBuffer: g }) { let { rive: v, RiveComponent: x } = (0, p.useRiveObservable)(g ? { artboard: "Gameboard Node", autoplay: false, buffer: g, onLoad: C, onLoadError: m, onStateChange: f, stateMachines: o } : null, { fitCanvasToArtboardHeight: false }), j = (0, c.learningPathColorSchemeToRiveColorInput)(d), y = (0, n.useStateMachineInput)(v, o, "color", j), k = (0, n.useStateMachineInput)(v, o, "icon", e && !s ? 1 : 0), w = (0, n.useStateMachineInput)(v, o, "select", a), M = (0, n.useStateMachineInput)(v, o, "dark-mode", t), S = (0, n.useStateMachineInput)(v, o, "hover", false), P = (0, n.useStateMachineInput)(v, o, "level", s), I = (0, n.useStateMachineInput)(v, o, "padlock", !e && i), N = (0, n.useStateMachineInput)(v, o, "completed", e || l), T = (0, n.useStateMachineInput)(v, o, "koji_appear"), b = (0, n.useStateMachineInput)(v, o, "koji_enter_lesson"), _ = (0, n.useStateMachineInput)(v, o, "koji_disappear"), L = (0, n.useStateMachineInput)(v, o, "koji_appear_enter"), H = (0, r.useMemo)(() => ({ appear: () => (0, u.safeFire)(T), appearEnter: () => (0, u.safeFire)(L), disappear: () => (0, u.safeFire)(_), enterLesson: () => (0, u.safeFire)(b) }), [T, L, _, b]), V = (0, r.useMemo)(() => ({ colorInput: y, completedInput: N, iconInput: k, levelReviewInput: P, padlockInput: I, selectedInput: w }), [y, N, k, I, w, P]); v && !v.isPlaying && v.play(); v?.isPlaying && M && (M.value = t); return { isPlaying: !!v?.isPlaying, RiveComponent: x, triggerInputs: H, valueInputs: V, setIsHovered: e => h(S, e), setIsSelected: e => h(w, e) }; }], 441294);
+};
+
+
+=== WEB HIT: 3y-4ubnmv18ty__mod_567316.js (/180462/) ===
+// Chunk: 3y-4ubnmv18ty.js
+// Module IDs: 567316, 441294
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(566806), r = e.i(130197), s = e.i(744735), i = e.i(320585);
+    let a = (0, r.memo)(({ colorScheme: e, isCompleted: a = false, isMeterLocked: n = false, isSelected: l = false, ...o }) => { let u = (0, r.useId)(), c = i.token.var(`colors.${e}.500`); return (0, t.jsxs)(s.Icon, { width: "186px", height: "195px", viewBox: "0 0 186 195", ...o, children: [l && (0, t.jsxs)(t.Fragment, { children: [(0, t.jsx)("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M158.76 179.075C122.442 201.375 63.5577 201.375 27.239 179.075C-9.07968 156.776 -9.07968 120.623 27.239 98.3243C63.5577 76.0252 122.442 76.0253 158.76 98.3243C195.08 120.623 195.08 156.776 158.76 179.075ZM150.685 103.677C118.826 84.882 67.1732 84.882 35.3148 103.677C3.45644 122.471 3.45644 152.943 35.3148 171.738C67.1732 190.534 118.826 190.534 150.685 171.738C182.543 152.943 182.543 122.471 150.685 103.677Z", fill: `url(#${u}-paint-0-linear)` }), (0, t.jsx)("mask", { id: `${u}-mask-0`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "0", y: "81", width: "186", height: "115", children: (0, t.jsx)("path", { d: "M158.76 179.075C122.442 201.375 63.5576 201.375 27.2389 179.075C-9.07963 156.777 -9.07963 120.624 27.2389 98.3242C63.5576 76.0257 122.442 76.0257 158.76 98.3242C195.079 120.624 195.079 156.777 158.76 179.075ZM150.685 103.678C118.826 84.8825 67.1731 84.8825 35.3147 103.678C3.45641 122.472 3.45641 152.944 35.3147 171.739C67.1731 190.534 118.826 190.534 150.685 171.739C182.543 152.944 182.543 122.472 150.685 103.678Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-0)`, children: [(0, t.jsx)("path", { d: "M94.7567 147.252C121.566 147.252 143.299 168.982 143.299 195.79C143.299 222.596 121.566 244.328 94.7567 244.328C67.9473 244.328 46.2142 222.596 46.2142 195.79C46.2142 168.982 67.9473 147.252 94.7567 147.252Z", fill: `url(#${u}-paint-1-radial)` }), (0, t.jsx)("g", { style: { mixBlendMode: "color" }, children: (0, t.jsx)("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M158.76 179.075C122.442 201.375 63.5577 201.375 27.239 179.075C-9.07968 156.776 -9.07968 120.623 27.239 98.3243C63.5577 76.0252 122.442 76.0253 158.76 98.3243C195.08 120.623 195.08 156.776 158.76 179.075Z", fill: c }) })] })] }), (0, t.jsx)("path", { d: "M131.173 151.336C110.114 163.858 75.9705 163.857 54.9115 151.336C33.8521 138.814 33.8521 118.512 54.9115 105.991C75.9705 93.4696 110.114 93.4695 131.173 105.991C152.232 118.513 152.232 138.814 131.173 151.336ZM140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: "black" }), (0, t.jsx)("path", { d: "M140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M54.9114 151.336C75.9704 163.858 110.114 163.858 131.173 151.336C152.232 138.815 152.232 118.513 131.173 105.992C110.114 93.4701 75.9704 93.4703 54.9114 105.992C33.8521 118.513 33.8521 138.815 54.9114 151.336Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M54.9114 151.336C75.9704 163.858 110.114 163.858 131.173 151.336C152.232 138.815 152.232 118.513 131.173 105.992C110.114 93.4701 75.9704 93.4703 54.9114 105.992C33.8521 118.513 33.8521 138.815 54.9114 151.336Z", fill: "white", fillOpacity: "0.74902" }), (0, t.jsx)("path", { d: "M140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: "#666666" }), (0, t.jsx)("mask", { id: `${u}-mask-1`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "26", y: "98", width: "135", height: "79", children: (0, t.jsx)("path", { d: "M140.448 165.234C114.266 180.601 71.8179 180.601 45.6364 165.234C19.4549 149.866 19.4549 124.951 45.6364 109.583C71.8179 94.2161 114.266 94.2161 140.448 109.583C166.629 124.951 166.629 149.866 140.448 165.234Z", fill: "white" }) }), (0, t.jsx)("g", { mask: `url(#${u}-mask-1)`, children: (0, t.jsx)("path", { d: "M93.0423 90.7703L162.999 184.046H23.0852L93.0423 90.7703Z", fill: "white", fillOpacity: "0.2" }) }), (0, t.jsx)("mask", { id: `${u}-mask-2`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "39", y: "96", width: "108", height: "65", children: (0, t.jsx)("path", { d: "M131.173 151.336C110.114 163.858 75.9706 163.858 54.9116 151.336C33.8524 138.814 33.8524 118.513 54.9116 105.991C75.9706 93.47 110.114 93.47 131.173 105.991C152.232 118.513 152.232 138.814 131.173 151.336Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-2)`, children: [(0, t.jsx)("path", { d: "M25.7317 96.1954H160V162.079H25.7317V96.1954Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M25.7317 96.1954H160V162.079H25.7317V96.1954Z", fill: "white", fillOpacity: "0.25098" })] }), (0, t.jsx)("path", { d: "M62.1253 111.144C79.2002 101.469 106.884 101.469 123.959 111.144C141.034 120.82 141.034 136.508 123.959 146.184C106.884 155.859 79.2002 155.859 62.1253 146.184C45.0504 136.508 45.0504 120.82 62.1253 111.144Z", fill: "white" }), (0, t.jsx)("mask", { id: `${u}-mask-3`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "48", y: "103", width: "90", height: "51", children: (0, t.jsx)("path", { d: "M61.8163 110.969C79.062 101.196 107.022 101.196 124.268 110.969C141.514 120.741 141.514 136.586 124.268 146.358C107.022 156.131 79.062 156.131 61.8163 146.358C44.5707 136.586 44.5707 120.741 61.8163 110.969Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-3)`, children: [(0, t.jsx)("path", { d: "M89.8113 103.886H137.179V153.497H89.8113V103.886ZM116.718 142.09C103.544 149.489 82.1859 149.489 69.0124 142.09C55.839 134.691 55.839 122.694 69.0124 115.295C82.1859 107.896 103.544 107.896 116.718 115.295C129.891 122.694 129.891 134.691 116.718 142.09Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M89.8113 103.886H137.179V153.497H89.8113V103.886ZM116.718 142.09C103.544 149.489 82.1859 149.489 69.0124 142.09C55.839 134.691 55.839 122.694 69.0124 115.295C82.1859 107.896 103.544 107.896 116.718 115.295C129.891 122.694 129.891 134.691 116.718 142.09Z", fill: "white", fillOpacity: "0.25098" }), (0, t.jsx)("path", { d: "M46.4641 103.886H90.0708V153.497H46.4641V103.886Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M46.4641 103.886H90.0708V153.497H46.4641V103.886Z", fill: "white", fillOpacity: "0.25098" })] }), (0, t.jsx)("mask", { id: `${u}-mask-4`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "49", y: "103", width: "88", height: "51", children: (0, t.jsx)("path", { d: "M96.0666 153.447C104.059 153.447 121.965 150.233 131.268 140.93C138.559 133.639 138.636 123.913 131.268 116.546C123.093 108.371 106.733 103.996 96.0526 103.996V109.817C100.854 109.816 110.75 111.852 116.84 115.295C129.792 122.708 129.792 134.704 116.84 142.089C111.037 145.369 100.353 147.567 96.0526 147.567L96.0666 153.447ZM89.9937 153.448C82.0014 153.448 64.0946 150.234 54.7917 140.931C47.501 133.64 47.4245 123.915 54.7917 116.548C62.9667 108.373 79.3269 103.998 90.0076 103.998V109.818C85.9959 109.818 75.31 111.854 69.2198 115.296C56.1289 122.695 56.1289 134.691 69.2198 142.091C75.023 145.371 85.3228 147.569 90.0076 147.569L89.9937 153.448Z", fill: "white" }) }), (0, t.jsxs)("g", { mask: `url(#${u}-mask-4)`, children: [(0, t.jsx)("path", { d: "M62.1253 111.201C79.2002 101.526 106.884 101.526 123.959 111.201C141.034 120.877 141.034 136.565 123.959 146.241C106.884 155.916 79.2002 155.916 62.1253 146.241C45.0504 136.565 45.0504 120.877 62.1253 111.201Z", fill: "#999999" }), (0, t.jsx)("path", { d: "M62.1253 111.201C79.2002 101.526 106.884 101.526 123.959 111.201C141.034 120.877 141.034 136.565 123.959 146.241C106.884 155.916 79.2002 155.916 62.1253 146.241C45.0504 136.565 45.0504 120.877 62.1253 111.201Z", fill: "white", fillOpacity: l ? undefined : "0.74902" })] }), (0, t.jsx)("g", { style: { mixBlendMode: "color" }, children: (0, t.jsx)("path", { d: "M131.173 150.633C110.114 162.994 75.9702 162.994 54.9111 150.633C33.8518 138.272 33.8518 118.231 54.9111 105.87C75.9702 93.51 110.114 93.51 131.173 105.87C152.232 118.231 152.232 138.272 131.173 150.633ZM140.448 165.233C114.266 180.601 71.8178 180.601 45.6362 165.233C19.4546 149.866 19.4546 124.95 45.6362 109.583C71.8178 94.2157 114.266 94.2157 140.448 109.583C166.63 124.95 166.63 149.866 140.448 165.233Z", fill: c }) }), a && (0, t.jsxs)(t.Fragment, { children: [(0, t.jsx)("mask", { id: `${u}-mask-5`, style: { maskType: "luminance" }, maskUnits: "userSpaceOnUse", x: "48", y: "103", width: "90", height: "51", children: (0, t.jsx)("path", { d: "M61.8163 110.969C79.062 101.196 107.022 101.196 124.268 110.969C141.514 120.741 141.514 136.586 124.268 146.358C107.022 156.131 79.062 156.131 61.8163 146.358C44.5707 136.586 44.5707 120.741 61.8163 110.969Z", fill: "white" }) }), (0, t.jsx)("g", { mask: `url(#${u}-mask-5)`, children: (0, t.jsx)("path", { d: "M104.942 122.956L102.056 120.772L89.9368 129.999L84.7426 126.155L81.8569 128.123L89.9368 134.152L104.942 122.956Z", fill: "white" }) })] }), n && !a && (0, t.jsx)("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M94.4423 136.277C93.7756 136.324 93.0963 136.349 92.407 136.349C83.5674 136.349 76.4016 132.344 76.4016 127.404C76.4016 122.464 83.5674 118.46 92.407 118.46C101.084 118.46 108.147 122.318 108.405 127.131H112.809C112.549 120.959 103.515 116 92.407 116C81.1364 116 72 121.106 72 127.404C72 133.702 81.1364 139.45 92.407 139.45C93.0938 139.45 93.7727 139.431 94.4423 139.393V136.277ZM94.5702 121.026V128.657L87.0839 133.335L84.4052 131.661L91.2385 127.153V121.025L94.5702 121.026ZM100.401 130.857C100.401 129.128 102.334 127.724 104.718 127.724C107.102 127.724 109.035 129.128 109.035 130.857V131.362H109.234C109.609 131.362 109.965 131.541 110.205 131.851L112.489 134.796C112.88 135.3 112.88 136.031 112.489 136.534L110.205 139.479C109.965 139.789 109.609 139.968 109.234 139.968H100.2C99.8246 139.968 99.4688 139.789 99.2286 139.479L96.9444 136.534C96.5538 136.031 96.5538 135.3 96.9444 134.796L99.2286 131.851C99.4688 131.541 99.8246 131.362 100.2 131.362H100.401V130.857ZM106.736 130.831V131.362H102.7V130.831C102.7 130.023 103.604 129.367 104.718 129.367C105.833 129.367 106.736 130.023 106.736 130.831Z", fill: "black", fillOpacity: "0.2" }), (0, t.jsxs)("defs", { children: [(0, t.jsxs)("linearGradient", { id: `${u}-paint-0-linear`, x1: "92.9994", y1: "195.799", x2: "92.9994", y2: "81.6", gradientUnits: "userSpaceOnUse", children: [(0, t.jsx)("stop", { stopColor: "#999999" }), (0, t.jsx)("stop", { offset: "1", stopColor: "#999999", stopOpacity: "0" })] }), (0, t.jsxs)("radialGradient", { id: `${u}-paint-1-radial`, cx: "0", cy: "0", r: "1", gradientUnits: "userSpaceOnUse", gradientTransform: "translate(95.4061 195.79) scale(47.8932 47.8888)", children: [(0, t.jsx)("stop", { stopColor: "white" }), (0, t.jsx)("stop", { offset: "1", stopColor: "white", stopOpacity: "0" })] })] })] }); });
+    e.s(["StartedNode", 0, a], 567316);
+    var n = e.i(733373), l = e.i(180462);
+    let o = "node_all";
+    var u = e.i(564268), c = e.i(266579), d = e.i(608523), p = e.i(776636);
+    let h = (e, t) => {
+        requestAnimationFrame(() => {
+            try {
+                if (e) {
+                    (e.value = t);
+                }
+            }
+            catch { }
+        });
+    };
+    d.riveWasmPreload;
+    (0, d.getPreloadForRiveAsset)(l.kojiGameboardRiveHref);
+    e.s(["useKojiGameboardRive", 0, function ({ isCompleted: e, isDarkMode: t = false, isLevelReview: s, isMeterLocked: i, isSelected: a, isStarted: l, llpColorScheme: d, onLoad: C, onLoadError: m, onStateChange: f, riveBuffer: g }) { let { rive: v, RiveComponent: x } = (0, p.useRiveObservable)(g ? { artboard: "Gameboard Node", autoplay: false, buffer: g, onLoad: C, onLoadError: m, onStateChange: f, stateMachines: o } : null, { fitCanvasToArtboardHeight: false }), j = (0, c.learningPathColorSchemeToRiveColorInput)(d), y = (0, n.useStateMachineInput)(v, o, "color", j), k = (0, n.useStateMachineInput)(v, o, "icon", e && !s ? 1 : 0), w = (0, n.useStateMachineInput)(v, o, "select", a), M = (0, n.useStateMachineInput)(v, o, "dark-mode", t), S = (0, n.useStateMachineInput)(v, o, "hover", false), P = (0, n.useStateMachineInput)(v, o, "level", s), I = (0, n.useStateMachineInput)(v, o, "padlock", !e && i), N = (0, n.useStateMachineInput)(v, o, "completed", e || l), T = (0, n.useStateMachineInput)(v, o, "koji_appear"), b = (0, n.useStateMachineInput)(v, o, "koji_enter_lesson"), _ = (0, n.useStateMachineInput)(v, o, "koji_disappear"), L = (0, n.useStateMachineInput)(v, o, "koji_appear_enter"), H = (0, r.useMemo)(() => ({ appear: () => (0, u.safeFire)(T), appearEnter: () => (0, u.safeFire)(L), disappear: () => (0, u.safeFire)(_), enterLesson: () => (0, u.safeFire)(b) }), [T, L, _, b]), V = (0, r.useMemo)(() => ({ colorInput: y, completedInput: N, iconInput: k, levelReviewInput: P, padlockInput: I, selectedInput: w }), [y, N, k, I, w, P]); v && !v.isPlaying && v.play(); v?.isPlaying && M && (M.value = t); return { isPlaying: !!v?.isPlaying, RiveComponent: x, triggerInputs: H, valueInputs: V, setIsHovered: e => h(S, e), setIsSelected: e => h(w, e) }; }], 441294);
+};
+
+
+=== CLONE src/types/index.ts ===
+// Core types reverse-engineered from Brilliant GraphQL and App AST
+
+export type ComponentType = 
+  | 'LessonText'
+  | 'LessonProblem'
+  | 'LessonInteractive'
+  | 'LessonConceptBox'
+  | 'LessonTable'
+  | 'LessonImage';
+
+export interface LessonTextComponent {
+  __typename: 'LessonText';
+  id: string;
+  text: string; // Markdown + LaTeX: $y = mx + b$
+}
+
+export interface LessonImageComponent {
+  __typename: 'LessonImage';
+  id: string;
+  url: string;
+  caption?: string;
+  alt: string;
+  forceLightMode?: boolean;
+}
+
+export interface LessonInteractiveComponent {
+  __typename: 'LessonInteractive';
+  id: string;
+  assetType: 'coordinate-plane' | 'logic-gates' | 'neural-net' | 'frequency-slider';
+  config: Record<string, any>;
+  forceLightMode?: boolean;
+}
+
+export interface ProblemChoice {
+  id: string;
+  label: string;
+  isCorrect: boolean;
+  explanation: string;
+}
+
+export interface LessonProblemComponent {
+  __typename: 'LessonProblem';
+  id: string;
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+  question: string; // LaTeX formatted
+  promptAsset?: LessonInteractiveComponent;
+  problemType: 'MULTIPLE_CHOICE' | 'INTERACTIVE_COORDINATE' | 'CIRCUIT_TOGGLE' | 'SLIDER_TARGET';
+  choices?: ProblemChoice[];
+  targetValue?: number | [number, number]; // Target point or slider value
+  tolerance?: number;
+  explanationSteps: string[]; // Socratic steps
+  solved: boolean;
+}
+
+export interface LessonConceptBoxComponent {
+  __typename: 'LessonConceptBox';
+  id: string;
+  title: string;
+  content: string;
+  iconName: 'lightbulb' | 'target' | 'compass' | 'cpu';
+}
+
+export interface LessonTableComponent {
+  __typename: 'LessonTable';
+  id: string;
+  headers: string[];
+  rows: string[][];
+  bordered?: boolean;
+}
+
+export type LessonComponent = 
+  | LessonTextComponent
+  | LessonImageComponent
+  | LessonInteractiveComponent
+  | LessonProblemComponent
+  | LessonConceptBoxComponent
+  | LessonTableComponent;
+
+export interface LessonPage {
+  id: string;
+  title: string;
+  components: LessonComponent[];
+}
+
+export interface LessonContent {
+  id: string;
+  slug: string;
+  title: string;
+  courseSlug: string;
+  chapterSlug: string;
+  versionName: string;
+  pages: LessonPage[];
+}
+
+export interface GameboardLessonNode {
+  nodeKey: string;
+  lessonSlug: string;
+  title: string;
+  contentUrl: string;
+  status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+  isLocked: boolean;
+  isPremiumLocked: boolean;
+  xpReward: number;
+}
+
+export interface GameboardLevel {
+  slug: string;
+  name: string;
+  description: string;
+  nodes: GameboardLessonNode[];
+}
+
+export interface Course {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  subject: 'MATH' | 'CS' | 'AI';
+  imageUrl: string;
+  totalLessons: number;
+  completedLessons: number;
+  levels: GameboardLevel[];
+}
+
+// AskKojiVM Rive State Machine model
+export type KojiTrigger = 
+  | 'idle'
+  | 'thinking'
+  | 'isTalking'
+  | 'lookUp'
+  | 'lookDown'
+  | 'lookLeft'
+  | 'lookRight'
+  | 'incorrect'
+  | 'yesAnd'
+  | 'correctAfterIncorrect'
+  | 'successSmall'
+  | 'successBigOne';
+
+export interface KojiState {
+  isTalking: boolean;
+  isLoading: boolean;
+  currentGaze: 'center' | 'left' | 'right' | 'up' | 'down';
+  emotion: 'neutral' | 'curious' | 'encouraging' | 'happy' | 'celebrating';
+  activeBubbleText: string | null;
+  mode: 'socratic' | 'direct' | 'quiz';
+}
+
+export interface StreakInfo {
+  currentStreak: number;
+  maxStreakCharges: number;
+  availableStreakCharges: number;
+  dailyGoalProblems: number;
+  problemsCompletedToday: number;
+  calendar: { date: string; completed: boolean }[];
+}
+
+export interface LeaderboardPlayer {
+  uuid: string;
+  name: string;
+  rank: number;
+  avatarColor: string;
+  xp: number;
+  isCurrentUser: boolean;
+}
+
+export interface LeagueCohort {
+  leagueName: string;
+  tierLevel: number;
+  endsInDays: number;
+  players: LeaderboardPlayer[];
+  promotionCutoffRank: number;
+  demotionCutoffRank: number;
+}
+
+
+=== CLONE src/components/koji/KojiCompanion.tsx ===
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { sound } from '../../services/soundService';
+import { MessageSquare, Sparkles } from 'lucide-react';
+import { KojiTrigger } from '../../types';
+
+interface KojiCompanionProps {
+  trigger?: KojiTrigger;
+  isTalking?: boolean;
+  activeBubble?: string | null;
+  onClick?: () => void;
+  className?: string;
+}
+
+export const KojiCompanion: React.FC<KojiCompanionProps> = ({
+  trigger = 'idle',
+  isTalking = false,
+  activeBubble = null,
+  onClick,
+  className = '',
+}) => {
+  const [pupilPos, setPupilPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Directional eye tracking: follow mouse pointer
+  const handlePointerMove = useCallback((e: MouseEvent) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const deltaX = e.clientX - centerX;
+    const deltaY = e.clientY - centerY;
+    const angle = Math.atan2(deltaY, deltaX);
+
+    // Limit pupil max travel distance (max 3.5px)
+    const dist = Math.min(3.5, Math.hypot(deltaX, deltaY) / 40);
+    setPupilPos({
+      x: Math.cos(angle) * dist,
+      y: Math.sin(angle) * dist,
+    });
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('mousemove', handlePointerMove);
+    return () => window.removeEventListener('mousemove', handlePointerMove);
+  }, [handlePointerMove]);
+
+  // Expression styling based on trigger
+  const isCelebrating = trigger === 'successBigOne' || trigger === 'correctAfterIncorrect';
+  const isEmpathetic = trigger === 'incorrect';
+  const isThinking = trigger === 'thinking';
+
+  return (
+    <div
+      ref={containerRef}
+      onClick={() => { sound.playClick(); onClick?.(); }}
+      className={`relative inline-flex flex-col items-center cursor-pointer group select-none transition-transform hover:scale-105 active:scale-95 ${className}`}
+      title="Ask Koji (AI Personal Tutor)"
+    >
+      {/* Speech / Hint Bubble (if active) */}
+      {activeBubble && (
+        <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-30 bg-slate-900 border border-emerald-500/50 shadow-xl shadow-emerald-500/10 rounded-2xl px-4 py-2 text-xs font-bold text-emerald-300 whitespace-nowrap animate-bounce flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+          <span>{activeBubble}</span>
+          <div className="absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-slate-900 border-r border-b border-emerald-500/50 rotate-45" />
+        </div>
+      )}
+
+      {/* Floating Koji Body Vector */}
+      <div className="relative w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center">
+        {/* Ambient Glow */}
+        <div className={`absolute inset-0 rounded-full blur-xl transition-all duration-300 ${
+          isCelebrating
+            ? 'bg-amber-400/40 animate-pulse'
+            : isEmpathetic
+            ? 'bg-blue-400/20'
+            : isTalking
+            ? 'bg-emerald-400/40 animate-pulse'
+            : 'bg-emerald-500/20 group-hover:bg-emerald-500/30'
+        }`} />
+
+        <svg
+          viewBox="0 0 100 100"
+          className="w-full h-full filter drop-shadow-lg transition-transform duration-300 group-hover:-translate-y-1"
+        >
+          {/* Main Body (Friendly Blob) */}
+          <path
+            d="M50 12 C72 12, 88 28, 88 50 C88 74, 70 88, 50 88 C30 88, 12 74, 12 50 C12 28, 28 12, 50 12 Z"
+            fill="url(#kojiBodyGrad)"
+            stroke="#10b981"
+            strokeWidth="2.5"
+          />
+
+          {/* Eye Left */}
+          <g transform="translate(34, 44)">
+            <ellipse cx="0" cy="0" rx="9" ry="11" fill="#ffffff" />
+            <circle
+              cx={pupilPos.x}
+              cy={pupilPos.y}
+              r={isCelebrating ? 4 : 5}
+              fill="#0f172a"
+            />
+            {/* Eye sparkle */}
+            <circle cx={pupilPos.x + 2} cy={pupilPos.y - 2} r="1.8" fill="#ffffff" />
+          </g>
+
+          {/* Eye Right */}
+          <g transform="translate(66, 44)">
+            <ellipse cx="0" cy="0" rx="9" ry="11" fill="#ffffff" />
+            <circle
+              cx={pupilPos.x}
+              cy={pupilPos.y}
+              r={isCelebrating ? 4 : 5}
+              fill="#0f172a"
+            />
+            {/* Eye sparkle */}
+            <circle cx={pupilPos.x + 2} cy={pupilPos.y - 2} r="1.8" fill="#ffffff" />
+          </g>
+
+          {/* Cheeks (Blush) */}
+          <ellipse cx="26" cy="56" rx="4.5" ry="3" fill="#f43f5e" fillOpacity="0.4" />
+          <ellipse cx="74" cy="56" rx="4.5" ry="3" fill="#f43f5e" fillOpacity="0.4" />
+
+          {/* Mouth (Dynamic Expression) */}
+          {isTalking ? (
+            <ellipse
+              cx="50"
+              cy="62"
+              rx="5"
+              ry="4"
+              fill="#0f172a"
+              className="animate-pulse"
+            />
+          ) : isCelebrating ? (
+            <path
+              d="M42 58 Q50 72 58 58 Z"
+              fill="#0f172a"
+            />
+          ) : isEmpathetic ? (
+            <path
+              d="M44 64 Q50 59 56 64"
+              stroke="#0f172a"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+          ) : (
+            <path
+              d="M44 60 Q50 67 56 60"
+              stroke="#0f172a"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {/* Antennas / Ears */}
+          <circle cx="50" cy="11" r="4.5" fill="#34d399" />
+          <line x1="50" y1="12" x2="50" y2="18" stroke="#10b981" strokeWidth="2.5" />
+
+          {/* Gradients */}
+          <defs>
+            <linearGradient id="kojiBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#6ee7b7" />
+              <stop offset="100%" stopColor="#10b981" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        {/* Ask Koji Icon Badge */}
+        <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-slate-900 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 shadow-md">
+          <MessageSquare className="w-3 h-3 fill-current" />
+        </div>
+      </div>
+    </div>
+  );
+};

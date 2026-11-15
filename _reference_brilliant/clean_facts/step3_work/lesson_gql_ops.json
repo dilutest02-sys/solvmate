@@ -1,0 +1,34 @@
+[
+  {
+    "idx": 2,
+    "firstLine": "mutation UpdateTutorPreferences($voiceName: String, $enableSound: Boolean) {",
+    "files": [
+      "08_ckwmt4dkvw__mod_84410.js"
+    ],
+    "chars": 381
+  },
+  {
+    "idx": 26,
+    "firstLine": "mutation ResetPracticeTestState($input: ResetPracticeTestStateInput!) {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 293
+  },
+  {
+    "idx": 35,
+    "firstLine": "fragment RedoLessonPrompt on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 621
+  },
+  {
+    "idx": 37,
+    "firstLine": "fragment LessonPath on Queries {",
+    "files": [
+      "1i3itd-2ldg21__mod_177783.js"
+    ],
+    "chars": 2733
+  }
+]

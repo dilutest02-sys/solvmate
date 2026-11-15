@@ -1,0 +1,327 @@
+=== DOC #20 (0xl4_q3xpb6i6__mod_431609.js, 0xl4_q3xpb6i6__mod_431609.js) [1238 chars] ===
+fragment MobileLeaguesData on LeaguesLockedLeaguesInactiveLeaguesActive {
+  __typename
+  ... on LeaguesLocked {
+    xpToUnlockLeagues
+  }
+  ... on LeaguesInactive {
+    advancementMessage
+    advancementTitle
+    currentLeague {
+      name
+      iconUrl
+      level
+    }
+    currentWeek {
+      joinBy
+      endsAt
+      startedAt
+    }
+    leagues {
+      iconUrl
+      level
+      name
+    }
+    previousCohortResults {
+      league {
+        iconUrl
+        level
+        name
+      }
+      subtitle
+      title
+      status
+    }
+    welcomeToLeaguesDismissed
+  }
+  ... on LeaguesActive {
+    advancementState
+    advancementMessage
+    advancementTitle
+    highestRankToDemote
+    currentWeek {
+      endsAt
+      joinBy
+      startedAt
+    }
+    currentLeague {
+      level
+      iconUrl
+      name
+    }
+    leagues {
+      iconUrl
+      level
+      name
+    }
+    lowestRankToPromote
+    maxPlayers
+    player {
+      uuid
+      rank
+      avatarColor
+    }
+    leaderboard {
+      name
+      rank
+      uuid
+      activeCohortXp
+      avatarColor
+    }
+    previousCohortResults {
+      league {
+        iconUrl
+        level
+        name
+      }
+      subtitle
+      title
+      status
+    }
+    welcomeToLeaguesDismissed
+  }
+}
+
+=== DOC #36 (1i3itd-2ldg21__mod_177783.js, 1i3itd-2ldg21__mod_177783.js) [2733 chars] ===
+fragment LessonPath on Queries {
+  learningAccess {
+    freeLevel {
+      courseSlug
+      levelSlug
+    }
+  }
+  courseV2(input: {by: $courseBy}) {
+    ... on Course {
+      id
+      premiumOnly
+      gameboardV2(
+        includeComingSoonNodes: true
+        includeInsertions: true
+        includePracticeTestNodes: true
+      ) {
+        currentNodeKey
+        levels {
+          slug
+          displayNumber
+          insertion {
+            sourceCourseSlug
+          }
+          contentAccessStatus
+          name
+          descriptionBullet1
+          descriptionBullet2
+          hideNameAndDescription
+          percentComplete
+          nodesV2 {
+            __typename
+            nodeKey
+            title
+            ... on GameboardLessonNode {
+              contentUrl
+              hasOverviewVideo
+              isMeterLocked
+              isPremiumLocked
+              lessonNodeAction
+              lessonNodeStatus
+              lessonSlug
+              lessonVersionName
+              nextPracticeSlug
+              nodeKey
+              title
+              gatingLevelCheck {
+                nodeKey
+                contentUrl
+                practiceSlug
+                levelCheckNodeStatus
+                levelCheckNodeAction
+              }
+            }
+            ... on GameboardLevelReviewNode {
+              nodeKey
+              title
+              practiceSlug
+              hasOverviewVideo
+              isMeterLocked
+              isPremiumLocked
+              levelReviewNodeAction
+              levelReviewNodeStatus
+              contentUrl
+              displayAsLesson
+            }
+            ... on GameboardPracticeTestNode {
+              specSlug
+              assessmentType
+              practiceTestNodeAction
+              contentUrl
+              selectedPracticeSlug: practiceSlug
+              status
+              isMeterLocked
+              isPremiumLocked
+              latestResults {
+                composite
+              }
+            }
+            ... on GameboardLevelCheckNode {
+              nodeKey
+              title
+              hasOverviewVideo
+              isMeterLocked
+              isPremiumLocked
+              contentUrl
+              practiceSlug
+              numPreviousAttempts
+              levelCheckNodeStatus
+              levelCheckNodeAction
+            }
+          }
+        }
+        personalizedPractice {
+          availability
+          isCompleted
+          practiceSetSlug
+          source
+          chapterSlug
+          versionName
+        }
+      }
+      learningPathContext(learningPathSlug: $learningPathSlug) {
+        learningPath {
+          id
+          colorScheme {
+            s300
+          }
+        }
+      }
+    }
+  }
+}
+
+=== DOC #46 (1tjm4gvguwv29__mod_588897.js) [2301 chars] ===
+query GetPaywall($route: String!, $location: Location!, $context: PaywallContext) {
+  session {
+    activeUser {
+      id
+      capabilities {
+        billingSurfaces {
+          allowed
+        }
+      }
+      plan {
+        entitlement {
+          hasAccess
+        }
+      }
+      activity {
+        joinedAt
+      }
+      payment {
+        subscriptionIsActiveTrial
+      }
+    }
+    utmParams {
+      ...UTMParamParts
+    }
+  }
+  paywall(location: $location, context: $context) {
+    __typename
+    ... on ClassicPaywallType {
+      __typename
+    }
+    ... on UpgradePaywallType {
+      currency
+      allPlansExperimentKey
+      offers {
+        ...ApiPlanAttributes
+      }
+      year {
+        ...ApiPlanAttributes
+      }
+      lifetime {
+        ...ApiPlanAttributes
+      }
+      family {
+        ...ApiPlanAttributes
+      }
+      proMonth {
+        ...ApiPlanAttributes
+      }
+      proYear {
+        ...ApiPlanAttributes
+      }
+      familyProYear {
+        ...ApiPlanAttributes
+      }
+      highlightFamily
+    }
+    ... on MaturePaywallType {
+      currency
+      allPlansExperimentKey
+      offers {
+        ...ApiPlanAttributes
+      }
+      month {
+        ...ApiPlanAttributes
+      }
+      year {
+        ...ApiPlanAttributes
+      }
+      lifetime {
+        ...ApiPlanAttributes
+      }
+      family {
+        ...ApiPlanAttributes
+      }
+      proMonth {
+        ...ApiPlanAttributes
+      }
+      proYear {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      familyProYear {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      highlightFamily
+      moneyBackGuaranteeDays
+      nuxDismissible
+    }
+    ... on StandardTrialPaywall {
+      currency
+      allPlansExperimentKey
+      offers {
+        ...ApiPlanAttributes
+      }
+      plan {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      family {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      highlightFamily
+      trialLength
+      nuxDismissible
+    }
+  }
+  analytics {
+    ...AnalyticsParts
+  }
+  banner(route: $route) {
+    ...BannerFull
+  }
+}
+    ${eD.UtmParamPartsFragmentDoc}
+${eB}
+${e_.AnalyticsPartsFragmentDoc}
+${eH.BannerFullFragmentDoc}
+

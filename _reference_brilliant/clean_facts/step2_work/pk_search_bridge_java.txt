@@ -1,0 +1,1118 @@
+=== BRIDGE JAVA: pk/a.java ===
+package pk;
+
+/* JADX INFO: compiled from: CourseSearchBridgeEvents.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class a {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("action")
+    private final String f28504a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("course_id")
+    private final int f28505b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("course_search_position")
+    private final Integer f28506c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    @uf.c("query_id")
+    private final String f28507d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    @uf.c("quiz_id")
+    private final Integer f28508e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    @uf.c("quiz_position_clicked")
+    private final Integer f28509f;
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof a)) {
+            return false;
+        }
+        a aVar = (a) obj;
+        return zh.k.a(this.f28504a, aVar.f28504a) && this.f28505b == aVar.f28505b && zh.k.a(this.f28506c, aVar.f28506c) && zh.k.a(this.f28507d, aVar.f28507d) && zh.k.a(this.f28508e, aVar.f28508e) && zh.k.a(this.f28509f, aVar.f28509f);
+    }
+
+    public final int hashCode() {
+        int iHashCode = ((this.f28504a.hashCode() * 31) + this.f28505b) * 31;
+        Integer num = this.f28506c;
+        int iHashCode2 = (iHashCode + (num == null ? 0 : num.hashCode())) * 31;
+        String str = this.f28507d;
+        int iHashCode3 = (iHashCode2 + (str == null ? 0 : str.hashCode())) * 31;
+        Integer num2 = this.f28508e;
+        int iHashCode4 = (iHashCode3 + (num2 == null ? 0 : num2.hashCode())) * 31;
+        Integer num3 = this.f28509f;
+        return iHashCode4 + (num3 != null ? num3.hashCode() : 0);
+    }
+
+    public final String toString() {
+        return "CourseSearchEvent(action=" + this.f28504a + ", courseID=" + this.f28505b + ", courseSearchPosition=" + this.f28506c + ", queryID=" + this.f28507d + ", quizID=" + this.f28508e + ", quizPositionClicked=" + this.f28509f + ")";
+    }
+}
+
+
+=== BRIDGE JAVA: pk/b.java ===
+package pk;
+
+import android.webkit.JavascriptInterface;
+import com.google.gson.JsonSyntaxException;
+
+/* JADX INFO: compiled from: CourseSearchBridgeEvents.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class b {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final pk.c f28510a;
+
+    /* JADX INFO: compiled from: Gson.kt */
+    public static final class a extends zf.a<d> {
+    }
+
+    /* JADX INFO: renamed from: pk.b$b, reason: collision with other inner class name */
+    /* JADX INFO: compiled from: Gson.kt */
+    public static final class C0503b extends zf.a<l> {
+    }
+
+    /* JADX INFO: compiled from: Gson.kt */
+    public static final class c extends zf.a<m> {
+    }
+
+    public b(h hVar) {
+        this.f28510a = hVar;
+    }
+
+    /* JADX WARN: Failed to restore switch over string. Please report as a decompilation issue */
+    @JavascriptInterface
+    public final void send(String str, String str2) {
+        zh.k.f(str, "name");
+        int iHashCode = str.hashCode();
+        Object objE = null;
+        pk.c cVar = this.f28510a;
+        switch (iHashCode) {
+            case -1485839138:
+                if (str.equals("sendAnalytics")) {
+                    tf.i iVar = ql.h.f29040a;
+                    zh.k.c(str2);
+                    try {
+                        objE = iVar.e(str2, new a().f36656b);
+                        break;
+                    } catch (JsonSyntaxException e10) {
+                        ql.a.a("Gson", e10);
+                    }
+                    zh.k.c(objE);
+                    cVar.b((d) objE);
+                    return;
+                }
+                break;
+            case -448398644:
+                if (str.equals("tappedClose")) {
+                    cVar.c();
+                    return;
+                }
+                break;
+            case 190108996:
+                if (str.equals("tappedCourseSearchQuiz")) {
+                    tf.i iVar2 = ql.h.f29040a;
+                    zh.k.c(str2);
+                    try {
+                        objE = iVar2.e(str2, new c().f36656b);
+                        break;
+                    } catch (JsonSyntaxException e11) {
+                        ql.a.a("Gson", e11);
+                    }
+                    zh.k.c(objE);
+                    cVar.d((m) objE);
+                    return;
+                }
+                break;
+            case 1900122954:
+                if (str.equals("tappedCourseSearchCourse")) {
+                    tf.i iVar3 = ql.h.f29040a;
+                    zh.k.c(str2);
+                    try {
+                        objE = iVar3.e(str2, new C0503b().f36656b);
+                        break;
+                    } catch (JsonSyntaxException e12) {
+                        ql.a.a("Gson", e12);
+                    }
+                    zh.k.c(objE);
+                    cVar.a((l) objE);
+                    return;
+                }
+                break;
+        }
+        throw new IllegalStateException("Unhandled event: " + str + ", data: " + str2);
+    }
+}
+
+
+=== BRIDGE JAVA: pk/c.java ===
+package pk;
+
+/* JADX INFO: compiled from: CourseSearchBridgeEvents.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public interface c {
+    void a(l lVar);
+
+    void b(d dVar);
+
+    void c();
+
+    void d(m mVar);
+}
+
+
+=== BRIDGE JAVA: pk/d.java ===
+package pk;
+
+import i4.s;
+
+/* JADX INFO: compiled from: CourseSearchBridgeEvents.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class d {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("course_query_id")
+    private final String f28511a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("course_search_group_query_id")
+    private final String f28512b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    @uf.c("course_search_results_type")
+    private final String f28513c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    @uf.c("from_suggested_search")
+    private final boolean f28514d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    @uf.c("hits")
+    private final int f28515e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    @uf.c("is_course_search")
+    private final boolean f28516f;
+
+    /* JADX INFO: renamed from: g, reason: collision with root package name */
+    @uf.c("quiz_query_id")
+    private final String f28517g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    @uf.c("search_type")
+    private final String f28518h;
+
+    public final String a() {
+        return this.f28511a;
+    }
+
+    public final String b() {
+        return this.f28512b;
+    }
+
+    public final String c() {
+        return this.f28513c;
+    }
+
+    public final boolean d() {
+        return this.f28514d;
+    }
+
+    public final int e() {
+        return this.f28515e;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof d)) {
+            return false;
+        }
+        d dVar = (d) obj;
+        return zh.k.a(this.f28511a, dVar.f28511a) && zh.k.a(this.f28512b, dVar.f28512b) && zh.k.a(this.f28513c, dVar.f28513c) && this.f28514d == dVar.f28514d && this.f28515e == dVar.f28515e && this.f28516f == dVar.f28516f && zh.k.a(this.f28517g, dVar.f28517g) && zh.k.a(this.f28518h, dVar.f28518h);
+    }
+
+    public final String f() {
+        return this.f28517g;
+    }
+
+    public final String g() {
+        return this.f28518h;
+    }
+
+    public final boolean h() {
+        return this.f28516f;
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r0v5, types: [int] */
+    /* JADX WARN: Type inference failed for: r0v9, types: [int] */
+    /* JADX WARN: Type inference failed for: r1v13 */
+    /* JADX WARN: Type inference failed for: r1v14 */
+    /* JADX WARN: Type inference failed for: r1v3, types: [int] */
+    /* JADX WARN: Type inference failed for: r2v1 */
+    /* JADX WARN: Type inference failed for: r2v2, types: [int] */
+    /* JADX WARN: Type inference failed for: r2v3 */
+    public final int hashCode() {
+        int iA = s.a(this.f28513c, s.a(this.f28512b, this.f28511a.hashCode() * 31, 31), 31);
+        boolean z10 = this.f28514d;
+        ?? r10 = z10;
+        if (z10) {
+            r10 = 1;
+        }
+        int i10 = (((iA + r10) * 31) + this.f28515e) * 31;
+        boolean z11 = this.f28516f;
+        int i11 = (i10 + (z11 ? 1 : z11)) * 31;
+        String str = this.f28517g;
+        return this.f28518h.hashCode() + ((i11 + (str == null ? 0 : str.hashCode())) * 31);
+    }
+
+    public final String toString() {
+        String str = this.f28511a;
+        String str2 = this.f28512b;
+        String str3 = this.f28513c;
+        boolean z10 = this.f28514d;
+        int i10 = this.f28515e;
+        boolean z11 = this.f28516f;
+        String str4 = this.f28517g;
+        String str5 = this.f28518h;
+        StringBuilder sbD = a1.h.d("CourseSearchResultAnalytics(courseQueryID=", str, ", courseSearchGroupQueryID=", str2, ", courseSearchResultsType=");
+        sbD.append(str3);
+        sbD.append(", fromSuggestedSearch=");
+        sbD.append(z10);
+        sbD.append(", hits=");
+        sbD.append(i10);
+        sbD.append(", isCourseSearch=");
+        sbD.append(z11);
+        sbD.append(", quizQueryID=");
+        sbD.append(str4);
+        sbD.append(", searchType=");
+        sbD.append(str5);
+        sbD.append(")");
+        return sbD.toString();
+    }
+}
+
+
+=== BRIDGE JAVA: pk/e.java ===
+package pk;
+
+import android.content.Context;
+import java.util.Map;
+import kotlin.Unit;
+import mj.t;
+import mj.u;
+import org.brilliant.android.api.responses.Experiment;
+
+/* JADX INFO: compiled from: CoursesSearchAnalytics.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class e implements mj.a {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final String f28519a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    public final t f28520b;
+
+    public e(Context context) {
+        zh.k.f(context, "ctx");
+        this.f28519a = "CoursesSearchDialog";
+        this.f28520b = u.a(context);
+    }
+
+    @Override // mj.a
+    public final void e(String str, yh.l<? super Map<String, Object>, Unit> lVar) {
+        mj.a.C0419a.b(this, str, lVar);
+    }
+
+    @Override // mj.a
+    public final void f(String str, String str2, String str3) {
+        mj.a.C0419a.i(this, str, str2, str3);
+    }
+
+    @Override // mj.a
+    public final void g(String str, String str2, String str3) {
+        mj.a.C0419a.a(this, str, str2, str3);
+    }
+
+    @Override // mj.a
+    public final t n() {
+        return this.f28520b;
+    }
+
+    @Override // mj.a
+    public final void o(Experiment experiment) {
+        mj.a.C0419a.h(this, "android_trial_paywall_refresh_04_2023", experiment);
+    }
+
+    @Override // mj.a
+    public final String p() {
+        return this.f28519a;
+    }
+}
+
+
+=== BRIDGE JAVA: pk/f.java ===
+package pk;
+
+import android.net.Uri;
+import ji.c0;
+import kotlin.Unit;
+import yh.p;
+
+/* JADX INFO: compiled from: CoursesSearchDialog.kt */
+/* JADX INFO: loaded from: classes2.dex */
+@th.e(c = "org.brilliant.android.ui.courses.directory.search.CoursesSearchDialogKt$CoursesSearchDialog$1$1$1", f = "CoursesSearchDialog.kt", l = {49}, m = "invokeSuspend")
+public final class f extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public int f28521h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    public final /* synthetic */ Uri f28522i;
+
+    /* JADX INFO: renamed from: j, reason: collision with root package name */
+    public final /* synthetic */ i4.k f28523j;
+
+    /* JADX INFO: renamed from: k, reason: collision with root package name */
+    public final /* synthetic */ e f28524k;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public f(Uri uri, i4.k kVar, rh.d dVar, e eVar) {
+        super(2, dVar);
+        this.f28522i = uri;
+        this.f28523j = kVar;
+        this.f28524k = eVar;
+    }
+
+    @Override // th.a
+    public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+        return new f(this.f28522i, this.f28523j, dVar, this.f28524k);
+    }
+
+    @Override // yh.p
+    public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+        return ((f) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+    }
+
+    @Override // th.a
+    public final Object invokeSuspend(Object obj) {
+        sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+        int i10 = this.f28521h;
+        if (i10 == 0) {
+            androidx.appcompat.widget.p.d0(obj);
+            this.f28521h = 1;
+            if (k.b(this.f28522i, this.f28523j, this, this.f28524k) == aVar) {
+                return aVar;
+            }
+        } else {
+            if (i10 != 1) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+            androidx.appcompat.widget.p.d0(obj);
+        }
+        return Unit.f23236a;
+    }
+}
+
+
+=== BRIDGE JAVA: pk/g.java ===
+package pk;
+
+import android.net.Uri;
+import ji.c0;
+import kotlin.Unit;
+
+/* JADX INFO: compiled from: CoursesSearchDialog.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class g extends zh.l implements yh.l<Uri, Unit> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final /* synthetic */ c0 f28525a;
+
+    /* JADX INFO: renamed from: g, reason: collision with root package name */
+    public final /* synthetic */ i4.k f28526g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public final /* synthetic */ e f28527h;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public g(c0 c0Var, i4.k kVar, e eVar) {
+        super(1);
+        this.f28525a = c0Var;
+        this.f28526g = kVar;
+        this.f28527h = eVar;
+    }
+
+    @Override // yh.l
+    public final Unit invoke(Uri uri) {
+        Uri uri2 = uri;
+        zh.k.f(uri2, "uri");
+        pb.a.A(this.f28525a, null, null, new f(uri2, this.f28526g, null, this.f28527h), 3);
+        return Unit.f23236a;
+    }
+}
+
+
+=== BRIDGE JAVA: pk/h.java ===
+package pk;
+
+import android.net.Uri;
+import java.util.Map;
+import ji.c0;
+import ji.n0;
+import kotlin.Unit;
+import yh.p;
+
+/* JADX INFO: compiled from: CoursesSearchDialog.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class h implements pk.c {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final /* synthetic */ pk.e f28528a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    public final /* synthetic */ c0 f28529b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public final /* synthetic */ yh.a<Unit> f28530c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    public final /* synthetic */ i4.k f28531d;
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class a extends zh.l implements yh.a<String> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ pk.d f28532a;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public a(pk.d dVar) {
+            super(0);
+            this.f28532a = dVar;
+        }
+
+        @Override // yh.a
+        public final String invoke() {
+            return "sendAnalytics, params: " + this.f28532a;
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class b extends zh.l implements yh.l<Map<String, Object>, Unit> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ pk.d f28533a;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public b(pk.d dVar) {
+            super(1);
+            this.f28533a = dVar;
+        }
+
+        @Override // yh.l
+        public final Unit invoke(Map<String, Object> map) {
+            Map<String, Object> map2 = map;
+            zh.k.f(map2, "$this$trackAction");
+            pk.d dVar = this.f28533a;
+            map2.put("course_query_id", dVar.a());
+            map2.put("course_search_group_query_id", dVar.b());
+            map2.put("course_search_results_type", dVar.c());
+            map2.put("from_suggested_search", Boolean.valueOf(dVar.d()));
+            map2.put("hits", Integer.valueOf(dVar.e()));
+            map2.put("is_course_search", Boolean.valueOf(dVar.h()));
+            pb.a.E(map2, "quiz_query_id", dVar.f());
+            map2.put("search_type", dVar.g());
+            return Unit.f23236a;
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class c extends zh.l implements yh.a<String> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public static final c f28534a = new c();
+
+        public c() {
+            super(0);
+        }
+
+        @Override // yh.a
+        public final /* bridge */ /* synthetic */ String invoke() {
+            return "tappedClose";
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    @th.e(c = "org.brilliant.android.ui.courses.directory.search.CoursesSearchDialogKt$CoursesSearchDialog$1$2$1$tappedClose$2", f = "CoursesSearchDialog.kt", l = {}, m = "invokeSuspend")
+    public static final class d extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public final /* synthetic */ yh.a<Unit> f28535h;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public d(yh.a<Unit> aVar, rh.d<? super d> dVar) {
+            super(2, dVar);
+            this.f28535h = aVar;
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            return new d(this.f28535h, dVar);
+        }
+
+        @Override // yh.p
+        public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+            return ((d) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            androidx.appcompat.widget.p.d0(obj);
+            this.f28535h.invoke();
+            return Unit.f23236a;
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class e extends zh.l implements yh.a<String> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ l f28536a;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public e(l lVar) {
+            super(0);
+            this.f28536a = lVar;
+        }
+
+        @Override // yh.a
+        public final String invoke() {
+            return "tappedCourseSearchCourse, params: " + this.f28536a;
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    @th.e(c = "org.brilliant.android.ui.courses.directory.search.CoursesSearchDialogKt$CoursesSearchDialog$1$2$1$tappedCourseSearchCourse$2", f = "CoursesSearchDialog.kt", l = {74}, m = "invokeSuspend")
+    public static final class f extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public int f28537h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public final /* synthetic */ l f28538i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public final /* synthetic */ yh.a<Unit> f28539j;
+
+        /* JADX INFO: renamed from: k, reason: collision with root package name */
+        public final /* synthetic */ i4.k f28540k;
+
+        /* JADX INFO: renamed from: l, reason: collision with root package name */
+        public final /* synthetic */ pk.e f28541l;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public f(l lVar, yh.a<Unit> aVar, i4.k kVar, pk.e eVar, rh.d<? super f> dVar) {
+            super(2, dVar);
+            this.f28538i = lVar;
+            this.f28539j = aVar;
+            this.f28540k = kVar;
+            this.f28541l = eVar;
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            return new f(this.f28538i, this.f28539j, this.f28540k, this.f28541l, dVar);
+        }
+
+        @Override // yh.p
+        public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+            return ((f) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+            int i10 = this.f28537h;
+            if (i10 == 0) {
+                androidx.appcompat.widget.p.d0(obj);
+                Uri uri = Uri.parse(this.f28538i.a());
+                zh.k.e(uri, "parse(this)");
+                this.f28537h = 1;
+                if (k.b(uri, this.f28540k, this, this.f28541l) == aVar) {
+                    return aVar;
+                }
+            } else {
+                if (i10 != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                androidx.appcompat.widget.p.d0(obj);
+            }
+            this.f28539j.invoke();
+            return Unit.f23236a;
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class g extends zh.l implements yh.a<String> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ m f28542a;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public g(m mVar) {
+            super(0);
+            this.f28542a = mVar;
+        }
+
+        @Override // yh.a
+        public final String invoke() {
+            return "tappedCourseSearchQuiz, params: " + this.f28542a;
+        }
+    }
+
+    /* JADX INFO: renamed from: pk.h$h, reason: collision with other inner class name */
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    @th.e(c = "org.brilliant.android.ui.courses.directory.search.CoursesSearchDialogKt$CoursesSearchDialog$1$2$1$tappedCourseSearchQuiz$2", f = "CoursesSearchDialog.kt", l = {82}, m = "invokeSuspend")
+    public static final class C0504h extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public int f28543h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public final /* synthetic */ m f28544i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public final /* synthetic */ yh.a<Unit> f28545j;
+
+        /* JADX INFO: renamed from: k, reason: collision with root package name */
+        public final /* synthetic */ i4.k f28546k;
+
+        /* JADX INFO: renamed from: l, reason: collision with root package name */
+        public final /* synthetic */ pk.e f28547l;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public C0504h(m mVar, yh.a<Unit> aVar, i4.k kVar, pk.e eVar, rh.d<? super C0504h> dVar) {
+            super(2, dVar);
+            this.f28544i = mVar;
+            this.f28545j = aVar;
+            this.f28546k = kVar;
+            this.f28547l = eVar;
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            return new C0504h(this.f28544i, this.f28545j, this.f28546k, this.f28547l, dVar);
+        }
+
+        @Override // yh.p
+        public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+            return ((C0504h) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+            int i10 = this.f28543h;
+            if (i10 == 0) {
+                androidx.appcompat.widget.p.d0(obj);
+                Uri uri = Uri.parse(this.f28544i.a());
+                zh.k.e(uri, "parse(this)");
+                this.f28543h = 1;
+                if (k.b(uri, this.f28546k, this, this.f28547l) == aVar) {
+                    return aVar;
+                }
+            } else {
+                if (i10 != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                androidx.appcompat.widget.p.d0(obj);
+            }
+            this.f28545j.invoke();
+            return Unit.f23236a;
+        }
+    }
+
+    public h(pk.e eVar, c0 c0Var, yh.a<Unit> aVar, i4.k kVar) {
+        this.f28528a = eVar;
+        this.f28529b = c0Var;
+        this.f28530c = aVar;
+        this.f28531d = kVar;
+    }
+
+    @Override // pk.c
+    public final void a(l lVar) {
+        ql.j.b(this.f28528a.f28519a, new e(lVar));
+        kotlinx.coroutines.scheduling.c cVar = n0.f22208a;
+        pb.a.A(this.f28529b, kotlinx.coroutines.internal.m.f23522a, null, new f(lVar, this.f28530c, this.f28531d, this.f28528a, null), 2);
+    }
+
+    @Override // pk.c
+    public final void b(pk.d dVar) {
+        pk.e eVar = this.f28528a;
+        ql.j.b(eVar.f28519a, new a(dVar));
+        mj.a.C0419a.b(eVar, "search_result", new b(dVar));
+    }
+
+    @Override // pk.c
+    public final void c() {
+        ql.j.b(this.f28528a.f28519a, c.f28534a);
+        kotlinx.coroutines.scheduling.c cVar = n0.f22208a;
+        pb.a.A(this.f28529b, kotlinx.coroutines.internal.m.f23522a, null, new d(this.f28530c, null), 2);
+    }
+
+    @Override // pk.c
+    public final void d(m mVar) {
+        ql.j.b(this.f28528a.f28519a, new g(mVar));
+        kotlinx.coroutines.scheduling.c cVar = n0.f22208a;
+        pb.a.A(this.f28529b, kotlinx.coroutines.internal.m.f23522a, null, new C0504h(mVar, this.f28530c, this.f28531d, this.f28528a, null), 2);
+    }
+}
+
+
+=== BRIDGE JAVA: pk/i.java ===
+package pk;
+
+import android.webkit.WebView;
+import ji.c0;
+import kotlin.Unit;
+
+/* JADX INFO: compiled from: CoursesSearchDialog.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class i extends zh.l implements yh.l<WebView, Unit> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final /* synthetic */ e f28548a;
+
+    /* JADX INFO: renamed from: g, reason: collision with root package name */
+    public final /* synthetic */ c0 f28549g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public final /* synthetic */ yh.a<Unit> f28550h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    public final /* synthetic */ i4.k f28551i;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public i(e eVar, c0 c0Var, yh.a<Unit> aVar, i4.k kVar) {
+        super(1);
+        this.f28548a = eVar;
+        this.f28549g = c0Var;
+        this.f28550h = aVar;
+        this.f28551i = kVar;
+    }
+
+    @Override // yh.l
+    public final Unit invoke(WebView webView) {
+        WebView webView2 = webView;
+        zh.k.f(webView2, "wv");
+        webView2.addJavascriptInterface(new b(new h(this.f28548a, this.f28549g, this.f28550h, this.f28551i)), "Android");
+        return Unit.f23236a;
+    }
+}
+
+
+=== BRIDGE JAVA: pk/j.java ===
+package pk;
+
+import ji.c0;
+import kotlin.Unit;
+import v.o1;
+import yh.p;
+
+/* JADX INFO: compiled from: CoursesSearchDialog.kt */
+/* JADX INFO: loaded from: classes2.dex */
+@th.e(c = "org.brilliant.android.ui.courses.directory.search.CoursesSearchDialogKt$CoursesSearchDialog$1$3", f = "CoursesSearchDialog.kt", l = {91}, m = "invokeSuspend")
+public final class j extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public int f28552h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    public final /* synthetic */ v.b<Float, v.m> f28553i;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public j(v.b<Float, v.m> bVar, rh.d<? super j> dVar) {
+        super(2, dVar);
+        this.f28553i = bVar;
+    }
+
+    @Override // th.a
+    public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+        return new j(this.f28553i, dVar);
+    }
+
+    @Override // yh.p
+    public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+        return ((j) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+    }
+
+    @Override // th.a
+    public final Object invokeSuspend(Object obj) {
+        sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+        int i10 = this.f28552h;
+        if (i10 == 0) {
+            androidx.appcompat.widget.p.d0(obj);
+            v.b<Float, v.m> bVar = this.f28553i;
+            Float f10 = new Float(1.0f);
+            o1 o1VarD = v.k.d(600, 0, null, 6);
+            this.f28552h = 1;
+            if (v.b.b(bVar, f10, o1VarD, null, this, 12) == aVar) {
+                return aVar;
+            }
+        } else {
+            if (i10 != 1) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+            androidx.appcompat.widget.p.d0(obj);
+        }
+        return Unit.f23236a;
+    }
+}
+
+
+=== BRIDGE JAVA: pk/k.java ===
+package pk;
+
+import a0.o2;
+import android.content.Context;
+import android.net.Uri;
+import androidx.activity.y;
+import androidx.compose.ui.platform.f3;
+import androidx.compose.ui.platform.y0;
+import f1.s;
+import ji.c0;
+import kotlin.Unit;
+import o2.q;
+import p0.b2;
+import p0.e0;
+import p0.m0;
+import p0.m1;
+import p0.v0;
+import yh.p;
+
+/* JADX INFO: compiled from: CoursesSearchDialog.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class k {
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class a extends zh.l implements p<p0.h, Integer, Unit> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ m1<org.brilliant.android.ui.web.b.a> f28554a;
+
+        /* JADX INFO: renamed from: g, reason: collision with root package name */
+        public final /* synthetic */ c0 f28555g;
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public final /* synthetic */ i4.k f28556h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public final /* synthetic */ e f28557i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public final /* synthetic */ yh.a<Unit> f28558j;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public a(m1<org.brilliant.android.ui.web.b.a> m1Var, c0 c0Var, i4.k kVar, e eVar, yh.a<Unit> aVar) {
+            super(2);
+            this.f28554a = m1Var;
+            this.f28555g = c0Var;
+            this.f28556h = kVar;
+            this.f28557i = eVar;
+            this.f28558j = aVar;
+        }
+
+        @Override // yh.p
+        public final Unit invoke(p0.h hVar, Integer num) {
+            p0.h hVar2 = hVar;
+            if ((num.intValue() & 11) == 2 && hVar2.t()) {
+                hVar2.y();
+            } else {
+                e0.b bVar = e0.f27765a;
+                hVar2.e(-492369756);
+                Object objF = hVar2.f();
+                if (objF == p0.h.a.f27799a) {
+                    objF = bj.f.c(0.0f);
+                    hVar2.D(objF);
+                }
+                hVar2.H();
+                v.b bVar2 = (v.b) objF;
+                a1.g.a aVar = a1.g.a.f353a;
+                pb.a.i(o2.h(aVar), hVar2, 6);
+                org.brilliant.android.ui.web.b.a value = this.f28554a.getValue();
+                a1.g gVarX = y.x(f3.a(o2.g(aVar), "CourseDirectory_SearchBarOpen"), ((Number) bVar2.c()).floatValue());
+                long j10 = s.f14299h;
+                c0 c0Var = this.f28555g;
+                i4.k kVar = this.f28556h;
+                e eVar = this.f28557i;
+                org.brilliant.android.ui.web.f.a(value, gVarX, null, j10, null, false, null, new g(c0Var, kVar, eVar), new i(eVar, c0Var, this.f28558j, kVar), null, null, hVar2, 199680, 0, 1620);
+                v0.d(Boolean.TRUE, new j(bVar2, null), hVar2);
+            }
+            return Unit.f23236a;
+        }
+    }
+
+    /* JADX INFO: compiled from: CoursesSearchDialog.kt */
+    public static final class b extends zh.l implements p<p0.h, Integer, Unit> {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final /* synthetic */ i4.k f28559a;
+
+        /* JADX INFO: renamed from: g, reason: collision with root package name */
+        public final /* synthetic */ yh.a<Unit> f28560g;
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public final /* synthetic */ int f28561h;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public b(i4.k kVar, yh.a<Unit> aVar, int i10) {
+            super(2);
+            this.f28559a = kVar;
+            this.f28560g = aVar;
+            this.f28561h = i10;
+        }
+
+        @Override // yh.p
+        public final Unit invoke(p0.h hVar, Integer num) {
+            num.intValue();
+            int iQ = pb.a.Q(this.f28561h | 1);
+            k.a(this.f28559a, this.f28560g, hVar, iQ);
+            return Unit.f23236a;
+        }
+    }
+
+    public static final void a(i4.k kVar, yh.a<Unit> aVar, p0.h hVar, int i10) {
+        zh.k.f(kVar, "navController");
+        zh.k.f(aVar, "dismiss");
+        p0.i iVarQ = hVar.q(307918090);
+        e0.b bVar = e0.f27765a;
+        Context context = (Context) iVarQ.x(y0.f2442b);
+        iVarQ.e(-492369756);
+        Object objE0 = iVarQ.e0();
+        p0.h.a.C0491a c0491a = p0.h.a.f27799a;
+        if (objE0 == c0491a) {
+            objE0 = new e(context);
+            iVarQ.I0(objE0);
+        }
+        iVarQ.U(false);
+        e eVar = (e) objE0;
+        iVarQ.e(773894976);
+        iVarQ.e(-492369756);
+        Object objE1 = iVarQ.e0();
+        if (objE1 == c0491a) {
+            objE1 = a0.d.j(v0.h(iVarQ), iVarQ);
+        }
+        iVarQ.U(false);
+        c0 c0Var = ((m0) objE1).f27938a;
+        iVarQ.U(false);
+        iVarQ.e(-492369756);
+        Object objE2 = iVarQ.e0();
+        if (objE2 == c0491a) {
+            objE2 = y.m0(org.brilliant.android.ui.web.b.a.f27436a);
+            iVarQ.I0(objE2);
+        }
+        iVarQ.U(false);
+        o2.b.a(aVar, new q(23), w0.b.b(iVarQ, 299980883, new a((m1) objE2, c0Var, kVar, eVar, aVar)), iVarQ, ((i10 >> 3) & 14) | 432, 0);
+        b2 b2VarX = iVarQ.X();
+        if (b2VarX == null) {
+            return;
+        }
+        b2VarX.f27714d = new b(kVar, aVar, i10);
+    }
+
+    public static final Object b(Uri uri, i4.k kVar, rh.d dVar, e eVar) {
+        Object objB = gk.s.b(kVar, uri, eVar.f28519a, false, null, dVar, 12);
+        return objB == sh.a.COROUTINE_SUSPENDED ? objB : Unit.f23236a;
+    }
+}
+
+
+=== BRIDGE JAVA: pk/l.java ===
+package pk;
+
+/* JADX INFO: compiled from: CourseSearchBridgeEvents.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class l {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("analytics")
+    private final a f28562a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("courseUrl")
+    private final String f28563b;
+
+    public final String a() {
+        return this.f28563b;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof l)) {
+            return false;
+        }
+        l lVar = (l) obj;
+        return zh.k.a(this.f28562a, lVar.f28562a) && zh.k.a(this.f28563b, lVar.f28563b);
+    }
+
+    public final int hashCode() {
+        return this.f28563b.hashCode() + (this.f28562a.hashCode() * 31);
+    }
+
+    public final String toString() {
+        return "TappedCourseSearchCourseParams(analytics=" + this.f28562a + ", courseURL=" + this.f28563b + ")";
+    }
+}
+
+
+=== BRIDGE JAVA: pk/m.java ===
+package pk;
+
+/* JADX INFO: compiled from: CourseSearchBridgeEvents.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class m {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    @uf.c("analytics")
+    private final a f28564a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    @uf.c("quizUrl")
+    private final String f28565b;
+
+    public final String a() {
+        return this.f28565b;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof m)) {
+            return false;
+        }
+        m mVar = (m) obj;
+        return zh.k.a(this.f28564a, mVar.f28564a) && zh.k.a(this.f28565b, mVar.f28565b);
+    }
+
+    public final int hashCode() {
+        return this.f28565b.hashCode() + (this.f28564a.hashCode() * 31);
+    }
+
+    public final String toString() {
+        return "TappedCourseSearchQuizParams(analytics=" + this.f28564a + ", quizURL=" + this.f28565b + ")";
+    }
+}
+

@@ -1,0 +1,1721 @@
+{
+  "props": {
+    "pageProps": {
+      "apolloState": {
+        "ROOT_QUERY": {
+          "__typename": "Queries",
+          "session": {
+            "__typename": "Session",
+            "activeUser": null,
+            "experiments": {
+              "_arrayLen": 0
+            },
+            "pendingVoucher": null,
+            "pendingVoucherRedirect": null
+          },
+          "banner({\"route\":\"/\"})": null,
+          "monetization": {
+            "__typename": "Monetization",
+            "discount": null
+          }
+        }
+      },
+      "data": {
+        "session": {
+          "__typename": "Session",
+          "activeUser": null,
+          "experiments": {
+            "_arrayLen": 0
+          },
+          "pendingVoucher": null,
+          "pendingVoucherRedirect": null
+        },
+        "banner": null,
+        "monetization": {
+          "__typename": "Monetization",
+          "discount": null
+        }
+      },
+      "error": null,
+      "lohpAboveFoldVariant": "experiment_a",
+      "ssrVariantsAndDeviceId": {
+        "deviceId": "b5395bd8-0984-43e7-8e07-dfe977169c97",
+        "variants": {
+          "adaptive_practice_sets_2025_06": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName",
+                "testInstrumentation"
+              ]
+            }
+          },
+          "amplitude-content-experiments": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "cloudflare_turnstile_login_04_2026": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "cloudflare_turnstile_signup_06_2026": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "content_coordinate-plane_lesson_checks_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_equations_and_curves_harder_lesson_checks_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_interleaved_level_review_02_2026": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content",
+                "creator"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_negative_numbers_harder_lesson_checks_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_percentages_harder_lesson_checks_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_testing_course_experimenta_infra_calculus_in_a_nutshell_12_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "closedTimestamp",
+                "content",
+                "creator"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_tutor_preview_level_quadratics_12_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "closedTimestamp",
+                "content",
+                "creator"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_tutor_preview_levels_12_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "closedTimestamp",
+                "content",
+                "creator"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "content_vectors_harder_lesson_checks_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "enable_desktop_gamer_koji": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "type"
+              ]
+            }
+          },
+          "enable_gamer_koji_pointer_events_fix": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_individual_dashboard": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_native_audio_bridge": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "enable_new_tutor_rux": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_nux_recs_auth_retry": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_parent_dashboard": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_parent_dashboard_v2": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_paywall_modal": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "enable_social_connections_page": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName",
+                "testInstrumentation"
+              ]
+            }
+          },
+          "endstate_premium_nudge_redesign_07_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "final_final_lessons": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "optOutCourses"
+              ]
+            }
+          },
+          "fireworks_glm_5_2_deployment_2026_06": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "glm_5_2_minimal_grounding_2026_07": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gtm_lohp_above_fold_11_2026": {
+            "key": "experiment_a",
+            "value": "experiment_a",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gtm_lohp_rebrand_08_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gtm_lohp_refresh_09_2026": {
+            "key": "below_the_fold_only",
+            "value": "below_the_fold_only",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gtm_lohp_subhead_11_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_active_sub_retention_discount_06_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_all_chapters_free_04_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_android_2_29_day_2_day_rux_04_2025": {
+            "key": "1_day_rux",
+            "value": "1_day_rux",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_android_30_plus_day_2_day_rux_04_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_cancellation_flow_v3_2025_08": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_checkout_terms_01_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_communicate_keys_10_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_coppa_05_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_discount_ordering_01_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_endstate_refresh_2025_08": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_endstate_videos_09_2025": {
+            "key": "video_both_lessons",
+            "value": "video_both_lessons",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_instant_endstates_2025_08": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_ios_2_29_day_2_day_rux_04_2025": {
+            "key": "1_day_rux",
+            "value": "1_day_rux",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_ios_30_plus_day_2_day_rux_04_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_lohp_cta_copy_12_2025": {
+            "key": "get_started_for_free",
+            "value": "get_started_for_free",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_lohp_refresh_12_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_lohp_subcopy_test_2025_11": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_manage_subscription_07_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_merged_endstates_2025_08": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_nux_branding_revamp_12_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_parent_child_06_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_route_to_multistep_paywall_01_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_rux_quick_review_close_06_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_rux_soft_paywall_11_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_session_continuation_d0_09_2025": {
+            "key": "one_lesson",
+            "value": "one_lesson",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_sponsor_7_vs_30_trial_2025_09": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_trial_cancel_stripe_vs_bespoke_11_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_tutor_non_us_premium_02_2026": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName",
+                "testInstrumentation"
+              ]
+            }
+          },
+          "gw_warm_up_earn_key_11_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_web_90_plus_day_2_day_rux_04_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gw_web_session_continuation_p1_08_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gwa_no_trials_11_2025": {
+            "key": "nux_annual_only",
+            "value": "nux_annual_only",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gwl_dormant_engagement_channel_behavior_2025_08": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gwl_fewer_reminders_pm_08_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gwl_level_up_message_service_priority_2025_08": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gww_catalog_reorganization_06_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gww_grade_level_07_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gww_nux_minimal_flow_07_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gww_post_checkout_survey_v2_07_2026": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "gww_pro_plans_03_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "il__enable_assessment_scratchpad": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName",
+                "testInstrumentation"
+              ]
+            }
+          },
+          "il_feedback_as_narration_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "il_lohp_refresh_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-2"
+          },
+          "il_tutor_connection_status_08_2026": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "il_tutor_ephemeral_actions_09_2026": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lax_hide_streak_notification_08_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_course_announcement_greedy_algorithms_2025_08": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_delayed_email_2025_07": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_delayed_email_v2_2025_07": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_pm_use_lihp_recs_2025_06": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_streak_save_pm_07_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_streak_save_pm_v2_08_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_streaks_reminder_frequency_2025_06": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lc_trigger_streak_warning_from_python_2025_jan": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "lf_dynamic_assessments_2026_02": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_horizontal_navigation_v3_01_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "excludedCourses"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_level_assessment_exp_05_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_level_check_jump_ahead_v2_04_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_level_test_out_2026_02": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "payload": {
+              "_keys": [
+                "content"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_lihp_adaptive_sets_2025_08": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_lihp_three_recs_2025_07": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_lihp_three_recs_mature_2025_07": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_limit_warmups_01_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_personalized_adaptive_09_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_personalized_adaptive_10_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_personalized_practice_rate_limit_11_2025": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_personalized_practice_rate_limit_v2_11_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_react_lessons_09_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "lf_tutor_session_recording_03_2026": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "ol_router_koji_direct_help_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "ol_router_koji_glm_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "ol_router_koji_native_audio_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "ol_router_koji_opening_chips_11_2026": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "ol_router_koji_recommendations_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_direct_paywall_copy_11_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_lesson_exit_survey_10_2026": {
+            "key": "treatment_a",
+            "value": "treatment_a",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-3"
+          },
+          "olw_nux_cs_placement_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_nux_diagnostic_for_target_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_nux_plan_after_signup_11_2026": {
+            "key": "post_paywall",
+            "value": "post_paywall",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_nux_plan_for_all_11_2026": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_nux_price_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_router_nux_placement_10_2026": {
+            "key": "treatment_c",
+            "value": "treatment_c",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_rux_price_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "olw_shorter_paywall_11_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_all_plans_paywall_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_all_plans_paywall_mature_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_course_insertions_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_diagnostic_testlets_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_free_personalized_warmup_length_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_mature_limited_time_discount_09_2026": {
+            "key": "off",
+            "metadata": {
+              "_keys": [
+                "default",
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "out_premium_personalized_practice_length_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_skill_based_practice_08_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "out_skip_warmup_endstate_nudges_09_2026": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "personalized_practice_generator_09_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "thomas-test-again-sorry": {
+            "key": "control",
+            "value": "control",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "tutor_flash_lite_2026_06": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "tutor_guessing_help_10_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "tutor_modes_09_26": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "tutor_onboarding_04_2026": {
+            "key": "on",
+            "value": "on",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "segmentName"
+              ]
+            }
+          },
+          "tutor_probes_09_26": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "tutor_wafer_dedicated_glm_5_2_08_2026": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "um-single-cta-lihp-03-2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "um-single-cta-lihp-v2-03-2025": {
+            "key": "treatment-c",
+            "value": "treatment-c",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          },
+          "um_floating_portal_gameboard_icp_04_2025": {
+            "key": "treatment",
+            "value": "treatment",
+            "metadata": {
+              "_keys": [
+                "evaluationId",
+                "experimentKey",
+                "segmentName"
+              ]
+            },
+            "expKey": "exp-1"
+          }
+        }
+      }
+    },
+    "__N_SSP": true
+  },
+  "page": "/",
+  "query": {},
+  "buildId": "ure8aXIUHGSCT2vN_Zl6W",
+  "isFallback": false,
+  "isExperimentalCompile": false,
+  "gssp": true,
+  "locale": "en",
+  "locales": {
+    "_arrayLen": 1,
+    "_sample0": "en"
+  },
+  "defaultLocale": "en",
+  "scriptLoader": {
+    "_arrayLen": 0
+  }
+}

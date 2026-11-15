@@ -1,0 +1,166 @@
+{
+  "importers511452": [
+    {
+      "file": "0rpe0cfk82d3p__mod_311019.js",
+      "bytes": 78617,
+      "usedProps": [
+        "assessmentsUrl"
+      ]
+    },
+    {
+      "file": "0xl4_q3xpb6i6__mod_132693.js",
+      "bytes": 6639,
+      "usedProps": [
+        "streakChargesFAQUrl"
+      ]
+    },
+    {
+      "file": "0xl4_q3xpb6i6__mod_431609.js",
+      "bytes": 37926,
+      "usedProps": [
+        "educatorsUrl",
+        "accountSettingsUrl",
+        "giftPremiumUrl",
+        "aboutUrl",
+        "buildAllCanvasesUrl",
+        "LEAGUES_QUERY_PARAM"
+      ]
+    },
+    {
+      "file": "0xl4_q3xpb6i6__mod_62478.js",
+      "bytes": 9954,
+      "usedProps": [
+        "assignmentsUrl",
+        "homeUrl",
+        "rootUrl",
+        "buildLoginUrl",
+        "buildAccountSignupUrl",
+        "nuxWelcomeUrl"
+      ]
+    },
+    {
+      "file": "0xl4_q3xpb6i6__mod_883527.js",
+      "bytes": 8482,
+      "usedProps": [
+        "groupManagementUrl"
+      ]
+    },
+    {
+      "file": "0xl4_q3xpb6i6__mod_886272.js",
+      "bytes": 5471,
+      "usedProps": [
+        "assignmentsUrl",
+        "kojiUrl",
+        "youUrl",
+        "familyManagementUrl",
+        "buildCreatorDashboardUrl"
+      ]
+    },
+    {
+      "file": "1d0wmjzc3n8ix__mod_265501.js",
+      "bytes": 4797,
+      "usedProps": [
+        "homeUrl",
+        "buildNuxWelcomeUrl"
+      ]
+    },
+    {
+      "file": "1d0wmjzc3n8ix__mod_746689.js",
+      "bytes": 4078,
+      "usedProps": [
+        "buildLoginUrl",
+        "nuxWelcomeUrl"
+      ]
+    },
+    {
+      "file": "1d0wmjzc3n8ix__mod_783144.js",
+      "bytes": 4203,
+      "usedProps": [
+        "homeUrl",
+        "buildNuxWelcomeUrl"
+      ]
+    },
+    {
+      "file": "1i3itd-2ldg21__mod_177783.js",
+      "bytes": 273917,
+      "usedProps": [
+        "buildCourseUrl",
+        "formatMessage",
+        "options",
+        "fullToken",
+        "current",
+        "buildPracticeUrl",
+        "buildPersonalizedPracticeUrl",
+        "nodeKey",
+        "buildPremiumUrl",
+        "nuxWelcomeUrl",
+        "buildPracticeTestUrl",
+        "buildLevelCheckUrl",
+        "buildLessonUrl",
+        "coursesUrl",
+        "levelInfo"
+      ]
+    },
+    {
+      "file": "1tjm4gvguwv29__mod_412587.js",
+      "bytes": 5315,
+      "usedProps": [
+        "privacyUrl",
+        "termsOfUseUrl"
+      ]
+    },
+    {
+      "file": "28wrkk6q24kb1__mod_265454.js",
+      "bytes": 40112,
+      "usedProps": [
+        "viewedLeaguesPreviousWeekResults",
+        "viewedWelcomeToLeaguesApiUrl"
+      ]
+    },
+    {
+      "file": "2k1mn_j301-i2__mod_225189.js",
+      "bytes": 10805,
+      "usedProps": [
+        "buildPremiumUrl",
+        "assessmentsUrl",
+        "giftPremiumUrl",
+        "educatorsUrl"
+      ]
+    },
+    {
+      "file": "2v_5k01rcaskm__mod_222782.js",
+      "bytes": 8012,
+      "usedProps": [
+        "homeUrl",
+        "buildNuxWelcomeUrl"
+      ]
+    },
+    {
+      "file": "2v_5k01rcaskm__mod_848418.js",
+      "bytes": 50990,
+      "usedProps": []
+    },
+    {
+      "file": "2_plvgtoidanz__mod_599124.js",
+      "bytes": 1410,
+      "usedProps": [
+        "GOOGLE_PLAY_STORE_URL",
+        "IOS_APP_STORE_URL"
+      ]
+    }
+  ],
+  "kojiApiMods": [
+    {
+      "file": "06wf90zl3s8a2__mod_370923.js",
+      "bytes": 175498
+    },
+    {
+      "file": "0jewxz975233i__mod_430815.js",
+      "bytes": 20624
+    },
+    {
+      "file": "0vv1eopc-_jyg__mod_511452.js",
+      "bytes": 14393
+    }
+  ]
+}

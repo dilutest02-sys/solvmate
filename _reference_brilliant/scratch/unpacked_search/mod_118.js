@@ -1,0 +1,2 @@
+// Webpack Module Index: 118
+const webpackModule_118 = function (e, t, n) { (t = n(6)(false)).push([e.i, "div[data-v-482e7926]{align-items:center;justify-content:center;display:flex;flex-direction:column;padding:16px}img[data-v-482e7926]{width:150px;height:150px;margin-bottom:16px}p[data-v-482e7926]{text-align:center;margin:0;line-height:19px}span[data-v-482e7926]{text-decoration:underline;margin-bottom:16px;line-height:19px}\n", ""]); e.exports = t; };

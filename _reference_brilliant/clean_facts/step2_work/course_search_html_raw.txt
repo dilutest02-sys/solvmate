@@ -1,0 +1,15 @@
+=== course_search_html.html ===
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CourseSearch</title></head><body><div id="app"></div><script src="file:///android_asset/js/course-search.bundle.js"></script></body></html>
+
+=== SEARCH MODULE: mod_000.js (6578 bytes) ===
+// Webpack Module Index: 0
+const webpackModule_0 = function (e, t, n) {
+    "use strict";
+    (function (e) {
+        function r(e, t) {
+            const n = Object.create(null), r = e.split(",");
+            for (let e = 0; e < r.length; e++)
+                n[r[e]] = true;
+            return t ? e => !!n[e.toLowerCase()] : e => !!n[e];
+        }
+        n.d(t, "a", (function () { return g; }));

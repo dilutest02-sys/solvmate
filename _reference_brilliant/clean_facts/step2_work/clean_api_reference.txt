@@ -1,0 +1,2312 @@
+=== UNTRUNCATED GQL #37 & #47 ===
+--- GQL #37 (1i3itd-2ldg21__mod_177783.js) ---
+fragment LessonPath on Queries {
+  learningAccess {
+    freeLevel {
+      courseSlug
+      levelSlug
+    }
+  }
+  courseV2(input: {by: $courseBy}) {
+    ... on Course {
+      id
+      premiumOnly
+      gameboardV2(
+        includeComingSoonNodes: true
+        includeInsertions: true
+        includePracticeTestNodes: true
+      ) {
+        currentNodeKey
+        levels {
+          slug
+          displayNumber
+          insertion {
+            sourceCourseSlug
+          }
+          contentAccessStatus
+          name
+          descriptionBullet1
+          descriptionBullet2
+          hideNameAndDescription
+          percentComplete
+          nodesV2 {
+            __typename
+            nodeKey
+            title
+            ... on GameboardLessonNode {
+              contentUrl
+              hasOverviewVideo
+              isMeterLocked
+              isPremiumLocked
+              lessonNodeAction
+              lessonNodeStatus
+              lessonSlug
+              lessonVersionName
+              nextPracticeSlug
+              nodeKey
+              title
+              gatingLevelCheck {
+                nodeKey
+                contentUrl
+                practiceSlug
+                levelCheckNodeStatus
+                levelCheckNodeAction
+              }
+            }
+            ... on GameboardLevelReviewNode {
+              nodeKey
+              title
+              practiceSlug
+              hasOverviewVideo
+              isMeterLocked
+              isPremiumLocked
+              levelReviewNodeAction
+              levelReviewNodeStatus
+              contentUrl
+              displayAsLesson
+            }
+            ... on GameboardPracticeTestNode {
+              specSlug
+              assessmentType
+              practiceTestNodeAction
+              contentUrl
+              selectedPracticeSlug: practiceSlug
+              status
+              isMeterLocked
+              isPremiumLocked
+              latestResults {
+                composite
+              }
+            }
+            ... on GameboardLevelCheckNode {
+              nodeKey
+              title
+              hasOverviewVideo
+              isMeterLocked
+              isPremiumLocked
+              contentUrl
+              practiceSlug
+              numPreviousAttempts
+              levelCheckNodeStatus
+              levelCheckNodeAction
+            }
+          }
+        }
+        personalizedPractice {
+          availability
+          isCompleted
+          practiceSetSlug
+          source
+          chapterSlug
+          versionName
+        }
+      }
+      learningPathContext(learningPathSlug: $learningPathSlug) {
+        learningPath {
+          id
+          colorScheme {
+            s300
+          }
+        }
+      }
+    }
+  }
+}
+--- GQL #47 (1tjm4gvguwv29__mod_588897.js) ---
+query GetPaywall($route: String!, $location: Location!, $context: PaywallContext) {
+  session {
+    activeUser {
+      id
+      capabilities {
+        billingSurfaces {
+          allowed
+        }
+      }
+      plan {
+        entitlement {
+          hasAccess
+        }
+      }
+      activity {
+        joinedAt
+      }
+      payment {
+        subscriptionIsActiveTrial
+      }
+    }
+    utmParams {
+      ...UTMParamParts
+    }
+  }
+  paywall(location: $location, context: $context) {
+    __typename
+    ... on ClassicPaywallType {
+      __typename
+    }
+    ... on UpgradePaywallType {
+      currency
+      allPlansExperimentKey
+      offers {
+        ...ApiPlanAttributes
+      }
+      year {
+        ...ApiPlanAttributes
+      }
+      lifetime {
+        ...ApiPlanAttributes
+      }
+      family {
+        ...ApiPlanAttributes
+      }
+      proMonth {
+        ...ApiPlanAttributes
+      }
+      proYear {
+        ...ApiPlanAttributes
+      }
+      familyProYear {
+        ...ApiPlanAttributes
+      }
+      highlightFamily
+    }
+    ... on MaturePaywallType {
+      currency
+      allPlansExperimentKey
+      offers {
+        ...ApiPlanAttributes
+      }
+      month {
+        ...ApiPlanAttributes
+      }
+      year {
+        ...ApiPlanAttributes
+      }
+      lifetime {
+        ...ApiPlanAttributes
+      }
+      family {
+        ...ApiPlanAttributes
+      }
+      proMonth {
+        ...ApiPlanAttributes
+      }
+      proYear {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      familyProYear {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      highlightFamily
+      moneyBackGuaranteeDays
+      nuxDismissible
+    }
+    ... on StandardTrialPaywall {
+      currency
+      allPlansExperimentKey
+      offers {
+        ...ApiPlanAttributes
+      }
+      plan {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      family {
+        ...ApiPlanAttributes
+        discount {
+          discountId
+        }
+      }
+      highlightFamily
+      trialLength
+      nuxDismissible
+    }
+  }
+  analytics {
+    ...AnalyticsParts
+  }
+  banner(route: $route) {
+    ...BannerFull
+  }
+}
+    ${eD.UtmParamPartsFragmentDoc}
+${eB}
+${e_.AnalyticsPartsFragmentDoc}
+${eH.BannerFullFragmentDoc}
+
+=== MOBILE GRAPHQL JAVA ===
+--- org\brilliant\android\api\a.java ---
+package org.brilliant.android.api;
+
+import androidx.activity.g;
+import com.google.android.gms.internal.p000firebaseauthapi.x7;
+import i4.s;
+import zh.k;
+
+/* JADX INFO: compiled from: ApiConfig.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class a {
+    public static final a$$b Companion = new Object() { // from class: org.brilliant.android.api.a$$b
+        public final oi.b<a> serializer() {
+            return a$$a.f27180a;
+        }
+    };
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    public static final a f27175d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    public static a f27176e;
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final String f27177a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    public final String f27178b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public final String f27179c;
+
+    /* JADX WARN: Type inference failed for: r0v0, types: [org.brilliant.android.api.a$$b] */
+    static {
+        a aVar = new a(0);
+        f27175d = aVar;
+        f27176e = aVar;
+    }
+
+    public a() {
+        this(0);
+    }
+
+    public final String a() {
+        return this.f27178b + "://" + this.f27179c;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof a)) {
+            return false;
+        }
+        a aVar = (a) obj;
+        return k.a(this.f27177a, aVar.f27177a) && k.a(this.f27178b, aVar.f27178b) && k.a(this.f27179c, aVar.f27179c);
+    }
+
+    public final int hashCode() {
+        return this.f27179c.hashCode() + s.a(this.f27178b, this.f27177a.hashCode() * 31, 31);
+    }
+
+    public final String toString() {
+        StringBuilder sb2 = new StringBuilder("ApiConfig(name=");
+        sb2.append(this.f27177a);
+        sb2.append(", scheme=");
+        sb2.append(this.f27178b);
+        sb2.append(", domain=");
+        return g.i(sb2, this.f27179c, ")");
+    }
+
+    public a(int i10, String str, String str2, String str3) {
+        if ((i10 & 0) != 0) {
+            x7.g0(i10, 0, a$$a.f27181b);
+            throw null;
+        }
+        this.f27177a = (i10 & 1) == 0 ? "prod" : str;
+        if ((i10 & 2) == 0) {
+            this.f27178b = "https";
+        } else {
+            this.f27178b = str2;
+        }
+        if ((i10 & 4) == 0) {
+            this.f27179c = "brilliant.org";
+        } else {
+            this.f27179c = str3;
+        }
+    }
+
+    public a(String str, String str2, String str3) {
+        k.f(str, "name");
+        k.f(str2, "scheme");
+        k.f(str3, "domain");
+        this.f27177a = str;
+        this.f27178b = str2;
+        this.f27179c = str3;
+    }
+
+    public /* synthetic */ a(int i10) {
+        this("prod", "https", "brilliant.org");
+    }
+}
+
+--- org\brilliant\android\api\b.java ---
+package org.brilliant.android.api;
+
+import f7.p;
+import f7.s;
+import java.util.List;
+import zh.b0;
+
+/* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class b implements s<g> {
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class a {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final C0479b f27182a;
+
+        public a(C0479b c0479b) {
+            this.f27182a = c0479b;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            return (obj instanceof a) && zh.k.a(this.f27182a, ((a) obj).f27182a);
+        }
+
+        public final int hashCode() {
+            return this.f27182a.hashCode();
+        }
+
+        public final String toString() {
+            return "ActiveUser(activity=" + this.f27182a + ")";
+        }
+    }
+
+    /* JADX INFO: renamed from: org.brilliant.android.api.b$b, reason: collision with other inner class name */
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class C0479b {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final i f27183a;
+
+        public C0479b(i iVar) {
+            this.f27183a = iVar;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            return (obj instanceof C0479b) && zh.k.a(this.f27183a, ((C0479b) obj).f27183a);
+        }
+
+        public final int hashCode() {
+            i iVar = this.f27183a;
+            if (iVar == null) {
+                return 0;
+            }
+            return iVar.hashCode();
+        }
+
+        public final String toString() {
+            return "Activity(streak=" + this.f27183a + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class c {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27184a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final tj.a f27185b;
+
+        public c(String str, tj.a aVar) {
+            this.f27184a = str;
+            this.f27185b = aVar;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof c)) {
+                return false;
+            }
+            c cVar = (c) obj;
+            return zh.k.a(this.f27184a, cVar.f27184a) && zh.k.a(this.f27185b, cVar.f27185b);
+        }
+
+        public final int hashCode() {
+            return this.f27185b.hashCode() + (this.f27184a.hashCode() * 31);
+        }
+
+        public final String toString() {
+            return "CompletedCourse(__typename=" + this.f27184a + ", courseBrief=" + this.f27185b + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class d {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27186a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final tj.a f27187b;
+
+        public d(String str, tj.a aVar) {
+            this.f27186a = str;
+            this.f27187b = aVar;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof d)) {
+                return false;
+            }
+            d dVar = (d) obj;
+            return zh.k.a(this.f27186a, dVar.f27186a) && zh.k.a(this.f27187b, dVar.f27187b);
+        }
+
+        public final int hashCode() {
+            return this.f27187b.hashCode() + (this.f27186a.hashCode() * 31);
+        }
+
+        public final String toString() {
+            return "Course1(__typename=" + this.f27186a + ", courseBrief=" + this.f27187b + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class e {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27188a;
+
+        public e(String str) {
+            this.f27188a = str;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            return (obj instanceof e) && zh.k.a(this.f27188a, ((e) obj).f27188a);
+        }
+
+        public final int hashCode() {
+            return this.f27188a.hashCode();
+        }
+
+        public final String toString() {
+            return androidx.activity.g.i(new StringBuilder("Course(slug="), this.f27188a, ")");
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class f {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27189a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final List<k> f27190b;
+
+        public f(String str, List<k> list) {
+            this.f27189a = str;
+            this.f27190b = list;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof f)) {
+                return false;
+            }
+            f fVar = (f) obj;
+            return zh.k.a(this.f27189a, fVar.f27189a) && zh.k.a(this.f27190b, fVar.f27190b);
+        }
+
+        public final int hashCode() {
+            return this.f27190b.hashCode() + (this.f27189a.hashCode() * 31);
+        }
+
+        public final String toString() {
+            return "CourseGroup(name=" + this.f27189a + ", subgroups=" + this.f27190b + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class g implements s.a {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final j f27191a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final List<f> f27192b;
+
+        /* JADX INFO: renamed from: c, reason: collision with root package name */
+        public final List<h> f27193c;
+
+        /* JADX INFO: renamed from: d, reason: collision with root package name */
+        public final List<c> f27194d;
+
+        /* JADX INFO: renamed from: e, reason: collision with root package name */
+        public final List<d> f27195e;
+
+        public g(j jVar, List<f> list, List<h> list2, List<c> list3, List<d> list4) {
+            this.f27191a = jVar;
+            this.f27192b = list;
+            this.f27193c = list2;
+            this.f27194d = list3;
+            this.f27195e = list4;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof g)) {
+                return false;
+            }
+            g gVar = (g) obj;
+            return zh.k.a(this.f27191a, gVar.f27191a) && zh.k.a(this.f27192b, gVar.f27192b) && zh.k.a(this.f27193c, gVar.f27193c) && zh.k.a(this.f27194d, gVar.f27194d) && zh.k.a(this.f27195e, gVar.f27195e);
+        }
+
+        public final int hashCode() {
+            j jVar = this.f27191a;
+            return this.f27195e.hashCode() + a0.d.d(this.f27194d, a0.d.d(this.f27193c, a0.d.d(this.f27192b, (jVar == null ? 0 : jVar.hashCode()) * 31, 31), 31), 31);
+        }
+
+        public final String toString() {
+            return "Data(streaks=" + this.f27191a + ", courseGroups=" + this.f27192b + ", inProgressCourses=" + this.f27193c + ", completedCourses=" + this.f27194d + ", courses=" + this.f27195e + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class h {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27196a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final tj.a f27197b;
+
+        public h(String str, tj.a aVar) {
+            this.f27196a = str;
+            this.f27197b = aVar;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof h)) {
+                return false;
+            }
+            h hVar = (h) obj;
+            return zh.k.a(this.f27196a, hVar.f27196a) && zh.k.a(this.f27197b, hVar.f27197b);
+        }
+
+        public final int hashCode() {
+            return this.f27197b.hashCode() + (this.f27196a.hashCode() * 31);
+        }
+
+        public final String toString() {
+            return "InProgressCourse(__typename=" + this.f27196a + ", courseBrief=" + this.f27197b + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class i {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27198a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final tj.c f27199b;
+
+        public i(String str, tj.c cVar) {
+            this.f27198a = str;
+            this.f27199b = cVar;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof i)) {
+                return false;
+            }
+            i iVar = (i) obj;
+            return zh.k.a(this.f27198a, iVar.f27198a) && zh.k.a(this.f27199b, iVar.f27199b);
+        }
+
+        public final int hashCode() {
+            return this.f27199b.hashCode() + (this.f27198a.hashCode() * 31);
+        }
+
+        public final String toString() {
+            return "Streak(__typename=" + this.f27198a + ", streak=" + this.f27199b + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class j {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final a f27200a;
+
+        public j(a aVar) {
+            this.f27200a = aVar;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            return (obj instanceof j) && zh.k.a(this.f27200a, ((j) obj).f27200a);
+        }
+
+        public final int hashCode() {
+            a aVar = this.f27200a;
+            if (aVar == null) {
+                return 0;
+            }
+            return aVar.hashCode();
+        }
+
+        public final String toString() {
+            return "Streaks(activeUser=" + this.f27200a + ")";
+        }
+    }
+
+    /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+    public static final class k {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27201a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final List<e> f27202b;
+
+        public k(String str, List<e> list) {
+            this.f27201a = str;
+            this.f27202b = list;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof k)) {
+                return false;
+            }
+            k kVar = (k) obj;
+            return zh.k.a(this.f27201a, kVar.f27201a) && zh.k.a(this.f27202b, kVar.f27202b);
+        }
+
+        public final int hashCode() {
+            return this.f27202b.hashCode() + (this.f27201a.hashCode() * 31);
+        }
+
+        public final String toString() {
+            return "Subgroup(name=" + this.f27201a + ", courses=" + this.f27202b + ")";
+        }
+    }
+
+    @Override // f7.q
+    public final p a() {
+        pj.g gVar = pj.g.f28494a;
+        f7.d.e eVar = f7.d.f14459a;
+        return new p(gVar, false);
+    }
+
+    @Override // f7.l
+    public final void d(j7.g gVar, f7.h hVar) {
+        zh.k.f(hVar, "customScalarAdapters");
+    }
+
+    public final boolean equals(Object obj) {
+        return obj != null && obj.getClass() == b.class;
+    }
+
+    public final int hashCode() {
+        return b0.a(b.class).hashCode();
+    }
+
+    @Override // f7.q
+    public final void b() {
+    }
+
+    @Override // f7.q
+    public final void c() {
+    }
+
+    @Override // f7.q
+    public final void e() {
+    }
+}
+
+--- org\brilliant\android\api\c.java ---
+package org.brilliant.android.api;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.shakebugs.shake.network.ShakeNetworkInterceptor;
+import f7.f;
+import f7.s;
+import io.sentry.android.okhttp.SentryOkHttpInterceptor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import kotlin.Unit;
+import nh.k;
+import oh.u;
+import oh.w;
+import org.brilliant.android.data.BrDatabase;
+import q7.g;
+import ql.j;
+import th.e;
+import th.i;
+import u3.h;
+import wi.v;
+import yh.p;
+
+/* JADX INFO: compiled from: GraphQLClient.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class c {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final c f27205a = new c();
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    public static e7.b f27206b;
+
+    /* JADX INFO: compiled from: GraphQLClient.kt */
+    @e(c = "org.brilliant.android.api.GraphQLClient", f = "GraphQLClient.kt", l = {37}, m = "syncCourseDirectory-0E7RQCE")
+    public static final class a extends th.c {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public /* synthetic */ Object f27207h;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public int f27209j;
+
+        public a(rh.d<? super a> dVar) {
+            super(dVar);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            this.f27207h = obj;
+            this.f27209j |= LinearLayoutManager.INVALID_OFFSET;
+            Object objB = c.this.b(null, null, this);
+            return objB == sh.a.COROUTINE_SUSPENDED ? objB : new k(objB);
+        }
+    }
+
+    /* JADX INFO: compiled from: GraphQLClient.kt */
+    @e(c = "org.brilliant.android.api.GraphQLClient$syncCourseDirectory$2", f = "GraphQLClient.kt", l = {37}, m = "invokeSuspend")
+    public static final class b extends i implements p<org.brilliant.android.api.b.g, rh.d<? super Unit>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public int f27210h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public /* synthetic */ Object f27211i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public final /* synthetic */ BrDatabase f27212j;
+
+        /* JADX INFO: renamed from: k, reason: collision with root package name */
+        public final /* synthetic */ h<bk.i> f27213k;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        public b(BrDatabase brDatabase, h<bk.i> hVar, rh.d<? super b> dVar) {
+            super(2, dVar);
+            this.f27212j = brDatabase;
+            this.f27213k = hVar;
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            b bVar = new b(this.f27212j, this.f27213k, dVar);
+            bVar.f27211i = obj;
+            return bVar;
+        }
+
+        @Override // yh.p
+        public final Object invoke(org.brilliant.android.api.b.g gVar, rh.d<? super Unit> dVar) {
+            return ((b) create(gVar, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+            int i10 = this.f27210h;
+            if (i10 == 0) {
+                androidx.appcompat.widget.p.d0(obj);
+                org.brilliant.android.api.b.g gVar = (org.brilliant.android.api.b.g) this.f27211i;
+                this.f27210h = 1;
+                if (rj.a.a(gVar, this.f27212j, this.f27213k, this) == aVar) {
+                    return aVar;
+                }
+            } else {
+                if (i10 != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                androidx.appcompat.widget.p.d0(obj);
+            }
+            return Unit.f23236a;
+        }
+    }
+
+    static {
+        o7.a gVar;
+        org.brilliant.android.api.a.Companion.getClass();
+        org.brilliant.android.api.a aVar = org.brilliant.android.api.a.f27176e;
+        e7.b.a aVar2 = new e7.b.a();
+        String str = aVar.a() + "/graphql";
+        zh.k.f(str, "serverUrl");
+        aVar2.f12978e = str;
+        d dVar = d.f27214j;
+        v.a aVar3 = new v.a();
+        aVar3.f34251h = false;
+        aVar3.a(uj.a.f31728a);
+        aVar3.a(new SentryOkHttpInterceptor());
+        aVar3.a(new ShakeNetworkInterceptor());
+        Unit unit = Unit.f23236a;
+        v vVar = new v(aVar3);
+        aVar2.f12979f = new p7.a(vVar);
+        aVar2.f12980g = new q7.a(vVar);
+        if (!(aVar2.f12978e != null)) {
+            throw new IllegalStateException("Apollo: 'serverUrl' is required".toString());
+        }
+        p7.e.a aVar4 = new p7.e.a();
+        String str2 = aVar2.f12978e;
+        zh.k.c(str2);
+        aVar4.f28285a = str2;
+        p7.b bVar = aVar2.f12979f;
+        if (bVar != null) {
+            aVar4.f28286b = bVar;
+        }
+        ArrayList arrayList = aVar2.f12976c;
+        zh.k.f(arrayList, "interceptors");
+        ArrayList arrayList2 = aVar4.f28287c;
+        arrayList2.clear();
+        arrayList2.addAll(arrayList);
+        String str3 = aVar4.f28285a;
+        g7.c cVar = str3 != null ? new g7.c(str3) : null;
+        if (cVar == null) {
+            throw new IllegalStateException("No HttpRequestComposer found. Use 'httpRequestComposer' or 'serverUrl'".toString());
+        }
+        p7.b aVar5 = aVar4.f28286b;
+        if (aVar5 == null) {
+            v.a aVar6 = new v.a();
+            TimeUnit timeUnit = TimeUnit.MILLISECONDS;
+            zh.k.f(timeUnit, "unit");
+            aVar6.f34267x = xi.b.b(60000L, timeUnit);
+            aVar6.f34268y = xi.b.b(60000L, timeUnit);
+            aVar5 = new p7.a(new v(aVar6));
+        }
+        p7.e eVar = new p7.e(cVar, aVar5, arrayList2, false);
+        String str4 = aVar2.f12978e;
+        if (str4 == null) {
+            gVar = eVar;
+        } else {
+            g.a aVar7 = new g.a();
+            q7.e eVar2 = aVar2.f12980g;
+            if (eVar2 != null) {
+                aVar7.f28696b = eVar2;
+            }
+            ArrayList arrayList3 = aVar7.f28695a;
+            q7.e aVar8 = aVar7.f28696b;
+            if (aVar8 == null) {
+                aVar8 = new q7.a(new v());
+            }
+            gVar = new g(str4, arrayList3, aVar8, 60000L, new q7.c.a(0), null);
+        }
+        f27206b = new e7.b(eVar, aVar2.f12974a.a(), gVar, u.Z0(w.f27000a, aVar2.f12975b), aVar2.f12977d);
+    }
+
+    /* JADX WARN: Code duplicated, block: B:7:0x0013  */
+    public final Object a(org.brilliant.android.api.b bVar, b bVar2, rh.d dVar) {
+        oj.d dVar2;
+        c cVar;
+        p pVar;
+        s.a aVar;
+        if (dVar instanceof oj.d) {
+            dVar2 = (oj.d) dVar;
+            int i10 = dVar2.f27040l;
+            if ((i10 & LinearLayoutManager.INVALID_OFFSET) != 0) {
+                dVar2.f27040l = i10 - LinearLayoutManager.INVALID_OFFSET;
+            } else {
+                dVar2 = new oj.d(this, dVar);
+            }
+        } else {
+            dVar2 = new oj.d(this, dVar);
+        }
+        Object objA = dVar2.f27038j;
+        sh.a aVar2 = sh.a.COROUTINE_SUSPENDED;
+        int i11 = dVar2.f27040l;
+        try {
+            try {
+                if (i11 != 0) {
+                    if (i11 == 1) {
+                        p pVar2 = dVar2.f27037i;
+                        cVar = (c) dVar2.f27036h;
+                        androidx.appcompat.widget.p.d0(objA);
+                        pVar = pVar2;
+                    } else {
+                        if (i11 != 2) {
+                            throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                        }
+                        aVar = (s.a) dVar2.f27036h;
+                        androidx.appcompat.widget.p.d0(objA);
+                    }
+                    return aVar;
+                }
+                androidx.appcompat.widget.p.d0(objA);
+                try {
+                    e7.b bVar3 = f27206b;
+                    bVar3.getClass();
+                    zh.k.f(bVar, "query");
+                    e7.a aVar3 = new e7.a(bVar3, bVar);
+                    dVar2.f27036h = this;
+                    dVar2.f27037i = bVar2;
+                    dVar2.f27040l = 1;
+                    objA = aVar3.a(dVar2);
+                    if (objA == aVar2) {
+                        return aVar2;
+                    }
+                    cVar = this;
+                    pVar = bVar2;
+                } catch (Throwable th2) {
+                    ql.a.a("GraphQLClient", th2);
+                    return androidx.appcompat.widget.p.w(th2);
+                }
+                f fVar = (f) objA;
+                s.a aVar4 = (s.a) fVar.f14473c;
+                if (aVar4 != null) {
+                    dVar2.f27036h = aVar4;
+                    dVar2.f27037i = null;
+                    dVar2.f27040l = 2;
+                    if (pVar.invoke(aVar4, dVar2) == aVar2) {
+                        return aVar2;
+                    }
+                    aVar = aVar4;
+                    return aVar;
+                }
+                GraphQLException graphQLException = new GraphQLException(fVar);
+                cVar.getClass();
+                List<GraphQLException.Error> list = graphQLException.f27169b;
+                if (list != null) {
+                    for (GraphQLException.Error error : list) {
+                        j.a("Api", new oj.c(graphQLException));
+                    }
+                }
+                return androidx.appcompat.widget.p.w(graphQLException);
+            } catch (Throwable th3) {
+                return androidx.appcompat.widget.p.w(th3);
+            }
+        } catch (Throwable th4) {
+            ql.a.a("GraphQLClient", th4);
+            return androidx.appcompat.widget.p.w(th4);
+        }
+    }
+
+    /* JADX WARN: Code duplicated, block: B:7:0x0013  */
+    public final Object b(BrDatabase brDatabase, h<bk.i> hVar, rh.d<? super k<org.brilliant.android.api.b.g>> dVar) {
+        a aVar;
+        if (dVar instanceof a) {
+            aVar = (a) dVar;
+            int i10 = aVar.f27209j;
+            if ((i10 & LinearLayoutManager.INVALID_OFFSET) != 0) {
+                aVar.f27209j = i10 - LinearLayoutManager.INVALID_OFFSET;
+            } else {
+                aVar = new a(dVar);
+            }
+        } else {
+            aVar = new a(dVar);
+        }
+        Object obj = aVar.f27207h;
+        Object obj2 = sh.a.COROUTINE_SUSPENDED;
+        int i11 = aVar.f27209j;
+        if (i11 != 0) {
+            if (i11 != 1) {
+                throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+            }
+            androidx.appcompat.widget.p.d0(obj);
+            return ((k) obj).f26090a;
+        }
+        androidx.appcompat.widget.p.d0(obj);
+        org.brilliant.android.api.b bVar = new org.brilliant.android.api.b();
+        b bVar2 = new b(brDatabase, hVar, null);
+        aVar.f27209j = 1;
+        Object objA = a(bVar, bVar2, aVar);
+        return objA == obj2 ? obj2 : objA;
+    }
+}
+
+--- org\brilliant\android\api\GraphQLException.java ---
+package org.brilliant.android.api;
+
+import f7.f;
+import f7.k;
+import f7.q;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import oh.p;
+import oh.u;
+
+/* JADX INFO: compiled from: GraphQLException.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class GraphQLException extends Exception {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final q<?> f27168a;
+
+    /* JADX INFO: renamed from: b, reason: collision with root package name */
+    public final List<Error> f27169b;
+
+    /* JADX INFO: compiled from: GraphQLException.kt */
+    public static final class Error extends Exception {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final String f27170a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final List<k.a> f27171b;
+
+        /* JADX INFO: renamed from: c, reason: collision with root package name */
+        public final String f27172c;
+
+        /* JADX INFO: renamed from: d, reason: collision with root package name */
+        public final Map<String, Object> f27173d;
+
+        /* JADX INFO: renamed from: e, reason: collision with root package name */
+        public final Map<String, Object> f27174e;
+
+        public Error() {
+            throw null;
+        }
+
+        public Error(k kVar) {
+            zh.k.f(kVar, "error");
+            List<Object> list = kVar.f14498c;
+            String strS0 = list != null ? u.S0(list, "/", null, null, null, 62) : null;
+            String str = kVar.f14496a;
+            zh.k.f(str, "message");
+            this.f27170a = str;
+            this.f27171b = kVar.f14497b;
+            this.f27172c = strS0;
+            this.f27173d = kVar.f14499d;
+            this.f27174e = kVar.f14500e;
+        }
+
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof Error)) {
+                return false;
+            }
+            Error error = (Error) obj;
+            return zh.k.a(this.f27170a, error.f27170a) && zh.k.a(this.f27171b, error.f27171b) && zh.k.a(this.f27172c, error.f27172c) && zh.k.a(this.f27173d, error.f27173d) && zh.k.a(this.f27174e, error.f27174e);
+        }
+
+        @Override // java.lang.Throwable
+        public final String getMessage() {
+            return this.f27170a;
+        }
+
+        public final int hashCode() {
+            int iHashCode = this.f27170a.hashCode() * 31;
+            List<k.a> list = this.f27171b;
+            int iHashCode2 = (iHashCode + (list == null ? 0 : list.hashCode())) * 31;
+            String str = this.f27172c;
+            int iHashCode3 = (iHashCode2 + (str == null ? 0 : str.hashCode())) * 31;
+            Map<String, Object> map = this.f27173d;
+            int iHashCode4 = (iHashCode3 + (map == null ? 0 : map.hashCode())) * 31;
+            Map<String, Object> map2 = this.f27174e;
+            return iHashCode4 + (map2 != null ? map2.hashCode() : 0);
+        }
+
+        @Override // java.lang.Throwable
+        public final String toString() {
+            return "Error(message=" + this.f27170a + ", locations=" + this.f27171b + ", path=" + this.f27172c + ", extensions=" + this.f27173d + ", nonStandardFields=" + this.f27174e + ")";
+        }
+    }
+
+    public GraphQLException() {
+        throw null;
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public GraphQLException(f<?> fVar) {
+        ArrayList arrayList;
+        List<k> list = fVar.f14474d;
+        if (list != null) {
+            arrayList = new ArrayList(p.y0(list, 10));
+            Iterator<T> it = list.iterator();
+            while (it.hasNext()) {
+                arrayList.add(new Error((k) it.next()));
+            }
+        } else {
+            arrayList = null;
+        }
+        q qVar = fVar.f14472b;
+        zh.k.f(qVar, "operation");
+        super("operation " + qVar + " failed with errors: " + arrayList);
+        this.f27168a = qVar;
+        this.f27169b = arrayList;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof GraphQLException)) {
+            return false;
+        }
+        GraphQLException graphQLException = (GraphQLException) obj;
+        return zh.k.a(this.f27168a, graphQLException.f27168a) && zh.k.a(this.f27169b, graphQLException.f27169b);
+    }
+
+    public final int hashCode() {
+        int iHashCode = this.f27168a.hashCode() * 31;
+        List<Error> list = this.f27169b;
+        return iHashCode + (list == null ? 0 : list.hashCode());
+    }
+
+    @Override // java.lang.Throwable
+    public final String toString() {
+        return "GraphQLException(operation=" + this.f27168a + ", errors=" + this.f27169b + ")";
+    }
+}
+
+--- g7\c.java ---
+package g7;
+
+import f7.q;
+import hi.n;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import kotlin.NoWhenBranchMatchedException;
+
+/* JADX INFO: compiled from: DefaultHttpRequestComposer.kt */
+/* JADX INFO: loaded from: classes.dex */
+public final class c implements h {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final String f16350a;
+
+    /* JADX INFO: compiled from: DefaultHttpRequestComposer.kt */
+    public static final class a {
+        public static final LinkedHashMap a(j7.g gVar, q qVar, f7.h hVar, boolean z10, String str) {
+            gVar.B();
+            gVar.f1("operationName");
+            qVar.e();
+            gVar.o("CourseDirectory");
+            gVar.f1("variables");
+            k7.a aVar = new k7.a(gVar);
+            aVar.B();
+            qVar.d(aVar, hVar);
+            aVar.z();
+            LinkedHashMap linkedHashMap = aVar.f22736b;
+            if (str != null) {
+                gVar.f1("query");
+                gVar.o(str);
+            }
+            if (z10) {
+                gVar.f1("extensions");
+                gVar.B();
+                gVar.f1("persistedQuery");
+                gVar.B();
+                gVar.f1("version").j(1);
+                j7.g gVarF1 = gVar.f1("sha256Hash");
+                qVar.b();
+                gVarF1.o("5b37921776a844de36b88b4dd1e77cf6b702f2882c91185a5c5723333242b2e4");
+                gVar.z();
+                gVar.z();
+            }
+            gVar.z();
+            return linkedHashMap;
+        }
+    }
+
+    /* JADX INFO: compiled from: DefaultHttpRequestComposer.kt */
+    public /* synthetic */ class b {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public static final /* synthetic */ int[] f16351a;
+
+        static {
+            int[] iArr = new int[f.values().length];
+            try {
+                iArr[f.Get.ordinal()] = 1;
+            } catch (NoSuchFieldError unused) {
+            }
+            try {
+                iArr[f.Post.ordinal()] = 2;
+            } catch (NoSuchFieldError unused2) {
+            }
+            f16351a = iArr;
+        }
+    }
+
+    static {
+        new a();
+    }
+
+    public c(String str) {
+        this.f16350a = str;
+    }
+
+    @Override // g7.h
+    public final <D extends q.a> g a(f7.e<D> eVar) {
+        f7.h hVar = (f7.h) eVar.f14466c.c(f7.h.f14487d);
+        if (hVar == null) {
+            hVar = f7.h.f14488e;
+        }
+        ArrayList arrayList = new ArrayList();
+        q<D> qVar = eVar.f14464a;
+        qVar.b();
+        arrayList.add(new e("X-APOLLO-OPERATION-ID", "5b37921776a844de36b88b4dd1e77cf6b702f2882c91185a5c5723333242b2e4"));
+        qVar.e();
+        arrayList.add(new e("X-APOLLO-OPERATION-NAME", "CourseDirectory"));
+        arrayList.add(new e("Accept", "multipart/mixed; deferSpec=20220824, application/json"));
+        List<e> list = eVar.f14468e;
+        if (list != null) {
+            arrayList.addAll(list);
+        }
+        Boolean bool = eVar.f14469f;
+        boolean zBooleanValue = bool != null ? bool.booleanValue() : false;
+        Boolean bool2 = eVar.f14470g;
+        boolean zBooleanValue2 = bool2 != null ? bool2.booleanValue() : true;
+        f fVar = eVar.f14467d;
+        if (fVar == null) {
+            fVar = f.Post;
+        }
+        int i10 = b.f16351a[fVar.ordinal()];
+        String str = "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...courseBrief } completedCourses { __typename ...courseBrief } courses { __typename ...courseBrief } }  fragment streak on StreakInfo { calendar { code currentDay highlighted } canIncreaseStreak canShowStreakAnimation currentStreakLength problemsAttemptedToday problemsAttemptedTotal problemsRequiredToday longestStreakDays }  fragment courseBrief on Course { slug title introText description imageUrl introText percentComplete }";
+        String str2 = this.f16350a;
+        if (i10 != 1) {
+            if (i10 != 2) {
+                throw new NoWhenBranchMatchedException();
+            }
+            if (zBooleanValue2) {
+                qVar.c();
+            } else {
+                str = null;
+            }
+            f fVar2 = f.Post;
+            zh.k.f(fVar2, "method");
+            zh.k.f(str2, "url");
+            ArrayList arrayList2 = new ArrayList();
+            arrayList2.addAll(arrayList);
+            zh.k.f(hVar, "customScalarAdapters");
+            kj.e eVar2 = new kj.e();
+            LinkedHashMap linkedHashMapA = a.a(new j7.c(eVar2), qVar, hVar, zBooleanValue, str);
+            kj.i iVarZ0 = eVar2.z0();
+            return new g(fVar2, str2, arrayList2, linkedHashMapA.isEmpty() ? new g7.b(iVarZ0) : new k(linkedHashMapA, iVarZ0));
+        }
+        f fVar3 = f.Get;
+        LinkedHashMap linkedHashMap = new LinkedHashMap();
+        qVar.e();
+        linkedHashMap.put("operationName", "CourseDirectory");
+        kj.e eVar3 = new kj.e();
+        k7.a aVar = new k7.a(new j7.c(eVar3));
+        aVar.B();
+        qVar.d(aVar, hVar);
+        aVar.z();
+        if (!aVar.f22736b.isEmpty()) {
+            throw new IllegalStateException("FileUpload and Http GET are not supported at the same time".toString());
+        }
+        linkedHashMap.put("variables", eVar3.K0());
+        if (zBooleanValue2) {
+            qVar.c();
+            linkedHashMap.put("query", "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...courseBrief } completedCourses { __typename ...courseBrief } courses { __typename ...courseBrief } }  fragment streak on StreakInfo { calendar { code currentDay highlighted } canIncreaseStreak canShowStreakAnimation currentStreakLength problemsAttemptedToday problemsAttemptedTotal problemsRequiredToday longestStreakDays }  fragment courseBrief on Course { slug title introText description imageUrl introText percentComplete }");
+        }
+        if (zBooleanValue) {
+            kj.e eVar4 = new kj.e();
+            j7.c cVar = new j7.c(eVar4);
+            cVar.B();
+            cVar.f1("persistedQuery");
+            cVar.B();
+            cVar.f1("version");
+            cVar.j(1);
+            cVar.f1("sha256Hash");
+            qVar.b();
+            cVar.o("5b37921776a844de36b88b4dd1e77cf6b702f2882c91185a5c5723333242b2e4");
+            cVar.z();
+            cVar.z();
+            linkedHashMap.put("extensions", eVar4.K0());
+        }
+        zh.k.f(str2, "<this>");
+        StringBuilder sb2 = new StringBuilder();
+        sb2.append(str2);
+        boolean zX0 = n.X0(str2, "?", false);
+        for (Map.Entry entry : linkedHashMap.entrySet()) {
+            if (zX0) {
+                sb2.append('&');
+            } else {
+                sb2.append('?');
+                zX0 = true;
+            }
+            sb2.append(a3.b.p((String) entry.getKey()));
+            sb2.append('=');
+            sb2.append(a3.b.p((String) entry.getValue()));
+        }
+        String string = sb2.toString();
+        zh.k.e(string, "StringBuilder().apply(builderAction).toString()");
+        zh.k.f(fVar3, "method");
+        ArrayList arrayList3 = new ArrayList();
+        arrayList3.addAll(arrayList);
+        return new g(fVar3, string, arrayList3, null);
+    }
+}
+
+--- ql\b.java ---
+package ql;
+
+/* JADX INFO: compiled from: ByteArray.kt */
+/* JADX INFO: loaded from: classes2.dex */
+public final class b {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final char[] f29026a;
+
+    static {
+        char[] charArray = "0123456789abcdef".toCharArray();
+        zh.k.e(charArray, "this as java.lang.String).toCharArray()");
+        f29026a = charArray;
+    }
+
+    public static final String a(byte[] bArr) {
+        char[] cArr = new char[bArr.length * 2];
+        int length = bArr.length;
+        for (int i10 = 0; i10 < length; i10++) {
+            int i11 = bArr[i10] & 255;
+            int i12 = i10 * 2;
+            char[] cArr2 = f29026a;
+            cArr[i12] = cArr2[i11 >>> 4];
+            cArr[i12 + 1] = cArr2[i11 & 15];
+        }
+        return new String(cArr);
+    }
+}
+
+
+=== CLEAN DTOs: core_api_clean ===
+
+=== org/brilliant/android/api/GraphQLException.java ===
+  /* JADX INFO: compiled from: GraphQLException.kt */
+  CLASS: public final class GraphQLException extends Exception
+    FIELD: public final q<?> f27168a;
+    FIELD: public final List<Error> f27169b;
+  /* JADX INFO: compiled from: GraphQLException.kt */
+  CLASS: public static final class Error extends Exception
+    FIELD: public final String f27170a;
+    FIELD: public final List<k.a> f27171b;
+    FIELD: public final String f27172c;
+    FIELD: public final Map<String, Object> f27173d;
+    FIELD: public final Map<String, Object> f27174e;
+    CTOR: public Error()
+    CTOR: public Error(k kVar)
+    TOSTRING: return "Error(message=" + this.f27170a + ", locations=" + this.f27171b + ", path=" + this.f27172c + ", extensions=" + this.f27173d + ", nonStandardFields=" + this.f27174e + ")";
+    CTOR: public GraphQLException()
+    CTOR: public GraphQLException(f<?> fVar)
+    TOSTRING: return "GraphQLException(operation=" + this.f27168a + ", errors=" + this.f27169b + ")";
+
+=== org/brilliant/android/api/a$$a.java ===
+  /* JADX INFO: compiled from: ApiConfig.kt */
+  CLASS: public final class a$$a implements a0<a>
+
+=== org/brilliant/android/api/a.java ===
+  /* JADX INFO: compiled from: ApiConfig.kt */
+  CLASS: public final class a
+    FIELD: public static final a f27175d;
+    FIELD: public static a f27176e;
+    FIELD: public final String f27177a;
+    FIELD: public final String f27178b;
+    FIELD: public final String f27179c;
+    CTOR: public a()
+    CTOR: public a(int i10, String str, String str2, String str3)
+    CTOR: public a(String str, String str2, String str3)
+
+=== org/brilliant/android/api/b.java ===
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public final class b implements s<g>
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class a
+    FIELD: public final C0479b f27182a;
+    CTOR: public a(C0479b c0479b)
+    TOSTRING: return "ActiveUser(activity=" + this.f27182a + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class C0479b
+    FIELD: public final i f27183a;
+    CTOR: public C0479b(i iVar)
+    TOSTRING: return "Activity(streak=" + this.f27183a + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class c
+    FIELD: public final String f27184a;
+    FIELD: public final tj.a f27185b;
+    CTOR: public c(String str, tj.a aVar)
+    TOSTRING: return "CompletedCourse(__typename=" + this.f27184a + ", courseBrief=" + this.f27185b + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class d
+    FIELD: public final String f27186a;
+    FIELD: public final tj.a f27187b;
+    CTOR: public d(String str, tj.a aVar)
+    TOSTRING: return "Course1(__typename=" + this.f27186a + ", courseBrief=" + this.f27187b + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class e
+    FIELD: public final String f27188a;
+    CTOR: public e(String str)
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class f
+    FIELD: public final String f27189a;
+    FIELD: public final List<k> f27190b;
+    CTOR: public f(String str, List<k> list)
+    TOSTRING: return "CourseGroup(name=" + this.f27189a + ", subgroups=" + this.f27190b + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class g implements s.a
+    FIELD: public final j f27191a;
+    FIELD: public final List<f> f27192b;
+    FIELD: public final List<h> f27193c;
+    FIELD: public final List<c> f27194d;
+    FIELD: public final List<d> f27195e;
+    CTOR: public g(j jVar, List<f> list, List<h> list2, List<c> list3, List<d> list4)
+    TOSTRING: return "Data(streaks=" + this.f27191a + ", courseGroups=" + this.f27192b + ", inProgressCourses=" + this.f27193c + ", completedCourses=" + this.f27194d + ", courses=" + this.f27195e + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class h
+    FIELD: public final String f27196a;
+    FIELD: public final tj.a f27197b;
+    CTOR: public h(String str, tj.a aVar)
+    TOSTRING: return "InProgressCourse(__typename=" + this.f27196a + ", courseBrief=" + this.f27197b + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class i
+    FIELD: public final String f27198a;
+    FIELD: public final tj.c f27199b;
+    CTOR: public i(String str, tj.c cVar)
+    TOSTRING: return "Streak(__typename=" + this.f27198a + ", streak=" + this.f27199b + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class j
+    FIELD: public final a f27200a;
+    CTOR: public j(a aVar)
+    TOSTRING: return "Streaks(activeUser=" + this.f27200a + ")";
+  /* JADX INFO: compiled from: CourseDirectoryQuery.kt */
+  CLASS: public static final class k
+    FIELD: public final String f27201a;
+    FIELD: public final List<e> f27202b;
+    CTOR: public k(String str, List<e> list)
+    TOSTRING: return "Subgroup(name=" + this.f27201a + ", courses=" + this.f27202b + ")";
+
+=== org/brilliant/android/api/bodies/BodyAccessToken.java ===
+  /* JADX INFO: compiled from: BodyAccessToken.kt */
+  CLASS: public final class BodyAccessToken
+    FIELD: private final String accessToken;
+    FIELD: private final String idToken;
+    CTOR: public BodyAccessToken(String str, String str2)
+    TOSTRING: return "BodyAccessToken(accessToken=" + this.accessToken + ", idToken=" + this.idToken + ")";
+
+=== org/brilliant/android/api/bodies/BodyAnalyticsEvent.java ===
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public final class BodyAnalyticsEvent
+    FIELD: public static final Companion Companion = new Companion();
+    FIELD: private static final App app = new App(0);
+    FIELD: private static final Library library = new Library(0);
+    FIELD: private final List<Payload> batch;
+    FIELD: private final String sentAt;
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class AnalyticsContext
+    FIELD: private final App app;
+    FIELD: private final Device device;
+    FIELD: private final Library library;
+    FIELD: private final String locale;
+    FIELD: private final Network network;
+    FIELD: private final Os os;
+    FIELD: private final Screen screen;
+    FIELD: private final String timezone;
+    FIELD: private final Traits traits;
+    FIELD: private final String userAgent;
+    CTOR: public AnalyticsContext(App app, Device device, Library library, Network network, Os os, Screen screen, Traits traits, String str, String str2, String str3)
+    TOSTRING: return "AnalyticsContext(app=" + this.app + ", device=" + this.device + ", library=" + this.library + ", network=" + this.network + ", os=" + this.os + ", screen=" + this.screen + ", traits=" + this.traits + ", locale=" + this.locale + ", u
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class App
+    FIELD: private final int build;
+    FIELD: private final String name;
+    FIELD: private final String namespace;
+    FIELD: private final String version;
+    CTOR: public App()
+    CTOR: public App(int i10)
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Companion
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Device
+    FIELD: private final boolean adTrackingEnabled;
+    FIELD: private final String advertisingId;
+    FIELD: private final String f27203id;
+    FIELD: private final String manufacturer;
+    FIELD: private final String model;
+    FIELD: private final String name;
+    FIELD: private final String type;
+    CTOR: public Device(String str, String str2)
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Library
+    FIELD: private final String name;
+    FIELD: private final String version;
+    CTOR: public Library()
+    TOSTRING: return "Library(name=" + this.name + ", version=" + this.version + ")";
+    CTOR: public Library(int i10)
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Network
+    FIELD: private final boolean bluetooth;
+    FIELD: private final String carrier;
+    FIELD: private final boolean cellular;
+    FIELD: private final boolean wifi;
+    CTOR: public Network(String str, boolean z10, boolean z11, boolean z12)
+    TOSTRING: return "Network(cellular=" + this.cellular + ", wifi=" + this.wifi + ", bluetooth=" + this.bluetooth + ", carrier=" + this.carrier + ")";
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Os
+    FIELD: private final String name;
+    FIELD: private final String version;
+    CTOR: public Os()
+    TOSTRING: return "Os(name=" + this.name + ", version=" + this.version + ")";
+    CTOR: public Os(String str, int i10)
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Payload
+    FIELD: private final String anonymousId;
+    FIELD: private final String channel;
+    FIELD: private final AnalyticsContext context;
+    FIELD: private final String event;
+    FIELD: private final String messageId;
+    FIELD: private final Map<?, ?> properties;
+    FIELD: private final String timestamp;
+    FIELD: private final Traits traits;
+    FIELD: private final String type;
+    FIELD: private final String userId;
+    CTOR: public Payload()
+    CTOR: public Payload(AnalyticsContext analyticsContext, String str, String str2, String str3, String str4, String str5, Map map)
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Screen
+    FIELD: private final float density;
+    FIELD: private final int height;
+    FIELD: private final int width;
+    CTOR: public Screen(float f10, int i10, int i11)
+  /* JADX INFO: compiled from: BodyAnalyticsEvent.kt */
+  CLASS: public static final class Traits
+    FIELD: private final String anonymousId;
+    FIELD: private final String userId;
+    CTOR: public Traits(String str, String str2)
+    TOSTRING: return "Traits(anonymousId=" + this.anonymousId + ", userId=" + this.userId + ")";
+    CTOR: public BodyAnalyticsEvent(String str, String str2, List list)
+    TOSTRING: return "BodyAnalyticsEvent(batch=" + this.batch + ", sentAt=" + this.sentAt + ")";
+
+=== org/brilliant/android/api/bodies/BodyDeviceId.java ===
+  /* JADX INFO: compiled from: BodyDeviceId.kt */
+  CLASS: public final class BodyDeviceId
+    FIELD: private final String deviceId;
+    CTOR: public BodyDeviceId(String str)
+
+=== org/brilliant/android/api/bodies/BodyFeedback.java ===
+  /* JADX INFO: compiled from: BodyFeedback.kt */
+  CLASS: public final class BodyFeedback
+    FIELD: private final String comment;
+    FIELD: private final int f27204id;
+    FIELD: private final String type;
+    FIELD: private final String vote;
+    CTOR: public BodyFeedback(int i10, String str, String str2)
+    TOSTRING: return "BodyFeedback(id=" + this.f27204id + ", type=" + this.type + ", vote=" + this.vote + ", comment=" + this.comment + ")";
+
+=== org/brilliant/android/api/bodies/BodyLogin.java ===
+  /* JADX INFO: compiled from: BodyLogin.kt */
+  CLASS: public final class BodyLogin
+    FIELD: private final String login;
+    FIELD: private final String password;
+    CTOR: public BodyLogin(String str, String str2)
+    TOSTRING: return "BodyLogin(login=" + this.login + ", password=" + this.password + ")";
+
+=== org/brilliant/android/api/bodies/BodyProductData.java ===
+  /* JADX INFO: compiled from: BodyProductData.kt */
+  CLASS: public final class BodyProductData
+    FIELD: private final String country;
+    FIELD: private final String currency;
+    CTOR: public BodyProductData(String str, String str2)
+    TOSTRING: return "BodyProductData(country=" + this.country + ", currency=" + this.currency + ")";
+
+=== org/brilliant/android/api/bodies/BodyPurchase.java ===
+  /* JADX INFO: compiled from: BodyPurchase.kt */
+  CLASS: public final class BodyPurchase
+    FIELD: private final Map<String, String> additional;
+    FIELD: private final String currency;
+    FIELD: private final String interval;
+    FIELD: private final String ltv;
+    FIELD: private final String price;
+    FIELD: private final String processor = "google_wallet";
+    CTOR: public BodyPurchase(String str, String str2, String str3, String str4, Map map)
+
+=== org/brilliant/android/api/bodies/BodyPurchases.java ===
+  /* JADX INFO: compiled from: BodyPurchases.kt */
+  CLASS: public final class BodyPurchases
+    FIELD: private final List<BodyPurchase> products;
+  /* JADX INFO: compiled from: BodyPurchases.kt */
+  CLASS: public static final class BodyPurchase
+    FIELD: private final boolean autoRenewing;
+    FIELD: private final String developerPayload;
+    FIELD: private final String orderId;
+    FIELD: private final String packageName;
+    FIELD: private final String productId;
+    FIELD: private final String purchaseSignature;
+    FIELD: private final int purchaseState;
+    FIELD: private final long purchaseTime;
+    FIELD: private final String purchaseToken;
+    FIELD: private final boolean rooted;
+    CTOR: public BodyPurchase(String str, String str2, String str3, String str4, boolean z10, String str5, long j10, int i10, String str6, boolean z11)
+    CTOR: public BodyPurchases()
+    CTOR: public BodyPurchases(List<? extends Purchase> list, boolean z10)
+    TOSTRING: return "BodyPurchases(products=" + this.products + ")";
+
+=== org/brilliant/android/api/bodies/BodySignup.java ===
+  /* JADX INFO: compiled from: BodySignup.kt */
+  CLASS: public final class BodySignup
+    FIELD: private final Object birthday;
+    FIELD: private final String city;
+    FIELD: private final String country;
+    FIELD: private final String email;
+    FIELD: private final String firstName;
+    FIELD: private final int institutionType;
+    FIELD: private final String lastName;
+    FIELD: private final String password;
+    FIELD: private final String school;
+    CTOR: public BodySignup()
+    CTOR: public BodySignup(int i10, String str, String str2, String str3, Object obj, String str4, String str5, String str6, String str7)
+
+=== org/brilliant/android/api/c.java ===
+  /* JADX INFO: compiled from: GraphQLClient.kt */
+  CLASS: public final class c
+    FIELD: public static final c f27205a = new c();
+    FIELD: public static e7.b f27206b;
+  /* JADX INFO: compiled from: GraphQLClient.kt */
+  CLASS: public static final class a extends th.c
+    FIELD: public int f27209j;
+    CTOR: public a(rh.d<? super a> dVar)
+  /* JADX INFO: compiled from: GraphQLClient.kt */
+  CLASS: public static final class b extends i implements p<org.brilliant.android.api.b.g, rh.d<? super Unit>, Object>
+    FIELD: public int f27210h;
+    CTOR: public b(BrDatabase brDatabase, h<bk.i> hVar, rh.d<? super b> dVar)
+
+=== org/brilliant/android/api/d.java ===
+  /* JADX INFO: compiled from: RestAdapter.kt */
+  CLASS: public final class d
+    FIELD: public static d f27214j;
+    FIELD: public final qj.a f27215a;
+    FIELD: public final qj.b f27216b;
+    FIELD: public final qj.c f27217c;
+    FIELD: public final qj.d f27218d;
+    FIELD: public final e f27219e;
+    FIELD: public final f f27220f;
+    FIELD: public final g f27221g;
+    FIELD: public final h f27222h;
+    FIELD: public final i f27223i;
+    CTOR: public d(a aVar)
+
+=== org/brilliant/android/api/exceptions/ApiException.java ===
+  /* JADX INFO: compiled from: ApiException.kt */
+  CLASS: public final class ApiException extends Exception
+    FIELD: public final e f27224a;
+    FIELD: public final String f27225b;
+    FIELD: public final String f27226c;
+    FIELD: public final String f27227d;
+    TOSTRING: return "ApiException(" + this.f27227d + ", cause=" + getCause() + ")";
+    CTOR: public ApiException(Throwable th2, e eVar, String str, String str2, String str3, String str4)
+    CTOR: public ApiException(HttpException httpException, String str)
+
+=== org/brilliant/android/api/exceptions/ApiUnsuccessfulException.java ===
+  /* JADX INFO: compiled from: ApiUnsuccessfulException.kt */
+  CLASS: public final class ApiUnsuccessfulException extends Exception
+    CTOR: public ApiUnsuccessfulException(String str)
+
+=== org/brilliant/android/api/exceptions/AppleOAuthException.java ===
+  /* JADX INFO: compiled from: OAuthException.kt */
+  CLASS: public final class AppleOAuthException extends OAuthException
+    CTOR: public AppleOAuthException(String str, Throwable th2)
+
+=== org/brilliant/android/api/exceptions/FacebookOAuthException.java ===
+  /* JADX INFO: compiled from: OAuthException.kt */
+  CLASS: public final class FacebookOAuthException extends OAuthException
+    CTOR: public FacebookOAuthException(String str, Throwable th2)
+
+=== org/brilliant/android/api/exceptions/GoogleOAuthException.java ===
+  /* JADX INFO: compiled from: OAuthException.kt */
+  CLASS: public final class GoogleOAuthException extends OAuthException
+    CTOR: public GoogleOAuthException(String str, Throwable th2)
+
+=== org/brilliant/android/api/exceptions/IncorrectPasswordException.java ===
+  /* JADX INFO: compiled from: IncorrectPasswordException.kt */
+  CLASS: public final class IncorrectPasswordException extends Exception
+    CTOR: public IncorrectPasswordException(String str)
+
+=== org/brilliant/android/api/exceptions/InvalidBirthdayException.java ===
+  /* JADX INFO: compiled from: InvalidBirthdayException.kt */
+  CLASS: public final class InvalidBirthdayException extends Exception
+    CTOR: public InvalidBirthdayException(String str)
+
+=== org/brilliant/android/api/exceptions/InvalidEmailException.java ===
+  /* JADX INFO: compiled from: InvalidEmailException.kt */
+  CLASS: public final class InvalidEmailException extends Exception
+    CTOR: public InvalidEmailException(String str)
+
+=== org/brilliant/android/api/exceptions/InvalidPasswordException.java ===
+  /* JADX INFO: compiled from: InvalidPasswordException.kt */
+  CLASS: public final class InvalidPasswordException extends Exception
+    CTOR: public InvalidPasswordException(String str)
+
+=== org/brilliant/android/api/exceptions/OAuthException.java ===
+  /* JADX INFO: compiled from: OAuthException.kt */
+  CLASS: public class OAuthException extends Exception
+    CTOR: public OAuthException(String str, Throwable th2)
+
+=== org/brilliant/android/api/exceptions/PremiumOnlyException.java ===
+  /* JADX INFO: compiled from: PremiumOnlyException.kt */
+  CLASS: public final class PremiumOnlyException extends Exception
+    CTOR: public PremiumOnlyException(String str)
+
+=== org/brilliant/android/api/responses/ApiCourse.java ===
+  /* JADX INFO: compiled from: ApiCourse.kt */
+  CLASS: public final class ApiCourse
+    FIELD: private final String slug = "";
+    FIELD: private final String name = "";
+    FIELD: private final String intro = null;
+    FIELD: private final String blurb = null;
+    FIELD: private final String color = null;
+    FIELD: private final String image = null;
+    FIELD: private final ApiCourseMap courseMap = null;
+    FIELD: private final List<Collaborator> collaborators = null;
+    FIELD: private final Integer numLessons = null;
+    FIELD: private final Integer percentComplete = null;
+  /* JADX INFO: compiled from: ApiCourse.kt */
+  CLASS: public static final class ApiCourseMap
+    FIELD: private final List<ApiCourse> nextSteps = null;
+    FIELD: private final List<ApiCourse> prerequisites = null;
+    FIELD: private final boolean isWhatShouldYouKnowHtml = false;
+    FIELD: private final String whatShouldYouKnow = null;
+    TOSTRING: return "ApiCourseMap(nextSteps=" + this.nextSteps + ", prerequisites=" + this.prerequisites + ", isWhatShouldYouKnowHtml=" + this.isWhatShouldYouKnowHtml + ", whatShouldYouKnow=" + this.whatShouldYouKnow + ")";
+
+=== org/brilliant/android/api/responses/ApiCourseChapterUserData.java ===
+  /* JADX INFO: compiled from: ApiCourseChapterUserData.kt */
+  CLASS: public final class ApiCourseChapterUserData
+    FIELD: private final boolean isCompleted = false;
+    FIELD: private final List<ApiLessonUserData> lessons = null;
+    FIELD: private final boolean isNotify = false;
+    FIELD: private final String slug = "";
+    FIELD: private final boolean isStarted = false;
+  /* JADX INFO: compiled from: ApiCourseChapterUserData.kt */
+  CLASS: public static final class ApiLessonUserData
+    FIELD: private final String slug = "";
+    FIELD: private final float progress = 0.0f;
+    FIELD: private final boolean paid = false;
+    FIELD: private final Boolean locked = null;
+    TOSTRING: return "ApiLessonUserData(slug=" + this.slug + ", progress=" + this.progress + ", paid=" + this.paid + ", locked=" + this.locked + ")";
+
+=== org/brilliant/android/api/responses/ApiCourseChapters.java ===
+  /* JADX INFO: compiled from: ApiCourseChapters.kt */
+  CLASS: public final class ApiCourseChapters
+    FIELD: public static final Companion Companion = new Companion();
+    FIELD: private final List<ApiChapter> chapters = null;
+    FIELD: private final ApiCourse course = null;
+    FIELD: private final boolean showShoppingVersion = false;
+    FIELD: private final ApiUserData userData = null;
+  /* JADX INFO: compiled from: ApiCourseChapters.kt */
+  CLASS: public static final class ApiChapter
+    FIELD: private final String slug = "";
+    FIELD: private final String name = "";
+    FIELD: private final String color = null;
+    FIELD: private final boolean isComingSoon = false;
+    FIELD: private final List<ApiLesson> lessons = null;
+    FIELD: private final String imageUrl = null;
+    FIELD: private final String blurb = null;
+    FIELD: private final int chapterNumber = 0;
+    FIELD: private final boolean isPublished = true;
+  /* JADX INFO: compiled from: ApiCourseChapters.kt */
+  CLASS: public static final class ApiLesson
+    FIELD: private final String name = "";
+    FIELD: private final String slug = "";
+    FIELD: private final boolean isComingSoon = false;
+    FIELD: private final boolean isPublished = true;
+    FIELD: private final boolean isPractice = false;
+    FIELD: private final String chapterSlug = null;
+    FIELD: private final String courseSlug = null;
+    FIELD: private final String description = null;
+    FIELD: private final String imageUrl = null;
+    FIELD: private final int lessonNumber = 0;
+    FIELD: private final List<ApiPracticeLesson> practiceLessons = null;
+  /* JADX INFO: compiled from: ApiCourseChapters.kt */
+  CLASS: public static final class ApiPracticeLesson
+    FIELD: private final String name = "";
+    FIELD: private final String slug = "";
+    FIELD: private final boolean isPublished = true;
+    FIELD: private final boolean isPractice = false;
+    FIELD: private final String chapterSlug = null;
+    FIELD: private final String courseSlug = null;
+    FIELD: private final String description = null;
+    FIELD: private final String imageUrl = null;
+    FIELD: private final int lessonNumber = 0;
+  /* JADX INFO: compiled from: ApiCourseChapters.kt */
+  CLASS: public static final class ApiUserData
+    FIELD: private final List<ApiCourseChapterUserData> chapters = null;
+    TOSTRING: return "ApiUserData(chapters=" + this.chapters + ")";
+  /* JADX INFO: compiled from: ApiCourseChapters.kt */
+  CLASS: public static final class Companion
+    TOSTRING: return "ApiCourseChapters(chapters=" + this.chapters + ", course=" + this.course + ", showShoppingVersion=" + this.showShoppingVersion + ", userData=" + this.userData + ")";
+
+=== org/brilliant/android/api/responses/ApiCourses.java ===
+  /* JADX INFO: compiled from: ApiCourses.kt */
+  CLASS: public final class ApiCourses
+    FIELD: private final List<ApiCourseCategory> courseCategories;
+    FIELD: private final List<ApiLearningPath> learningPaths;
+  /* JADX INFO: compiled from: ApiCourses.kt */
+  CLASS: public static final class ApiCourseCategory
+    FIELD: private final String category = "";
+    FIELD: private final List<ApiCourse> courses = null;
+    FIELD: private final String subject = null;
+    FIELD: private final boolean showOnPaywall = true;
+    TOSTRING: return "ApiCourseCategory(category=" + this.category + ", courses=" + this.courses + ", subject=" + this.subject + ", showOnPaywall=" + this.showOnPaywall + ")";
+    TOSTRING: return "ApiCourses(courseCategories=" + this.courseCategories + ", learningPaths=" + this.learningPaths + ")";
+
+=== org/brilliant/android/api/responses/ApiData.java ===
+  /* JADX INFO: compiled from: ApiData.kt */
+  CLASS: public final class ApiData<T>
+    FIELD: private final T data = null;
+    FIELD: private final boolean success = false;
+    FIELD: private final String error = null;
+    FIELD: private final String errorField = null;
+    TOSTRING: return "ApiData(data=" + this.data + ", success=" + this.success + ", error=" + this.error + ", errorField=" + this.errorField + ")";
+
+=== org/brilliant/android/api/responses/ApiErrorData.java ===
+  /* JADX INFO: compiled from: ApiErrorData.kt */
+  CLASS: public final class ApiErrorData
+    FIELD: private final String error;
+    FIELD: private final String errorField;
+    CTOR: public ApiErrorData()
+    TOSTRING: return "ApiErrorData(error=" + this.error + ", errorField=" + this.errorField + ")";
+    CTOR: public ApiErrorData(String str, int i10)
+
+=== org/brilliant/android/api/responses/ApiHome.java ===
+  /* JADX INFO: compiled from: ApiHome.kt */
+  CLASS: public final class ApiHome
+    FIELD: private final GlobalShim globals;
+    FIELD: private final HomeData results;
+  /* JADX INFO: compiled from: ApiHome.kt */
+  CLASS: public static final class GlobalShim
+    FIELD: private final UserShim user;
+  /* JADX INFO: compiled from: ApiHome.kt */
+  CLASS: public static final class UserShim
+    FIELD: private final String firstName;
+    FIELD: private final b streak;
+    FIELD: private final String userCategory;
+    CTOR: public UserShim()
+    CTOR: public UserShim(int i10)
+    CTOR: public GlobalShim()
+    TOSTRING: return "GlobalShim(user=" + this.user + ")";
+    CTOR: public GlobalShim(int i10)
+  /* JADX INFO: compiled from: ApiHome.kt */
+  CLASS: public static final class HomeData
+    FIELD: private final List<al.g> continueLearning;
+    FIELD: private final List<ApiLearningPath> learningPaths;
+    FIELD: private final List<al.g> recentLessonInfo;
+    FIELD: private final List<al.g> recommendedLessonsInfo;
+    FIELD: private final UserHome userHome;
+  /* JADX INFO: compiled from: ApiHome.kt */
+  CLASS: public static final class UserHome
+    FIELD: private final int lessonsCompleted;
+    FIELD: private final int longestStreak;
+    FIELD: private final int problemsAttempted;
+    CTOR: public UserHome()
+    CTOR: public UserHome(int i10)
+    CTOR: public HomeData()
+    TOSTRING: return "HomeData(userHome=" + this.userHome + ", recentLessonInfo=" + this.recentLessonInfo + ", continueLearning=" + this.continueLearning + ", recommendedLessonsInfo=" + this.recommendedLessonsInfo + ", learningPaths=" + this.learningPath
+    CTOR: public HomeData(Object obj)
+    CTOR: public ApiHome()
+    TOSTRING: return "ApiHome(globals=" + this.globals + ", results=" + this.results + ")";
+
+=== org/brilliant/android/api/responses/ApiLearningPath.java ===
+  /* JADX INFO: compiled from: ApiLearningPath.kt */
+  CLASS: public final class ApiLearningPath
+    FIELD: private final String name = "";
+    FIELD: private final String slug = "";
+    FIELD: private final String description = null;
+    FIELD: private final String imageUrl = null;
+    FIELD: private final String blurb = null;
+    FIELD: private final Integer numCourses = null;
+    FIELD: private final String progress = null;
+    FIELD: private final Boolean isMostPopular = null;
+    FIELD: private final List<ApiCourseInfo> courses = null;
+  /* JADX INFO: compiled from: ApiLearningPath.kt */
+  CLASS: public static final class ApiCourseInfo
+    FIELD: private final String slug = "";
+
+=== org/brilliant/android/api/responses/ApiMailgun.java ===
+  /* JADX INFO: compiled from: ApiMailgun.kt */
+  CLASS: public final class ApiMailgun
+    FIELD: private final boolean isValid = true;
+    FIELD: private final String suggestedEmail = null;
+    TOSTRING: return "ApiMailgun(isValid=" + this.isValid + ", suggestedEmail=" + this.suggestedEmail + ")";
+
+=== org/brilliant/android/api/responses/ApiProducts.java ===
+  /* JADX INFO: compiled from: ApiProducts.kt */
+  CLASS: public final class ApiProducts
+    FIELD: private final List<ApiProduct> products = null;
+    FIELD: private final boolean isPremiumMember = false;
+  /* JADX INFO: compiled from: ApiProducts.kt */
+  CLASS: public static final class ApiProduct
+    FIELD: private final String f27228id = "";
+    FIELD: private final String price = "";
+    FIELD: private final String totalPrice = "";
+    FIELD: private final String totalPriceWithCurrency = "";
+    FIELD: private final String pricingInterval = "";
+    FIELD: private final int duration = 0;
+    FIELD: private final String currency = "";
+    FIELD: private final String interval = "1-year";
+    FIELD: private final String ltv = "";
+    FIELD: private final ApiDiscountProduct discountProduct = null;
+  /* JADX INFO: compiled from: ApiProducts.kt */
+  CLASS: public static final class ApiDiscountProduct
+    FIELD: private final String f27229id = "";
+    FIELD: private final String price = "";
+    FIELD: private final String totalPrice = "";
+    FIELD: private final String totalPriceWithCurrency = "";
+    FIELD: private final String pricingInterval = "";
+    FIELD: private final int duration = 0;
+    FIELD: private final String currency = "";
+    FIELD: private final String interval = "1-year";
+    FIELD: private final String ltv = "";
+    FIELD: private final int percentOff = 0;
+    FIELD: private final int trialDays = 0;
+    FIELD: private final long expiresAt = 0;
+    TOSTRING: return "ApiProducts(products=" + this.products + ", isPremiumMember=" + this.isPremiumMember + ")";
+
+=== org/brilliant/android/api/responses/ApiRecommendedLearningPaths.java ===
+  /* JADX INFO: compiled from: ApiRecommendedLearningPaths.kt */
+  CLASS: public final class ApiRecommendedLearningPaths
+    FIELD: private final List<ApiLearningPath> recommendations = w.f27000a;
+    TOSTRING: return "ApiRecommendedLearningPaths(recommendations=" + this.recommendations + ")";
+
+=== org/brilliant/android/api/responses/ApiUserData.java ===
+  /* JADX INFO: compiled from: ApiUserData.kt */
+  CLASS: public final class ApiUserData
+    FIELD: private final boolean isVersionAllowed = true;
+    FIELD: private final ApiUser user = null;
+    FIELD: private final HashMap<String, Experiment> experiments = null;
+    FIELD: private final BodySignup socialData = null;
+    FIELD: private final String redirect = null;
+  /* JADX INFO: compiled from: ApiUserData.kt */
+  CLASS: public static final class ApiUser
+    FIELD: private final String identity = "";
+    FIELD: private final String email = null;
+    FIELD: private final String firstName = null;
+    FIELD: private final String lastName = null;
+    FIELD: private final boolean isPremiumMember = false;
+    FIELD: private final boolean canEdit = false;
+    FIELD: private final boolean isCheatingAllowed = false;
+    FIELD: private final boolean trackStats = true;
+    FIELD: private final boolean isStaff = false;
+    FIELD: private final boolean viewedPrivacyAlert = true;
+    FIELD: private final String initialSuperprops = null;
+    FIELD: private final boolean enableSoundEffects = true;
+    FIELD: private final boolean enableLeagues = false;
+    FIELD: private final boolean highlightLeaguesTab = false;
+
+=== org/brilliant/android/api/responses/Collaborator.java ===
+  /* JADX INFO: compiled from: Collaborator.kt */
+  CLASS: public final class Collaborator implements Parcelable
+    FIELD: public static final Parcelable.Creator<Collaborator> CREATOR = new Creator();
+    FIELD: private final String imageUrl;
+    FIELD: private final String link;
+    FIELD: private final String name;
+  /* JADX INFO: compiled from: Collaborator.kt */
+  CLASS: public static final class Creator implements Parcelable.Creator<Collaborator>
+    CTOR: public Collaborator(String str, String str2, String str3)
+    CTOR: public Collaborator()
+
+=== org/brilliant/android/api/responses/Experiment$$serializer.java ===
+  /* JADX INFO: compiled from: Experiment.kt */
+  CLASS: public final class Experiment$$serializer implements a0<Experiment>
+
+=== org/brilliant/android/api/responses/Experiment$asAnalyticsProperties$1.java ===
+  /* JADX INFO: compiled from: Experiment.kt */
+  CLASS: public final class Experiment$asAnalyticsProperties$1 extends l implements yh.l<Map<String, Object>, Unit>
+
+=== org/brilliant/android/api/responses/Experiment.java ===
+  /* JADX INFO: compiled from: Experiment.kt */
+  CLASS: public final class Experiment
+    FIELD: public static final Companion Companion = new Companion();
+    FIELD: private final boolean isInPopulation;
+    FIELD: private final String state;
+    FIELD: private final String treatment;
+  /* JADX INFO: compiled from: Experiment.kt */
+  CLASS: public static final class Companion
+    CTOR: public Experiment()
+
+=== org/brilliant/android/api/workers/AnalyticsWorker.java ===
+  /* JADX INFO: compiled from: AnalyticsWorker.kt */
+  CLASS: public final class AnalyticsWorker extends CoroutineWorker
+    FIELD: public static final a f27230h = new a();
+  /* JADX INFO: compiled from: AnalyticsWorker.kt */
+  CLASS: public static final class a
+  /* JADX INFO: compiled from: AnalyticsWorker.kt */
+  CLASS: public static final class b extends th.c
+    FIELD: public int f27233j;
+    CTOR: public b(d<? super b> dVar)
+  /* JADX INFO: compiled from: AnalyticsWorker.kt */
+  CLASS: public static final class c extends i implements p<c0, d<? super androidx.work.c.a>, Object>
+    FIELD: public List f27234h;
+    FIELD: public String f27235i;
+    FIELD: public AnalyticsWorker f27236j;
+    FIELD: public AnalyticsWorker f27237k;
+    FIELD: public int f27238l;
+  /* JADX INFO: compiled from: AnalyticsWorker.kt */
+  CLASS: public static final class a extends i implements p<c0, d<? super Unit>, Object>
+    FIELD: public int f27240h;
+    CTOR: public a(List<zj.b> list, bk.a aVar, d<? super a> dVar)
+    CTOR: public c(d<? super c> dVar)
+    CTOR: public AnalyticsWorker(Context context, WorkerParameters workerParameters)
+
+=== org/brilliant/android/api/workers/RegistrationWorker.java ===
+  /* JADX INFO: compiled from: RegistrationWorker.kt */
+  CLASS: public final class RegistrationWorker extends CoroutineWorker
+  /* JADX INFO: compiled from: RegistrationWorker.kt */
+  CLASS: public static final class a
+  /* JADX INFO: compiled from: RegistrationWorker.kt */
+  CLASS: public static final class b extends th.c
+    FIELD: public int f27245j;
+    CTOR: public b(d<? super b> dVar)
+  /* JADX INFO: compiled from: RegistrationWorker.kt */
+  CLASS: public static final class c extends i implements p<c0, d<? super androidx.work.c.a>, Object>
+    FIELD: public Object f27246h;
+    FIELD: public String f27247i;
+    FIELD: public int f27248j;
+  /* JADX INFO: compiled from: RegistrationWorker.kt */
+  CLASS: public static final class a extends i implements p<c0, d<? super Unit>, Object>
+    FIELD: public int f27250h;
+    CTOR: public a(String str, wj.e eVar, d<? super a> dVar)
+    CTOR: public c(d<? super c> dVar)
+    CTOR: public RegistrationWorker(Context context, WorkerParameters workerParameters)
+
+=== org/brilliant/android/api/workers/a.java ===
+  /* JADX INFO: compiled from: AnalyticsWorker.kt */
+  CLASS: public final class a extends i implements p<c0, d<? super Unit>, Object>
+    FIELD: public int f27253h;
+    CTOR: public a(Context context, b bVar, d<? super a> dVar)
+
+=== CLEAN DTOs: extra_rest_models ===
+
+=== lk/c.java ===
+  /* JADX INFO: compiled from: TopAppBarScrollBehavior.kt */
+  CLASS: public final class c extends l implements yh.a<Boolean>
+    FIELD: public static final c f24181a = new c();
+    CTOR: public c()
+
+=== org/brilliant/android/ui/leagues/state/ContentLink.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class ContentLink
+    FIELD: public static final oi.b<Object>[] f27326d = {null, null, pb.a.o("org.brilliant.android.ui.leagues.state.ContentLinkStatus", fl.b.values())};
+    FIELD: @SerializedName("name") private final String f27327a;
+    FIELD: @SerializedName("url") private final String f27328b;
+    FIELD: public final fl.b f27329c;
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public static final class InvalidUrlException extends Exception
+    CTOR: public InvalidUrlException(ContentLink contentLink)
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public static final class UnknownCourseSlugException extends Exception
+    CTOR: public UnknownCourseSlugException(ContentLink contentLink)
+    CTOR: public ContentLink(int i10, String str, String str2, fl.b bVar)
+    CTOR: public ContentLink(String str, String str2, fl.b bVar)
+    CTOR: public ContentLink()
+
+=== org/brilliant/android/ui/leagues/state/a.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class a
+    FIELD: public static final oi.b<Object>[] f27332f = {null, new si.d(b$$a.f27349a), null, null, null};
+    FIELD: @SerializedName("league_week") private final g f27333a;
+    FIELD: @SerializedName("competitors") private final List<b> f27334b;
+    FIELD: @SerializedName("last_rank_to_advance") private final Integer f27335c;
+    FIELD: @SerializedName("first_rank_to_drop_back") private final Integer f27336d;
+    FIELD: @SerializedName("max_competitors_in_cohort") private final int f27337e;
+    CTOR: public a(int i10, g gVar, List list, Integer num, Integer num2, int i11)
+    CTOR: public a(g gVar, List<b> list, Integer num, Integer num2, int i10)
+    CTOR: public a()
+
+=== org/brilliant/android/ui/leagues/state/b.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class b implements fl.e
+    FIELD: private final String f27340a;
+    FIELD: @SerializedName("name") private final String f27341b;
+    FIELD: @SerializedName("image_url") private final String f27342c;
+    FIELD: @SerializedName("avatar_color") private final String f27343d;
+    FIELD: @SerializedName("xp") private final int f27344e;
+    FIELD: @SerializedName("me") private final boolean f27345f;
+    FIELD: @SerializedName("rank") private final int f27346g;
+    FIELD: @SerializedName("prev_rank") private final Integer f27347h;
+    FIELD: public final transient m f27348i;
+    CTOR: public b()
+    CTOR: public b(int i10, String str, String str2, String str3, String str4, int i11, boolean z10, int i12, Integer num)
+    CTOR: public b(String str, String str2, String str3, String str4, int i10, boolean z10, int i11, Integer num)
+
+=== org/brilliant/android/ui/leagues/state/c.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class c
+    FIELD: @SerializedName("seconds_left_in_week") private final int f27352a;
+    FIELD: @SerializedName("seconds_left_to_join") private final int f27353b;
+    CTOR: public c()
+    TOSTRING: return "LeagueCountdowns(secondsLeftInWeek=" + this.f27352a + ", secondsLeftToJoin=" + this.f27353b + ")";
+    CTOR: public c(int i10)
+    CTOR: public c(int i10, int i11, int i12)
+
+=== org/brilliant/android/ui/leagues/state/d.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class d
+    FIELD: private final String f27356a;
+    FIELD: @SerializedName("subtitle") private final String f27357b;
+    FIELD: @SerializedName("lottie_anim") private final String f27358c;
+    CTOR: public d(int i10, String str, String str2, String str3)
+    CTOR: public d(String str, String str2, String str3)
+    CTOR: public d()
+
+=== org/brilliant/android/ui/leagues/state/e.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public interface e
+    FIELD: public static final a Companion = a.f27361a;
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public static final class a
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public static final class b implements e
+    FIELD: public final long f27362a;
+    CTOR: public b()
+    TOSTRING: return "ViewedCelebration(createdAt=" + this.f27362a + ")";
+    CTOR: public b(int i10, long j10)
+    CTOR: public b(int i10)
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public static final class c implements e
+    FIELD: public final long f27365a;
+    CTOR: public c()
+    TOSTRING: return "ViewedWelcome(createdAt=" + this.f27365a + ")";
+    CTOR: public c(int i10, long j10)
+    CTOR: public c(int i10)
+
+=== org/brilliant/android/ui/leagues/state/f.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class f
+    FIELD: @SerializedName("position") private final int f27368a;
+    FIELD: @SerializedName("name") private final String f27369b;
+    FIELD: @SerializedName("icon_url") private final String f27370c;
+    CTOR: public f()
+    CTOR: public f(int i10, int i11, String str, String str2)
+
+=== org/brilliant/android/ui/leagues/state/g.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class g
+    FIELD: @SerializedName("start") private final Date f27373a;
+    FIELD: @SerializedName("end") private final Date f27374b;
+    CTOR: public g()
+    TOSTRING: return "LeagueWeek(start=" + this.f27373a + ", end=" + this.f27374b + ")";
+    CTOR: public g(int i10, Date date, Date date2)
+    CTOR: public g(int i10)
+
+=== org/brilliant/android/ui/leagues/state/h.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class h
+    FIELD: public static final oi.b<Object>[] f27377f = {null, null, null, null, new si.d(new oi.f("org.brilliant.android.ui.leagues.state.LeagueEvent", b0.a(e.class), new fi.b[]{b0.a(e.b.class), b0.a(e.c.class)}, new oi.b[]{e$b$$a.f27363a, e$c$$a.f27366a}, new Annotation[0]))};
+    FIELD: public final l f27378a;
+    FIELD: public final Long f27379b;
+    FIELD: public final int f27380c;
+    FIELD: public final Long f27381d;
+    FIELD: public final List<e> f27382e;
+    CTOR: public h()
+    TOSTRING: return "Leagues(latest=" + this.f27378a + ", lastViewedAt=" + this.f27379b + ", lastRankSeen=" + this.f27380c + ", showNextCelebrationEndstateAt=" + this.f27381d + ", eventsToSend=" + this.f27382e + ")";
+    CTOR: public h(int i10, l lVar, Long l10, int i11, Long l11, List list)
+    CTOR: public h(l lVar, Long l10, int i10, Long l11, List<? extends e> list)
+
+=== org/brilliant/android/ui/leagues/state/i.java ===
+  /* JADX INFO: compiled from: LeaguesLocalState.kt */
+  CLASS: public final class i extends th.i implements p<c0, rh.d<? super Unit>, Object>
+    FIELD: public int f27385h;
+  /* JADX INFO: compiled from: LeaguesLocalState.kt */
+  CLASS: public static final class a extends th.i implements p<ContentLink, rh.d<? super nh.j<? extends String, ? extends ContentLink>>, Object>
+    FIELD: public a0 f27387h;
+    FIELD: public int f27388i;
+    CTOR: public a(rh.d<? super a> dVar)
+  /* JADX INFO: compiled from: LeaguesLocalState.kt */
+  CLASS: public static final class b extends th.i implements p<nh.j<? extends String, ? extends ContentLink>, rh.d<? super Unit>, Object>
+    FIELD: public int f27390h;
+  /* JADX INFO: compiled from: LeaguesLocalState.kt */
+  CLASS: public static final class a implements kotlinx.coroutines.flow.e<Boolean>
+    CTOR: public a(fl.h hVar, ContentLink contentLink)
+    CTOR: public b(fl.h hVar, rh.d<? super b> dVar)
+  /* JADX INFO: compiled from: SafeCollector.common.kt */
+  CLASS: public static final class c implements kotlinx.coroutines.flow.d<ContentLink>
+  /* JADX INFO: compiled from: Emitters.kt */
+  CLASS: public static final class a<T> implements kotlinx.coroutines.flow.e
+  /* JADX INFO: compiled from: Emitters.kt */
+  CLASS: public static final class C0482a extends th.c
+    FIELD: public int f27398i;
+    CTOR: public C0482a(rh.d dVar)
+    CTOR: public a(kotlinx.coroutines.flow.e eVar)
+    CTOR: public c(f0 f0Var)
+  /* JADX INFO: compiled from: SafeCollector.common.kt */
+  CLASS: public static final class d implements kotlinx.coroutines.flow.d<ContentLink>
+  /* JADX INFO: compiled from: Emitters.kt */
+  CLASS: public static final class a<T> implements kotlinx.coroutines.flow.e
+  /* JADX INFO: compiled from: Emitters.kt */
+  CLASS: public static final class C0483a extends th.c
+    FIELD: public int f27403i;
+    CTOR: public C0483a(rh.d dVar)
+    CTOR: public a(kotlinx.coroutines.flow.e eVar)
+    CTOR: public d(q0 q0Var)
+    CTOR: public i(fl.h hVar, rh.d<? super i> dVar)
+
+=== org/brilliant/android/ui/leagues/state/j.java ===
+  /* JADX INFO: compiled from: LeaguesLocalState.kt */
+  CLASS: public final class j extends zh.l implements yh.l<h, h>
+    FIELD: public static final j f27405a = new j();
+    CTOR: public j()
+
+=== org/brilliant/android/ui/leagues/state/k.java ===
+  /* JADX INFO: compiled from: LeaguesLocalState.kt */
+  CLASS: public final class k extends zh.l implements yh.l<h, h>
+    FIELD: public static final k f27406a = new k();
+    CTOR: public k()
+
+=== org/brilliant/android/ui/leagues/state/l.java ===
+  /* JADX INFO: compiled from: Models.kt */
+  CLASS: public final class l
+    FIELD: public static final oi.b<Object>[] f27407o = {null, null, null, null, null, null, null, null, null, new si.d(f$$a.f27371a), null, null, null, null};
+    FIELD: @SerializedName("enable_leagues") private final boolean f27408a;
+    FIELD: @SerializedName("cohort") private final a f27409b;
+    FIELD: @SerializedName("suggested_content") private final ContentLink f27410c;
+    FIELD: @SerializedName("endstate") private final d f27411d;
+    FIELD: @SerializedName("competitor") private final b f27412e;
+    FIELD: @SerializedName("has_unlocked_leagues") private final boolean f27413f;
+    FIELD: @SerializedName("welcome_to_leagues_dismissed") private final boolean f27414g;
+    FIELD: @SerializedName("countdowns") private final c f27415h;
+    FIELD: @SerializedName("current_level") private final f f27416i;
+    FIELD: @SerializedName("levels") private final List<f> f27417j;
+    FIELD: @SerializedName("advancement_message") private final String f27418k;
+    FIELD: @SerializedName("show_leaderboard_in_lesson_endstate") private final boolean f27419l;
+    FIELD: @SerializedName("xp_needed_to_join_leagues") private final int f27420m;
+    FIELD: public final long f27421n;
+    CTOR: public l(int i10, boolean z10, a aVar, ContentLink contentLink, d dVar, b bVar, boolean z11, boolean z12, c cVar, f fVar, List list, String str, boolean z13, int i11, long j10)
+    TOSTRING: return "UserLeague(enableLeagues=" + this.f27408a + ", cohort=" + this.f27409b + ", suggestedContentLink=" + this.f27410c + ", endstate=" + this.f27411d + ", competitor=" + this.f27412e + ", hasUnlockedLeagues=" + this.f27413f + ", welcomeT
+    CTOR: public l(boolean z10, a aVar, ContentLink contentLink, d dVar, b bVar, boolean z11, boolean z12, c cVar, f fVar, List<f> list, String str, boolean z13, int i10, long j10)
+    CTOR: public l()

@@ -1,0 +1,133 @@
+{
+  "lesson.next_data.json": {
+    "page": "/courses/[courseSlug]/[chapterSlug]",
+    "query": {
+      "lesson": "understanding-variables-2",
+      "courseSlug": "pre-algebra",
+      "chapterSlug": "variables"
+    },
+    "pagePropsKeys": [
+      "apolloState",
+      "pageProps"
+    ],
+    "apolloKeyCount": 4,
+    "byTypeSummary": {
+      "Course": {
+        "count": 1,
+        "sampleKeys": [
+          "Course:BoKkobnzboc3Girbe"
+        ]
+      },
+      "LearningPath": {
+        "count": 1,
+        "sampleKeys": [
+          "LearningPath:R7ZxQLlAeLb0v7vb88ATmTeZz"
+        ]
+      },
+      "Queries": {
+        "count": 1,
+        "sampleKeys": [
+          "ROOT_QUERY"
+        ]
+      },
+      "TutorPreferences": {
+        "count": 1,
+        "sampleKeys": [
+          "TutorPreferences:{}"
+        ]
+      }
+    },
+    "rootQueryKeys": [
+      "__typename",
+      "session",
+      "courseV2({\"input\":{\"by\":{\"slug\":{\"slug\":\"pre-algebra\"}}}})",
+      "learningAccess",
+      "contentLocale",
+      "uiStringCatalogRef",
+      "analytics",
+      "contentMetering",
+      "tutorPreferences"
+    ],
+    "dataKeys": null
+  },
+  "pre_algebra.next_data.json": {
+    "page": "/courses/[courseSlug]",
+    "query": {
+      "courseSlug": "pre-algebra"
+    },
+    "pagePropsKeys": [
+      "apolloState",
+      "pageProps"
+    ],
+    "apolloKeyCount": 4,
+    "byTypeSummary": {
+      "Course": {
+        "count": 1,
+        "sampleKeys": [
+          "Course:BoKkobnzboc3Girbe"
+        ]
+      },
+      "LearningPath": {
+        "count": 1,
+        "sampleKeys": [
+          "LearningPath:R7ZxQLlAeLb0v7vb88ATmTeZz"
+        ]
+      },
+      "Queries": {
+        "count": 1,
+        "sampleKeys": [
+          "ROOT_QUERY"
+        ]
+      },
+      "TutorPreferences": {
+        "count": 1,
+        "sampleKeys": [
+          "TutorPreferences:{}"
+        ]
+      }
+    },
+    "rootQueryKeys": [
+      "__typename",
+      "session",
+      "courseV2({\"input\":{\"by\":{\"slug\":{\"slug\":\"pre-algebra\"}}}})",
+      "learningAccess",
+      "contentLocale",
+      "uiStringCatalogRef",
+      "analytics",
+      "contentMetering",
+      "tutorPreferences"
+    ],
+    "dataKeys": null
+  },
+  "landing.next_data.json": {
+    "page": "/",
+    "query": {},
+    "pagePropsKeys": [
+      "apolloState",
+      "data",
+      "error",
+      "lohpAboveFoldVariant",
+      "ssrVariantsAndDeviceId"
+    ],
+    "apolloKeyCount": 1,
+    "byTypeSummary": {
+      "Queries": {
+        "count": 1,
+        "sampleKeys": [
+          "ROOT_QUERY"
+        ]
+      }
+    },
+    "rootQueryKeys": [
+      "__typename",
+      "session",
+      "banner({\"route\":\"/\"})",
+      "monetization"
+    ],
+    "dataKeys": [
+      "session",
+      "banner",
+      "monetization"
+    ]
+  }
+}

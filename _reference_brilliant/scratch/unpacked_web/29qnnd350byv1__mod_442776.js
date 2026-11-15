@@ -1,0 +1,30 @@
+// Chunk: 29qnnd350byv1.js
+// Module IDs: 442776
+const moduleFactory = e => {
+    "use strict";
+    var t = e.i(338095), r = e.i(566969), n = e.i(927717), i = e.i(791933), a = e.i(602347), o = e.i(956561), s = e.i(955181), c = e.i(363149), u = e.i(703271), l = e.i(126110);
+    let f = ["APIErrorInvalidInput", "APIErrorObjectMoved", "APIErrorObjectNotFound", "Endstate"], h = new n.ApolloLink((e, t) => t(e).map(t => { let r = { operation: e, response: t }; if ("GetOptimisticEndstate" === r.operation.operationName && r.response.data && "endstate" in r.response.data && "__typename" in r.response.data.endstate && f.includes(r.response.data.endstate.__typename) && "Endstate" === r.response.data.endstate.__typename) {
+        let e = (0, o.toKey)(r.operation.variables);
+        (0, o.updateOptimisticEndstateLastQueryTimestamp)(e);
+    } return t; }));
+    var p = e.i(117944);
+    let d = null;
+    function v(e) { return "req" in e; }
+    let y = new WeakMap, m = { merge: (e, t) => e ? { ...t, shownFirstIncorrectQuip: e.shownFirstIncorrectQuip || t.shownFirstIncorrectQuip, shownSecondIncorrectQuip: e.shownSecondIncorrectQuip || t.shownSecondIncorrectQuip } : t };
+    e.s(["summonApollo", 0, function ({ context: e, initialState: f, overrideDeviceId: g } = {}) { let b, _, O = d ?? (b = async (t, r) => { let n, i, a, o, u = {}; if (undefined !== e && v(e)) {
+            Object.entries(e.req?.headers ?? {}).forEach(([e, t]) => { if (e.toLowerCase().startsWith("x-") && t) {
+                (u[e] = Array.isArray(t) ? t.join(", ") : t);
+            } });
+        } let f = {}; if (undefined !== e && v(e)) {
+            let t = e.req?.headers.authorization;
+            if ("string" == typeof t) {
+                (f.Authorization = t);
+            }
+        } let h = "Authorization" in f, p = undefined !== e && v(e) && !h ? (n = e.req ?? e, (i = y.get(n)) || (i = { cookieHeader: e.req?.headers.cookie ?? "", sessionRequest: null }, y.set(n, i)), i) : null; if (p?.sessionRequest) {
+            await p.sessionRequest;
+        } let d = null !== p && null === p.sessionRequest && !p.cookieHeader.split(";").some(e => (0, s.parseCookiePair)(e)?.[0] === "sessionid"), m = p?.cookieHeader ?? ""; if (g) {
+            (m = (0, s.mergeRequestCookies)(m, [`${l.DEVICE_ID_COOKIE_NAME}=${g}`]));
+        } let b = undefined !== e && v(e) ? "string" == typeof (a = e.req?.headers["accept-language"]) ? { "Accept-Language": a } : {} : {}, _ = undefined !== e && v(e) ? { Cookie: h ? "" : m, "User-Agent": e && "req" in e ? e.customUserAgent ?? "brilliant-next-ssr" : "brilliant-next-ssr", "X-Forwarded-For": (((o = e.req?.headers["cf-connecting-ip"]) || (o = e.req?.headers["x-real-ip"]), o || (o = e.req?.headers["x-forwarded-for"]), Array.isArray(o)) ? o[0] : o || undefined) ?? "", ...b, ...u, ...f } : { Cookie: "", "User-Agent": "", "X-Forwarded-For": "" }, O = fetch(t, { ...r, headers: { ...r?.headers, ..._ } }).then(t => (p && undefined !== e && v(e) && (p.cookieHeader = function (e, t, r) { let n = e.headers.get("set-cookie"); if (!n)
+            return r; let i = (0, c.splitCookiesString)(n).filter(e => e.trimStart().toLowerCase().startsWith("sessionid=")); return 0 === i.length ? r : ((0, s.appendResponseCookies)(t.res, i), (0, s.mergeRequestCookies)(r, i)); }(t, e, p.cookieHeader)), t)); d && (p.sessionRequest = O.catch(() => undefined)); return O; }, new r.ApolloClient({ devtools: { enabled: !!(!(0, u.isProduction)() || "true" === new URLSearchParams(window.location.search).get("enableApolloDevTools")) }, link: n.ApolloLink.from([h, (0, i.createHttpLink)({ credentials: "include", fetch: e ? b : fetch, uri: (0, u.isDuringBuild)() ? t.default.env.PRIVATE_BUILD_API_URL : (0, p.isServer)() ? t.default.env.PRIVATE_API_URL : (0, u.isProduction)() ? "https://brilliant.org/graphql" : `${window.location.origin}/graphql` })]), ssrMode: !!e, cache: new a.InMemoryCache({ resultCacheMaxSize: 1048576, possibleTypes: { LeaguesLockedLeaguesInactiveLeaguesActive: ["LeaguesLocked", "LeaguesInactive", "LeaguesActive"], Nux: ["NuxChildOnboarding"], Rux: ["RuxQuickReview", "RuxPaywallModal", "RuxReactivationSurvey", "RuxMultiStepPaywallModal", "RuxPushToNative", "RuxFreeStreakSave", "RuxGeneric"] }, typePolicies: { Mutations: { mutationType: true }, Queries: { fields: { leagues: { merge: true }, skillTagging: { merge: true }, tutorNarrationMilestones: m }, queryType: true }, Subscriptions: { subscriptionType: true }, ActiveUser: { fields: { activity: { merge: true }, payment: { merge: true }, userCategory: { merge: true } } }, Activity: { fields: { streak: { merge: true } } }, Analytics: { merge: true }, AuthoringQueries: { fields: { standardsAlignment: { merge: true } }, keyFields: [] }, BulkEditTask: { keyFields: ["slug"] }, Chapter: { keyFields: false }, ComponentAsset: { keyFields: false }, Endstate: { fields: { localLastFetchTimestamp: { read(e, { variables: t }) { if (!t || !(0, o.isGetOptimisticEndstateQueryVariables)(t))
+                                    return null; let r = (0, o.toKey)(t), n = (0, o.optimisticEndstateVar)()[r]; return n ? n.lastQueryTimestamp?.toISOString() ?? null : null; } } } }, LearnerReport: { keyFields: ["subjectId"] }, LearningPath: { fields: { colorScheme: { merge: (e = {}, t, { mergeObjects: r }) => r(e, t) } }, merge: true }, Lesson: { keyFields: false }, PracticeAuthoredExplanation: { keyFields: false }, PracticeExplanationStep: { keyFields: false }, PracticeProblem: { keyFields: false }, PracticeSet: { keyFields: false }, PracticeSetUserProgress: { keyFields: false }, Problem: { keyFields: false }, Session: { fields: { privacy: { merge: true }, trialOffering: { merge: true } }, merge: true }, StreakInfo: { fields: { calendar: { merge: (e = [], t) => t } } }, TutorPreferences: { keyFields: [], merge: true }, UserLeague: { keyFields: [], merge: true } } }) })); f && ((_ = new Set(Object.keys(O.cache.extract()))).delete("__META"), _.delete("ROOT_QUERY"), _.delete("ROOT_MUTATION"), 0 === _.size) && O.cache.restore(f); d || (d = O); return O; }], 442776);
+};

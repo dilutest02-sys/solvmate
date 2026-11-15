@@ -1,0 +1,46 @@
+{
+  "importedIds": [
+    "425594",
+    "524779",
+    "305826",
+    "430815",
+    "571587",
+    "919038",
+    "581068"
+  ],
+  "relatedWebMods": {
+    "305826": [
+      "0jewxz975233i__mod_305826.js"
+    ],
+    "425594": [
+      "1itly2xg0lzxa__mod_425594.js"
+    ],
+    "430815": [
+      "0jewxz975233i__mod_430815.js"
+    ],
+    "524779": [
+      "0vv1eopc-_jyg__mod_524779.js"
+    ],
+    "571587": [
+      "0vv1eopc-_jyg__mod_571587.js"
+    ],
+    "581068": [
+      "0vv1eopc-_jyg__mod_581068.js"
+    ],
+    "919038": [
+      "0vv1eopc-_jyg__mod_919038.js"
+    ]
+  },
+  "smartsHits": [
+    {
+      "file": "0vv1eopc-_jyg__mod_511452.js",
+      "bytes": 14393,
+      "endpoints": [
+        "/api/v4/leagues/viewed_endstate/",
+        "/api/v1/profile_card/streak-animation/",
+        "/api/v1/profile_card/viewed-streak-charge/",
+        "/api/v4/leagues/welcome_to_leagues_dismissed/"
+      ]
+    }
+  ]
+}

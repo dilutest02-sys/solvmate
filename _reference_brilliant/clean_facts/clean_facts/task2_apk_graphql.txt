@@ -1,0 +1,466 @@
+
+=== APK GRAPHQL: q7/c.java ===
+package q7;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.apollographql.apollo3.exception.ApolloNetworkException;
+import f7.q;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import ji.c0;
+import kotlin.Unit;
+import oh.f0;
+import yh.p;
+import zh.d0;
+
+/* JADX INFO: compiled from: SubscriptionWsProtocol.kt */
+/* JADX INFO: loaded from: classes.dex */
+public final class c extends m {
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public final long f28667c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    public final yh.l<rh.d<? super Map<String, ? extends Object>>, Object> f28668d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    public final l f28669e;
+
+    /* JADX INFO: compiled from: SubscriptionWsProtocol.kt */
+    @th.e(c = "com.apollographql.apollo3.network.ws.SubscriptionWsProtocol", f = "SubscriptionWsProtocol.kt", l = {31, 38}, m = "connectionInit")
+    public static final class b extends th.c {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public c f28673h;
+
+        /* JADX INFO: renamed from: i, reason: collision with root package name */
+        public LinkedHashMap f28674i;
+
+        /* JADX INFO: renamed from: j, reason: collision with root package name */
+        public /* synthetic */ Object f28675j;
+
+        /* JADX INFO: renamed from: l, reason: collision with root package name */
+        public int f28677l;
+
+        public b(rh.d<? super b> dVar) {
+            super(dVar);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            this.f28675j = obj;
+            this.f28677l |= LinearLayoutManager.INVALID_OFFSET;
+            return c.this.g(this);
+        }
+    }
+
+    /* JADX INFO: renamed from: q7.c$c, reason: collision with other inner class name */
+    /* JADX INFO: compiled from: SubscriptionWsProtocol.kt */
+    @th.e(c = "com.apollographql.apollo3.network.ws.SubscriptionWsProtocol$connectionInit$2", f = "SubscriptionWsProtocol.kt", l = {39}, m = "invokeSuspend")
+    public static final class C0508c extends th.i implements p<c0, rh.d<? super Unit>, Object> {
+
+        /* JADX INFO: renamed from: h, reason: collision with root package name */
+        public int f28678h;
+
+        public C0508c(rh.d<? super C0508c> dVar) {
+            super(2, dVar);
+        }
+
+        @Override // th.a
+        public final rh.d<Unit> create(Object obj, rh.d<?> dVar) {
+            return c.this.new C0508c(dVar);
+        }
+
+        @Override // yh.p
+        public final Object invoke(c0 c0Var, rh.d<? super Unit> dVar) {
+            return ((C0508c) create(c0Var, dVar)).invokeSuspend(Unit.f23236a);
+        }
+
+        @Override // th.a
+        public final Object invokeSuspend(Object obj) {
+            sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+            int i10 = this.f28678h;
+            if (i10 == 0) {
+                androidx.appcompat.widget.p.d0(obj);
+                this.f28678h = 1;
+                obj = c.this.b(this);
+                if (obj == aVar) {
+                    return aVar;
+                }
+            } else {
+                if (i10 != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                androidx.appcompat.widget.p.d0(obj);
+            }
+            Map map = (Map) obj;
+            Object obj2 = map.get("type");
+            if (zh.k.a(obj2, "connection_ack")) {
+                return Unit.f23236a;
+            }
+            if (zh.k.a(obj2, "connection_error")) {
+                throw new ApolloNetworkException("Connection error:\n" + map, null);
+            }
+            System.out.println((Object) ("unknown message while waiting for connection_ack: '" + obj2));
+            return Unit.f23236a;
+        }
+    }
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public c(d dVar, h hVar, long j10, yh.l lVar, l lVar2) {
+        super(dVar, hVar);
+        zh.k.f(dVar, "webSocketConnection");
+        zh.k.f(hVar, "listener");
+        zh.k.f(lVar, "connectionPayload");
+        zh.k.f(lVar2, "frameType");
+        this.f28667c = j10;
+        this.f28668d = lVar;
+        this.f28669e = lVar2;
+    }
+
+    @Override // q7.m
+    public final void a(Map<String, ? extends Object> map) {
+        zh.k.f(map, "messageMap");
+        Object obj = map.get("type");
+        boolean zA = zh.k.a(obj, "data");
+        m.b bVar = this.f28750b;
+        if (zA) {
+            Object obj2 = map.get("id");
+            zh.k.d(obj2, "null cannot be cast to non-null type kotlin.String");
+            Object obj3 = map.get("payload");
+            zh.k.d(obj3, "null cannot be cast to non-null type kotlin.collections.Map<kotlin.String, kotlin.Any?>");
+            bVar.c((String) obj2, (Map) obj3);
+            return;
+        }
+        if (zh.k.a(obj, "error")) {
+            Object obj4 = map.get("id");
+            if (obj4 instanceof String) {
+                bVar.e((String) obj4, (Map) map.get("payload"));
+                return;
+            } else {
+                bVar.d((Map) map.get("payload"));
+                return;
+            }
+        }
+        if (zh.k.a(obj, "complete")) {
+            Object obj5 = map.get("id");
+            zh.k.d(obj5, "null cannot be cast to non-null type kotlin.String");
+            bVar.a((String) obj5);
+        }
+    }
+
+    @Override // q7.m
+    public final <D extends q.a> void e(f7.e<D> eVar) {
+        String str;
+        zh.k.f(eVar, "request");
+        nh.j[] jVarArr = new nh.j[3];
+        jVarArr[0] = new nh.j("type", "start");
+        jVarArr[1] = new nh.j("id", eVar.f14465b.toString());
+        Boolean bool = eVar.f14469f;
+        boolean zBooleanValue = bool != null ? bool.booleanValue() : false;
+        Boolean bool2 = eVar.f14470g;
+        boolean zBooleanValue2 = bool2 != null ? bool2.booleanValue() : true;
+        f7.h hVar = (f7.h) eVar.f14466c.c(f7.h.f14487d);
+        if (hVar == null) {
+            throw new IllegalStateException("Cannot find a ResponseAdapterCache".toString());
+        }
+        q<D> qVar = eVar.f14464a;
+        if (zBooleanValue2) {
+            qVar.c();
+            str = "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...courseBrief } completedCourses { __typename ...courseBrief } courses { __typename ...courseBrief } }  fragment streak on StreakInfo { calendar { code currentDay highlighted } canIncreaseStreak canShowStreakAnimation currentStreakLength problemsAttemptedToday problemsAttemptedTotal problemsRequiredToday longestStreakDays }  fragment courseBrief on Course { slug title introText description imageUrl introText percentComplete }";
+        } else {
+            str = null;
+        }
+        j7.i iVar = new j7.i();
+        g7.c.a.a(iVar, qVar, hVar, zBooleanValue, str);
+        if (!iVar.f21804b) {
+            throw new IllegalStateException("Check failed.".toString());
+        }
+        Object obj = iVar.f21803a;
+        zh.k.d(obj, "null cannot be cast to non-null type kotlin.collections.Map<kotlin.String, kotlin.Any?>");
+        jVarArr[2] = new nh.j("payload", (Map) obj);
+        d(f0.A0(jVarArr), this.f28669e);
+    }
+
+    @Override // q7.m
+    public final <D extends q.a> void f(f7.e<D> eVar) {
+        zh.k.f(eVar, "request");
+        d(f0.A0(new nh.j("type", "stop"), new nh.j("id", eVar.f14465b.toString())), this.f28669e);
+    }
+
+    /* JADX WARN: Code duplicated, block: B:7:0x0013  */
+    public final Object g(rh.d<? super Unit> dVar) {
+        b bVar;
+        LinkedHashMap linkedHashMapB0;
+        c cVar;
+        if (dVar instanceof b) {
+            bVar = (b) dVar;
+            int i10 = bVar.f28677l;
+            if ((i10 & LinearLayoutManager.INVALID_OFFSET) != 0) {
+                bVar.f28677l = i10 - LinearLayoutManager.INVALID_OFFSET;
+            } else {
+                bVar = new b(dVar);
+            }
+        } else {
+            bVar = new b(dVar);
+        }
+        Object objInvoke = bVar.f28675j;
+        sh.a aVar = sh.a.COROUTINE_SUSPENDED;
+        int i11 = bVar.f28677l;
+        if (i11 != 0) {
+            if (i11 == 1) {
+                linkedHashMapB0 = bVar.f28674i;
+                cVar = bVar.f28673h;
+                androidx.appcompat.widget.p.d0(objInvoke);
+            } else {
+                if (i11 != 2) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                androidx.appcompat.widget.p.d0(objInvoke);
+            }
+            return Unit.f23236a;
+        }
+        androidx.appcompat.widget.p.d0(objInvoke);
+        linkedHashMapB0 = f0.B0(new nh.j("type", "connection_init"));
+        bVar.f28673h = this;
+        bVar.f28674i = linkedHashMapB0;
+        bVar.f28677l = 1;
+        objInvoke = this.f28668d.invoke(bVar);
+        if (objInvoke == aVar) {
+            return aVar;
+        }
+        cVar = this;
+        Map map = (Map) objInvoke;
+        if (map != null) {
+            linkedHashMapB0.put("payload", map);
+        }
+        cVar.d(linkedHashMapB0, cVar.f28669e);
+        C0508c c0508c = cVar.new C0508c(null);
+        bVar.f28673h = null;
+        bVar.f28674i = null;
+        bVar.f28677l = 2;
+        if (d0.n(cVar.f28667c, c0508c, bVar) == aVar) {
+            return aVar;
+        }
+        return Unit.f23236a;
+    }
+
+    /* JADX INFO: compiled from: SubscriptionWsProtocol.kt */
+    public static final class a implements m.a {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public final long f28670a;
+
+        /* JADX INFO: renamed from: b, reason: collision with root package name */
+        public final yh.l<rh.d<? super Map<String, ? extends Object>>, Object> f28671b;
+
+        /* JADX INFO: renamed from: c, reason: collision with root package name */
+        public final l f28672c;
+
+        public a(int i10) {
+            q7.b bVar = new q7.b(null);
+            l lVar = l.Text;
+            zh.k.f(lVar, "frameType");
+            this.f28670a = 10000L;
+            this.f28671b = bVar;
+            this.f28672c = lVar;
+        }
+
+        @Override // q7.m.a
+        public final c a(d dVar, h hVar, c0 c0Var) {
+            zh.k.f(dVar, "webSocketConnection");
+            zh.k.f(hVar, "listener");
+            zh.k.f(c0Var, "scope");
+            return new c(dVar, hVar, this.f28670a, this.f28671b, this.f28672c);
+        }
+
+        @Override // q7.m.a
+        public final void v() {
+        }
+    }
+}
+
+
+=== APK GRAPHQL: g7/c.java ===
+package g7;
+
+import f7.q;
+import hi.n;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import kotlin.NoWhenBranchMatchedException;
+
+/* JADX INFO: compiled from: DefaultHttpRequestComposer.kt */
+/* JADX INFO: loaded from: classes.dex */
+public final class c implements h {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final String f16350a;
+
+    /* JADX INFO: compiled from: DefaultHttpRequestComposer.kt */
+    public static final class a {
+        public static final LinkedHashMap a(j7.g gVar, q qVar, f7.h hVar, boolean z10, String str) {
+            gVar.B();
+            gVar.f1("operationName");
+            qVar.e();
+            gVar.o("CourseDirectory");
+            gVar.f1("variables");
+            k7.a aVar = new k7.a(gVar);
+            aVar.B();
+            qVar.d(aVar, hVar);
+            aVar.z();
+            LinkedHashMap linkedHashMap = aVar.f22736b;
+            if (str != null) {
+                gVar.f1("query");
+                gVar.o(str);
+            }
+            if (z10) {
+                gVar.f1("extensions");
+                gVar.B();
+                gVar.f1("persistedQuery");
+                gVar.B();
+                gVar.f1("version").j(1);
+                j7.g gVarF1 = gVar.f1("sha256Hash");
+                qVar.b();
+                gVarF1.o("5b37921776a844de36b88b4dd1e77cf6b702f2882c91185a5c5723333242b2e4");
+                gVar.z();
+                gVar.z();
+            }
+            gVar.z();
+            return linkedHashMap;
+        }
+    }
+
+    /* JADX INFO: compiled from: DefaultHttpRequestComposer.kt */
+    public /* synthetic */ class b {
+
+        /* JADX INFO: renamed from: a, reason: collision with root package name */
+        public static final /* synthetic */ int[] f16351a;
+
+        static {
+            int[] iArr = new int[f.values().length];
+            try {
+                iArr[f.Get.ordinal()] = 1;
+            } catch (NoSuchFieldError unused) {
+            }
+            try {
+                iArr[f.Post.ordinal()] = 2;
+            } catch (NoSuchFieldError unused2) {
+            }
+            f16351a = iArr;
+        }
+    }
+
+    static {
+        new a();
+    }
+
+    public c(String str) {
+        this.f16350a = str;
+    }
+
+    @Override // g7.h
+    public final <D extends q.a> g a(f7.e<D> eVar) {
+        f7.h hVar = (f7.h) eVar.f14466c.c(f7.h.f14487d);
+        if (hVar == null) {
+            hVar = f7.h.f14488e;
+        }
+        ArrayList arrayList = new ArrayList();
+        q<D> qVar = eVar.f14464a;
+        qVar.b();
+        arrayList.add(new e("X-APOLLO-OPERATION-ID", "5b37921776a844de36b88b4dd1e77cf6b702f2882c91185a5c5723333242b2e4"));
+        qVar.e();
+        arrayList.add(new e("X-APOLLO-OPERATION-NAME", "CourseDirectory"));
+        arrayList.add(new e("Accept", "multipart/mixed; deferSpec=20220824, application/json"));
+        List<e> list = eVar.f14468e;
+        if (list != null) {
+            arrayList.addAll(list);
+        }
+        Boolean bool = eVar.f14469f;
+        boolean zBooleanValue = bool != null ? bool.booleanValue() : false;
+        Boolean bool2 = eVar.f14470g;
+        boolean zBooleanValue2 = bool2 != null ? bool2.booleanValue() : true;
+        f fVar = eVar.f14467d;
+        if (fVar == null) {
+            fVar = f.Post;
+        }
+        int i10 = b.f16351a[fVar.ordinal()];
+        String str = "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...courseBrief } completedCourses { __typename ...courseBrief } courses { __typename ...courseBrief } }  fragment streak on StreakInfo { calendar { code currentDay highlighted } canIncreaseStreak canShowStreakAnimation currentStreakLength problemsAttemptedToday problemsAttemptedTotal problemsRequiredToday longestStreakDays }  fragment courseBrief on Course { slug title introText description imageUrl introText percentComplete }";
+        String str2 = this.f16350a;
+        if (i10 != 1) {
+            if (i10 != 2) {
+                throw new NoWhenBranchMatchedException();
+            }
+            if (zBooleanValue2) {
+                qVar.c();
+            } else {
+                str = null;
+            }
+            f fVar2 = f.Post;
+            zh.k.f(fVar2, "method");
+            zh.k.f(str2, "url");
+            ArrayList arrayList2 = new ArrayList();
+            arrayList2.addAll(arrayList);
+            zh.k.f(hVar, "customScalarAdapters");
+            kj.e eVar2 = new kj.e();
+            LinkedHashMap linkedHashMapA = a.a(new j7.c(eVar2), qVar, hVar, zBooleanValue, str);
+            kj.i iVarZ0 = eVar2.z0();
+            return new g(fVar2, str2, arrayList2, linkedHashMapA.isEmpty() ? new g7.b(iVarZ0) : new k(linkedHashMapA, iVarZ0));
+        }
+        f fVar3 = f.Get;
+        LinkedHashMap linkedHashMap = new LinkedHashMap();
+        qVar.e();
+        linkedHashMap.put("operationName", "CourseDirectory");
+        kj.e eVar3 = new kj.e();
+        k7.a aVar = new k7.a(new j7.c(eVar3));
+        aVar.B();
+        qVar.d(aVar, hVar);
+        aVar.z();
+        if (!aVar.f22736b.isEmpty()) {
+            throw new IllegalStateException("FileUpload and Http GET are not supported at the same time".toString());
+        }
+        linkedHashMap.put("variables", eVar3.K0());
+        if (zBooleanValue2) {
+            qVar.c();
+            linkedHashMap.put("query", "query CourseDirectory { streaks: session { activeUser { activity { streak { __typename ...streak } } } } courseGroups { name subgroups { name courses { slug } } } inProgressCourses { __typename ...courseBrief } completedCourses { __typename ...courseBrief } courses { __typename ...courseBrief } }  fragment streak on StreakInfo { calendar { code currentDay highlighted } canIncreaseStreak canShowStreakAnimation currentStreakLength problemsAttemptedToday problemsAttemptedTotal problemsRequiredToday longestStreakDays }  fragment courseBrief on Course { slug title introText description imageUrl introText percentComplete }");
+        }
+        if (zBooleanValue) {
+            kj.e eVar4 = new kj.e();
+            j7.c cVar = new j7.c(eVar4);
+            cVar.B();
+            cVar.f1("persistedQuery");
+            cVar.B();
+            cVar.f1("version");
+            cVar.j(1);
+            cVar.f1("sha256Hash");
+            qVar.b();
+            cVar.o("5b37921776a844de36b88b4dd1e77cf6b702f2882c91185a5c5723333242b2e4");
+            cVar.z();
+            cVar.z();
+            linkedHashMap.put("extensions", eVar4.K0());
+        }
+        zh.k.f(str2, "<this>");
+        StringBuilder sb2 = new StringBuilder();
+        sb2.append(str2);
+        boolean zX0 = n.X0(str2, "?", false);
+        for (Map.Entry entry : linkedHashMap.entrySet()) {
+            if (zX0) {
+                sb2.append('&');
+            } else {
+                sb2.append('?');
+                zX0 = true;
+            }
+            sb2.append(a3.b.p((String) entry.getKey()));
+            sb2.append('=');
+            sb2.append(a3.b.p((String) entry.getValue()));
+        }
+        String string = sb2.toString();
+        zh.k.e(string, "StringBuilder().apply(builderAction).toString()");
+        zh.k.f(fVar3, "method");
+        ArrayList arrayList3 = new ArrayList();
+        arrayList3.addAll(arrayList);
+        return new g(fVar3, string, arrayList3, null);
+    }
+}

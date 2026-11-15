@@ -1,0 +1,8 @@
+// Webpack Module Index: 33
+const webpackModule_33 = function (e, t, n) {
+    "use strict";
+    Object.defineProperty(t, "__esModule", { value: true });
+    var r = n(5), o = n(3), i = n(15), c = r.__importDefault(n(106)), a = function (e) { function t() { var t = null !== e && e.apply(this, arguments) || this; t.backgroundColor = "#efefef"; t.loading = true; t.setLoadingState = function () { t.loading = false; }; return t; } r.__extends(t, e); Object.defineProperty(t.prototype, "aspectRatio", { get: function () { if (this.width && this.height)
+            return this.height / this.width * 100; }, enumerable: false, configurable: true }); Object.defineProperty(t.prototype, "style", { get: function () { var e = { backgroundColor: this.backgroundColor }; this.width && (e.width = this.width + "px"); this.loading && this.aspectRatio && (e.height = 0, e.paddingTop = this.aspectRatio + "%"); return e; }, enumerable: false, configurable: true }); t.prototype.mounted = function () { this.$el.addEventListener("load", this.setLoadingState); var e = c.default(this.$el); this.$el.onload = function () { this.setAttribute("data-fully-loaded", true); }; e.observe(); }; t.prototype.beforeDestroy = function () { this.$el.removeEventListener("load", this.setLoadingState); }; r.__decorate([i.Prop(String)], t.prototype, "backgroundColor", undefined); r.__decorate([i.Prop(Number)], t.prototype, "height", undefined); r.__decorate([i.Prop(Number)], t.prototype, "width", undefined); r.__decorate([i.Prop(String)], t.prototype, "lazySrc", undefined); r.__decorate([i.Prop(String)], t.prototype, "lazySrcset", undefined); return t; }(o.Vue);
+    t.default = a;
+};

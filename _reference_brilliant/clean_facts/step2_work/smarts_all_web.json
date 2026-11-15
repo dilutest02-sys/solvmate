@@ -1,0 +1,10 @@
+[
+  {
+    "file": "0vv1eopc-_jyg__mod_511452.js",
+    "bytes": 14393,
+    "count": 1,
+    "snippets": [
+      "o.updateQueryParams)(u, c);\n    let m = \"/welcome/\", g = \"https://brilliant.org/smarts\", h = `${g}/narrate`, b = `${g}/chat`, y = `${g}/content-router`, _ = `${g}/nux/parse`, f = `${g}/nux/plan`, U = `${g}/nux/reveal`, v"
+    ]
+  }
+]

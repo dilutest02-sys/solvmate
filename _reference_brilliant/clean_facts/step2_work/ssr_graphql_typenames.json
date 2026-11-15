@@ -1,0 +1,420 @@
+{
+  "Queries": {
+    "session": [
+      "ref:Session"
+    ],
+    "banner({\"route\":\"/\"})": [
+      "null"
+    ],
+    "monetization": [
+      "ref:Monetization"
+    ],
+    "courseV2({\"input\":{\"by\":{\"slug\":{\"slug\":\"pre-algebra\"}}}})": [
+      "ref:Course"
+    ],
+    "learningAccess": [
+      "null"
+    ],
+    "contentLocale": [
+      "string"
+    ],
+    "uiStringCatalogRef": [
+      "null"
+    ],
+    "analytics": [
+      "ref:Analytics"
+    ],
+    "contentMetering": [
+      "null"
+    ],
+    "tutorPreferences": [
+      "ref:TutorPreferences"
+    ],
+    "courseV2": [
+      "ref:Course"
+    ]
+  },
+  "Session": {
+    "activeUser": [
+      "null"
+    ],
+    "experiments": [
+      "array"
+    ],
+    "pendingVoucher": [
+      "null"
+    ],
+    "pendingVoucherRedirect": [
+      "null"
+    ],
+    "sessionId": [
+      "string"
+    ],
+    "enableSoundEffects": [
+      "boolean"
+    ],
+    "motionPreference": [
+      "string"
+    ],
+    "trialOffering": [
+      "null"
+    ],
+    "privacy": [
+      "ref:PrivacyProperties"
+    ],
+    "utmParams": [
+      "ref:UTMParams"
+    ],
+    "flags": [
+      "array"
+    ],
+    "featureSwitches": [
+      "array"
+    ],
+    "provisionalUser": [
+      "null"
+    ]
+  },
+  "Monetization": {
+    "discount": [
+      "null"
+    ]
+  },
+  "Course": {
+    "id": [
+      "string"
+    ],
+    "description": [
+      "string"
+    ],
+    "imageUrl": [
+      "string"
+    ],
+    "title": [
+      "string"
+    ],
+    "slug": [
+      "string"
+    ],
+    "versionName": [
+      "string"
+    ],
+    "versionStateName": [
+      "string"
+    ],
+    "gameboardV2({\"includeComingSoonNodes\":true,\"includeInsertions\":true,\"includePracticeTestNodes\":true})": [
+      "ref:Gameboard"
+    ],
+    "learningPathContext({})": [
+      "ref:CourseLearningPathContext"
+    ],
+    "collaborators": [
+      "array"
+    ],
+    "desktopOnly": [
+      "boolean"
+    ],
+    "introText": [
+      "string"
+    ],
+    "percentComplete": [
+      "number"
+    ],
+    "premiumOnly": [
+      "boolean"
+    ],
+    "lessonCount": [
+      "number"
+    ],
+    "exerciseCount": [
+      "number"
+    ],
+    "retiringOn": [
+      "null"
+    ],
+    "conceptsInclude": [
+      "array"
+    ],
+    "prereqAndNextStepNotes": [
+      "string"
+    ],
+    "prerequisites": [
+      "array"
+    ],
+    "nextSteps": [
+      "array"
+    ],
+    "previouslyEnrolled": [
+      "boolean"
+    ],
+    "absoluteUrl": [
+      "string"
+    ],
+    "gameboardV2": [
+      "ref:Gameboard"
+    ],
+    "learningPathContext": [
+      "ref:CourseLearningPathContext"
+    ]
+  },
+  "Gameboard": {
+    "levels": [
+      "array"
+    ],
+    "currentNodeKey": [
+      "string"
+    ],
+    "personalizedPractice": [
+      "ref:PersonalizedPracticeSet"
+    ]
+  },
+  "GameboardLevel": {
+    "slug": [
+      "string"
+    ],
+    "contentAccessStatus": [
+      "string"
+    ],
+    "name": [
+      "string"
+    ],
+    "descriptionBullet1": [
+      "string"
+    ],
+    "descriptionBullet2": [
+      "string",
+      "null"
+    ],
+    "nodesV2": [
+      "array"
+    ],
+    "displayNumber": [
+      "number"
+    ],
+    "insertion": [
+      "null"
+    ],
+    "hideNameAndDescription": [
+      "boolean"
+    ],
+    "percentComplete": [
+      "number"
+    ]
+  },
+  "GameboardLessonNode": {
+    "lessonSlug": [
+      "string"
+    ],
+    "nodeKey": [
+      "string"
+    ],
+    "title": [
+      "string"
+    ],
+    "contentUrl": [
+      "string"
+    ],
+    "hasOverviewVideo": [
+      "boolean"
+    ],
+    "isMeterLocked": [
+      "boolean"
+    ],
+    "isPremiumLocked": [
+      "boolean"
+    ],
+    "lessonNodeAction": [
+      "string"
+    ],
+    "lessonNodeStatus": [
+      "string"
+    ],
+    "lessonVersionName": [
+      "null"
+    ],
+    "nextPracticeSlug": [
+      "string"
+    ],
+    "gatingLevelCheck": [
+      "null"
+    ]
+  },
+  "GameboardLevelCheckNode": {
+    "nodeKey": [
+      "string"
+    ],
+    "title": [
+      "string"
+    ],
+    "hasOverviewVideo": [
+      "boolean"
+    ],
+    "isMeterLocked": [
+      "boolean"
+    ],
+    "isPremiumLocked": [
+      "boolean"
+    ],
+    "contentUrl": [
+      "string"
+    ],
+    "practiceSlug": [
+      "string"
+    ],
+    "numPreviousAttempts": [
+      "number"
+    ],
+    "levelCheckNodeStatus": [
+      "string"
+    ],
+    "levelCheckNodeAction": [
+      "string"
+    ]
+  },
+  "PersonalizedPracticeSet": {
+    "availability": [
+      "string"
+    ],
+    "isCompleted": [
+      "boolean"
+    ],
+    "practiceSetSlug": [
+      "null"
+    ],
+    "source": [
+      "string"
+    ],
+    "chapterSlug": [
+      "null"
+    ],
+    "versionName": [
+      "null"
+    ]
+  },
+  "CourseLearningPathContext": {
+    "learningPath": [
+      "ref:LearningPath"
+    ],
+    "nextCourse": [
+      "ref:Course"
+    ]
+  },
+  "LearningPath": {
+    "id": [
+      "string"
+    ],
+    "colorScheme": [
+      "ref:ColorScheme"
+    ],
+    "slug": [
+      "string"
+    ]
+  },
+  "ColorScheme": {
+    "s300": [
+      "string"
+    ]
+  },
+  "PrivacyProperties": {
+    "thirdPartyCookiesDisabled": [
+      "boolean"
+    ],
+    "viewedPrivacyBanner": [
+      "boolean"
+    ],
+    "under17": [
+      "boolean"
+    ],
+    "onetrustJwt": [
+      "null"
+    ],
+    "onetrustUserId": [
+      "null"
+    ],
+    "isMinorAge": [
+      "boolean"
+    ]
+  },
+  "UTMParams": {
+    "gaMatch": [
+      "null"
+    ],
+    "gaMatchLatest": [
+      "null"
+    ],
+    "gaReferrer": [
+      "null"
+    ],
+    "gaReferrerLatest": [
+      "null"
+    ],
+    "utmCampaign": [
+      "null"
+    ],
+    "utmCampaignLatest": [
+      "null"
+    ],
+    "utmContent": [
+      "null"
+    ],
+    "utmContentLatest": [
+      "null"
+    ],
+    "utmMedium": [
+      "null"
+    ],
+    "utmMediumLatest": [
+      "null"
+    ],
+    "utmSource": [
+      "null"
+    ],
+    "utmSourceLatest": [
+      "null"
+    ],
+    "utmTerm": [
+      "null"
+    ],
+    "utmTermLatest": [
+      "null"
+    ]
+  },
+  "SessionFlag": {
+    "name": [
+      "string"
+    ],
+    "value": [
+      "boolean"
+    ]
+  },
+  "FeatureSwitch": {
+    "name": [
+      "string"
+    ],
+    "value": [
+      "boolean"
+    ]
+  },
+  "Analytics": {
+    "accountType": [
+      "string"
+    ],
+    "analyticsIdentity": [
+      "string"
+    ],
+    "anonIdentLatest": [
+      "string"
+    ],
+    "client": [
+      "string"
+    ]
+  },
+  "TutorPreferences": {
+    "enableSound": [
+      "boolean"
+    ],
+    "voiceName": [
+      "null"
+    ]
+  }
+}

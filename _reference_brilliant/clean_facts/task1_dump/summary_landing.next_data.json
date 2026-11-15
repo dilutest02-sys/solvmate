@@ -1,0 +1,18 @@
+{
+  "page": "/",
+  "query": {},
+  "pagePropsKeys": [
+    "apolloState",
+    "data",
+    "error",
+    "lohpAboveFoldVariant",
+    "ssrVariantsAndDeviceId"
+  ],
+  "apolloKeyCount": 1,
+  "apolloTypenames": [
+    "Queries"
+  ],
+  "apolloKeysSample": [
+    "ROOT_QUERY"
+  ]
+}

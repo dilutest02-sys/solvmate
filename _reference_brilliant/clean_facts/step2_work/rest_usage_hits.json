@@ -1,0 +1,204 @@
+{
+  "restHits2": [
+    {
+      "line": 1198,
+      "header": "=== API JAVA: org/brilliant/android/api/c.java ===",
+      "match": "d dVar = d.f27214j;",
+      "ctx": "        String str = aVar.a() + \"/graphql\";\n        zh.k.f(str, \"serverUrl\");\n        aVar2.f12978e = str;\n        d dVar = d.f27214j;\n        v.a aVar3 = new v.a();\n        aVar3.f34251h = false;\n        aVar3.a(uj.a.f31728a);\n        aVar3.a(new SentryOkHttpInterceptor());\n        aVar3.a(new ShakeNetworkInterceptor());"
+    },
+    {
+      "line": 1384,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "import qj.e;",
+      "ctx": "import com.shakebugs.shake.network.ShakeNetworkInterceptor;\nimport em.a0;\nimport io.sentry.android.okhttp.SentryOkHttpInterceptor;\nimport qj.e;\nimport qj.f;\nimport qj.g;\nimport qj.h;\nimport qj.i;\nimport wi.v;"
+    },
+    {
+      "line": 1385,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "import qj.f;",
+      "ctx": "import em.a0;\nimport io.sentry.android.okhttp.SentryOkHttpInterceptor;\nimport qj.e;\nimport qj.f;\nimport qj.g;\nimport qj.h;\nimport qj.i;\nimport wi.v;\n"
+    },
+    {
+      "line": 1386,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "import qj.g;",
+      "ctx": "import io.sentry.android.okhttp.SentryOkHttpInterceptor;\nimport qj.e;\nimport qj.f;\nimport qj.g;\nimport qj.h;\nimport qj.i;\nimport wi.v;\n\n/* JADX INFO: compiled from: RestAdapter.kt */"
+    },
+    {
+      "line": 1387,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "import qj.h;",
+      "ctx": "import qj.e;\nimport qj.f;\nimport qj.g;\nimport qj.h;\nimport qj.i;\nimport wi.v;\n\n/* JADX INFO: compiled from: RestAdapter.kt */\n/* JADX INFO: loaded from: classes2.dex */"
+    },
+    {
+      "line": 1388,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "import qj.i;",
+      "ctx": "import qj.f;\nimport qj.g;\nimport qj.h;\nimport qj.i;\nimport wi.v;\n\n/* JADX INFO: compiled from: RestAdapter.kt */\n/* JADX INFO: loaded from: classes2.dex */\npublic final class d {"
+    },
+    {
+      "line": 1396,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "public static d f27214j;",
+      "ctx": "public final class d {\n\n    /* JADX INFO: renamed from: j, reason: collision with root package name */\n    public static d f27214j;\n\n    /* JADX INFO: renamed from: a, reason: collision with root package name */\n    public final qj.a f27215a;\n\n    /* JADX INFO: renamed from: b, reason: collision with root package name */"
+    },
+    {
+      "line": 1399,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "public final qj.a f27215a;",
+      "ctx": "    public static d f27214j;\n\n    /* JADX INFO: renamed from: a, reason: collision with root package name */\n    public final qj.a f27215a;\n\n    /* JADX INFO: renamed from: b, reason: collision with root package name */\n    public final qj.b f27216b;\n\n    /* JADX INFO: renamed from: c, reason: collision with root package name */"
+    },
+    {
+      "line": 1402,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "public final qj.b f27216b;",
+      "ctx": "    public final qj.a f27215a;\n\n    /* JADX INFO: renamed from: b, reason: collision with root package name */\n    public final qj.b f27216b;\n\n    /* JADX INFO: renamed from: c, reason: collision with root package name */\n    public final qj.c f27217c;\n\n    /* JADX INFO: renamed from: d, reason: collision with root package name */"
+    },
+    {
+      "line": 1405,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "public final qj.c f27217c;",
+      "ctx": "    public final qj.b f27216b;\n\n    /* JADX INFO: renamed from: c, reason: collision with root package name */\n    public final qj.c f27217c;\n\n    /* JADX INFO: renamed from: d, reason: collision with root package name */\n    public final qj.d f27218d;\n\n    /* JADX INFO: renamed from: e, reason: collision with root package name */"
+    },
+    {
+      "line": 1408,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "public final qj.d f27218d;",
+      "ctx": "    public final qj.c f27217c;\n\n    /* JADX INFO: renamed from: d, reason: collision with root package name */\n    public final qj.d f27218d;\n\n    /* JADX INFO: renamed from: e, reason: collision with root package name */\n    public final e f27219e;\n\n    /* JADX INFO: renamed from: f, reason: collision with root package name */"
+    },
+    {
+      "line": 1427,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "f27214j = new d(a.f27176e);",
+      "ctx": "\n    static {\n        a.Companion.getClass();\n        f27214j = new d(a.f27176e);\n    }\n\n    public d(a aVar) {\n        a0.b bVar = new a0.b();\n        bVar.a(aVar.a());"
+    },
+    {
+      "line": 1445,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "this.f27215a = (qj.a) a0VarB.b(qj.a.class);",
+      "ctx": "        aVar2.a(new ShakeNetworkInterceptor());\n        bVar.f14042b = new v(aVar2);\n        a0 a0VarB = bVar.b();\n        this.f27215a = (qj.a) a0VarB.b(qj.a.class);\n        this.f27216b = (qj.b) a0VarB.b(qj.b.class);\n        this.f27217c = (qj.c) a0VarB.b(qj.c.class);\n        this.f27218d = (qj.d) a0VarB.b(qj.d.class);\n        this.f27219e = (e) a0VarB.b(e.class);\n        this.f27220f = (f) a0VarB.b(f.class);"
+    },
+    {
+      "line": 1446,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "this.f27216b = (qj.b) a0VarB.b(qj.b.class);",
+      "ctx": "        bVar.f14042b = new v(aVar2);\n        a0 a0VarB = bVar.b();\n        this.f27215a = (qj.a) a0VarB.b(qj.a.class);\n        this.f27216b = (qj.b) a0VarB.b(qj.b.class);\n        this.f27217c = (qj.c) a0VarB.b(qj.c.class);\n        this.f27218d = (qj.d) a0VarB.b(qj.d.class);\n        this.f27219e = (e) a0VarB.b(e.class);\n        this.f27220f = (f) a0VarB.b(f.class);\n        this.f27221g = (g) a0VarB.b(g.class);"
+    },
+    {
+      "line": 1447,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "this.f27217c = (qj.c) a0VarB.b(qj.c.class);",
+      "ctx": "        a0 a0VarB = bVar.b();\n        this.f27215a = (qj.a) a0VarB.b(qj.a.class);\n        this.f27216b = (qj.b) a0VarB.b(qj.b.class);\n        this.f27217c = (qj.c) a0VarB.b(qj.c.class);\n        this.f27218d = (qj.d) a0VarB.b(qj.d.class);\n        this.f27219e = (e) a0VarB.b(e.class);\n        this.f27220f = (f) a0VarB.b(f.class);\n        this.f27221g = (g) a0VarB.b(g.class);\n        this.f27222h = (h) a0VarB.b(h.class);"
+    },
+    {
+      "line": 1448,
+      "header": "=== API JAVA: org/brilliant/android/api/d.java ===",
+      "match": "this.f27218d = (qj.d) a0VarB.b(qj.d.class);",
+      "ctx": "        this.f27215a = (qj.a) a0VarB.b(qj.a.class);\n        this.f27216b = (qj.b) a0VarB.b(qj.b.class);\n        this.f27217c = (qj.c) a0VarB.b(qj.c.class);\n        this.f27218d = (qj.d) a0VarB.b(qj.d.class);\n        this.f27219e = (e) a0VarB.b(e.class);\n        this.f27220f = (f) a0VarB.b(f.class);\n        this.f27221g = (g) a0VarB.b(g.class);\n        this.f27222h = (h) a0VarB.b(h.class);\n        this.f27223i = (i) a0VarB.b(i.class);"
+    },
+    {
+      "line": 1802,
+      "header": "=== API JAVA: org/brilliant/android/api/workers/AnalyticsWorker.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "                int i10 = this.f27240h;\n                if (i10 == 0) {\n                    androidx.appcompat.widget.p.d0(obj);\n                    org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                    qj.a aVar2 = org.brilliant.android.api.d.f27214j.f27215a;\n                    bk.a aVar3 = this.f27242j;\n                    BodyAnalyticsEvent bodyAnalyticsEvent = new BodyAnalyticsEvent(aVar3.f4685d, aVar3.f4683b, this.f27241i);\n                    this.f27240h = 1;\n                    if (aVar2.d(\"https://in.brilliant.org/analytics/batch/\", bodyAnalyticsEvent, this) == aVar) {"
+    },
+    {
+      "line": 1803,
+      "header": "=== API JAVA: org/brilliant/android/api/workers/AnalyticsWorker.java ===",
+      "match": "qj.a aVar2 = org.brilliant.android.api.d.f27214j.f27215a;",
+      "ctx": "                if (i10 == 0) {\n                    androidx.appcompat.widget.p.d0(obj);\n                    org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                    qj.a aVar2 = org.brilliant.android.api.d.f27214j.f27215a;\n                    bk.a aVar3 = this.f27242j;\n                    BodyAnalyticsEvent bodyAnalyticsEvent = new BodyAnalyticsEvent(aVar3.f4685d, aVar3.f4683b, this.f27241i);\n                    this.f27240h = 1;\n                    if (aVar2.d(\"https://in.brilliant.org/analytics/batch/\", bodyAnalyticsEvent, this) == aVar) {\n                        return aVar;"
+    },
+    {
+      "line": 1807,
+      "header": "=== API JAVA: org/brilliant/android/api/workers/AnalyticsWorker.java ===",
+      "match": "if (aVar2.d(\"https://in.brilliant.org/analytics/batch/\", bodyAnalyticsEvent, this) == aVar) {",
+      "ctx": "                    bk.a aVar3 = this.f27242j;\n                    BodyAnalyticsEvent bodyAnalyticsEvent = new BodyAnalyticsEvent(aVar3.f4685d, aVar3.f4683b, this.f27241i);\n                    this.f27240h = 1;\n                    if (aVar2.d(\"https://in.brilliant.org/analytics/batch/\", bodyAnalyticsEvent, this) == aVar) {\n                        return aVar;\n                    }\n                } else {\n                    if (i10 != 1) {\n                        throw new IllegalStateException(\"call to 'resume' before 'invoke' with coroutine\");"
+    },
+    {
+      "line": 2045,
+      "header": "=== API JAVA: org/brilliant/android/api/workers/RegistrationWorker.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "                int i10 = this.f27250h;\n                if (i10 == 0) {\n                    androidx.appcompat.widget.p.d0(obj);\n                    org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                    qj.i iVar = org.brilliant.android.api.d.f27214j.f27223i;\n                    BodyDeviceId bodyDeviceId = new BodyDeviceId(this.f27251i);\n                    String str = this.f27252j.f34289a;\n                    this.f27250h = 1;\n                    if (iVar.b(bodyDeviceId, str, this) == aVar) {"
+    },
+    {
+      "line": 2046,
+      "header": "=== API JAVA: org/brilliant/android/api/workers/RegistrationWorker.java ===",
+      "match": "qj.i iVar = org.brilliant.android.api.d.f27214j.f27223i;",
+      "ctx": "                if (i10 == 0) {\n                    androidx.appcompat.widget.p.d0(obj);\n                    org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                    qj.i iVar = org.brilliant.android.api.d.f27214j.f27223i;\n                    BodyDeviceId bodyDeviceId = new BodyDeviceId(this.f27251i);\n                    String str = this.f27252j.f34289a;\n                    this.f27250h = 1;\n                    if (iVar.b(bodyDeviceId, str, this) == aVar) {\n                        return aVar;"
+    }
+  ],
+  "restHits4": [
+    {
+      "line": 313,
+      "header": "=== BRIDGE JAVA: yk/a0.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "            int i10 = this.f36339h;\n            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                this.f36339h = 1;\n                if (bVar.c(this) == aVar) {\n                    return aVar;\n                }"
+    },
+    {
+      "line": 314,
+      "header": "=== BRIDGE JAVA: yk/a0.java ===",
+      "match": "qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;",
+      "ctx": "            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                this.f36339h = 1;\n                if (bVar.c(this) == aVar) {\n                    return aVar;\n                }\n            } else {"
+    },
+    {
+      "line": 487,
+      "header": "=== BRIDGE JAVA: yk/b0.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "            int i10 = this.f36343h;\n            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                this.f36343h = 1;\n                if (bVar.c(this) == aVar) {\n                    return aVar;\n                }"
+    },
+    {
+      "line": 488,
+      "header": "=== BRIDGE JAVA: yk/b0.java ===",
+      "match": "qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;",
+      "ctx": "            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                this.f36343h = 1;\n                if (bVar.c(this) == aVar) {\n                    return aVar;\n                }\n            } else {"
+    },
+    {
+      "line": 1938,
+      "header": "=== BRIDGE JAVA: yk/n.java ===",
+      "match": "Uri uri = Uri.parse(\"https://brilliant.org/courses/\" + wVar.f36430z + \"/\" + wVar.A + \"/#\" + wVar.B);",
+      "ctx": "    public final Unit invoke() {\n        w wVar = this.f36407a;\n        wVar.H.setValue(new jk.g(R.string.error_unable_to_open_lesson, null, null, 14));\n        Uri uri = Uri.parse(\"https://brilliant.org/courses/\" + wVar.f36430z + \"/\" + wVar.A + \"/#\" + wVar.B);\n        zh.k.e(uri, \"parse(this)\");\n        wVar.I.setValue(uri);\n        return Unit.f23236a;\n    }\n}"
+    },
+    {
+      "line": 2892,
+      "header": "=== BRIDGE JAVA: yk/w.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "            int i10 = this.f36456h;\n            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                w wVar = w.this;\n                String str = wVar.B;\n                String str2 = wVar.A;\n                String str3 = wVar.f36430z;"
+    },
+    {
+      "line": 2893,
+      "header": "=== BRIDGE JAVA: yk/w.java ===",
+      "match": "qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;",
+      "ctx": "            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                w wVar = w.this;\n                String str = wVar.B;\n                String str2 = wVar.A;\n                String str3 = wVar.f36430z;\n                this.f36456h = 1;"
+    },
+    {
+      "line": 4037,
+      "header": "=== BRIDGE JAVA: yk/x.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "        int i10 = this.f36480h;\n        if (i10 == 0) {\n            androidx.appcompat.widget.p.d0(obj);\n            org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n            qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n            this.f36480h = 1;\n            obj = bVar.d(this.f36481i, this);\n            if (obj == aVar) {\n                return aVar;"
+    },
+    {
+      "line": 4038,
+      "header": "=== BRIDGE JAVA: yk/x.java ===",
+      "match": "qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;",
+      "ctx": "        if (i10 == 0) {\n            androidx.appcompat.widget.p.d0(obj);\n            org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n            qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n            this.f36480h = 1;\n            obj = bVar.d(this.f36481i, this);\n            if (obj == aVar) {\n                return aVar;\n            }"
+    },
+    {
+      "line": 4212,
+      "header": "=== BRIDGE JAVA: yk/z.java ===",
+      "match": "org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;",
+      "ctx": "            int i10 = this.f36490h;\n            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                this.f36490h = 1;\n                obj = bVar.b(this);\n                if (obj == aVar) {\n                    return aVar;"
+    },
+    {
+      "line": 4213,
+      "header": "=== BRIDGE JAVA: yk/z.java ===",
+      "match": "qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;",
+      "ctx": "            if (i10 == 0) {\n                androidx.appcompat.widget.p.d0(obj);\n                org.brilliant.android.api.d dVar = org.brilliant.android.api.d.f27214j;\n                qj.b bVar = org.brilliant.android.api.d.f27214j.f27216b;\n                this.f36490h = 1;\n                obj = bVar.b(this);\n                if (obj == aVar) {\n                    return aVar;\n                }"
+    },
+    {
+      "line": 7404,
+      "header": "=== BRIDGE JAVA: org/brilliant/android/ui/web/a.java ===",
+      "match": "webView.loadDataWithBaseURL(org.brilliant.android.api.a.f27176e.a(), str3, \"text/html\", \"UTF-8\", \"https://brilliant.org/search/\");",
+      "ctx": "        aVar.getClass();\n        m1Var.setValue(i.b.f27608a);\n        org.brilliant.android.api.a.Companion.getClass();\n        webView.loadDataWithBaseURL(org.brilliant.android.api.a.f27176e.a(), str3, \"text/html\", \"UTF-8\", \"https://brilliant.org/search/\");\n        Context context = webView2.getContext();\n        zh.k.e(context, \"wv.context\");\n        u3.h<bk.i> hVarA = bk.k.a(context);\n        this.f27432k = null;\n        this.f27429h = null;"
+    }
+  ]
+}

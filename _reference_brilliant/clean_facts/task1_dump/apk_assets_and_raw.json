@@ -1,0 +1,25 @@
+{
+  "apkAssets": [
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\braze-html-in-app-message-bridge.js",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\dexopt\\baseline.prof",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\dexopt\\baseline.profm",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\fontawesome-webfont.ttf",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\js\\course-search.bundle.js",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\sentry-debug-meta.properties",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\assets\\sentry-external-modules.txt"
+  ],
+  "apkRaw": [
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\ballon_blob.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\check_pulse.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\course_search_html.html",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\firebase_common_keep.xml",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\leagues_unlocked_full.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\nux_cheerleader_blob.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\nux_muscle_blob.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\nux_pulley_blob.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\streaks_celebration.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\streaks_day_1_challenge.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\streaks_milestone_celebration.json",
+    "D:\\all-antigravity\\projects\\REA\\artifacts\\apk_decompiled\\resources\\res\\raw\\watch_blob.json"
+  ]
+}

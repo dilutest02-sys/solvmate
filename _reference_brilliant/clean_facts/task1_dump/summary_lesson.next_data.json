@@ -1,0 +1,25 @@
+{
+  "page": "/courses/[courseSlug]/[chapterSlug]",
+  "query": {
+    "lesson": "understanding-variables-2",
+    "courseSlug": "pre-algebra",
+    "chapterSlug": "variables"
+  },
+  "pagePropsKeys": [
+    "apolloState",
+    "pageProps"
+  ],
+  "apolloKeyCount": 4,
+  "apolloTypenames": [
+    "Course",
+    "LearningPath",
+    "Queries",
+    "TutorPreferences"
+  ],
+  "apolloKeysSample": [
+    "Course:BoKkobnzboc3Girbe",
+    "LearningPath:R7ZxQLlAeLb0v7vb88ATmTeZz",
+    "ROOT_QUERY",
+    "TutorPreferences:{}"
+  ]
+}

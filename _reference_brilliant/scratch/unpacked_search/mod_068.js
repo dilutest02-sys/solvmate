@@ -1,0 +1,2 @@
+// Webpack Module Index: 68
+const webpackModule_68 = function (e, t) { e.exports = "data:image/svg+xml;charset=utf-8;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNyIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE3IDE4IiBmaWxsPSJub25lIj48c3R5bGU+LmF7c3Ryb2tlLXdpZHRoOjEuNjtzdHJva2U6YmxhY2s7fTwvc3R5bGU+PGNpcmNsZSBjeD0iNy4wMyIgY3k9IjcuMDMiIHI9IjYuMjEiIGNsYXNzPSJhIi8+PHBhdGggZD0iTTExLjcyIDEyLjMxTDE2LjQxIDE3IiBjbGFzcz0iYSIvPjwvc3ZnPg=="; };

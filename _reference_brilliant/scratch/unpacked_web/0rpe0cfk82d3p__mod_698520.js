@@ -1,0 +1,3 @@
+// Chunk: 0rpe0cfk82d3p.js
+// Module IDs: 698520
+const moduleFactory = e => { e.q("/_next/static/media/math-algebra.1eqhazttlwerv.mp4"); };
