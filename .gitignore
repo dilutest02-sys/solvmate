@@ -51,3 +51,7 @@ supabase/.temp/
 .vercel/
 .env*
 !.env.example
+
+# Local agent tooling state and ad-hoc verification screenshots
+skills-lock.json
+p106-*.png
