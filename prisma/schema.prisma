@@ -1,0 +1,1466 @@
+// Solvmate V1 PostgreSQL foundation. Runtime cutover is a later feature spec.
+// Prisma ORM 7.10.1 is pinned; prisma.config.ts owns migration connection URLs.
+// See context/v1-production-architecture-plan.md for SQL checks, authorization,
+// transaction invariants and unresolved product rules. Schema validation is not a security audit.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppRole {
+  admin_teacher
+  student
+}
+
+enum StudentTier {
+  regular_mcq
+  vip_voice
+}
+
+enum StudentStatus {
+  awaiting_activation
+  active
+  suspended
+  archived
+}
+
+enum SchoolLevel {
+  grade_10
+  plus_1
+  plus_2
+}
+
+enum PublicationStatus {
+  draft
+  published
+  archived
+}
+
+enum NodeArchetype {
+  pre_video_agenda
+  video_takeaway
+  swipeable_carousel
+  interactive_graph_lab
+  procedure_cloze_occlusion
+  tap_reveal_table
+  student_mindmap_builder
+  irt_quiz_arena
+  optional_concept_viva
+  career_brain_game
+}
+
+enum LessonSource {
+  uploaded_html
+  pasted_html
+  generated_html
+  prebuilt
+  legacy_import
+}
+
+enum MindMapMode {
+  standard_2d
+  vip_simulation_3d
+}
+
+enum AssetVisibility {
+  public_lesson
+  private_student
+  private_authoring
+}
+
+enum AttemptStatus {
+  active
+  submitted
+  completed
+  abandoned
+  rejected
+}
+
+enum QuestionKind {
+  mcq
+  one_word
+  long_answer
+  cloze
+  image_occlusion
+}
+
+enum MasteryStatus {
+  not_assessed
+  learning_in_progress
+  needs_reinforcement
+  provisional_mastery
+  retained_mastery
+}
+
+enum FsrsState {
+  new_card
+  learning
+  review
+  relearning
+}
+
+enum RequestStatus {
+  pending
+  approved
+  rejected
+  applied
+  cancelled
+}
+
+enum DebtKind {
+  partial_day
+  missed_day
+  carry_over
+}
+
+enum DebtUnlockKind {
+  medical_exam_reset
+  carry_over_60_minutes
+  prove_it_48_hours
+}
+
+enum GrantStatus {
+  active
+  completed
+  expired
+  revoked
+}
+
+enum ChestTier {
+  bronze
+  silver
+  gold
+  diamond
+}
+
+enum CardRarity {
+  common
+  rare
+  epic
+  legendary
+}
+
+enum Currency {
+  xp
+  card_points
+  study_sparks
+}
+
+enum PerkKind {
+  xp_surge
+  streak_freeze
+}
+
+enum VoucherStatus {
+  pending
+  fulfilled
+  cancelled
+}
+
+enum SensorAvailability {
+  available
+  denied
+  unavailable
+  not_requested
+}
+
+enum SleepReport {
+  under_6_hours
+  six_to_seven_hours
+  eight_plus_hours
+}
+
+enum ActivityReport {
+  none
+  twenty_plus_minutes
+}
+
+enum CareerEvidenceKind {
+  vapi_transcript
+  node_career_answer
+  career_brain_game
+}
+
+enum JobStatus {
+  pending
+  running
+  succeeded
+  failed
+  cancelled
+}
+
+enum AiPurpose {
+  studio_generation
+  studio_tweak
+  vip_opening_viva
+  vip_optional_viva
+  vip_mindmap_grading
+  vip_hobby_tutor
+  vip_career_synthesis
+  teacher_morning_audit
+}
+
+// Identity: parents are scoped capabilities, not an AppRole or Clerk account.
+model User {
+  id            String       @id @default(cuid())
+  clerkUserId   String       @unique
+  verifiedEmail String
+  displayName   String
+  disabledAt    DateTime?    @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  memberships   Membership[]
+  ownedTenants  Tenant[]     @relation("TenantOwner")
+}
+
+model Tenant {
+  id              String           @id @default(cuid())
+  name            String
+  ownerUserId     String
+  activeEpoch     Int              @default(1)
+  timezone        String           @default("Asia/Kolkata")
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  owner           User             @relation("TenantOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  memberships     Membership[]
+  tracks          Track[]
+  assets          BlobAsset[]
+  rewardPolicies  RewardPolicy[]
+  prizes          Prize[]
+  jobs            JobRun[]
+  outbox          OutboxEvent[]
+  webhookReceipts WebhookReceipt[]
+  resetOperations ResetOperation[]
+  aiCalls         AiCall[]
+}
+
+model Membership {
+  tenantId          String
+  userId            String
+  role              AppRole
+  revokedAt         DateTime?             @db.Timestamptz(3)
+  createdAt         DateTime              @default(now()) @db.Timestamptz(3)
+  tenant            Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  student           Student?
+  issuedInvitations TeacherInvitation[]
+  authoredVersions  LessonVersion[]
+  reviewedTargets   TargetChangeRequest[]
+  issuedDebtUnlocks DebtUnlockGrant[]
+  fulfilledVouchers PrizeVoucher[]
+  publishedDossiers CareerDossier[]
+  audits            AuditEvent[]
+
+  @@id([tenantId, userId])
+  @@index([tenantId, role, revokedAt])
+}
+
+model TeacherInvitation {
+  id                String     @id @default(cuid())
+  tenantId          String
+  normalizedEmail   String
+  clerkInvitationId String?    @unique
+  tokenHash         String?    @unique @db.Char(64)
+  issuedByUserId    String
+  expiresAt         DateTime   @db.Timestamptz(3)
+  acceptedAt        DateTime?  @db.Timestamptz(3)
+  revokedAt         DateTime?  @db.Timestamptz(3)
+  createdAt         DateTime   @default(now()) @db.Timestamptz(3)
+  issuer            Membership @relation(fields: [tenantId, issuedByUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@index([tenantId, normalizedEmail])
+}
+
+model Student {
+  tenantId             String
+  id                   String             @default(cuid())
+  userId               String
+  status               StudentStatus      @default(awaiting_activation)
+  tier                 StudentTier        @default(regular_mcq)
+  schoolLevel          SchoolLevel?
+  hobbies              String[]           @default([])
+  biggestStudyStruggle String?
+  onboardingAt         DateTime?          @db.Timestamptz(3)
+  activatedAt          DateTime?          @db.Timestamptz(3)
+  createdAt            DateTime           @default(now()) @db.Timestamptz(3)
+  membership           Membership         @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
+  enrollments          Enrollment[]
+  parentGrant          ParentReportGrant?
+  privateAssets        BlobAsset[]
+  careerEvidence       CareerEvidence[]
+  careerSyntheses      CareerSynthesis[]
+  dossiers             CareerDossier[]
+  aiCalls              AiCall[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, userId])
+  @@index([tenantId, status, tier])
+}
+
+// A reset creates a new epoch; it never reuses old session/reward deduplication keys.
+model Enrollment {
+  tenantId               String
+  id                     String                 @default(cuid())
+  studentId              String
+  trackId                String                 @default("how_to_learn_v1")
+  epoch                  Int                    @default(1)
+  dailyTargetMinutes     Int                    @default(60)
+  accumulatedDebtSeconds Int                    @default(0)
+  isFrozenByDebt         Boolean                @default(false)
+  streakDays             Int                    @default(0)
+  actualConsistencyDays  Int                    @default(0)
+  earnBackRunDays        Int                    @default(0)
+  lastClosedStudyDate    DateTime?              @db.Date
+  version                Int                    @default(0)
+  createdAt              DateTime               @default(now()) @db.Timestamptz(3)
+  student                Student                @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track                  Track                  @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  sessions               LessonSession[]
+  completions            NodeCompletion[]
+  receipts               CompletionReceipt[]
+  studyDays              StudyDay[]
+  targets                TargetChangeRequest[]
+  debtLots               DebtLot[]
+  debtEntries            DebtEntry[]
+  debtUnlocks            DebtUnlockGrant[]
+  effortSnapshots        WeeklyEffortSnapshot[]
+  chests                 ChestEntitlement[]
+  currencyEntries        CurrencyEntry[]
+  perks                  PerkGrant[]
+  vouchers               PrizeVoucher[]
+  fsrsCards              FsrsCard[]
+  conceptMastery         ConceptMastery[]
+  skillEvidence          SkillEvidence[]
+  reinforcements         SkillReinforcement[]
+  cognitiveSnapshots     CognitiveSnapshot[]
+  mentorAudits           MentorAudit[]
+  repairs                RepairSession[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, id, trackId])
+  @@unique([tenantId, id, trackId, studentId])
+  @@unique([tenantId, studentId, trackId, epoch])
+  @@index([tenantId, epoch, isFrozenByDebt])
+}
+
+model Track {
+  tenantId     String
+  id           String            @default("how_to_learn_v1")
+  title        String            @default("How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)")
+  pathRevision Int               @default(1)
+  archivedAt   DateTime?         @db.Timestamptz(3)
+  tenant       Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  chapters     Chapter[]
+  nodes        LessonNode[]
+  concepts     SubjectConcept[]
+  skills       LearningSkill[]
+  enrollments  Enrollment[]
+  questions    SubjectQuestion[]
+
+  @@id([tenantId, id])
+}
+
+model Chapter {
+  tenantId    String
+  trackId     String            @default("how_to_learn_v1")
+  id          String            @default(cuid())
+  title       String
+  position    Int
+  status      PublicationStatus @default(draft)
+  publishedAt DateTime?         @db.Timestamptz(3)
+  archivedAt  DateTime?         @db.Timestamptz(3)
+  track       Track             @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  nodes       LessonNode[]
+
+  @@id([tenantId, trackId, id])
+  @@unique([tenantId, trackId, position])
+}
+
+// Only this table owns authored path placement; the client stores a read cache.
+model LessonNode {
+  tenantId         String
+  trackId          String            @default("how_to_learn_v1")
+  id               String            @default(cuid())
+  chapterId        String
+  position         Int
+  archetype        NodeArchetype
+  title            String
+  isSideQuest      Boolean           @default(false)
+  anchorNodeId     String?
+  status           PublicationStatus @default(draft)
+  publishedVersion Int?
+  archivedAt       DateTime?         @db.Timestamptz(3)
+  track            Track             @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  chapter          Chapter           @relation(fields: [tenantId, trackId, chapterId], references: [tenantId, trackId, id], onDelete: Restrict)
+  anchor           LessonNode?       @relation("SideQuestAnchor", fields: [tenantId, trackId, anchorNodeId], references: [tenantId, trackId, id], onDelete: Restrict, onUpdate: NoAction)
+  sideQuests       LessonNode[]      @relation("SideQuestAnchor")
+  versions         LessonVersion[]   @relation("NodeVersions")
+  currentVersion   LessonVersion?    @relation("PublishedVersion", fields: [tenantId, trackId, id, publishedVersion], references: [tenantId, trackId, nodeId, version], onDelete: NoAction, onUpdate: NoAction)
+  completions      NodeCompletion[]
+
+  @@id([tenantId, trackId, id])
+  @@unique([tenantId, trackId, position])
+  @@index([tenantId, trackId, status, isSideQuest, position])
+}
+
+// Immutable once published. The payloads below are versioned, runtime-validated documents.
+model LessonVersion {
+  tenantId              String
+  trackId               String           @default("how_to_learn_v1")
+  nodeId                String
+  version               Int
+  assetId               String
+  authoredByUserId      String
+  source                LessonSource
+  contractVersion       Int              @default(1)
+  compilerVersion       String
+  manifest              Json
+  contentHash           String           @db.Char(64)
+  blockCount            Int
+  baseXp                Int              @default(25)
+  awardsChest           Boolean          @default(false)
+  askVipCareerQuestions Boolean          @default(false)
+  careerProbes          Json?
+  mindMapMode           MindMapMode      @default(standard_2d)
+  deterministicHints    Json
+  completionRules       Json
+  createdAt             DateTime         @default(now()) @db.Timestamptz(3)
+  node                  LessonNode       @relation("NodeVersions", fields: [tenantId, trackId, nodeId], references: [tenantId, trackId, id], onDelete: Restrict)
+  publishedFor          LessonNode[]     @relation("PublishedVersion")
+  asset                 BlobAsset        @relation(fields: [tenantId, assetId], references: [tenantId, id], onDelete: Restrict)
+  author                Membership       @relation(fields: [tenantId, authoredByUserId], references: [tenantId, userId], onDelete: Restrict)
+  concepts              LessonConcept[]
+  skills                LessonSkill[]
+  questions             LessonQuestion[]
+  sessions              LessonSession[]
+
+  @@id([tenantId, trackId, nodeId, version])
+}
+
+model BlobAsset {
+  tenantId       String
+  id             String          @default(cuid())
+  ownerStudentId String?
+  pathname       String
+  visibility     AssetVisibility
+  contentType    String
+  sha256         String          @db.Char(64)
+  byteLength     Int
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  deletedAt      DateTime?       @db.Timestamptz(3)
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  ownerStudent   Student?        @relation(fields: [tenantId, ownerStudentId], references: [tenantId, id], onDelete: Restrict)
+  lessonVersions LessonVersion[]
+  dossiers       CareerDossier[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, ownerStudentId, id])
+  @@unique([tenantId, pathname])
+}
+
+// Two different pedagogical concepts: subject knowledge vs learning technique.
+model SubjectConcept {
+  tenantId      String
+  trackId       String            @default("how_to_learn_v1")
+  id            String            @default(cuid())
+  title         String
+  wikiKey       String
+  subject       String
+  schoolLevel   SchoolLevel
+  track         Track             @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lessons       LessonConcept[]
+  questionTags  QuestionConcept[]
+  cards         ReviewCard[]
+  mastery       ConceptMastery[]
+  skillEvidence SkillEvidence[]
+  outgoingLinks KnowledgeLink[]   @relation("KnowledgeFrom")
+  incomingLinks KnowledgeLink[]   @relation("KnowledgeTo")
+
+  @@id([tenantId, trackId, id])
+  @@unique([tenantId, trackId, wikiKey])
+}
+
+model LearningSkill {
+  tenantId       String
+  trackId        String               @default("how_to_learn_v1")
+  id             String               @default(cuid())
+  title          String
+  rubric         Json
+  track          Track                @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lessons        LessonSkill[]
+  evidence       SkillEvidence[]
+  reinforcements SkillReinforcement[]
+
+  @@id([tenantId, trackId, id])
+  @@unique([tenantId, trackId, title])
+}
+
+model LessonConcept {
+  tenantId  String
+  trackId   String         @default("how_to_learn_v1")
+  nodeId    String
+  version   Int
+  conceptId String
+  lesson    LessonVersion  @relation(fields: [tenantId, trackId, nodeId, version], references: [tenantId, trackId, nodeId, version], onDelete: Restrict)
+  concept   SubjectConcept @relation(fields: [tenantId, trackId, conceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, trackId, nodeId, version, conceptId])
+}
+
+model LessonSkill {
+  tenantId String
+  trackId  String        @default("how_to_learn_v1")
+  nodeId   String
+  version  Int
+  skillId  String
+  lesson   LessonVersion @relation(fields: [tenantId, trackId, nodeId, version], references: [tenantId, trackId, nodeId, version], onDelete: Restrict)
+  skill    LearningSkill @relation(fields: [tenantId, trackId, skillId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, trackId, nodeId, version, skillId])
+}
+
+model KnowledgeLink {
+  tenantId      String
+  trackId       String         @default("how_to_learn_v1")
+  fromConceptId String
+  toConceptId   String
+  relationLabel String
+  from          SubjectConcept @relation("KnowledgeFrom", fields: [tenantId, trackId, fromConceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+  to            SubjectConcept @relation("KnowledgeTo", fields: [tenantId, trackId, toConceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, trackId, fromConceptId, toConceptId, relationLabel])
+}
+
+// Questions are immutable; editing creates a new row. Answer keys never enter public DTOs.
+model SubjectQuestion {
+  tenantId           String
+  trackId            String            @default("how_to_learn_v1")
+  id                 String            @default(cuid())
+  kind               QuestionKind
+  cognitiveLevel     Int
+  prompt             Json
+  answerKey          Json
+  explanation        Json
+  deterministicHints Json
+  irtDifficulty      Float             @default(0)
+  irtDiscrimination  Float             @default(1)
+  contentVersion     Int               @default(1)
+  archivedAt         DateTime?         @db.Timestamptz(3)
+  track              Track             @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  concepts           QuestionConcept[]
+  lessons            LessonQuestion[]
+  cards              ReviewCard[]
+  attempts           QuestionAttempt[]
+
+  @@id([tenantId, trackId, id])
+}
+
+model QuestionConcept {
+  tenantId   String
+  trackId    String          @default("how_to_learn_v1")
+  questionId String
+  conceptId  String
+  question   SubjectQuestion @relation(fields: [tenantId, trackId, questionId], references: [tenantId, trackId, id], onDelete: Restrict)
+  concept    SubjectConcept  @relation(fields: [tenantId, trackId, conceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, trackId, questionId, conceptId])
+}
+
+model LessonQuestion {
+  tenantId   String
+  trackId    String          @default("how_to_learn_v1")
+  nodeId     String
+  version    Int
+  questionId String
+  position   Int
+  lesson     LessonVersion   @relation(fields: [tenantId, trackId, nodeId, version], references: [tenantId, trackId, nodeId, version], onDelete: Restrict)
+  question   SubjectQuestion @relation(fields: [tenantId, trackId, questionId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, trackId, nodeId, version, questionId])
+  @@unique([tenantId, trackId, nodeId, version, position])
+}
+
+// Every launch pins its version and receives a server-issued session. Studio preview
+// uses a separate non-persisting host; it can never create a production receipt.
+model LessonSession {
+  tenantId          String
+  id                String              @default(cuid())
+  enrollmentId      String
+  trackId           String              @default("how_to_learn_v1")
+  nodeId            String
+  lessonVersion     Int
+  status            AttemptStatus       @default(active)
+  currentBlockIndex Int                 @default(0)
+  channelHash       String              @db.Char(64)
+  lastSequence      Int                 @default(-1)
+  startedAt         DateTime            @default(now()) @db.Timestamptz(3)
+  endedAt           DateTime?           @db.Timestamptz(3)
+  expiresAt         DateTime            @db.Timestamptz(3)
+  enrollment        Enrollment          @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  lesson            LessonVersion       @relation(fields: [tenantId, trackId, nodeId, lessonVersion], references: [tenantId, trackId, nodeId, version], onDelete: Restrict)
+  events            LessonEvent[]
+  questionAttempts  QuestionAttempt[]
+  mindMaps          MindMapSubmission[]
+  receipt           CompletionReceipt?
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, trackId, nodeId, id])
+  @@unique([tenantId, trackId, id])
+  @@index([tenantId, enrollmentId, startedAt])
+}
+
+model LessonEvent {
+  tenantId      String
+  sessionId     String
+  eventId       String
+  sequence      Int
+  type          String
+  schemaVersion Int           @default(1)
+  payload       Json
+  occurredAt    DateTime      @db.Timestamptz(3)
+  receivedAt    DateTime      @default(now()) @db.Timestamptz(3)
+  session       LessonSession @relation(fields: [tenantId, sessionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, sessionId, eventId])
+  @@unique([tenantId, sessionId, sequence])
+}
+
+model QuestionAttempt {
+  tenantId         String
+  id               String          @default(cuid())
+  trackId          String          @default("how_to_learn_v1")
+  questionId       String
+  lessonSessionId  String?
+  openingVivaId    String?
+  repairSessionId  String?
+  eventKey         String
+  answer           Json
+  correct          Boolean
+  hintCount        Int             @default(0)
+  latencyMs        Int
+  instantRecall    Boolean         @default(false)
+  evaluatorVersion String
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  question         SubjectQuestion @relation(fields: [tenantId, trackId, questionId], references: [tenantId, trackId, id], onDelete: Restrict)
+  lessonSession    LessonSession?  @relation(fields: [tenantId, trackId, lessonSessionId], references: [tenantId, trackId, id], onDelete: Restrict)
+  openingViva      OpeningViva?    @relation(fields: [tenantId, trackId, openingVivaId], references: [tenantId, trackId, id], onDelete: Restrict)
+  repairSession    RepairSession?  @relation(fields: [tenantId, trackId, repairSessionId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, eventKey])
+}
+
+model MindMapSubmission {
+  tenantId        String
+  id              String        @default(cuid())
+  sessionId       String
+  eventKey        String
+  graph           Json
+  causalChips     Json
+  simulationTrace Json?
+  hintCount       Int           @default(0)
+  rubricResult    Json?
+  modelId         String?
+  promptVersion   String?
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  session         LessonSession @relation(fields: [tenantId, sessionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, eventKey])
+}
+
+// First completion is permanent within an enrollment epoch, across publication edits.
+model NodeCompletion {
+  tenantId     String
+  enrollmentId String
+  trackId      String              @default("how_to_learn_v1")
+  nodeId       String
+  completedAt  DateTime            @default(now()) @db.Timestamptz(3)
+  enrollment   Enrollment          @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  node         LessonNode          @relation(fields: [tenantId, trackId, nodeId], references: [tenantId, trackId, id], onDelete: Restrict)
+  receipts     CompletionReceipt[]
+
+  @@id([tenantId, enrollmentId, trackId, nodeId])
+}
+
+// One immutable receipt per session. New replay => zero; retry => same old receipt.
+model CompletionReceipt {
+  tenantId       String
+  id             String             @default(cuid())
+  enrollmentId   String
+  trackId        String             @default("how_to_learn_v1")
+  nodeId         String
+  sessionId      String
+  requestKey     String
+  isReplay       Boolean
+  xpAwarded      Int
+  xpMultiplier   Int                @default(1)
+  outcomeVersion Int                @default(1)
+  outcome        Json
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  enrollment     Enrollment         @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  completion     NodeCompletion     @relation(fields: [tenantId, enrollmentId, trackId, nodeId], references: [tenantId, enrollmentId, trackId, nodeId], onDelete: Restrict)
+  session        LessonSession      @relation(fields: [tenantId, enrollmentId, trackId, nodeId, sessionId], references: [tenantId, enrollmentId, trackId, nodeId, id], onDelete: Restrict)
+  chests         ChestEntitlement[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, sessionId])
+  @@unique([tenantId, enrollmentId, requestKey])
+  @@unique([tenantId, enrollmentId, trackId, nodeId, sessionId])
+  @@unique([tenantId, enrollmentId, id])
+}
+
+// Only subject concepts can be attached to ReviewCard; LearningSkill cannot.
+model ReviewCard {
+  tenantId   String
+  trackId    String          @default("how_to_learn_v1")
+  id         String          @default(cuid())
+  conceptId  String
+  questionId String
+  concept    SubjectConcept  @relation(fields: [tenantId, trackId, conceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+  question   SubjectQuestion @relation(fields: [tenantId, trackId, questionId], references: [tenantId, trackId, id], onDelete: Restrict)
+  students   FsrsCard[]
+
+  @@id([tenantId, trackId, id])
+  @@unique([tenantId, trackId, conceptId, questionId])
+}
+
+model FsrsCard {
+  tenantId                     String
+  enrollmentId                 String
+  trackId                      String       @default("how_to_learn_v1")
+  cardId                       String
+  state                        FsrsState    @default(new_card)
+  stabilityDays                Float        @default(0)
+  difficulty                   Float        @default(5)
+  scheduledDays                Int          @default(0)
+  reps                         Int          @default(0)
+  lapses                       Int          @default(0)
+  consecutiveUnassistedCorrect Int          @default(0)
+  inWeakReviewQueue            Boolean      @default(false)
+  lastReviewAt                 DateTime?    @db.Timestamptz(3)
+  dueAt                        DateTime     @default(now()) @db.Timestamptz(3)
+  schedulerVersion             String
+  version                      Int          @default(0)
+  enrollment                   Enrollment   @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  card                         ReviewCard   @relation(fields: [tenantId, trackId, cardId], references: [tenantId, trackId, id], onDelete: Restrict)
+  reviews                      FsrsReview[]
+
+  @@id([tenantId, enrollmentId, trackId, cardId])
+  @@index([tenantId, enrollmentId, dueAt])
+}
+
+model FsrsReview {
+  tenantId         String
+  id               String   @default(cuid())
+  enrollmentId     String
+  trackId          String   @default("how_to_learn_v1")
+  cardId           String
+  evidenceKey      String
+  rating           Int
+  hintCount        Int      @default(0)
+  stabilityBefore  Float
+  stabilityAfter   Float
+  difficultyAfter  Float
+  dueAtAfter       DateTime @db.Timestamptz(3)
+  schedulerVersion String
+  reviewedAt       DateTime @default(now()) @db.Timestamptz(3)
+  card             FsrsCard @relation(fields: [tenantId, enrollmentId, trackId, cardId], references: [tenantId, enrollmentId, trackId, cardId], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, cardId, evidenceKey])
+}
+
+model ConceptMastery {
+  tenantId        String
+  enrollmentId    String
+  trackId         String         @default("how_to_learn_v1")
+  conceptId       String
+  status          MasteryStatus  @default(not_assessed)
+  evidenceCount   Int            @default(0)
+  unassistedCount Int            @default(0)
+  score           Float?
+  lastAssessedAt  DateTime?      @db.Timestamptz(3)
+  retainedAt      DateTime?      @db.Timestamptz(3)
+  engineVersion   String
+  enrollment      Enrollment     @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  concept         SubjectConcept @relation(fields: [tenantId, trackId, conceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, enrollmentId, trackId, conceptId])
+}
+
+model SkillEvidence {
+  tenantId     String
+  id           String         @default(cuid())
+  enrollmentId String
+  trackId      String         @default("how_to_learn_v1")
+  skillId      String
+  conceptId    String
+  evidenceKey  String
+  rubricResult Json
+  unassisted   Boolean
+  observedAt   DateTime       @default(now()) @db.Timestamptz(3)
+  enrollment   Enrollment     @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  skill        LearningSkill  @relation(fields: [tenantId, trackId, skillId], references: [tenantId, trackId, id], onDelete: Restrict)
+  concept      SubjectConcept @relation(fields: [tenantId, trackId, conceptId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, skillId, evidenceKey])
+}
+
+// No assumed day-2/day-5 schedule: the user will supply the 2+5 loop definition.
+model SkillReinforcement {
+  tenantId     String
+  id           String        @default(cuid())
+  enrollmentId String
+  trackId      String        @default("how_to_learn_v1")
+  skillId      String
+  cycleKey     String
+  stepKey      String
+  ruleVersion  String
+  assignment   Json
+  dueAt        DateTime?     @db.Timestamptz(3)
+  completedAt  DateTime?     @db.Timestamptz(3)
+  enrollment   Enrollment    @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  skill        LearningSkill @relation(fields: [tenantId, trackId, skillId], references: [tenantId, trackId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, skillId, cycleKey, stepKey])
+}
+
+// Calendar dates mean IST dates, never the server's local timezone.
+model StudyDay {
+  tenantId           String
+  id                 String             @default(cuid())
+  enrollmentId       String
+  studentId          String
+  trackId            String             @default("how_to_learn_v1")
+  localDate          DateTime           @db.Date
+  targetSeconds      Int
+  openingDebtSeconds Int
+  catchUpSeconds     Int
+  inAppSeconds       Int                @default(0)
+  effectiveSeconds   Int                @default(0)
+  qualifiesForStreak Boolean            @default(false)
+  streakShieldUsed   Boolean            @default(false)
+  eligibleForDebt    Boolean            @default(true)
+  closingDebtSeconds Int?
+  policyVersion      String
+  closedAt           DateTime?          @db.Timestamptz(3)
+  enrollment         Enrollment         @relation(fields: [tenantId, enrollmentId, trackId, studentId], references: [tenantId, id, trackId, studentId], onDelete: Restrict)
+  focusIntervals     FocusInterval[]
+  openingViva        OpeningViva?
+  checkIn            BioCheckIn?
+  debtLots           DebtLot[]
+  parentTags         ParentContextTag[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, localDate])
+  @@unique([tenantId, enrollmentId, id])
+  @@unique([tenantId, trackId, id])
+  @@unique([tenantId, studentId, id])
+}
+
+// Server limits overlapping devices and heartbeat gaps; client elapsed time is evidence.
+model FocusInterval {
+  tenantId         String
+  id               String   @default(cuid())
+  studyDayId       String
+  eventKey         String
+  deviceSessionId  String
+  startedAt        DateTime @db.Timestamptz(3)
+  endedAt          DateTime @db.Timestamptz(3)
+  inAppSeconds     Int
+  effectiveSeconds Int
+  evidence         Json
+  studyDay         StudyDay @relation(fields: [tenantId, studyDayId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, eventKey])
+}
+
+model OpeningViva {
+  tenantId      String
+  id            String            @default(cuid())
+  studyDayId    String
+  trackId       String            @default("how_to_learn_v1")
+  tierSnapshot  StudentTier
+  dayOneSkipped Boolean           @default(false)
+  status        AttemptStatus     @default(active)
+  questionQueue Json
+  rolloverCards Json?
+  vapiCallId    String?           @unique
+  startedAt     DateTime?         @db.Timestamptz(3)
+  expiresAt     DateTime?         @db.Timestamptz(3)
+  completedAt   DateTime?         @db.Timestamptz(3)
+  studyDay      StudyDay          @relation(fields: [tenantId, trackId, studyDayId], references: [tenantId, trackId, id], onDelete: Restrict)
+  attempts      QuestionAttempt[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, studyDayId])
+  @@unique([tenantId, trackId, studyDayId])
+  @@unique([tenantId, trackId, id])
+}
+
+model TargetChangeRequest {
+  tenantId            String
+  id                  String        @default(cuid())
+  enrollmentId        String
+  requestedMinutes    Int
+  status              RequestStatus @default(pending)
+  requestedAt         DateTime      @default(now()) @db.Timestamptz(3)
+  reviewedByUserId    String?
+  reviewedAt          DateTime?     @db.Timestamptz(3)
+  effectiveDate       DateTime?     @db.Date
+  appliedAt           DateTime?     @db.Timestamptz(3)
+  eligibilitySnapshot Json
+  enrollment          Enrollment    @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  reviewer            Membership?   @relation(fields: [tenantId, reviewedByUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@index([tenantId, status, effectiveDate])
+}
+
+model DebtLot {
+  tenantId         String
+  id               String      @default(cuid())
+  enrollmentId     String
+  studyDayId       String?
+  kind             DebtKind
+  originalSeconds  Int
+  remainingSeconds Int
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+  enrollment       Enrollment  @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  studyDay         StudyDay?   @relation(fields: [tenantId, enrollmentId, studyDayId], references: [tenantId, enrollmentId, id], onDelete: Restrict)
+  entries          DebtEntry[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, id])
+  @@index([tenantId, enrollmentId, kind, createdAt])
+}
+
+model DebtEntry {
+  tenantId      String
+  id            String     @default(cuid())
+  enrollmentId  String
+  lotId         String
+  operationKey  String
+  deltaSeconds  Int
+  reason        String
+  policyVersion String
+  createdAt     DateTime   @default(now()) @db.Timestamptz(3)
+  enrollment    Enrollment @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  lot           DebtLot    @relation(fields: [tenantId, enrollmentId, lotId], references: [tenantId, enrollmentId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, lotId, operationKey])
+}
+
+model DebtUnlockGrant {
+  tenantId           String
+  id                 String         @default(cuid())
+  enrollmentId       String
+  issuedByUserId     String
+  kind               DebtUnlockKind
+  status             GrantStatus    @default(active)
+  reason             String
+  debtBeforeSeconds  Int
+  debtAfterSeconds   Int
+  proofPolicyVersion String?
+  proofEvidence      Json?
+  issuedAt           DateTime       @default(now()) @db.Timestamptz(3)
+  expiresAt          DateTime?      @db.Timestamptz(3)
+  resolvedAt         DateTime?      @db.Timestamptz(3)
+  enrollment         Enrollment     @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  issuer             Membership     @relation(fields: [tenantId, issuedByUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@index([tenantId, status, expiresAt])
+}
+
+model RepairSession {
+  tenantId      String
+  id            String            @default(cuid())
+  enrollmentId  String
+  trackId       String            @default("how_to_learn_v1")
+  status        AttemptStatus     @default(active)
+  queueSnapshot Json
+  startedAt     DateTime          @default(now()) @db.Timestamptz(3)
+  completedAt   DateTime?         @db.Timestamptz(3)
+  enrollment    Enrollment        @relation(fields: [tenantId, enrollmentId, trackId], references: [tenantId, id, trackId], onDelete: Restrict)
+  attempts      QuestionAttempt[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, trackId, id])
+}
+
+// Policy rows are immutable after use. SQL + publish validation checks totals/ranges.
+model RewardPolicy {
+  tenantId         String
+  version          Int
+  effectiveAt      DateTime               @db.Timestamptz(3)
+  focusWeightBps   Int                    @default(4000)
+  streakWeightBps  Int                    @default(3500)
+  masteryWeightBps Int                    @default(2500)
+  effortRule       Json
+  tenant           Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  odds             ChestOdds[]
+  cards            RewardCardDefinition[]
+  snapshots        WeeklyEffortSnapshot[]
+
+  @@id([tenantId, version])
+}
+
+model ChestOdds {
+  tenantId       String
+  policyVersion  Int
+  tier           ChestTier
+  rarity         CardRarity
+  probabilityBps Int
+  policy         RewardPolicy @relation(fields: [tenantId, policyVersion], references: [tenantId, version], onDelete: Restrict)
+
+  @@id([tenantId, policyVersion, tier, rarity])
+}
+
+model RewardCardDefinition {
+  tenantId      String
+  policyVersion Int
+  rarity        CardRarity
+  title         String
+  cardPoints    Int
+  studySparks   Int
+  xpSurgeUses   Int            @default(0)
+  streakShields Int            @default(0)
+  policy        RewardPolicy   @relation(fields: [tenantId, policyVersion], references: [tenantId, version], onDelete: Restrict)
+  openings      ChestOpening[]
+
+  @@id([tenantId, policyVersion, rarity])
+}
+
+model WeeklyEffortSnapshot {
+  tenantId             String
+  id                   String             @default(cuid())
+  enrollmentId         String
+  policyVersion        Int
+  windowStart          DateTime           @db.Date
+  windowEnd            DateTime           @db.Date
+  effectiveFocusPct    Decimal            @db.Decimal(5, 2)
+  streakConsistencyPct Decimal            @db.Decimal(5, 2)
+  unassistedMasteryPct Decimal            @db.Decimal(5, 2)
+  effortScore          Decimal            @db.Decimal(5, 2)
+  tier                 ChestTier
+  evidenceCounts       Json
+  createdAt            DateTime           @default(now()) @db.Timestamptz(3)
+  enrollment           Enrollment         @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  policy               RewardPolicy       @relation(fields: [tenantId, policyVersion], references: [tenantId, version], onDelete: Restrict)
+  chests               ChestEntitlement[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, windowEnd, policyVersion])
+  @@unique([tenantId, enrollmentId, id])
+  @@unique([tenantId, enrollmentId, id, policyVersion])
+}
+
+model ChestEntitlement {
+  tenantId         String
+  id               String               @default(cuid())
+  enrollmentId     String
+  receiptId        String
+  effortSnapshotId String
+  policyVersion    Int
+  grantedAt        DateTime             @default(now()) @db.Timestamptz(3)
+  enrollment       Enrollment           @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  receipt          CompletionReceipt    @relation(fields: [tenantId, enrollmentId, receiptId], references: [tenantId, enrollmentId, id], onDelete: Restrict)
+  effort           WeeklyEffortSnapshot @relation(fields: [tenantId, enrollmentId, effortSnapshotId, policyVersion], references: [tenantId, enrollmentId, id, policyVersion], onDelete: Restrict)
+  opening          ChestOpening?
+
+  @@id([tenantId, id])
+  @@unique([tenantId, receiptId])
+  @@unique([tenantId, enrollmentId, id])
+  @@unique([tenantId, enrollmentId, id, policyVersion])
+}
+
+model ChestOpening {
+  tenantId      String
+  id            String               @default(cuid())
+  enrollmentId  String
+  entitlementId String
+  requestKey    String
+  policyVersion Int
+  rarity        CardRarity
+  randomDrawBps Int
+  outcome       Json
+  openedAt      DateTime             @default(now()) @db.Timestamptz(3)
+  entitlement   ChestEntitlement     @relation(fields: [tenantId, enrollmentId, entitlementId, policyVersion], references: [tenantId, enrollmentId, id, policyVersion], onDelete: Restrict)
+  card          RewardCardDefinition @relation(fields: [tenantId, policyVersion, rarity], references: [tenantId, policyVersion, rarity], onDelete: Restrict)
+  perks         PerkGrant[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, entitlementId])
+  @@unique([tenantId, enrollmentId, entitlementId])
+  @@unique([tenantId, enrollmentId, entitlementId, policyVersion])
+  @@unique([tenantId, enrollmentId, requestKey])
+  @@unique([tenantId, enrollmentId, id])
+}
+
+// Append-only authoritative balances = SUM(delta). Lock Enrollment for all writes.
+model CurrencyEntry {
+  tenantId     String
+  id           String     @default(cuid())
+  enrollmentId String
+  currency     Currency
+  delta        Int
+  operationKey String
+  reason       String
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  enrollment   Enrollment @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, currency, operationKey])
+  @@index([tenantId, enrollmentId, currency, createdAt])
+}
+
+model PerkGrant {
+  tenantId       String
+  id             String       @default(cuid())
+  enrollmentId   String
+  chestOpeningId String
+  kind           PerkKind
+  totalUses      Int
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  enrollment     Enrollment   @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  opening        ChestOpening @relation(fields: [tenantId, enrollmentId, chestOpeningId], references: [tenantId, enrollmentId, id], onDelete: Restrict)
+  uses           PerkUse[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, chestOpeningId, kind])
+  @@unique([tenantId, enrollmentId, id])
+}
+
+model PerkUse {
+  tenantId     String
+  id           String    @default(cuid())
+  enrollmentId String
+  grantId      String
+  operationKey String
+  usedAt       DateTime  @default(now()) @db.Timestamptz(3)
+  grant        PerkGrant @relation(fields: [tenantId, enrollmentId, grantId], references: [tenantId, enrollmentId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, grantId, operationKey])
+}
+
+model Prize {
+  tenantId       String
+  id             String         @default(cuid())
+  title          String
+  description    String?
+  sparksCost     Int
+  stockAvailable Int
+  active         Boolean        @default(true)
+  version        Int            @default(0)
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  vouchers       PrizeVoucher[]
+
+  @@id([tenantId, id])
+}
+
+model PrizeVoucher {
+  tenantId          String
+  id                String        @default(cuid())
+  enrollmentId      String
+  prizeId           String
+  requestKey        String
+  titleSnapshot     String
+  sparksCharged     Int
+  status            VoucherStatus @default(pending)
+  fulfilledByUserId String?
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  fulfilledAt       DateTime?     @db.Timestamptz(3)
+  cancelledAt       DateTime?     @db.Timestamptz(3)
+  enrollment        Enrollment    @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+  prize             Prize         @relation(fields: [tenantId, prizeId], references: [tenantId, id], onDelete: Restrict)
+  fulfiller         Membership?   @relation(fields: [tenantId, fulfilledByUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, requestKey])
+  @@index([tenantId, status, createdAt])
+}
+
+model BioCheckIn {
+  tenantId               String
+  studyDayId             String
+  reportedSleep          SleepReport
+  reportedActivity       ActivityReport
+  sensorAvailability     SensorAvailability @default(not_requested)
+  measuredSteps          Int?
+  measurementWindowStart DateTime?          @db.Timestamptz(3)
+  measurementWindowEnd   DateTime?          @db.Timestamptz(3)
+  reactionBaselineMs     Float?
+  reactionLatencyZScore  Float?
+  reactionSampleCount    Int                @default(0)
+  fatigueMismatch        Boolean?
+  confidence             Float?
+  analysisVersion        String?
+  checkedAt              DateTime           @default(now()) @db.Timestamptz(3)
+  studyDay               StudyDay           @relation(fields: [tenantId, studyDayId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studyDayId])
+}
+
+model CognitiveSnapshot {
+  tenantId             String
+  id                   String      @default(cuid())
+  enrollmentId         String
+  asOfDate             DateTime    @db.Date
+  methodVersion        String
+  tierSnapshot         StudentTier
+  recallScore          Float?
+  conceptualLinksScore Float?
+  transferScore        Float?
+  voiceSynthesisScore  Float?
+  habitQuadrantCounts  Json
+  sleepActivityImpact  Json
+  evidenceCounts       Json
+  confidence           Float?
+  enrollment           Enrollment  @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, asOfDate, methodVersion])
+}
+
+model MentorAudit {
+  tenantId                 String
+  id                       String     @default(cuid())
+  enrollmentId             String
+  periodKey                String
+  effectiveSecondsAnalyzed Int
+  evidenceCutoffAt         DateTime   @db.Timestamptz(3)
+  ruleVersion              String
+  findings                 Json
+  reviewedAt               DateTime?  @db.Timestamptz(3)
+  createdAt                DateTime   @default(now()) @db.Timestamptz(3)
+  enrollment               Enrollment @relation(fields: [tenantId, enrollmentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, enrollmentId, periodKey, ruleVersion])
+}
+
+// Career records are excluded from all student DTOs and all generic parent DTOs.
+model CareerEvidence {
+  tenantId       String
+  studentId      String
+  id             String                    @default(cuid())
+  epoch          Int
+  kind           CareerEvidenceKind
+  sourceEventKey String
+  payload        Json
+  schemaVersion  Int                       @default(1)
+  capturedAt     DateTime                  @default(now()) @db.Timestamptz(3)
+  student        Student                   @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  synthesisLinks CareerSynthesisEvidence[]
+
+  @@id([tenantId, studentId, id])
+  @@unique([tenantId, studentId, epoch, id])
+  @@unique([tenantId, sourceEventKey])
+}
+
+model CareerSynthesis {
+  tenantId      String
+  studentId     String
+  id            String                    @default(cuid())
+  epoch         Int
+  periodKey     String
+  modelId       String
+  promptVersion String
+  fiveYearPath  Json
+  fitScores     Json
+  evidenceCount Int
+  confidence    Float
+  generatedAt   DateTime                  @default(now()) @db.Timestamptz(3)
+  student       Student                   @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  evidence      CareerSynthesisEvidence[]
+  dossiers      CareerDossier[]
+
+  @@id([tenantId, studentId, id])
+  @@unique([tenantId, studentId, epoch, id])
+  @@unique([tenantId, studentId, epoch, periodKey, promptVersion])
+}
+
+model CareerSynthesisEvidence {
+  tenantId    String
+  studentId   String
+  epoch       Int
+  synthesisId String
+  evidenceId  String
+  synthesis   CareerSynthesis @relation(fields: [tenantId, studentId, epoch, synthesisId], references: [tenantId, studentId, epoch, id], onDelete: Restrict)
+  evidence    CareerEvidence  @relation(fields: [tenantId, studentId, epoch, evidenceId], references: [tenantId, studentId, epoch, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, synthesisId, evidenceId])
+}
+
+model CareerDossier {
+  tenantId            String
+  studentId           String
+  id                  String          @default(cuid())
+  synthesisId         String
+  version             Int
+  pdfAssetId          String
+  mentorEditedSummary Json
+  publishedByUserId   String?
+  generatedAt         DateTime        @default(now()) @db.Timestamptz(3)
+  publishedAt         DateTime?       @db.Timestamptz(3)
+  revokedAt           DateTime?       @db.Timestamptz(3)
+  student             Student         @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  synthesis           CareerSynthesis @relation(fields: [tenantId, studentId, synthesisId], references: [tenantId, studentId, id], onDelete: Restrict)
+  pdfAsset            BlobAsset       @relation(fields: [tenantId, studentId, pdfAssetId], references: [tenantId, ownerStudentId, id], onDelete: Restrict)
+  publisher           Membership?     @relation(fields: [tenantId, publishedByUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@id([tenantId, studentId, id])
+  @@unique([tenantId, studentId, version])
+  @@index([tenantId, studentId, publishedAt, revokedAt])
+}
+
+model ParentReportGrant {
+  tenantId    String
+  id          String             @default(cuid())
+  studentId   String
+  tokenHash   String             @unique @db.Char(64)
+  expiresAt   DateTime           @db.Timestamptz(3)
+  rotatedAt   DateTime           @default(now()) @db.Timestamptz(3)
+  revokedAt   DateTime?          @db.Timestamptz(3)
+  lastUsedAt  DateTime?          @db.Timestamptz(3)
+  student     Student            @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  contextTags ParentContextTag[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, studentId])
+  @@unique([tenantId, studentId, id])
+}
+
+// Both composite foreign keys bind the grant and the tagged day to the same child.
+model ParentContextTag {
+  tenantId   String
+  id         String            @default(cuid())
+  grantId    String
+  studentId  String
+  studyDayId String
+  tag        String
+  createdAt  DateTime          @default(now()) @db.Timestamptz(3)
+  grant      ParentReportGrant @relation(fields: [tenantId, studentId, grantId], references: [tenantId, studentId, id], onDelete: Restrict)
+  studyDay   StudyDay          @relation(fields: [tenantId, studentId, studyDayId], references: [tenantId, studentId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, grantId, studyDayId, tag])
+}
+
+// Provider calls carry purpose/tier authorization before dispatch, never raw keys.
+model AiCall {
+  tenantId        String
+  id              String    @default(cuid())
+  studentId       String?
+  purpose         AiPurpose
+  operationKey    String
+  provider        String
+  modelId         String
+  promptVersion   String
+  status          JobStatus @default(pending)
+  providerCallId  String?
+  inputTokens     Int?
+  outputTokens    Int?
+  durationSeconds Int?
+  costMicrounits  BigInt?
+  costCurrency    String    @default("USD")
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  student         Student?  @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, operationKey])
+}
+
+model JobRun {
+  tenantId       String
+  id             String    @default(cuid())
+  jobKey         String
+  subjectKey     String
+  epoch          Int
+  periodKey      String
+  policyVersion  String
+  status         JobStatus @default(pending)
+  attempts       Int       @default(0)
+  leaseExpiresAt DateTime? @db.Timestamptz(3)
+  result         Json?
+  lastErrorCode  String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  completedAt    DateTime? @db.Timestamptz(3)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, jobKey, subjectKey, epoch, periodKey, policyVersion])
+}
+
+model OutboxEvent {
+  tenantId     String
+  id           String    @default(cuid())
+  operationKey String
+  topic        String
+  payload      Json
+  availableAt  DateTime  @default(now()) @db.Timestamptz(3)
+  deliveredAt  DateTime? @db.Timestamptz(3)
+  attempts     Int       @default(0)
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, operationKey])
+  @@index([deliveredAt, availableAt])
+}
+
+model WebhookReceipt {
+  tenantId        String
+  provider        String
+  externalEventId String
+  bodyHash        String    @db.Char(64)
+  receivedAt      DateTime  @default(now()) @db.Timestamptz(3)
+  processedAt     DateTime? @db.Timestamptz(3)
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, provider, externalEventId])
+}
+
+model AuditEvent {
+  tenantId     String
+  id           String     @default(cuid())
+  actorUserId  String
+  operationKey String
+  action       String
+  subjectType  String
+  subjectId    String
+  details      Json
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  actor        Membership @relation(fields: [tenantId, actorUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, operationKey])
+}
+
+model ResetOperation {
+  tenantId        String
+  id              String    @default(cuid())
+  operationKey    String
+  fromEpoch       Int
+  toEpoch         Int
+  scopeSnapshot   Json
+  backupReference String
+  status          JobStatus @default(pending)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  completedAt     DateTime? @db.Timestamptz(3)
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, operationKey])
+  @@unique([tenantId, toEpoch])
+}

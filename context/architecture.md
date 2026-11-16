@@ -1,6 +1,20 @@
 # SOLVMATE — SYSTEM ARCHITECTURE & DATA BLUEPRINT
 
-## 1. Technology Stack
+## Production V1 architecture — authoritative from 2026-11-09
+
+The target stack is Expo/React Native, Clerk, authenticated Expo API Routes on Vercel, PostgreSQL with Prisma 7, Vercel Blob, Trigger.dev and server-held AI credentials. [The production plan](v1-production-architecture-plan.md) defines module interfaces, isolation, transactions and rollout gates; [prisma/schema.prisma](../prisma/schema.prisma) defines the new data model.
+
+For Course Path publication, content updates and Lesson Player behavior, follow the Owner-confirmed [Course Path Snapshots and Lesson Editions design](course-path-and-study-session-design.md), [glossary](../GLOSSARY.md) and [emergency Lesson Withdrawal decision](../docs/adr/0004-emergency-lesson-withdrawal.md). These accepted policies supersede conflicting older proposals: ordinary updates preserve assigned editions; withdrawal can stop their use; the protected player, validated publication, save/resume and recovery rules require later implementation specs. Existing schema identifiers are not evidence that these flows are implemented.
+
+For identity and access, follow the Owner-confirmed [account authorization design](account-authorization-design.md) and [ADR 0006](../docs/adr/0006-exclusive-account-roles-and-identity-bound-access.md). One exclusive role belongs to each identity, with the documented narrow correction for unused Student signups. Parent access requires a signed-in, independently revocable account linked to one child; legacy bearer grants are superseded. Suspension, archival, restoration and verified identity recovery preserve the accepted history/access boundaries. Implementation requires later scoped specs and does not bypass Phase 1 gates.
+
+Course path data has one database owner. Published Lesson Editions are immutable and shared by authoring/playback. Completion receipts are authoritative for awards; retries return the same receipt and new replays award zero XP. Parent queries derive their child from the verified identity's current authorized link; raw career data is Owner-only. Subject FSRS and learning-skill evidence are separate. Prisma/client credentials never enter client bundles.
+
+The initial database migration is additive and is verified on disposable PostgreSQL. Existing Supabase readers/writers continue until a later feature spec switches a module; no dual-write or implicit import. The following Supabase blueprint documents the retained prototype, not the production target.
+
+P1-05 implements the shared server-only HTTP boundary, liveness endpoint, native-origin validation and Vercel Expo adapter; see [its completed spec](feature-specs/v1-p1-05_api_and_vercel_framework.md) and [deployment guide](../docs/deployment/vercel.md). Local verification and live protected smoke passed for the Owner-approved initial infrastructure Production deployment and a real Preview. Hosting protection remains enabled; application identity/database credentials are not configured there. These checks prove deployment routing and safe unconfigured failures, not working Clerk sign-in, database readiness or Phase 1 completion.
+
+## 1. Historical prototype technology stack
 - **Mobile App:** Expo + React Native + TypeScript (`strict: true`), Expo Router
 - **Backend Platform:** Supabase (Auth, PostgreSQL with RLS, Storage, Edge Functions)
 - **Zero-AI Higher-Order Thinking Evaluator:** Pure TypeScript local evaluation engine (`lib/evaluation/higher-order-evaluator.ts`) operating directly on device for Concepts (Stage 2) and Procedures (Stage 3). Employs 80% word-level fuzzy tolerance and a 3-zone core-idea anchor matcher (>= 65% PASS + Polish, 40%–64% Partial Lock-In + Nudge, < 40% Guided Hint) with zero network latency and $0 Gemini API cost.

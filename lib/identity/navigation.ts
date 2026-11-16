@@ -1,0 +1,58 @@
+import type { StudentStatus } from './contracts';
+
+export interface PrincipalRouteState {
+  kind: 'teacher' | 'student' | null;
+  studentStatus: StudentStatus | null;
+  studentOnboarded: boolean | null;
+}
+
+export interface RouteLocation {
+  top: string;
+  second: string;
+}
+
+export function canRenderLegacyRoutes(isDemoMode: boolean, hasDemoProfile: boolean): boolean {
+  return isDemoMode && hasDemoProfile;
+}
+
+function isAt(location: RouteLocation, top: string, second: string): boolean {
+  return location.top === top && location.second === second;
+}
+
+/**
+ * Pure route gate for the Clerk-backed V1 flow. The root layout only redirects
+ * when this returns a route; `null` means the current route is allowed.
+ *
+ * Pending students can never reach `/(v1)/home` or a legacy study route, and a
+ * newly activated student returns home only after a fresh principal refresh
+ * changes `studentStatus`.
+ */
+export function resolvePrincipalRoute(
+  state: PrincipalRouteState,
+  location: RouteLocation
+): '/(auth)/sign-in' | '/(v1)/home' | '/(v1)/onboarding' |
+  '/(v1)/pending-activation' | '/(v1)/access-unavailable' | null {
+  if (!state.kind) {
+    return location.top === '(auth)' ? null : '/(auth)/sign-in';
+  }
+
+  if (state.kind === 'teacher') {
+    return isAt(location, '(v1)', 'home') ? null : '/(v1)/home';
+  }
+
+  if (state.studentStatus === 'active') {
+    return isAt(location, '(v1)', 'home') ? null : '/(v1)/home';
+  }
+
+  if (state.studentStatus === 'suspended' || state.studentStatus === 'archived') {
+    return isAt(location, '(v1)', 'access-unavailable') ? null : '/(v1)/access-unavailable';
+  }
+
+  if (state.studentOnboarded) {
+    return isAt(location, '(v1)', 'pending-activation')
+      ? null
+      : '/(v1)/pending-activation';
+  }
+
+  return isAt(location, '(v1)', 'onboarding') ? null : '/(v1)/onboarding';
+}

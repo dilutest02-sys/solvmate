@@ -71,7 +71,7 @@ export default function StudentThreeTabFocusedLayout() {
       />
 
       {/* HIDDEN ROUTES (ACCESSIBLE VIA NAVIGATION ONLY) */}
-      <Tabs.Screen name="curriculum" options={{ href: null }} />
+      <Tabs.Screen name="curriculum" options={{ tabBarButton: () => null }} />
       <Tabs.Screen name="how-to-learn" options={{ href: null }} />
       <Tabs.Screen name="concept/[id]" options={{ href: null }} />
     </Tabs>

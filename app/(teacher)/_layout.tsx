@@ -39,7 +39,7 @@ export default function TeacherAndSuperAdminWorkspaceLayout() {
         }}
       />
       <Tabs.Screen
-        name="students/index"
+        name="students"
         options={{
           title: 'Students & Track Audit',
           tabBarIcon: ({ color, size }) => (
@@ -53,13 +53,8 @@ export default function TeacherAndSuperAdminWorkspaceLayout() {
       />
 
       {/* HIDE LEGACY TABS SO STUDIO HAS ZERO CLUTTER */}
-      <Tabs.Screen name="decks/index" options={{ href: null }} />
-      <Tabs.Screen name="decks/import" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
-      <Tabs.Screen name="students/[studentId]/index" options={{ href: null }} />
-      <Tabs.Screen name="students/[studentId]/mind-map" options={{ href: null }} />
-      <Tabs.Screen name="students/[studentId]/unlocks" options={{ href: null }} />
-      <Tabs.Screen name="students/[studentId]/analytics" options={{ href: null }} />
+      <Tabs.Screen name="decks" options={{ tabBarButton: () => null }} />
+      <Tabs.Screen name="settings" options={{ tabBarButton: () => null }} />
     </Tabs>
   );
 }

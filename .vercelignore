@@ -1,0 +1,16 @@
+# Build from source; never upload local credentials, tool state or generated output.
+.env*
+.vercel
+.git
+.agents
+.agent
+.codex
+.aws
+.neon
+.expo
+node_modules
+dist
+web-build
+lib/server/generated
+context
+docs

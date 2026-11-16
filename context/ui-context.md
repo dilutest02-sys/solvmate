@@ -1,5 +1,11 @@
 # SOLVMATE — UI CONTEXT & DESIGN SYSTEM (LIGHT MODE FIRST)
 
+## Production V1 screen architecture — authoritative from 2026-11-09
+
+Follow [the production plan](v1-production-architecture-plan.md) for the four student tabs (Path, Brain Vault, Rank & Prizes, Profile), four unified teacher tabs, single-sign-in/onboarding and four-card single-child parent page. No role tabs or course switchers. Preserve the 48px HUD, 52px consistency banner, 56px lesson header, single active viewport, 288px clamped path popover and 260px/460px/flexible desktop studio columns with accessible responsive behavior. The requested restrained glass HUD supersedes the old blanket glass restriction.
+
+Theme tokens, accessible status labels and one cognitive action per viewport below remain valid. Historical four-phase concept wizards and tab arrangements are reference only when they differ from the new ten-archetype lesson contract. This database foundation spec makes no UI changes.
+
 ## 1. Aesthetic Direction
 - **Theme Mode:** Light Mode First (`Colors.light` as V1 default, structured so `Colors.dark` can be added in V1.5 without refactoring screens)[cite: 1].
 - **Visual Persona:** Clean, high-readability academic precision meets motivating, approachable progress architecture.

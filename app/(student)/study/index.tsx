@@ -20,7 +20,7 @@ import { CuriousGuyVivaModal } from '@/components/viva/CuriousGuyVivaModal';
 
 export default function StudentBrilliantPathHomeScreen() {
   const router = useRouter();
-  const { enableDemoRole } = useAuth();
+  const { signInWithDemoRole: enableDemoRole } = useAuth();
   const liveStore = useSolvmateLiveStore();
 
   const activeStudentId = 'demo-student-aarav';

@@ -2,13 +2,14 @@
 
 ## 1. Spec-Driven Single-Unit Execution
 - **One Spec at a Time:** Never implement more than one feature spec (`context/feature-specs/XX_...md`) per prompt cycle.
+- **Production V1 authority:** Use `context/v1-production-architecture-plan.md` and the active `v1-p1-*` spec for the new build. Older scope prohibitions/provider choices are historical. Mark only the active spec complete after its checks, not an entire phase.
 - **Respect System Boundaries:**
-  - If a spec is a **Database/Migration Spec**, write only the SQL migration and TypeScript database types. Do not build UI screens.
+  - If a spec is a **Database/Migration Spec**, restrict changes to schema/migrations, database tooling/types, scoped verification and supporting context. Do not build UI screens or switch runtime data authority.
   - If a spec is a **Core Logic/Engine Spec** (e.g., FSRS, Mastery Engine, Pipe Parser), write only the pure TypeScript module in `lib/` and its unit tests.
   - If a spec is a **UI Screen Spec**, wire the screen to existing `lib/` services and components without inventing new backend tables.
 
 ## 2. Scope Lock Enforcement
-- Before writing any code, check the request against the **18 Forbidden V1 Features** in `context/project-overview.md`.
+- Before writing any code, check the request against the active Production V1 scope in `context/project-overview.md` and the active feature spec.
 - Do NOT add unrequested npm packages, animation libraries, state management frameworks, or backend services unless explicitly instructed in the active spec.
 
 ## 3. Debugging & Corrective Protocol (Analyze Before Fixing)

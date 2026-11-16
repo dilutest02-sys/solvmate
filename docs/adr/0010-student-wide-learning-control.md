@@ -1,0 +1,11 @@
+# Use one learning controller per Student
+
+Accepted 2026-11-15 in the Offline Learning Resume and Single Device Takeover interview (Q1): extend the earlier per-Lesson-session control boundary to one controlling learning player per Student across Lessons, reviews and other credited study activities, including separate browser tabs. This closes the gap where different activity types could run concurrently despite single-device study expectations, at the cost of requiring explicit Continue Here when moving between players; viewing progress elsewhere remains available. Saved progress and pending-work recovery remain protected; runtime/schema changes require later scoped specs.
+
+## Recovery and acceptance boundary
+
+Accepted Q4–Q11 in the [design interview](../../context/offline-learning-resume-and-single-device-takeover-design.md) separate preservation of work from authority to accept learning outcomes. Continue Here does not require cooperation from an unreachable former player; competing transfers require a fresh explicit choice after a conflict, and reconnecting never steals another player's control. Expired uncontested control may be reclaimed automatically after reconnect/access validation. This lets a Student continue after losing a device without allowing automatic takeover loops.
+
+The former player may upload pending answers for separate recovery without regaining Learning Control. Explicit recovery preserves accepted answers, original attempts and assistance history; permitted later attempts remain later attempts. This deliberately retains useful work instead of discarding stale submissions, while avoiding automatic merges that could rewrite learning evidence. Answers and timing are validated separately: usable answers do not make uncertain, overlapping or stale-device time creditable, and resulting debt may receive separate Owner review.
+
+Server commit order decides completion versus takeover: an earlier committed completion retains its existing receipt/rewards, while an earlier committed takeover blocks a new stale completion. Suspension defers acceptance; a learning reset prevents old work from restoring pre-reset progress, evidence or time credit while retaining reference work and earned rewards. Exact control durations, notification and validation mechanisms require later scoped implementation and verification.

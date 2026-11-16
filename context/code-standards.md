@@ -1,5 +1,11 @@
 # SOLVMATE — CODE STANDARDS & ENGINEERING CONVENTIONS
 
+## Production V1 database/server conventions
+
+Prisma 7 schema/types and SQL migrations belong in `prisma/` and `lib/server/`; client modules must not import them, including transitive imports. Runtime DTOs will live outside server code. Keep `DATABASE_URL`/`DIRECT_URL` and provider secrets server-only. Use composite tenant/child keys, parameterized queries, named SQL constraints, immutable receipts/evidence and explicit database transactions. The server derives authorization scope from verified Clerk identity and current membership or Parent Account child-link permissions; a supplied ID is never authorization. Follow the accepted [account authorization design](account-authorization-design.md); historical parent capabilities do not define the target model.
+
+Use the active production plan for provider/tier policy. The Supabase Edge Function rules below describe legacy code retained during migration. Regular interactions remain deterministic and have zero paid AI calls; teacher authoring and entitled VIP features follow the new specification. Generated database types are regenerated from the pinned schema, not edited by hand.
+
 ## 1. TypeScript & Expo Conventions
 - **Strict TypeScript:** `strict: true` must remain enabled in `tsconfig.json`. Never use `any`[cite: 2]. Use explicit interfaces or `unknown` with type guards[cite: 1].
 - **Design Tokens Only:** Never hardcode hex values (`#1E3A8A`, `#FFFFFF`, etc.) inside screen or component files[cite: 2]. Always import tokens from `@/constants/theme` (`Colors`, `Spacing`, `Typography`, `Radii`, `Shadows`)[cite: 1, 2].

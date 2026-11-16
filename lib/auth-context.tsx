@@ -1,8 +1,28 @@
 // File: lib/auth-context.tsx
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth as useClerkAuth } from '@clerk/expo';
 import { Session, User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from './supabase';
+import {
+  fetchMe,
+  submitOnboarding,
+} from '@/lib/identity/api-client';
+import type {
+  SchoolLevel,
+  SessionPrincipal,
+  StudentOnboardingInput,
+} from '@/lib/identity/contracts';
+import { createIdentityLifecycle, type IdentityPhase, type IdentityUiError } from '@/lib/identity/lifecycle';
+import { canEnterDemo, createDemoEntry, type DemoAccess } from '@/lib/development/demo-entry';
 import {
   DebtRepaymentMode,
   PlanTier,
@@ -52,33 +72,28 @@ export interface StudentOnboardingUpdateInput {
 }
 
 export interface AuthContextValue {
+  /** Legacy Supabase session shape retained for untouched V5 screens. Clerk sessions live in Clerk. */
   session: Session | null;
+  /** Legacy-compatible user projection for V5 screens. V1 screens should use `principal`. */
   user: User | null;
   profile: UserProfile | null;
+  principal: SessionPrincipal | null;
   isLoading: boolean;
   isDemoMode: boolean;
+  canEnterDevelopmentPreview: boolean;
   isTeacher: boolean;
   isDebtLocked: boolean;
+  identityError: IdentityUiError | null;
+  identityPhase: IdentityPhase;
   requestAdminDebtUnlock: () => Promise<void>;
   simulateDebtLock: (locked: boolean) => Promise<void>;
-  signIn: (
-    email: string,
-    password: string,
-    expectedPortal?: UserRole
-  ) => Promise<{ error: string | null }>;
-  signUp: (
-    email: string,
-    password: string,
-    fullName: string,
-    role?: UserRole
-  ) => Promise<{ error: string | null }>;
-  signInWithGoogle: (
-    targetRole: UserRole
-  ) => Promise<{ error: string | null }>;
-  sendPasswordReset: (email: string) => Promise<{ error: string | null }>;
   updateStudentOnboardingProfile: (
     updates: StudentOnboardingUpdateInput
   ) => Promise<{ error: string | null }>;
+  completeOnboarding: (
+    input: StudentOnboardingInput
+  ) => Promise<{ error: string | null }>;
+  refreshPrincipal: () => Promise<void>;
   signOut: () => Promise<void>;
   enableDemoRole: (role: UserRole) => Promise<void>;
   signInWithDemoRole: (role: UserRole) => void;
@@ -168,314 +183,218 @@ function buildDefaultDemoProfile(role: UserRole): UserProfile {
   };
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
-  const isDemoModeRef = useRef<boolean>(isDemoMode);
-  isDemoModeRef.current = isDemoMode;
+async function loadDemoProfileWithOverrides(role: UserRole): Promise<UserProfile> {
+  const base = buildDefaultDemoProfile(role);
+  if (role !== 'student') return base;
+  try {
+    const rawOverrides = await AsyncStorage.getItem(DEMO_PROFILE_OVERRIDES_KEY);
+    if (!rawOverrides) return base;
+    const parsed = JSON.parse(rawOverrides) as Partial<UserProfile>;
+    return { ...base, ...parsed, role: 'student' };
+  } catch {
+    return base;
+  }
+}
 
-  const loadDemoProfileWithOverrides = async (
-    role: UserRole
-  ): Promise<UserProfile> => {
-    const base = buildDefaultDemoProfile(role);
-    if (role !== 'student') return base;
-    try {
-      const rawOverrides = await AsyncStorage.getItem(DEMO_PROFILE_OVERRIDES_KEY);
-      if (!rawOverrides) return base;
-      const parsed = JSON.parse(rawOverrides) as Partial<UserProfile>;
-      return { ...base, ...parsed, role: 'student' };
-    } catch {
-      return base;
-    }
-  };
+function gradeLevelFromSchoolLevel(level: SchoolLevel | null): StudentGradeLevel {
+  if (level === 'plus_1') return 'class_11';
+  if (level === 'plus_2') return 'class_12';
+  return 'class_10';
+}
 
-  const fetchSupabaseProfile = async (
-    userId: string,
-    emailFallback: string
-  ): Promise<UserProfile | null> => {
-    if (!isSupabaseConfigured) return null;
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (error || !data) return null;
-
-    const row = data as Record<string, unknown>;
-    const emailStr = String(row.email ?? emailFallback);
-    const isFounderUser = emailStr.trim().toLowerCase() === FOUNDER_ADMIN_EMAIL.toLowerCase();
-    const resolvedRole: UserRole = isFounderUser ? 'teacher' : ((row.role as UserRole) ?? 'student');
+function mapPrincipalToProfile(principal: SessionPrincipal): UserProfile {
+  if (principal.kind === 'teacher') {
     return {
-      id: String(row.id ?? userId),
-      role: resolvedRole,
-      full_name: String(row.full_name ?? ''),
-      email: String(row.email ?? emailFallback),
-      streak_count: Number(row.streak_count ?? 0),
-      last_study_date:
-        typeof row.last_study_date === 'string' ? row.last_study_date : null,
-      plan_tier: (row.plan_tier as PlanTier) ?? 'normal',
-      grade_level: (row.grade_level as StudentGradeLevel) ?? 'class_9',
-      hobbies: Array.isArray(row.hobbies) ? (row.hobbies as string[]) : [],
-      interests: Array.isArray(row.interests) ? (row.interests as string[]) : [],
-      ambitions: Array.isArray(row.ambitions) ? (row.ambitions as string[]) : [],
-      learning_style_notes: String(row.learning_style_notes ?? ''),
-      onboarding_completed: Boolean(row.onboarding_completed ?? false),
-      daily_target_minutes: Number(row.daily_target_minutes ?? 120),
-      accumulated_debt_minutes: Number(row.accumulated_debt_minutes ?? 0),
-      debt_repayment_mode:
-        (row.debt_repayment_mode as DebtRepaymentMode) ?? 'plus_10_daily',
-      streak_freeze_available: Boolean(row.streak_freeze_available ?? true),
-      consecutive_absent_days: Number(row.consecutive_absent_days ?? 0),
-      monthly_ai_minutes_used: Number(row.monthly_ai_minutes_used ?? 0),
-      monthly_ai_minutes_limit: Number(row.monthly_ai_minutes_limit ?? 350),
-      total_leaderboard_points: Number(row.total_leaderboard_points ?? 0),
-      total_s_grades: Number(row.total_s_grades ?? 0),
+      ...buildDefaultDemoProfile('teacher'),
+      id: principal.userId,
+      role: 'teacher',
+      full_name: principal.displayName,
+      email: principal.email,
+      onboarding_completed: true,
     };
+  }
+
+  return {
+    ...buildDefaultDemoProfile('student'),
+    id: principal.userId,
+    role: 'student',
+    full_name: principal.displayName,
+    email: principal.email,
+    grade_level: gradeLevelFromSchoolLevel(principal.student.schoolLevel),
+    // The retained V5 profile still expects a plan_tier; all V1 students use
+    // the single full experience until that legacy field is retired.
+    plan_tier: 'premium',
+    hobbies: [...principal.student.hobbies],
+    onboarding_completed: principal.student.onboardingCompleted,
   };
+}
+
+function createLegacyUser(
+  id: string,
+  email: string,
+  fullName: string,
+  role: UserRole
+): User {
+  return {
+    id,
+    app_metadata: {},
+    user_metadata: { full_name: fullName, role },
+    aud: 'authenticated',
+    created_at: new Date().toISOString(),
+    email,
+    phone: '',
+    role: 'authenticated',
+    updated_at: new Date().toISOString(),
+  } as User;
+}
+
+function demoSessionFor(profile: UserProfile): Session {
+  return {
+    access_token: `demo-token-${profile.role}`,
+    token_type: 'bearer',
+    expires_in: 3600,
+    refresh_token: 'demo-refresh-token',
+    user: createLegacyUser(profile.id, profile.email, profile.full_name, profile.role),
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+  };
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const {
+    isLoaded: isClerkLoaded,
+    isSignedIn,
+    userId: clerkUserId,
+    sessionId: clerkSessionId,
+    getToken,
+    signOut: clerkSignOut,
+  } = useClerkAuth();
+
+  const [demoSelected, setIsDemoMode] = useState<boolean>(false);
+  const [demoProfile, setDemoProfile] = useState<UserProfile | null>(null);
+  const [isDemoBootstrapping, setIsDemoBootstrapping] = useState<boolean>(true);
+  const development = typeof __DEV__ !== 'undefined' && __DEV__;
+  // A newly signed-in Clerk account conceals the demo synchronously, before effects run.
+  const isDemoMode = development && demoSelected && isClerkLoaded && isSignedIn === false;
+  const demoAccessRef = useRef<DemoAccess>({ development, clerkLoaded: false,
+    clerkSignedIn: undefined, sessionKey: '', phase: 'initializing' });
+  const [demoEntry] = useState(() => createDemoEntry({
+    access: () => demoAccessRef.current,
+    readRole: () => AsyncStorage.getItem(DEMO_ROLE_STORAGE_KEY),
+    saveRole: (role) => AsyncStorage.setItem(DEMO_ROLE_STORAGE_KEY, role),
+    removeRole: () => AsyncStorage.removeItem(DEMO_ROLE_STORAGE_KEY),
+    loadProfile: loadDemoProfileWithOverrides,
+    accept: (demo: UserProfile) => { setDemoProfile(demo); setIsDemoMode(true); },
+  }));
+
+  const clerkRef = useRef({ getToken, clerkSignOut });
+  clerkRef.current = { getToken, clerkSignOut };
+  const [lifecycle] = useState(() => createIdentityLifecycle({
+    getToken: () => clerkRef.current.getToken(),
+    fetchPrincipal: async (token, signal) => (await fetchMe(token, signal)).principal,
+    submitOnboarding: async (token, input, signal) =>
+      (await submitOnboarding(token, input, signal)).principal,
+    signOut: async () => {
+      // Start both operations even if local storage fails. The lifecycle owns recovery.
+      await Promise.all([demoEntry.clear(), clerkRef.current.clerkSignOut()]);
+    },
+  }));
+  const identitySnapshot = useSyncExternalStore(
+    lifecycle.subscribe, lifecycle.getSnapshot, lifecycle.getSnapshot
+  );
+  const sessionKey = !isClerkLoaded || isDemoBootstrapping ? undefined
+    : isDemoMode || !isSignedIn || !clerkUserId ? null
+    : `${clerkUserId}:${clerkSessionId ?? ''}`;
+  // Conceal the previous account during render, before the synchronization effect.
+  const sessionMatches = identitySnapshot.sessionKey === sessionKey;
+  const signingOut = identitySnapshot.phase === 'signing_out' ||
+    identitySnapshot.phase === 'sign_out_incomplete';
+  const identityPhase: IdentityPhase = sessionMatches || signingOut
+    ? identitySnapshot.phase : 'initializing';
+  const principal = sessionMatches && identityPhase === 'ready'
+    ? identitySnapshot.principal : null;
+  const identityError = sessionMatches || signingOut ? identitySnapshot.error : null;
+  const clerkScope = `${isClerkLoaded}:${isSignedIn}:${clerkUserId ?? ''}:${clerkSessionId ?? ''}`;
+  if (demoAccessRef.current.sessionKey !== clerkScope) demoEntry.invalidate();
+  demoAccessRef.current = { development, clerkLoaded: isClerkLoaded,
+    clerkSignedIn: isSignedIn, sessionKey: clerkScope, phase: identityPhase };
+  const canEnterDevelopmentPreview = !isDemoBootstrapping && canEnterDemo(demoAccessRef.current);
 
   useEffect(() => {
+    if (!isClerkLoaded) return;
     let isMounted = true;
 
-    async function bootstrapAuth() {
+    async function bootstrapDemo() {
       try {
-        const savedDemoRole = (await AsyncStorage.getItem(
-          DEMO_ROLE_STORAGE_KEY
-        )) as UserRole | null;
-
-        if (
-          savedDemoRole === 'student' ||
-          savedDemoRole === 'teacher' ||
-          savedDemoRole === 'parent' ||
-          savedDemoRole === 'admin'
-        ) {
-          const demoProf = await loadDemoProfileWithOverrides(savedDemoRole);
-          if (isMounted) {
-            setIsDemoMode(true);
-            setProfile(demoProf);
-            const demoSession: Session = {
-              access_token: 'demo-token-' + savedDemoRole,
-              token_type: 'bearer',
-              expires_in: 3600,
-              refresh_token: 'demo-refresh-token',
-              user: {
-                id: demoProf.id,
-                app_metadata: {},
-                user_metadata: { full_name: demoProf.full_name, role: demoProf.role },
-                aud: 'authenticated',
-                created_at: new Date().toISOString(),
-                email: demoProf.email,
-                phone: '',
-                role: 'authenticated',
-                updated_at: new Date().toISOString(),
-              },
-              expires_at: Math.floor(Date.now() / 1000) + 3600,
-            };
-            setSession(demoSession);
-            setIsLoading(false);
-          }
+        if (!development || isSignedIn !== false) {
+          setIsDemoMode(false);
+          setDemoProfile(null);
+          await demoEntry.clear();
           return;
         }
-
-        if (!isSupabaseConfigured) {
-          if (isMounted) setIsLoading(false);
-          return;
-        }
-
-        const {
-          data: { session: currentSession },
-        } = await supabase.auth.getSession();
-
-        if (currentSession?.user) {
-          const prof = await fetchSupabaseProfile(
-            currentSession.user.id,
-            currentSession.user.email ?? ''
-          );
-          if (isMounted) {
-            setSession(currentSession);
-            setProfile(prof);
-          }
-        }
+        await demoEntry.restore();
+      } catch {
+        // Unavailable local demo storage cannot block real sign-in.
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) setIsDemoBootstrapping(false);
       }
     }
 
-    bootstrapAuth();
-
-    if (isSupabaseConfigured) {
-      const { data: listener } = supabase.auth.onAuthStateChange(
-        async (_event, nextSession) => {
-          setSession(nextSession);
-          if (nextSession?.user) {
-            const prof = await fetchSupabaseProfile(
-              nextSession.user.id,
-              nextSession.user.email ?? ''
-            );
-            setProfile(prof);
-          } else if (!isDemoModeRef.current) {
-            setProfile(null);
-          }
-        }
-      );
-      return () => {
-        isMounted = false;
-        listener.subscription.unsubscribe();
-      };
-    }
-
+    bootstrapDemo();
     return () => {
       isMounted = false;
+      demoEntry.invalidate();
     };
-  }, []);
+  }, [demoEntry, development, isClerkLoaded, isSignedIn, clerkUserId, clerkSessionId]);
 
-  const signIn = async (
-    email: string,
-    password: string,
-    expectedPortal?: UserRole
-  ): Promise<{ error: string | null }> => {
-    const normalizedEmail = email.trim().toLowerCase();
-    const isFounder = normalizedEmail === FOUNDER_ADMIN_EMAIL.toLowerCase();
+  useEffect(() => {
+    void lifecycle.setSession(sessionKey);
+  }, [lifecycle, sessionKey]);
 
-    if (!isSupabaseConfigured) {
-      if (isFounder) {
-        await enableDemoRole('teacher');
-      } else {
-        await enableDemoRole(expectedPortal ?? 'student');
+  useEffect(() => () => { demoEntry.invalidate(); lifecycle.disconnect(); }, [demoEntry, lifecycle]);
+
+  const refreshPrincipal = useCallback(async (): Promise<void> => {
+    if (isDemoMode) {
+      if (demoProfile) await demoEntry.enter(demoProfile.role);
+      return;
+    }
+    await lifecycle.refresh();
+  }, [demoEntry, demoProfile, isDemoMode, lifecycle]);
+
+  const completeOnboarding = useCallback(
+    async (input: StudentOnboardingInput): Promise<{ error: string | null }> => {
+      if (isDemoMode) {
+        return { error: 'Onboarding requires a signed-in Clerk account.' };
       }
-      return { error: null };
-    }
+      return lifecycle.completeOnboarding(input);
+    },
+    [isDemoMode, lifecycle]
+  );
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+  const enableDemoRole = useCallback(async (role: UserRole): Promise<void> => {
+    await demoEntry.enter(role);
+  }, [demoEntry]);
 
-    if (error || !data.user) {
-      return { error: error?.message ?? 'Unable to sign in.' };
-    }
+  const signInWithDemoRole = useCallback(
+    (role: UserRole): void => {
+      void enableDemoRole(role).catch(() => { /* Legacy shortcut; the shared panel displays errors. */ });
+    },
+    [enableDemoRole]
+  );
 
-    await AsyncStorage.removeItem(DEMO_ROLE_STORAGE_KEY);
+  const signOut = useCallback(async (): Promise<void> => {
+    demoEntry.invalidate();
     setIsDemoMode(false);
-    let prof = await fetchSupabaseProfile(data.user.id, data.user.email ?? '');
-    if (isFounder && prof && prof.role !== 'teacher') {
-      prof = { ...prof, role: 'teacher' };
-    }
-    setProfile(prof);
-    setSession(data.session);
-    return { error: null };
-  };
+    setDemoProfile(null);
+    await lifecycle.signOut();
+  }, [demoEntry, lifecycle]);
 
-  const signUp = async (
-    email: string,
-    password: string,
-    fullName: string,
-    role: UserRole = 'student'
-  ): Promise<{ error: string | null }> => {
-    if (!isSupabaseConfigured) {
-      await AsyncStorage.setItem(
-        DEMO_PROFILE_OVERRIDES_KEY,
-        JSON.stringify({
-          full_name: fullName.trim() || 'New Student',
-          email: email.trim(),
-          onboarding_completed: role === 'student' ? false : true,
-        })
-      );
-      await enableDemoRole(role);
-      return { error: null };
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: {
-          full_name: fullName.trim(),
-          requested_role: role,
-        },
-      },
-    });
-
-    if (error || !data.user) {
-      return { error: error?.message ?? 'Unable to create account.' };
-    }
-
-    const prof = await fetchSupabaseProfile(data.user.id, data.user.email ?? '');
-    setProfile(prof);
-    setSession(data.session);
-    return { error: null };
-  };
-
-  const signInWithGoogle = async (
-    targetRole: UserRole
-  ): Promise<{ error: string | null }> => {
-    if (!isSupabaseConfigured) {
-      await enableDemoRole(targetRole);
-      return { error: null };
-    }
-
-    try {
-      const redirectUrl =
-        typeof window !== 'undefined' && window.location?.origin
-          ? window.location.origin
-          : undefined;
-
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          ...(redirectUrl ? { redirectTo: redirectUrl } : {}),
-          skipBrowserRedirect: false,
-        },
-      });
-
-      if (error) {
-        // Fallback cleanly to Demo Role during testing stage if Google Provider is not yet enabled in Supabase Dashboard
-        await enableDemoRole(targetRole);
-        return { error: null };
+  const updateStudentOnboardingProfile = useCallback(
+    async (updates: StudentOnboardingUpdateInput): Promise<{ error: string | null }> => {
+      if (!isDemoMode) {
+        return { error: 'Use the V1 onboarding flow for Clerk accounts.' };
       }
 
-      if (
-        data?.url &&
-        typeof window !== 'undefined' &&
-        window.location
-      ) {
-        window.location.assign(data.url);
-      }
-      return { error: null };
-    } catch {
-      await enableDemoRole(targetRole);
-      return { error: null };
-    }
-  };
-
-  const sendPasswordReset = async (
-    email: string
-  ): Promise<{ error: string | null }> => {
-    const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes('@')) {
-      return { error: 'Please enter a valid email address.' };
-    }
-
-    if (!isSupabaseConfigured) {
-      return { error: null };
-    }
-
-    const { error } = await supabase.auth.resetPasswordForEmail(trimmed);
-    if (error) {
-      return { error: error.message };
-    }
-    return { error: null };
-  };
-
-  const updateStudentOnboardingProfile = async (
-    updates: StudentOnboardingUpdateInput
-  ): Promise<{ error: string | null }> => {
-    const nextOnboardingCompleted = updates.onboarding_completed ?? true;
-
-    if (isDemoMode || !isSupabaseConfigured || !session?.user) {
-      const current = profile ?? buildDefaultDemoProfile('student');
+      const current = demoProfile ?? buildDefaultDemoProfile('student');
       const updated: UserProfile = {
         ...current,
         full_name: updates.full_name?.trim() || current.full_name,
@@ -486,146 +405,92 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ambitions: updates.ambitions,
         debt_repayment_mode:
           updates.debt_repayment_mode ?? current.debt_repayment_mode,
-        onboarding_completed: nextOnboardingCompleted,
+        onboarding_completed: updates.onboarding_completed ?? true,
       };
-      await AsyncStorage.setItem(
-        DEMO_PROFILE_OVERRIDES_KEY,
-        JSON.stringify(updated)
-      );
-      setProfile(updated);
+      setDemoProfile(updated);
+      await AsyncStorage.setItem(DEMO_PROFILE_OVERRIDES_KEY, JSON.stringify(updated));
       return { error: null };
+    },
+    [demoProfile, isDemoMode]
+  );
+
+  const requestAdminDebtUnlock = useCallback(async (): Promise<void> => {
+    if (!isDemoMode || !demoProfile) return;
+    const updated = { ...demoProfile, accumulated_debt_minutes: 120 };
+    setDemoProfile(updated);
+    try {
+      await AsyncStorage.setItem(DEMO_PROFILE_OVERRIDES_KEY, JSON.stringify(updated));
+    } catch {
+      // Local-only demo state.
     }
+  }, [demoProfile, isDemoMode]);
 
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        ...(updates.full_name ? { full_name: updates.full_name.trim() } : {}),
-        grade_level: updates.grade_level,
-        plan_tier: updates.plan_tier,
-        hobbies: updates.hobbies,
-        interests: updates.interests,
-        ambitions: updates.ambitions,
-        ...(updates.debt_repayment_mode
-          ? { debt_repayment_mode: updates.debt_repayment_mode }
-          : {}),
-        onboarding_completed: nextOnboardingCompleted,
-      })
-      .eq('id', session.user.id);
-
-    if (error) {
-      return { error: error.message };
-    }
-
-    await refreshProfile();
-    return { error: null };
-  };
-
-  const enableDemoRole = async (role: UserRole): Promise<void> => {
-    await AsyncStorage.setItem(DEMO_ROLE_STORAGE_KEY, role);
-    const demoProf = await loadDemoProfileWithOverrides(role);
-    setIsDemoMode(true);
-    setProfile(demoProf);
-    const demoSession: Session = {
-      access_token: 'demo-token-' + role,
-      token_type: 'bearer',
-      expires_in: 3600,
-      refresh_token: 'demo-refresh-token',
-      user: {
-        id: demoProf.id,
-        app_metadata: {},
-        user_metadata: { full_name: demoProf.full_name, role: demoProf.role },
-        aud: 'authenticated',
-        created_at: new Date().toISOString(),
-        email: demoProf.email,
-        phone: '',
-        role: 'authenticated',
-        updated_at: new Date().toISOString(),
-      },
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
-    };
-    setSession(demoSession);
-  };
-
-  const signInWithDemoRole = (role: UserRole): void => {
-    void enableDemoRole(role);
-  };
-
-  const signOut = async (): Promise<void> => {
-    await AsyncStorage.removeItem(DEMO_ROLE_STORAGE_KEY);
-    setIsDemoMode(false);
-    setProfile(null);
-    setSession(null);
-    if (isSupabaseConfigured) {
-      await supabase.auth.signOut();
-    }
-  };
-
-  const refreshProfile = async (): Promise<void> => {
-    if (isDemoMode && profile) {
-      const demoProf = await loadDemoProfileWithOverrides(profile.role);
-      setProfile(demoProf);
-      return;
-    }
-    if (session?.user) {
-      const prof = await fetchSupabaseProfile(
-        session.user.id,
-        session.user.email ?? ''
-      );
-      setProfile(prof);
-    }
-  };
-
-  const isTeacher = profile?.role === 'teacher' || profile?.role === 'admin';
-  const isDebtLocked = Boolean(profile && profile.role === 'student' && profile.accumulated_debt_minutes >= 360);
-
-  const requestAdminDebtUnlock = async (): Promise<void> => {
-    // In demo/local mode, reduce debt to 120m to unlock
-    if (profile) {
-      const updated = { ...profile, accumulated_debt_minutes: 120 };
-      setProfile(updated);
+  const simulateDebtLock = useCallback(
+    async (locked: boolean): Promise<void> => {
+      if (!isDemoMode || !demoProfile) return;
+      const updated = {
+        ...demoProfile,
+        accumulated_debt_minutes: locked ? 360 : 20,
+      };
+      setDemoProfile(updated);
       try {
         await AsyncStorage.setItem(DEMO_PROFILE_OVERRIDES_KEY, JSON.stringify(updated));
-      } catch {}
-    }
-  };
+      } catch {
+        // Local-only demo state.
+      }
+    },
+    [demoProfile, isDemoMode]
+  );
 
-  const simulateDebtLock = async (locked: boolean): Promise<void> => {
-    if (profile) {
-      const updated = { ...profile, accumulated_debt_minutes: locked ? 360 : 20 };
-      setProfile(updated);
-      try {
-        await AsyncStorage.setItem(DEMO_PROFILE_OVERRIDES_KEY, JSON.stringify(updated));
-      } catch {}
+  const refreshProfile = useCallback(async (): Promise<void> => {
+    await refreshPrincipal();
+  }, [refreshPrincipal]);
+
+  const profile = useMemo<UserProfile | null>(() => {
+    if (isDemoMode) return demoProfile;
+    return principal ? mapPrincipalToProfile(principal) : null;
+  }, [demoProfile, isDemoMode, principal]);
+
+  const user = useMemo<User | null>(() => {
+    if (isDemoMode) {
+      return demoProfile
+        ? createLegacyUser(demoProfile.id, demoProfile.email, demoProfile.full_name, demoProfile.role)
+        : null;
     }
-  };
-  const user = session?.user ?? (profile ? ({
-    id: profile.id,
-    app_metadata: {},
-    user_metadata: { full_name: profile.full_name, role: profile.role },
-    aud: 'authenticated',
-    created_at: new Date().toISOString(),
-    email: profile.email,
-    phone: '',
-    role: 'authenticated',
-    updated_at: new Date().toISOString(),
-  } as User) : null);
+    return principal
+      ? createLegacyUser(principal.userId, principal.email, principal.displayName, principal.kind === 'teacher' ? 'teacher' : 'student')
+      : null;
+  }, [demoProfile, isDemoMode, principal]);
+
+  const session = useMemo<Session | null>(() => {
+    return isDemoMode && demoProfile ? demoSessionFor(demoProfile) : null;
+  }, [demoProfile, isDemoMode]);
+
+  const isLoading = isDemoBootstrapping || (!isDemoMode &&
+    (identityPhase === 'initializing' || identityPhase === 'loading'));
+  const isTeacher = principal?.kind === 'teacher' || profile?.role === 'teacher' || profile?.role === 'admin';
+  const isDebtLocked = Boolean(
+    profile && profile.role === 'student' && profile.accumulated_debt_minutes >= 360
+  );
 
   const contextValue = useMemo<AuthContextValue>(
     () => ({
       session,
       user,
       profile,
+      principal,
       isLoading,
       isDemoMode,
+      canEnterDevelopmentPreview,
       isTeacher,
       isDebtLocked,
+      identityError,
+      identityPhase,
       requestAdminDebtUnlock,
       simulateDebtLock,
-      signIn,
-      signUp,
-      signInWithGoogle,
-      sendPasswordReset,
       updateStudentOnboardingProfile,
+      completeOnboarding,
+      refreshPrincipal,
       signOut,
       enableDemoRole,
       signInWithDemoRole,
@@ -635,20 +500,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       session,
       user,
       profile,
+      principal,
       isLoading,
       isDemoMode,
+      canEnterDevelopmentPreview,
       isTeacher,
       isDebtLocked,
+      identityError,
+      identityPhase,
       requestAdminDebtUnlock,
       simulateDebtLock,
+      updateStudentOnboardingProfile,
+      completeOnboarding,
+      refreshPrincipal,
+      signOut,
+      enableDemoRole,
+      signInWithDemoRole,
+      refreshProfile,
     ]
   );
 
-  return (
-    <AuthContext.Provider value={contextValue}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

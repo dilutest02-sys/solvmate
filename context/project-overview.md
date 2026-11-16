@@ -1,5 +1,17 @@
 # SOLVMATE — PROJECT OVERVIEW & SCOPE LOCK
 
+## Production V1 scope — authoritative from 2026-11-09
+
+**2026-11-15 accepted authorization design:** The Owner-confirmed [Owner, Student and Parent Account authorization design](account-authorization-design.md) defines exclusive account roles, Parent Invitations and revocation, suspension, archival, identity recovery and returning Students' continuation. Q1–Q19 and final shared understanding are accepted. This is design completion; implementation remains staged through scoped feature specs.
+
+**2026-11-13 product revision:** [ADR 0001](../docs/adr/0001-single-student-experience-and-required-course-path.md) supersedes the Regular/VIP split, co-teacher capability, parent bearer-link model and Side Quests below. The initial product has one Owner, one Student experience, signed-in single-child Parent Accounts, and a required Course Path. Its implementation remains staged; historical paragraphs below describe the previous design until their feature specs are revised.
+
+The flagship is **How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)**: learning skills practiced on subject concepts, with VIP career discovery. One course, no course switchers. Roles are `admin_teacher` (owner/co-teacher permissions), `student` (`regular_mcq`/`vip_voice`), and single-child parent capability links without parent sign-in. Completion is not mastery; first completion rewards once and replay rewards zero XP.
+
+[The production architecture plan](v1-production-architecture-plan.md) is the active scope and phase sequence. The Owner authors each Learning Skill and its entry-level practice session; students continue learning skills and practicing subject topics according to their Course Path progression. There is no separate 2+5 reinforcement schedule in this version. Clerk, Prisma/PostgreSQL, Expo API Routes, Blob, Trigger.dev, VIP voice/AI, rewards/prizes and published career PDFs are explicitly in scope. The old prohibitions below are historical and do not override that plan.
+
+The following pedagogical material remains reference where compatible with the new specification; historical tab layouts, course structure and provider restrictions are not new implementation instructions.
+
 ## 1. Core Objective (North Star — Highest Priority)
 **Learning that lasts. Understanding that transfers.**
 Solvmate helps NEET/JEE coaching students study more effectively, achieve durable long-term retention, and stay on track with their syllabus through a structured, teacher-guided learning experience.
@@ -82,6 +94,6 @@ Every question creation workflow (in both Curriculum and Decks) exposes a unifie
    - **V2 Extended Format (9 fields):**
      `TYPE|Question|Answer|Options(;separated)|Explanation|Hints(;separated)|ThinkingLevel|ConceptTags(;separated)|RubricCriteria(;separated)`
 
-## 3. Version 1 Scope Lock
+## 3. Historical prototype scope (superseded by Production V1 above)
 - **In Scope:** Auth & RLS, Teacher Student Management, Individual Expandable Tree Mind Map, Shared 3-Level Curriculum + 5-Stage Sequential Chapter Path (Flow A) with Unlocks, Zero-AI Higher-Order Thinking Evaluator (80% fuzzy, 65% anchor grader), V1/V2 Pipe Importer with Preview, Deterministic MCQ & Fuzzy One-Word Evaluator, Protected Gemini Flash Edge Function for Long Answers & "Help me understand my mistake" Multi-Concept Exam Diagnosis, FSRS Spaced Repetition (with 100% E&R drill loop), Review Deck (3-consecutive-correct exit rule), Teacher Analytics, and `.txt` Parent Progress Report.
 - **Explicitly Forbidden in V1:** Autonomous AI teacher assistants, bulk AI content generation, voice/audio transcription/TTS services (relies on native device keyboard dictation), payments/paywalls, leaderboards/XP shops, parent login portals, Liveblocks/multiplayer, full offline SQLite sync queues, push notifications, full Malayalam translation catalogs, PDF report engines, and Trigger.dev background queues.

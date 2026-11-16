@@ -61,7 +61,7 @@ const REDEFINED_FIVE_STAGE_MASTERY = [
 ];
 
 export default function ParentBentoPortalScreen() {
-  const { profile, enableDemoRole, signOut } = useAuth();
+  const { profile, signInWithDemoRole: enableDemoRole, signOut } = useAuth();
   const liveStore = useSolvmateLiveStore();
 
   const [activeTab, setActiveTab] =

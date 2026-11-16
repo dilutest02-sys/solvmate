@@ -240,7 +240,7 @@ export default function TeacherSettingsScreen() {
             <ThemedText variant="sectionHeader">Demo Workspace Controls</ThemedText>
           </View>
           <ThemedText variant="caption" color={Colors.light.textSecondary}>
-            Reset demo progress to replay fresh student onboarding, Stage 1 prerequisites, and 3-strike mistake clearance:
+            Clear selected local progress to replay prerequisites and mistake clearance. This legacy partial reset does not clear every sample, the unified live store, or cloud data:
           </ThemedText>
 
           <Button
@@ -292,7 +292,7 @@ export default function TeacherSettingsScreen() {
       <ConfirmDialog
         visible={showResetDialog}
         title="Reset Demo Progress?"
-        description="This will clear all locally saved stage completions, review queue cards, concept mastery records, and diagnostic evaluations so you can test from a clean slate."
+        description="Clear selected local stage progress, review queues, FSRS cards, mastery and diagnostic records? This partial reset leaves other sample stores and cloud data unchanged."
         confirmLabel="Yes, Reset Data"
         cancelLabel="Cancel"
         destructive

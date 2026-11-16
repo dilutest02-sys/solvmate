@@ -39,6 +39,15 @@ supabase/.temp/
 # typescript
 *.tsbuildinfo
 
+# Generated server-only Prisma client (npm run db:generate)
+/lib/server/generated/prisma/
+
 # generated native folders
 /ios
 /android
+.neon
+
+# Vercel project linkage, generated functions and local environment pulls
+.vercel/
+.env*
+!.env.example

@@ -1,0 +1,3 @@
+# Pin chest effort basis at Lesson launch
+
+Accepted in interview Q8 on 2026-11-15: an earned chest uses the Lesson Session's pinned reward policy and an effort window ending before its first launch, even when the effort calculation finishes later. This favors a stable reward basis over using effort at completion or opening, preventing waiting, resuming or later activity from improving an existing session's chest odds. Completion, XP and the promised entitlement must still commit together while opening waits for unresolved effort; later scoped schema/runtime work must support that pending state without guessing a tier. The exact effort formula and insufficient-history treatment are separate decisions.
