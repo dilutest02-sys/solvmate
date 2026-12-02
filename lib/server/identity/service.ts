@@ -179,7 +179,10 @@ export function createIdentityService(params: {
 
     const membershipState = await repository.getMembershipState(config.tenantId, existing.id);
     if (membershipState !== 'active') {
-      // A revoked membership fails closed. An absent membership is not silently
+      if (process.env.NODE_ENV !== 'production') {
+      console.warn(`[identity] access denied clerkUserId=${existing.clerkUserId} membership=${membershipState}`);
+    }
+    // A revoked membership fails closed. An absent membership is not silently
       // upgraded either; only the first Clerk principal is provisioned.
       throw forbidden();
     }
