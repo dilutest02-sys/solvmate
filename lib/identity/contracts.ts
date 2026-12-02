@@ -71,6 +71,7 @@ export type IdentityErrorCode =
   | 'request_too_large'
   | 'unsupported_media_type'
   | 'not_configured'
+  | 'identity_provider_unavailable'
   | 'internal_error';
 
 export type IdentityErrorBody = ApiErrorBody<IdentityErrorCode>;

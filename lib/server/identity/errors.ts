@@ -21,5 +21,6 @@ export const IDENTITY_MESSAGES = {
   conflict: 'This action conflicts with the current state.',
   validationFailed: 'Check the highlighted fields and try again.',
   notConfigured: 'Identity is not configured for this environment.',
+  providerUnavailable: 'The sign-in service is temporarily unavailable. Please try again.',
   internalError: 'Something went wrong. Try again.',
 } as const;

@@ -15,9 +15,15 @@ import type {
   IdentityRepository,
   IdentityStudentRecord,
   IdentityUserRecord,
+  OwnerTransferInput,
+  OwnerTransferResult,
   ProvisionStudentInput,
   SaveOnboardingInput,
 } from './repository';
+
+// Interactive transactions on a suspended staging database can wait far longer
+// than the 2s default before a pooled connection is handed to them.
+const OPERATOR_TRANSACTION = { maxWait: 30_000, timeout: 120_000 } as const;
 
 const USER_SELECT = {
   id: true,
@@ -341,6 +347,8 @@ export function createPrismaIdentityRepository(
       throw forbidden();
     }
 
+    // First sign-in can hit a suspended Neon compute; the 2s default slot wait
+    // fails with P2028 there, so bootstrap uses the operator budget.
     return client.$transaction(async (tx) => {
       const existingUser = await tx.user.findUnique({
         where: { clerkUserId: input.clerkUserId },
@@ -446,6 +454,192 @@ export function createPrismaIdentityRepository(
         createdUser,
         createdTenant: !existingTenant,
       };
+    }, OPERATOR_TRANSACTION);
+  }
+
+  // A Student row cannot survive a teacher membership, and its dependent records
+  // use ON DELETE RESTRICT. Report that as a conflict instead of a masked 500.
+  async function runTransferTransaction<T>(
+    work: (tx: Prisma.TransactionClient) => Promise<T>
+  ): Promise<T> {
+    try {
+      return await client.$transaction(work, OPERATOR_TRANSACTION);
+    } catch (error) {
+      const code = (error as { code?: unknown } | null)?.code;
+      const message = error instanceof Error ? error.message : '';
+      const studentConflict =
+        code === 'P2003' ||
+        message.includes('Foreign key constraint') ||
+        message.includes('student membership');
+      if (studentConflict) {
+        throw new IdentityError(
+          409,
+          'conflict',
+          'This account already holds student learning records, so it cannot become the owner. Transfer to a different identity.'
+        );
+      }
+      throw error;
+    }
+  }
+  async function transferOwner(input: OwnerTransferInput): Promise<OwnerTransferResult> {
+    const email = normalizeEmail(input.verifiedEmail);
+
+    return runTransferTransaction(async (tx) => {
+      const tenant = await tx.tenant.findUnique({
+        where: { id: input.tenantId },
+        select: { ownerUserId: true },
+      });
+
+      const existingUser = await tx.user.findUnique({
+        where: { clerkUserId: input.clerkUserId },
+        select: USER_SELECT,
+      });
+      if (existingUser?.disabledAt) throw forbidden();
+
+      // verifiedEmail is not unique in the schema, so the pin is checked by lookup.
+      const existingByEmail = await tx.user.findFirst({
+        where: { verifiedEmail: email },
+        select: USER_SELECT,
+      });
+      if (existingByEmail && existingByEmail.clerkUserId !== input.clerkUserId) {
+        throw new IdentityError(
+          409,
+          'conflict',
+          'This verified email is already linked to a different Clerk user.'
+        );
+      }
+      if (existingUser && normalizeEmail(existingUser.verifiedEmail) !== email) {
+        throw new IdentityError(
+          409,
+          'conflict',
+          'This Clerk user is already linked to a different verified email.'
+        );
+      }
+
+      const previousOwnerUserId = tenant?.ownerUserId ?? null;
+      const existingStudent = existingUser
+        ? await tx.student.findUnique({
+            where: { tenantId_userId: { tenantId: input.tenantId, userId: existingUser.id } },
+            select: { status: true },
+          })
+        : null;
+
+      if (input.dryRun) {
+        return {
+          userId: existingUser?.id ?? null,
+          tenantId: input.tenantId,
+          trackId: input.trackId,
+          operationKey: input.operationKey,
+          previousOwnerUserId,
+          ownerChanged: !existingUser || previousOwnerUserId !== existingUser.id,
+          createdUser: !existingUser,
+          createdTenant: !tenant,
+          removedStudent: Boolean(existingStudent),
+          revokedPreviousOwner: Boolean(
+            previousOwnerUserId && previousOwnerUserId !== existingUser?.id
+          ),
+          applied: false,
+        };
+      }
+
+      const createdUser = !existingUser;
+      const user =
+        existingUser ??
+        (await tx.user.create({
+          data: {
+            clerkUserId: input.clerkUserId,
+            verifiedEmail: email,
+            displayName: input.displayName,
+          },
+          select: USER_SELECT,
+        }));
+
+      if (tenant) {
+        await tx.tenant.update({
+          where: { id: input.tenantId },
+          data: { ownerUserId: user.id },
+        });
+      } else {
+        await tx.tenant.create({
+          data: { id: input.tenantId, name: input.tenantName, ownerUserId: user.id },
+        });
+      }
+
+      await tx.track.upsert({
+        where: { tenantId_id: { tenantId: input.tenantId, id: input.trackId } },
+        update: {},
+        create: { tenantId: input.tenantId, id: input.trackId },
+      });
+
+      // A user holds one role per tenant, so the owner membership replaces any
+      // student membership rather than sitting beside it.
+      await tx.membership.upsert({
+        where: { tenantId_userId: { tenantId: input.tenantId, userId: user.id } },
+        update: { role: 'admin_teacher', revokedAt: null },
+        create: { tenantId: input.tenantId, userId: user.id, role: 'admin_teacher' },
+      });
+
+      // A Student row may never coexist with a teacher membership (deferred
+      // constraint v1_check_memberships), so the row is removed, not archived.
+      let removedStudent = false;
+      if (existingStudent) {
+        await tx.student.delete({
+          where: { tenantId_userId: { tenantId: input.tenantId, userId: user.id } },
+        });
+        removedStudent = true;
+      }
+
+      let revokedPreviousOwner = false;
+      if (previousOwnerUserId && previousOwnerUserId !== user.id) {
+        const revoked = await tx.membership.updateMany({
+          where: {
+            tenantId: input.tenantId,
+            userId: previousOwnerUserId,
+            role: 'admin_teacher',
+            revokedAt: null,
+          },
+          data: { revokedAt: input.now },
+        });
+        revokedPreviousOwner = revoked.count > 0;
+      }
+
+      await tx.auditEvent.upsert({
+        where: {
+          tenantId_operationKey: {
+            tenantId: input.tenantId,
+            operationKey: input.operationKey,
+          },
+        },
+        update: {},
+        create: {
+          tenantId: input.tenantId,
+          actorUserId: user.id,
+          operationKey: input.operationKey,
+          action: 'owner.transferred.v1',
+          subjectType: 'Tenant',
+          subjectId: input.tenantId,
+          details: {
+            previousOwnerUserId,
+            targetUserId: user.id,
+            clerkUserId: input.clerkUserId,
+            trackId: input.trackId,
+          },
+        },
+      });
+
+      return {
+        userId: user.id,
+        tenantId: input.tenantId,
+        trackId: input.trackId,
+        operationKey: input.operationKey,
+        previousOwnerUserId,
+        ownerChanged: previousOwnerUserId !== user.id,
+        createdUser,
+        createdTenant: !tenant,
+        removedStudent,
+        revokedPreviousOwner,
+        applied: true,
+      };
     });
   }
 
@@ -458,5 +652,6 @@ export function createPrismaIdentityRepository(
     saveOnboarding,
     activateStudent,
     bootstrapOwner,
+    transferOwner,
   };
 }

@@ -1,4 +1,13 @@
 import { resolveApiUrl } from '@/lib/clerk-config';
+import type {
+  LabDecisionInput,
+  LabGrantSummary,
+  LabOwnerOverview,
+  LabRequestSummary,
+  LabRevokeInput,
+  LabStudentOverview,
+} from '@/lib/lab-studio/contracts';
+import type { PilotAssignmentInput, PilotAssignmentOptions, PilotAssignmentSummary, PilotCourseSummary } from '@/lib/pilot/contracts';
 import { IdentityApiError } from './errors';
 export { IdentityApiError } from './errors';
 import type {
@@ -82,6 +91,18 @@ export async function fetchMe(token: string, signal?: AbortSignal): Promise<MeRe
   return requestIdentity<MeResponse>('/api/auth/me', token, { method: 'GET', signal });
 }
 
+export function fetchPilotCourses(token: string, signal?: AbortSignal) {
+  return requestIdentity<{ courses: PilotCourseSummary[] }>('/api/pilot/courses', token, { method: 'GET', signal });
+}
+
+export function fetchPilotAssignmentOptions(token: string, signal?: AbortSignal) {
+  return requestIdentity<PilotAssignmentOptions>('/api/pilot/assignments', token, { method: 'GET', signal });
+}
+
+export function submitPilotAssignment(token: string, body: PilotAssignmentInput, signal?: AbortSignal) {
+  return requestIdentity<{ assignment: PilotAssignmentSummary }>('/api/pilot/assignments', token, { method: 'POST', body, signal });
+}
+
 export async function submitOnboarding(
   token: string,
   input: StudentOnboardingInput,
@@ -96,11 +117,43 @@ export async function submitOnboarding(
 
 export async function activateStudent(
   token: string,
-  studentId: string
+  studentId: string,
+  signal?: AbortSignal
 ): Promise<ActivateStudentResponse> {
   return requestIdentity<ActivateStudentResponse>(
     `/api/students/${encodeURIComponent(studentId)}/activate`,
     token,
-    { method: 'POST' }
+    { method: 'POST', signal }
   );
+}
+export type LabAccessResponse =
+  | ({ kind: 'teacher' } & LabOwnerOverview)
+  | ({ kind: 'student' } & LabStudentOverview);
+
+export function fetchLabAccess(token: string, signal?: AbortSignal) {
+  return requestIdentity<LabAccessResponse>('/api/lab-studio/access', token, { method: 'GET', signal });
+}
+
+export function submitLabRequest(token: string, resourceId: string, signal?: AbortSignal) {
+  return requestIdentity<{ request: LabRequestSummary }>('/api/lab-studio/access', token, {
+    method: 'POST',
+    body: { resourceId },
+    signal,
+  });
+}
+
+export function submitLabDecision(token: string, input: LabDecisionInput, signal?: AbortSignal) {
+  return requestIdentity<{ decision: LabGrantSummary | LabRequestSummary }>('/api/lab-studio/decisions', token, {
+    method: 'POST',
+    body: input,
+    signal,
+  });
+}
+
+export function submitLabRevocation(token: string, input: LabRevokeInput, signal?: AbortSignal) {
+  return requestIdentity<{ revoked: true }>('/api/lab-studio/revocations', token, {
+    method: 'POST',
+    body: input,
+    signal,
+  });
 }

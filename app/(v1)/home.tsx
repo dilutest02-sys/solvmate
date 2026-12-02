@@ -7,6 +7,7 @@ import { Colors, Radii, Spacing } from '@/constants/theme';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { OwnerPilotAssignments, StudentPilotCourses } from '@/components/pilot/PilotCourseAccess';
 import { useAuth } from '@/lib/auth-context';
 import type { SessionPrincipal } from '@/lib/identity/contracts';
 
@@ -110,18 +111,10 @@ function StudentHome({ principal }: { principal: Extract<SessionPrincipal, { kin
       <Card style={styles.card}>
         <View style={styles.cardTitleRow}>
           <Ionicons name="compass-outline" size={20} color={Colors.light.secondary} />
-          <ThemedText variant="sectionHeader">Enrollment</ThemedText>
+          <ThemedText variant="sectionHeader">Study settings</ThemedText>
         </View>
         {student.enrollment ? (
           <>
-            <View style={styles.summaryRow}>
-              <ThemedText variant="caption" style={styles.summaryLabel}>
-                Course
-              </ThemedText>
-              <ThemedText variant="caption" style={styles.summaryValue}>
-                How to Learn Effectively
-              </ThemedText>
-            </View>
             <View style={styles.summaryRow}>
               <ThemedText variant="caption" style={styles.summaryLabel}>
                 Daily target
@@ -141,8 +134,7 @@ function StudentHome({ principal }: { principal: Extract<SessionPrincipal, { kin
           </>
         ) : (
           <ThemedText variant="body" style={styles.bodyText}>
-            No enrollment is attached yet. The Owner creates the default enrollment when
-            activating this account.
+            No study settings are available yet.
           </ThemedText>
         )}
       </Card>
@@ -217,9 +209,15 @@ export default function V1HomeScreen() {
             </Card>
 
             {principal.kind === 'teacher' ? (
-              <TeacherHome principal={principal} />
+              <>
+                <TeacherHome principal={principal} />
+                {principal.isOwner ? <OwnerPilotAssignments key={principal.userId} /> : null}
+              </>
             ) : (
-              <StudentHome principal={principal} />
+              <>
+                <StudentPilotCourses key={principal.userId} />
+                <StudentHome principal={principal} />
+              </>
             )}
           </>
         ) : (

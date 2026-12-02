@@ -235,6 +235,7 @@ model Tenant {
   webhookReceipts WebhookReceipt[]
   resetOperations ResetOperation[]
   aiCalls         AiCall[]
+  labResources    LabResource[]
 }
 
 model Membership {
@@ -288,12 +289,15 @@ model Student {
   createdAt            DateTime           @default(now()) @db.Timestamptz(3)
   membership           Membership         @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
   enrollments          Enrollment[]
+  pilotAssignments     PilotCourseAssignment[]
   parentGrant          ParentReportGrant?
   privateAssets        BlobAsset[]
   careerEvidence       CareerEvidence[]
   careerSyntheses      CareerSynthesis[]
   dossiers             CareerDossier[]
   aiCalls              AiCall[]
+  labAccessRequests    LabAccessRequest[]
+  labAccessGrants      LabAccessGrant[]
 
   @@id([tenantId, id])
   @@unique([tenantId, userId])
@@ -358,9 +362,86 @@ model Track {
   concepts     SubjectConcept[]
   skills       LearningSkill[]
   enrollments  Enrollment[]
+  pilotAssignments PilotCourseAssignment[]
   questions    SubjectQuestion[]
 
   @@id([tenantId, id])
+}
+
+model PilotCourseAssignment {
+  tenantId   String
+  studentId  String
+  trackId    String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  student    Student  @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track      Track    @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, trackId])
+  @@index([tenantId, trackId])
+}
+enum LabResourceKind {
+  email_resource
+  lab_environment
+}
+
+enum LabRequestStatus {
+  pending
+  approved
+  denied
+  withdrawn
+}
+
+/// Registry of email resources and lab environments a Student may be granted.
+model LabResource {
+  tenantId   String
+  id         String           @default(cuid())
+  kind       LabResourceKind
+  label      String
+  archivedAt DateTime?        @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  requests   LabAccessRequest[]
+  grants     LabAccessGrant[]
+
+  @@id([tenantId, id])
+  @@index([tenantId, kind, archivedAt])
+}
+
+model LabAccessRequest {
+  tenantId        String
+  id              String           @default(cuid())
+  studentId       String
+  resourceId      String
+  status          LabRequestStatus @default(pending)
+  requestedAt     DateTime         @default(now()) @db.Timestamptz(3)
+  decidedAt       DateTime?        @db.Timestamptz(3)
+  decidedByUserId String?
+  note            String?
+  student         Student          @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  resource        LabResource      @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@index([tenantId, studentId, resourceId, status])
+  @@index([tenantId, status, requestedAt])
+}
+
+/// One current grant per student and resource; history lives in AuditEvent.
+model LabAccessGrant {
+  tenantId        String
+  studentId       String
+  resourceId      String
+  status          GrantStatus @default(active)
+  grantedAt       DateTime    @default(now()) @db.Timestamptz(3)
+  expiresAt       DateTime    @db.Timestamptz(3)
+  revokedAt       DateTime?   @db.Timestamptz(3)
+  revokedByUserId String?
+  operationKey    String
+  student         Student     @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  resource        LabResource @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, resourceId])
+  @@unique([tenantId, operationKey])
+  @@index([tenantId, status, expiresAt])
 }
 
 model Chapter {

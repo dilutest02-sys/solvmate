@@ -9,6 +9,9 @@ import { promisify } from 'node:util';
 import { Client, type DatabaseError } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../lib/server/generated/prisma/client';
+import { getPrismaClient } from '../../lib/server/db/client';
+import { verifyLabAccess } from './verify-lab-access';
+import { verifyPilotCourseAccess } from './verify-pilot-course-access';
 
 const exec = promisify(execFile);
 const run = (file: string, args: string[], env = process.env) =>
@@ -111,6 +114,14 @@ async function main(): Promise<void> {
     const second = await run(process.execPath, [cli, 'migrate', 'deploy'], env);
     assert.match(second.stdout, /No pending migrations/);
     console.log('PASS clean migration and idempotent second deployment');
+    checks += 1;
+    // Hand-written SQL must match the schema exactly, or the next `migrate dev`
+    // would silently generate a repair migration.
+    const driftPath = path.join(temporary, 'drift.sql');
+    await run(process.execPath, [cli, 'migrate', 'diff', '--from-url', url, '--to-schema', path.join(root, 'prisma/schema.prisma'), '--script', '--output', driftPath], { ...env, DATABASE_URL: url, DIRECT_URL: url }).catch(() => undefined);
+    const drift = (await readFile(driftPath, 'utf8').catch(() => '')).replace(/--.*$/gm, '').trim();
+    assert.doesNotMatch(drift, /\bLab(Resource|AccessRequest|AccessGrant)\b/, `lab migration drifted from the schema:\n${drift}`);
+    console.log('PASS lab migration matches prisma/schema.prisma');
     checks += 1;
 
     const tenant = 'fixture-tenant-a';
@@ -236,6 +247,16 @@ async function main(): Promise<void> {
       assert.equal((await prisma.track.findUniqueOrThrow({ where: { tenantId_id: { tenantId: tenant, id: trackId } } })).title, 'How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)');
       console.log('PASS generated Prisma client reads migrated PostgreSQL'); checks += 1;
     } finally { await prisma.$disconnect(); }
+    const previousDatabaseUrl = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = url;
+    try {
+      checks += await verifyPilotCourseAccess(getPrismaClient(), tenant, otherTenant, trackId);
+      checks += await verifyLabAccess(getPrismaClient(), tenant, otherTenant);
+    } finally {
+      await getPrismaClient().$disconnect();
+      if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabaseUrl;
+    }
     success = true;
     console.log(`${checks} database foundation checks passed.`);
   } finally {

@@ -44,7 +44,7 @@ test('anonymous users are redirected to sign-in', () => {
 test('every blocked legacy group has an explicit leaf destination for each principal state', () => {
   const cases = [
     { state: { kind: null, studentStatus: null, studentOnboarded: null } as const, expected: '/(auth)/sign-in' },
-    { state: { kind: 'teacher', studentStatus: null, studentOnboarded: null } as const, expected: '/(v1)/home' },
+    { state: { kind: 'teacher', studentStatus: null, studentOnboarded: null } as const, expected: '/(v1)/lab-studio' },
     { state: student('awaiting_activation', false), expected: '/(v1)/onboarding' },
     { state: student('awaiting_activation', true), expected: '/(v1)/pending-activation' },
     { state: student('active', true), expected: '/(v1)/home' },
@@ -58,21 +58,11 @@ test('every blocked legacy group has an explicit leaf destination for each princ
   }
 });
 
-test('teachers are held on the V1 home shell', () => {
-  assert.equal(
-    resolvePrincipalRoute(
-      { kind: 'teacher', studentStatus: null, studentOnboarded: null },
-      { top: '(teacher)', second: 'students' }
-    ),
-    '/(v1)/home'
-  );
-  assert.equal(
-    resolvePrincipalRoute(
-      { kind: 'teacher', studentStatus: null, studentOnboarded: null },
-      { top: '(v1)', second: 'home' }
-    ),
-    null
-  );
+test('teachers land in Lab Studio and cannot fall back to home', () => {
+  const teacher = { kind: 'teacher', studentStatus: null, studentOnboarded: null } as const;
+  assert.equal(resolvePrincipalRoute(teacher, { top: '(teacher)', second: 'students' }), '/(v1)/lab-studio');
+  assert.equal(resolvePrincipalRoute(teacher, { top: '(v1)', second: 'home' }), '/(v1)/lab-studio');
+  assert.equal(resolvePrincipalRoute(teacher, { top: '(v1)', second: 'lab-studio' }), null);
 });
 
 test('pending students without onboarding cannot skip to home or a legacy study route', () => {
