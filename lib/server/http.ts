@@ -32,6 +32,14 @@ export function jsonResponse<T>(body: T, status = 200): Response {
   });
 }
 
+function safePath(request: Request): string {
+  try {
+    return new URL(request.url).pathname;
+  } catch {
+    return 'unknown';
+  }
+}
+
 export function withApiRoute(handler: ApiRouteHandler) {
   return async (request: Request, params: Record<string, string> = {}): Promise<Response> => {
     const requestId = randomUUID();
@@ -43,15 +51,18 @@ export function withApiRoute(handler: ApiRouteHandler) {
       if (error instanceof ApiError) {
         failure = error;
       } else {
-        // Only stable identifiers are logged: driver codes such as P1001 name the
-        // failure without ever echoing messages that may carry secrets.
+        // Only stable identifiers and a redacted hint are logged: driver codes
+        // such as P1001 name the failure without echoing secrets.
         const cause =
           typeof (error as { code?: unknown })?.code === 'string'
             ? (error as { code: string }).code
             : error instanceof Error
               ? error.name
               : 'unknown';
-        console.error(`api.request.failed requestId=${requestId} code=internal_error cause=${cause}`);
+        console.error(
+          `api.request.failed requestId=${requestId} code=internal_error cause=${cause}` +
+            ` path=${safePath(request)}`
+        );
         failure = new ApiError(500, 'internal_error', 'Something went wrong. Try again.');
       }
       const body: ApiErrorBody = {

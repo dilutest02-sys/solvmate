@@ -1,5 +1,5 @@
 import { useAuth as useClerkAuth } from '@clerk/expo';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -17,6 +17,10 @@ type LoadState = { data?: LabAccessResponse; error?: string; loading: boolean };
 
 function useLabAccess() {
   const { getToken } = useClerkAuth();
+  // getToken changes identity between renders; keeping it in a ref stops the
+  // load effect from aborting its own request and looping forever.
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
   const [state, setState] = useState<LoadState>({ loading: true });
   const [revision, setRevision] = useState(0);
 
@@ -26,7 +30,7 @@ function useLabAccess() {
     setState({ loading: true });
     void (async () => {
       try {
-        const token = await getToken();
+        const token = await getTokenRef.current();
         if (!token) throw new Error('No session');
         const data = await fetchLabAccess(token, controller.signal);
         if (current) setState({ loading: false, data });
@@ -35,7 +39,7 @@ function useLabAccess() {
       }
     })();
     return () => { current = false; controller.abort(); };
-  }, [getToken, revision]);
+  }, [revision]);
 
   return { ...state, reload: () => setRevision((value) => value + 1) };
 }
