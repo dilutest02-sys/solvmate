@@ -21,12 +21,12 @@ past choice, never to learn where the project stands.
 | ticket | state | outcome |
 | --- | --- | --- |
 | #12 Verify the staging Owner identity | CLOSED | staging identity evidence captured |
-| #13 Choose authenticated landing routes | CLOSED | Owner → Lab Studio, active student → Student tab, pending → onboarding/activation; `/(v1)/home` becomes a compatibility redirect |
+| #13 Choose authenticated landing routes | CLOSED | Owner → Lab Studio (screen built 2026-12-02), active student → Student tab (still `/(v1)/home`), pending → onboarding/activation |
 | #14 Define resource approval and revocation | CLOSED | five defaults approved 2026-12-02; schema, guard and nine database checks shipped; the migration deploys with the next release |
 | #15 Choose the staging Owner identity | CLOSED | permanent Owner is the itsadilkp account, one Owner per tenant |
 | #16 Implement the audited Owner transfer command | CLOSED | executed 2026-12-02; the preview session returns `kind: teacher`, `isOwner: true`, `tenantId: solvmate_main` |
 
-Routing still to build from #13: `lib/identity/navigation.ts` sends teachers and active students to `/(v1)/home`, `app/(v1)/pending-activation.tsx` redirects activated students to `/(v1)/home`, and neither `/(v1)/lab-studio` nor `/(v1)/student` exists yet.
+Routing built from #13 so far: `lib/identity/navigation.ts` sends teachers to `/(v1)/lab-studio`, which carries the Owner decision screen. Active students still land on `/(v1)/home`, and `/(v1)/student` does not exist yet; that tab is the next screen, not a redirect.
 
 ## Spec ledger
 
@@ -42,6 +42,7 @@ Legacy V1 specs, all COMPLETE (per-spec notes in the archive):
 
 ## Recent changes
 
+- **2026-12-02 · Lab Studio screen live.** `/(v1)/lab-studio` renders the access panel: an Owner sees waiting requests with student and resource names, approves for 1, 7 or 31 days, denies with a reason and revokes an active grant; a student sees the catalogue, asks for a resource and follows the outcome. Three validated API routes back it, and the working surface stays a labelled placeholder. `npx tsc --noEmit` and `npm run build:web` pass.
 - **2026-12-02 · Lab resource access built.** `LabResource`, `LabAccessRequest` and `LabAccessGrant` plus `lib/server/lab-studio/access.ts` implement the five approved rules (one open request per resource, end-of-day or 1/7/31-day expiry, revoke stops future access, denials visible with a reason, retry after 24 hours). `npm run test:db` reports 54 checks, 9 of them new; the migration has not reached staging yet.
 - **2026-12-02 · Owner seat moved in staging.** `scripts/identity/transfer-owner.ts` (audited, dry-run by default) moved `Tenant.ownerUserId` to the itsadilkp account, revoked the founder membership, deleted the target's pending student row and wrote one `owner.transferred.v1` audit event. `npm run test:identity` (25 service checks) and `npx tsc --noEmit` pass, and the signed preview session now resolves `teacher` with `isOwner: true`.
 - **2026-12-01 · Hosted rollout.** Candidate `3063edb` on the protected preview (`dpl_49JACysPgChm1hGRSFf4QXBqFSnp`); anonymous identity probes return 401.

@@ -30,14 +30,14 @@ function isAt(location: RouteLocation, top: string, second: string): boolean {
 export function resolvePrincipalRoute(
   state: PrincipalRouteState,
   location: RouteLocation
-): '/(auth)/sign-in' | '/(v1)/home' | '/(v1)/onboarding' |
+): '/(auth)/sign-in' | '/(v1)/home' | '/(v1)/lab-studio' | '/(v1)/onboarding' |
   '/(v1)/pending-activation' | '/(v1)/access-unavailable' | null {
   if (!state.kind) {
     return location.top === '(auth)' ? null : '/(auth)/sign-in';
   }
 
   if (state.kind === 'teacher') {
-    return isAt(location, '(v1)', 'home') ? null : '/(v1)/home';
+    return isAt(location, '(v1)', 'lab-studio') ? null : '/(v1)/lab-studio';
   }
 
   if (state.studentStatus === 'active') {

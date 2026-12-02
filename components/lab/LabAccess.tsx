@@ -1,0 +1,258 @@
+import { useAuth as useClerkAuth } from '@clerk/expo';
+import { useEffect, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ThemedText } from '@/components/ui/ThemedText';
+import { Colors, Spacing } from '@/constants/theme';
+import {
+  fetchLabAccess,
+  submitLabDecision,
+  submitLabRequest,
+  submitLabRevocation,
+  type LabAccessResponse,
+} from '@/lib/identity/api-client';
+
+type LoadState = { data?: LabAccessResponse; error?: string; loading: boolean };
+
+function useLabAccess() {
+  const { getToken } = useClerkAuth();
+  const [state, setState] = useState<LoadState>({ loading: true });
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let current = true;
+    setState({ loading: true });
+    void (async () => {
+      try {
+        const token = await getToken();
+        if (!token) throw new Error('No session');
+        const data = await fetchLabAccess(token, controller.signal);
+        if (current) setState({ loading: false, data });
+      } catch {
+        if (current) setState({ loading: false, error: 'Could not load lab access. Try again.' });
+      }
+    })();
+    return () => { current = false; controller.abort(); };
+  }, [getToken, revision]);
+
+  return { ...state, reload: () => setRevision((value) => value + 1) };
+}
+
+function useLabAction() {
+  const { getToken } = useClerkAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const run = async (action: (token: string) => Promise<unknown>, reload: () => void) => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('No session');
+      await action(token);
+      reload();
+    } catch {
+      setError('That did not work. Refresh and try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { busy, error, run };
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function LoadStateView({ error, reload }: { error?: string; reload: () => void }) {
+  return (
+    <Card style={styles.card}>
+      <ThemedText accessibilityLiveRegion="polite">{error ?? 'Loading access…'}</ThemedText>
+      {error ? <Button title="Try again" variant="outline" onPress={reload} /> : null}
+    </Card>
+  );
+}
+
+export function OwnerLabAccess() {
+  const { data, error, loading, reload } = useLabAccess();
+  const action = useLabAction();
+  const [note, setNote] = useState('');
+  const [days, setDays] = useState<1 | 7 | 31>(1);
+
+  if (loading) return <LoadStateView reload={reload} />;
+  if (error || !data || data.kind !== 'teacher') return <LoadStateView error={error} reload={reload} />;
+
+  return (
+    <>
+      <Card style={styles.card}>
+        <ThemedText variant="sectionHeader">Access requests</ThemedText>
+        {data.pending.length === 0 ? (
+          <ThemedText variant="body">No student is waiting for a decision.</ThemedText>
+        ) : data.pending.map((request) => (
+          <View key={request.id} style={styles.row}>
+            <ThemedText variant="bodySemiBold">{request.studentName}</ThemedText>
+            <ThemedText variant="caption" style={styles.subdued}>
+              {request.resourceLabel} · asked {formatDate(request.requestedAt)}
+            </ThemedText>
+            <View style={styles.actions}>
+              <Button
+                title={`Approve ${days} ${days === 1 ? 'day' : 'days'}`}
+                onPress={() => void action.run(
+                  (token) => submitLabDecision(token, { requestId: request.id, decision: 'approve', expiresInDays: days }),
+                  reload
+                )}
+                loading={action.busy}
+              />
+              <Button
+                title="Deny"
+                variant="outline"
+                onPress={() => void action.run(
+                  (token) => submitLabDecision(token, {
+                    requestId: request.id,
+                    decision: 'deny',
+                    ...(note.trim() ? { note: note.trim() } : {}),
+                  }),
+                  reload
+                )}
+                loading={action.busy}
+              />
+            </View>
+          </View>
+        ))}
+
+        <ThemedText variant="caption" style={styles.subdued}>
+          Both buttons use the choice below. A denial keeps the reason for the student.
+        </ThemedText>
+        <View style={styles.actions}>
+          {([1, 7, 31] as const).map((option) => (
+            <Button
+              key={option}
+              title={`${option}d`}
+              variant={days === option ? 'primary' : 'outline'}
+              onPress={() => setDays(option)}
+            />
+          ))}
+        </View>
+        <TextInput
+          style={styles.input}
+          value={note}
+          onChangeText={setNote}
+          placeholder="Reason shown to the student (optional)"
+          placeholderTextColor={Colors.light.textSubdued}
+          maxLength={500}
+          multiline
+        />
+        {action.error ? <ThemedText variant="caption" style={styles.error}>{action.error}</ThemedText> : null}
+      </Card>
+
+      <Card style={styles.card}>
+        <ThemedText variant="sectionHeader">Grants</ThemedText>
+        {data.grants.length === 0 ? (
+          <ThemedText variant="body">No grant exists yet.</ThemedText>
+        ) : data.grants.map((grant) => (
+          <View key={`${grant.studentId}-${grant.resourceId}`} style={styles.row}>
+            <ThemedText variant="bodySemiBold">{grant.studentName}</ThemedText>
+            <ThemedText variant="caption" style={styles.subdued}>
+              {grant.resourceLabel} · {grant.status} until {formatDate(grant.expiresAt)}
+            </ThemedText>
+            {grant.status === 'active' ? (
+              <Button
+                title="Revoke"
+                variant="outline"
+                onPress={() => void action.run(
+                  (token) => submitLabRevocation(token, {
+                    studentId: grant.studentId,
+                    resourceId: grant.resourceId,
+                  }),
+                  reload
+                )}
+                loading={action.busy}
+              />
+            ) : null}
+          </View>
+        ))}
+      </Card>
+    </>
+  );
+}
+
+const REQUEST_LABELS: Record<string, string> = {
+  pending: 'Waiting for the Owner',
+  approved: 'Approved',
+  denied: 'Denied',
+  withdrawn: 'Withdrawn',
+};
+
+export function StudentLabAccess() {
+  const { data, error, loading, reload } = useLabAccess();
+  const action = useLabAction();
+
+  if (loading) return <LoadStateView reload={reload} />;
+  if (error || !data || data.kind !== 'student') return <LoadStateView error={error} reload={reload} />;
+
+  return (
+    <>
+      <Card style={styles.card}>
+        <ThemedText variant="sectionHeader">Resources</ThemedText>
+        {data.resources.length === 0 ? (
+          <ThemedText variant="body">No lab resources have been set up yet.</ThemedText>
+        ) : data.resources.map((resource) => (
+          <View key={resource.id} style={styles.row}>
+            <ThemedText variant="bodySemiBold">{resource.label}</ThemedText>
+            {resource.expiresAt ? (
+              <ThemedText variant="caption" style={styles.subdued}>
+                Access until {formatDate(resource.expiresAt)}
+              </ThemedText>
+            ) : (
+              <Button
+                title="Request access"
+                onPress={() => void action.run(
+                  (token) => submitLabRequest(token, resource.id),
+                  reload
+                )}
+                loading={action.busy}
+              />
+            )}
+          </View>
+        ))}
+        {action.error ? <ThemedText variant="caption" style={styles.error}>{action.error}</ThemedText> : null}
+      </Card>
+
+      <Card style={styles.card}>
+        <ThemedText variant="sectionHeader">My requests</ThemedText>
+        {data.requests.length === 0 ? (
+          <ThemedText variant="body">You have not asked for anything yet.</ThemedText>
+        ) : data.requests.map((request) => (
+          <View key={request.id} style={styles.row}>
+            <ThemedText variant="caption" style={styles.subdued}>
+              {REQUEST_LABELS[request.status] ?? request.status} · {formatDate(request.requestedAt)}
+            </ThemedText>
+            {request.note ? (
+              <ThemedText variant="caption" style={styles.subdued}>Reason: {request.note}</ThemedText>
+            ) : null}
+          </View>
+        ))}
+      </Card>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: Spacing.sm },
+  row: { gap: Spacing.xs, paddingVertical: Spacing.xs },
+  subdued: { color: Colors.light.textSecondary },
+  error: { color: Colors.light.error },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
+  input: {
+    borderWidth: 1,
+    borderColor: Colors.light.border,
+    borderRadius: 12,
+    padding: Spacing.sm,
+    minHeight: 44,
+    color: Colors.light.textPrimary,
+    backgroundColor: Colors.light.card,
+  },
+});

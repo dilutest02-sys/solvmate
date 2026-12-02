@@ -2,6 +2,8 @@ import type { SessionPrincipal } from '@/lib/identity/contracts';
 import type {
   LabDecisionInput,
   LabGrantSummary,
+  LabOwnerGrantSummary,
+  LabOwnerRequestSummary,
   LabRequestSummary,
   LabResourceSummary,
   LabRevokeInput,
@@ -159,7 +161,7 @@ export async function listLabRequestsForStudent(
 
 export async function listLabRequestsForOwner(
   principal: SessionPrincipal
-): Promise<LabRequestSummary[]> {
+): Promise<LabOwnerRequestSummary[]> {
   const owner = requireOwner(principal);
   const db = getPrismaClient();
   await verifyCurrentOwner(db as unknown as Prisma.TransactionClient, owner);
@@ -168,10 +170,16 @@ export async function listLabRequestsForOwner(
     select: {
       id: true, studentId: true, resourceId: true, status: true,
       requestedAt: true, decidedAt: true, note: true,
+      resource: { select: { label: true } },
+      student: { select: { membership: { select: { user: { select: { displayName: true } } } } } },
     },
     orderBy: [{ requestedAt: 'asc' }, { id: 'asc' }],
   });
-  return rows.map(toRequestSummary);
+  return rows.map((row) => ({
+    ...toRequestSummary(row),
+    studentName: row.student.membership.user.displayName,
+    resourceLabel: row.resource.label,
+  }));
 }
 
 export async function requestLabResource(
@@ -352,4 +360,54 @@ export async function revokeLabGrant(
       skipDuplicates: true,
     });
   }, TX);
+}
+
+/** Every visible resource, with the student's expiry when they hold a grant. */
+export async function listLabCatalogue(principal: SessionPrincipal): Promise<LabResourceSummary[]> {
+  const student = requireActiveStudent(principal);
+  const rows = await getPrismaClient().labResource.findMany({
+    where: { tenantId: principal.tenantId, archivedAt: null },
+    select: {
+      id: true,
+      kind: true,
+      label: true,
+      grants: {
+        where: { studentId: student.id, status: 'active', expiresAt: { gt: new Date() } },
+        select: { expiresAt: true },
+      },
+    },
+    orderBy: [{ label: 'asc' }, { id: 'asc' }],
+  });
+  return rows.map(({ grants, ...resource }) => ({
+    id: resource.id,
+    kind: resource.kind as LabResourceSummary['kind'],
+    label: resource.label,
+    expiresAt: grants[0]?.expiresAt.toISOString() ?? null,
+  }));
+}
+
+export async function listLabGrantsForOwner(principal: SessionPrincipal): Promise<LabOwnerGrantSummary[]> {
+  const owner = requireOwner(principal);
+  const db = getPrismaClient();
+  await verifyCurrentOwner(db as unknown as Prisma.TransactionClient, owner);
+  const rows = await db.labAccessGrant.findMany({
+    where: { tenantId: owner.tenantId },
+    select: {
+      studentId: true,
+      resourceId: true,
+      status: true,
+      expiresAt: true,
+      resource: { select: { label: true } },
+      student: { select: { membership: { select: { user: { select: { displayName: true } } } } } },
+    },
+    orderBy: [{ expiresAt: 'asc' }, { studentId: 'asc' }],
+  });
+  return rows.map((row) => ({
+    studentId: row.studentId,
+    studentName: row.student.membership.user.displayName,
+    resourceId: row.resourceId,
+    resourceLabel: row.resource.label,
+    status: row.status as LabOwnerGrantSummary['status'],
+    expiresAt: row.expiresAt.toISOString(),
+  }));
 }

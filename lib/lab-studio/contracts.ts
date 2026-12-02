@@ -6,7 +6,7 @@ export interface LabResourceSummary {
   id: string;
   kind: LabResourceKindName;
   label: string;
-  expiresAt: string;
+  expiresAt: string | null;
 }
 
 export interface LabRequestSummary {
@@ -39,4 +39,27 @@ export interface LabGrantSummary {
 export interface LabRevokeInput {
   studentId: string;
   resourceId: string;
+}
+export interface LabOwnerGrantSummary {
+  studentId: string;
+  studentName: string;
+  resourceId: string;
+  resourceLabel: string;
+  status: 'active' | 'completed' | 'expired' | 'revoked';
+  expiresAt: string;
+}
+
+export interface LabOwnerRequestSummary extends LabRequestSummary {
+  studentName: string;
+  resourceLabel: string;
+}
+
+export interface LabOwnerOverview {
+  pending: LabOwnerRequestSummary[];
+  grants: LabOwnerGrantSummary[];
+}
+
+export interface LabStudentOverview {
+  resources: LabResourceSummary[];
+  requests: LabRequestSummary[];
 }
