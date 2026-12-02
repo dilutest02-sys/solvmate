@@ -41,7 +41,9 @@ export function resolvePrincipalRoute(
   }
 
   if (state.studentStatus === 'active') {
-    return isAt(location, '(v1)', 'home') ? null : '/(v1)/home';
+    return isAt(location, '(v1)', 'home') || isAt(location, '(v1)', 'student')
+      ? null
+      : '/(v1)/home';
   }
 
   if (state.studentStatus === 'suspended' || state.studentStatus === 'archived') {

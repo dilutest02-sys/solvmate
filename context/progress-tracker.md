@@ -21,12 +21,12 @@ past choice, never to learn where the project stands.
 | ticket | state | outcome |
 | --- | --- | --- |
 | #12 Verify the staging Owner identity | CLOSED | staging identity evidence captured |
-| #13 Choose authenticated landing routes | CLOSED | Owner → Lab Studio (screen built 2026-12-02), active student → Student tab (still `/(v1)/home`), pending → onboarding/activation |
+| #13 Choose authenticated landing routes | CLOSED | Owner → Lab Studio, active student → home with an explicit Lab Studio tab at `/(v1)/student` (built 2026-12-02), pending → onboarding/activation |
 | #14 Define resource approval and revocation | CLOSED | five defaults approved 2026-12-02; schema, guard and nine database checks shipped; the migration deploys with the next release |
 | #15 Choose the staging Owner identity | CLOSED | permanent Owner is the itsadilkp account, one Owner per tenant |
 | #16 Implement the audited Owner transfer command | CLOSED | executed 2026-12-02; the preview session returns `kind: teacher`, `isOwner: true`, `tenantId: solvmate_main` |
 
-Routing built from #13 so far: `lib/identity/navigation.ts` sends teachers to `/(v1)/lab-studio`, which carries the Owner decision screen. Active students still land on `/(v1)/home`, and `/(v1)/student` does not exist yet; that tab is the next screen, not a redirect.
+Routing built from #13 so far: `lib/identity/navigation.ts` sends teachers to `/(v1)/lab-studio`, which carries the Owner decision screen. Active students land on `/(v1)/home` (pilot courses and profile) and reach `/(v1)/student` from a dedicated card; the gate allows both routes for active students and still blocks every other leaf.
 
 ## Spec ledger
 
