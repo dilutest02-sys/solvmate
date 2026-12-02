@@ -1,6 +1,7 @@
 // File: app/(v1)/home.tsx
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii, Spacing } from '@/constants/theme';
@@ -217,6 +218,21 @@ export default function V1HomeScreen() {
               <>
                 <StudentPilotCourses key={principal.userId} />
                 <StudentHome principal={principal} />
+                <Card style={styles.card}>
+                  <View style={styles.cardTitleRow}>
+                    <Ionicons name="flask-outline" size={20} color={Colors.light.primary} />
+                    <ThemedText variant="sectionHeader">Lab Studio</ThemedText>
+                  </View>
+                  <ThemedText variant="body" style={styles.bodyText}>
+                    Request an email resource or a lab environment. The Owner approves each
+                    request before anything opens.
+                  </ThemedText>
+                  <Button
+                    title="Open Lab Studio"
+                    variant="outline"
+                    onPress={() => router.replace('/(v1)/student')}
+                  />
+                </Card>
               </>
             )}
           </>

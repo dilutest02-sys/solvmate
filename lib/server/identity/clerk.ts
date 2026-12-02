@@ -18,6 +18,14 @@ function unauthenticated(): IdentityError {
   return new IdentityError(401, 'unauthenticated', IDENTITY_MESSAGES.unauthenticated);
 }
 
+function reportVerificationFailure(reason: string): IdentityError {
+  if (process.env.NODE_ENV !== 'production') {
+    // Reason only: never log the token, the header, or the email.
+    console.warn('[identity] clerk session rejected:', reason);
+  }
+  return verificationFailure(reason);
+}
+
 function verificationFailure(reason: string): IdentityError {
   const reasons = TokenVerificationErrorReason;
   switch (reason) {
@@ -116,12 +124,12 @@ export async function verifyClerkRequest(request: Request): Promise<VerifiedIden
       ...(authorizedParties ? { authorizedParties } : {}),
     });
   } catch (error) {
-    if (error instanceof TokenVerificationError) throw verificationFailure(error.reason);
+    if (error instanceof TokenVerificationError) throw reportVerificationFailure(error.reason);
     throw providerUnavailable();
   }
 
   if (!state.isAuthenticated) {
-    throw verificationFailure(state.reason);
+    throw reportVerificationFailure(state.reason);
   }
 
   const auth = state.toAuth();

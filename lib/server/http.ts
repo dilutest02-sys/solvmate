@@ -43,7 +43,15 @@ export function withApiRoute(handler: ApiRouteHandler) {
       if (error instanceof ApiError) {
         failure = error;
       } else {
-        console.error(`api.request.failed requestId=${requestId} code=internal_error`);
+        // Only stable identifiers are logged: driver codes such as P1001 name the
+        // failure without ever echoing messages that may carry secrets.
+        const cause =
+          typeof (error as { code?: unknown })?.code === 'string'
+            ? (error as { code: string }).code
+            : error instanceof Error
+              ? error.name
+              : 'unknown';
+        console.error(`api.request.failed requestId=${requestId} code=internal_error cause=${cause}`);
         failure = new ApiError(500, 'internal_error', 'Something went wrong. Try again.');
       }
       const body: ApiErrorBody = {

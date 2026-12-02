@@ -120,9 +120,13 @@ test('onboarded but unactivated students can only reach pending activation', () 
   );
 });
 
-test('active students reach home and cannot re-enter onboarding', () => {
+test('active students reach home and Lab Studio but cannot re-enter onboarding', () => {
   assert.equal(
     resolvePrincipalRoute(student('active', true), { top: '(v1)', second: 'home' }),
+    null
+  );
+  assert.equal(
+    resolvePrincipalRoute(student('active', true), { top: '(v1)', second: 'student' }),
     null
   );
   assert.equal(
