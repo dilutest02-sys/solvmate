@@ -13,6 +13,8 @@ import type {
   IdentityStudentRecord,
   IdentityUserRecord,
   MembershipState,
+  OwnerTransferInput,
+  OwnerTransferResult,
   ProvisionStudentInput,
   SaveOnboardingInput,
 } from '../repository';
@@ -479,6 +481,126 @@ export class InMemoryIdentityRepository implements IdentityRepository {
       trackId: input.trackId,
       createdUser,
       createdTenant: !existingTenant,
+    };
+  }
+
+  async transferOwner(input: OwnerTransferInput): Promise<OwnerTransferResult> {
+    const email = normalizeEmail(input.verifiedEmail);
+    const existingUser = this.findUserByClerkUserIdSync(input.clerkUserId);
+    if (existingUser?.disabledAt) throw forbidden();
+
+    const existingByEmail = await this.findUserByVerifiedEmail(email);
+    if (existingByEmail && existingByEmail.clerkUserId !== input.clerkUserId) {
+      throw new IdentityError(
+        409,
+        'conflict',
+        'This verified email is already linked to a different Clerk user.'
+      );
+    }
+    if (existingUser && normalizeEmail(existingUser.verifiedEmail) !== email) {
+      throw new IdentityError(
+        409,
+        'conflict',
+        'This Clerk user is already linked to a different verified email.'
+      );
+    }
+
+    const tenant = this.tenants.get(input.tenantId) ?? null;
+    const previousOwnerUserId = tenant?.ownerUserId ?? null;
+    const existingStudent = existingUser
+      ? this.students.get(studentKey(input.tenantId, existingUser.id)) ?? null
+      : null;
+
+    if (input.dryRun) {
+      return {
+        userId: existingUser?.id ?? null,
+        tenantId: input.tenantId,
+        trackId: input.trackId,
+        operationKey: input.operationKey,
+        previousOwnerUserId,
+        ownerChanged: !existingUser || previousOwnerUserId !== existingUser.id,
+        createdUser: !existingUser,
+        createdTenant: !tenant,
+        removedStudent: Boolean(existingStudent),
+        revokedPreviousOwner: Boolean(
+          previousOwnerUserId && previousOwnerUserId !== existingUser?.id
+        ),
+        applied: false,
+      };
+    }
+
+    const user =
+      existingUser ??
+      this.addUser({
+        clerkUserId: input.clerkUserId,
+        verifiedEmail: email,
+        displayName: input.displayName,
+      });
+    const createdUser = !existingUser;
+
+    if (tenant) {
+      this.tracks.add(`${input.tenantId}:${input.trackId}`);
+      tenant.ownerUserId = user.id;
+    } else {
+      this.tenants.set(input.tenantId, {
+        id: input.tenantId,
+        name: input.tenantName,
+        ownerUserId: user.id,
+        activeEpoch: 1,
+      });
+      this.tracks.add(`${input.tenantId}:${input.trackId}`);
+    }
+
+    this.memberships.set(membershipKey(input.tenantId, user.id), {
+      role: 'admin_teacher',
+      revokedAt: null,
+    });
+
+    let removedStudent = false;
+    if (existingStudent) {
+      this.students.delete(studentKey(input.tenantId, user.id));
+      removedStudent = true;
+    }
+
+    let revokedPreviousOwner = false;
+    if (previousOwnerUserId && previousOwnerUserId !== user.id) {
+      const membership = this.memberships.get(membershipKey(input.tenantId, previousOwnerUserId));
+      if (membership && !membership.revokedAt) {
+        membership.revokedAt = input.now;
+        revokedPreviousOwner = true;
+      }
+    }
+
+    const key = auditKey(input.tenantId, input.operationKey);
+    if (!this.auditEvents.has(key)) {
+      this.auditEvents.set(key, {
+        tenantId: input.tenantId,
+        actorUserId: user.id,
+        operationKey: input.operationKey,
+        action: 'owner.transferred.v1',
+        subjectType: 'Tenant',
+        subjectId: input.tenantId,
+        details: {
+          previousOwnerUserId,
+          targetUserId: user.id,
+          clerkUserId: input.clerkUserId,
+          trackId: input.trackId,
+        },
+      });
+    }
+
+    return {
+      userId: user.id,
+      tenantId: input.tenantId,
+      trackId: input.trackId,
+      operationKey: input.operationKey,
+      previousOwnerUserId,
+      ownerChanged: previousOwnerUserId !== user.id,
+      createdUser,
+      createdTenant: !tenant,
+      removedStudent,
+      revokedPreviousOwner,
+      applied: true,
     };
   }
 }

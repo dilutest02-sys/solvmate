@@ -513,6 +513,152 @@ async function run(): Promise<void> {
 
     assert.equal(repository.tenants.get(CONFIG.tenantId)?.ownerUserId, seeded.ownerUserId);
   });
+
+  await test('owner transfer binds an owner on a tenant that was never bootstrapped', async () => {
+    const repository = new InMemoryIdentityRepository();
+    const service = makeService(repository);
+
+    const result = await service.transferOwner({
+      clerkUserId: 'fresh-owner-clerk',
+      verifiedEmail: 'fresh-owner@example.invalid',
+      displayName: 'TEST ONLY fresh owner',
+    });
+
+    assert.equal(result.applied, true);
+    assert.equal(result.createdTenant, true);
+    assert.equal(result.createdUser, true);
+    assert.equal(result.previousOwnerUserId, null);
+
+    const principal = await service.resolvePrincipal({
+      clerkUserId: 'fresh-owner-clerk',
+      email: 'fresh-owner@example.invalid',
+      displayName: 'TEST ONLY fresh owner',
+    });
+    assert.equal(principal.kind, 'teacher');
+    if (principal.kind !== 'teacher') return;
+    assert.equal(principal.isOwner, true);
+    assert.equal(principal.role, 'admin_teacher');
+  });
+
+  await test('owner transfer removes the student row, revokes the previous owner and writes one audit event', async () => {
+    const repository = seedFoundation();
+    repository.seedStudent({
+      tenantId: CONFIG.tenantId,
+      clerkUserId: STUDENT.clerkUserId,
+      email: STUDENT.email,
+      onboarded: true,
+      activated: true,
+    });
+    const service = makeService(repository);
+    const previousOwnerUserId = repository.tenants.get(CONFIG.tenantId)?.ownerUserId ?? null;
+
+    const result = await service.transferOwner({
+      clerkUserId: STUDENT.clerkUserId,
+      verifiedEmail: STUDENT.email,
+      displayName: STUDENT.displayName,
+    });
+    if (result.userId === null) assert.fail('transfer must resolve a user id');
+
+    assert.equal(result.removedStudent, true);
+    assert.equal(result.revokedPreviousOwner, true);
+    assert.equal(repository.tenants.get(CONFIG.tenantId)?.ownerUserId, result.userId);
+    assert.equal(repository.studentFor(CONFIG.tenantId, result.userId), null);
+
+    const audits = repository
+      .auditsForTenant(CONFIG.tenantId)
+      .filter((audit) => audit.action === 'owner.transferred.v1');
+    assert.equal(audits.length, 1);
+    assert.equal(audits[0].operationKey, `identity.owner.transfer.v1:${STUDENT.clerkUserId}`);
+
+    const principal = await service.resolvePrincipal(STUDENT);
+    assert.equal(principal.kind, 'teacher');
+    if (principal.kind !== 'teacher') return;
+    assert.equal(principal.isOwner, true);
+
+    await expectIdentityError(() => service.resolvePrincipal(OWNER), 403, 'forbidden');
+    assert.notEqual(previousOwnerUserId, result.userId);
+  });
+
+  await test('owner transfer is idempotent and keeps a single audit event', async () => {
+    const repository = seedFoundation();
+    const service = makeService(repository);
+    const input = {
+      clerkUserId: 'new-owner-clerk',
+      verifiedEmail: 'new-owner@example.invalid',
+      displayName: 'TEST ONLY new owner',
+    };
+
+    const first = await service.transferOwner(input);
+    const second = await service.transferOwner(input);
+
+    assert.equal(second.userId, first.userId);
+    assert.equal(second.createdUser, false);
+    assert.equal(
+      repository
+        .auditsForTenant(CONFIG.tenantId)
+        .filter((audit) => audit.action === 'owner.transferred.v1').length,
+      1
+    );
+  });
+
+  await test('owner transfer preview reports the plan and writes nothing', async () => {
+    const repository = seedFoundation();
+    const service = makeService(repository);
+    const ownerBefore = repository.tenants.get(CONFIG.tenantId)?.ownerUserId ?? null;
+    const usersBefore = repository.users.size;
+    const auditsBefore = repository.auditEvents.size;
+
+    const plan = await service.transferOwner({
+      clerkUserId: 'ghost-clerk',
+      verifiedEmail: 'ghost@example.invalid',
+      displayName: 'TEST ONLY ghost',
+      dryRun: true,
+    });
+
+    assert.equal(plan.applied, false);
+    assert.equal(plan.createdUser, true);
+    assert.equal(repository.users.size, usersBefore);
+    assert.equal(repository.auditEvents.size, auditsBefore);
+    assert.equal(repository.tenants.get(CONFIG.tenantId)?.ownerUserId, ownerBefore);
+  });
+
+  await test('owner transfer refuses a disabled target', async () => {
+    const repository = seedFoundation();
+    repository.seedTeacher({
+      tenantId: CONFIG.tenantId,
+      clerkUserId: 'disabled-clerk',
+      email: 'disabled@example.invalid',
+      disabled: true,
+    });
+    const service = makeService(repository);
+
+    await expectIdentityError(
+      () =>
+        service.transferOwner({
+          clerkUserId: 'disabled-clerk',
+          verifiedEmail: 'disabled@example.invalid',
+          displayName: 'TEST ONLY disabled',
+        }),
+      403,
+      'forbidden'
+    );
+  });
+
+  await test('owner transfer rejects a verified email already linked to another Clerk user', async () => {
+    const repository = seedFoundation();
+    const service = makeService(repository);
+
+    await expectIdentityError(
+      () =>
+        service.transferOwner({
+          clerkUserId: 'someone-clerk',
+          verifiedEmail: OWNER.email,
+          displayName: 'TEST ONLY someone',
+        }),
+      409,
+      'conflict'
+    );
+  });
 }
 
 run().then(

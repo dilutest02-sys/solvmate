@@ -116,6 +116,32 @@ export interface BootstrapOwnerResult {
   createdTenant: boolean;
 }
 
+export interface OwnerTransferInput {
+  tenantId: string;
+  tenantName: string;
+  trackId: string;
+  clerkUserId: string;
+  verifiedEmail: string;
+  displayName: string;
+  operationKey: string;
+  dryRun: boolean;
+  now: Date;
+}
+
+export interface OwnerTransferResult {
+  userId: string | null;
+  tenantId: string;
+  trackId: string;
+  operationKey: string;
+  previousOwnerUserId: string | null;
+  ownerChanged: boolean;
+  createdUser: boolean;
+  createdTenant: boolean;
+  removedStudent: boolean;
+  revokedPreviousOwner: boolean;
+  applied: boolean;
+}
+
 export interface IdentityRepository {
   findUserByClerkUserId(clerkUserId: string): Promise<IdentityUserRecord | null>;
   findUserByVerifiedEmail(email: string): Promise<IdentityUserRecord | null>;
@@ -125,4 +151,5 @@ export interface IdentityRepository {
   saveOnboarding(input: SaveOnboardingInput): Promise<IdentityStudentRecord>;
   activateStudent(input: ActivateStudentInput): Promise<ActivatedStudentRecord>;
   bootstrapOwner(input: BootstrapOwnerInput): Promise<BootstrapOwnerResult>;
+  transferOwner(input: OwnerTransferInput): Promise<OwnerTransferResult>;
 }

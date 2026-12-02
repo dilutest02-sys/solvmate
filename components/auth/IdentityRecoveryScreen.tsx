@@ -17,12 +17,12 @@ export function IdentityRecoveryScreen({ phase, onRetry, onSignOut }: {
   const unavailable = phase === 'access_unavailable';
   const expired = phase === 'session_expired';
   const title = signingOut ? 'Signing out…' : incomplete ? 'Sign-out incomplete'
-    : unavailable ? 'Access unavailable' : expired ? 'Your session has expired'
+    : unavailable ? 'Access unavailable' : expired ? 'Sign-in could not be verified'
     : 'Could not verify your access';
   const message = signingOut ? 'Your information is hidden while sign-out finishes.'
     : incomplete ? 'Your information is hidden, but sign-out could not finish. Check your connection and retry sign-out.'
     : unavailable ? 'Contact the Owner about your access to Solvmate.'
-    : expired ? 'Sign out, then sign in again to continue.'
+    : expired ? 'Try verifying your session again. If it still fails, sign out and sign in again.'
     : 'We could not confirm your current access. Check your connection and tap Retry. Learning will resume after verification succeeds.';
 
   return (
@@ -41,9 +41,9 @@ export function IdentityRecoveryScreen({ phase, onRetry, onSignOut }: {
             <View style={styles.actions}>
               {incomplete ? <Button title="Retry sign-out" size="lg" onPress={onSignOut} /> : (
                 <>
-                  {!expired && <Button title="Retry" size="lg" onPress={onRetry} />}
+                  <Button title="Retry" size="lg" onPress={onRetry} />
                   <Button title={expired ? 'Sign out and sign in again' : 'Sign out'}
-                    size="lg" variant={expired ? 'primary' : 'outline'} onPress={onSignOut} />
+                    size="lg" variant="outline" onPress={onSignOut} />
                 </>
               )}
             </View>

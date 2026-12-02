@@ -1,9 +1,38 @@
 import { createClerkClient, type ClerkClient } from '@clerk/backend';
+import { isClerkAPIResponseError, TokenVerificationError, TokenVerificationErrorReason } from '@clerk/backend/errors';
 import { normalizeEmail } from '@/lib/identity/validation';
 import { IdentityError, IDENTITY_MESSAGES } from './errors';
 import type { VerifiedIdentity } from './service';
 
 let cachedClient: ClerkClient | null = null;
+
+function notConfigured(): IdentityError {
+  return new IdentityError(503, 'not_configured', IDENTITY_MESSAGES.notConfigured);
+}
+
+function providerUnavailable(): IdentityError {
+  return new IdentityError(503, 'identity_provider_unavailable', IDENTITY_MESSAGES.providerUnavailable);
+}
+
+function unauthenticated(): IdentityError {
+  return new IdentityError(401, 'unauthenticated', IDENTITY_MESSAGES.unauthenticated);
+}
+
+function verificationFailure(reason: string): IdentityError {
+  const reasons = TokenVerificationErrorReason;
+  switch (reason) {
+    case reasons.InvalidSecretKey:
+    case reasons.LocalJWKMissing:
+      return notConfigured();
+    case reasons.RemoteJWKFailedToLoad:
+    case reasons.RemoteJWKInvalid:
+    case reasons.JWKFailedToResolve:
+    case 'unexpected-error':
+      return providerUnavailable();
+    default:
+      return unauthenticated();
+  }
+}
 
 function getAuthorizedParties(): string[] | undefined {
   const raw = process.env.CLERK_AUTHORIZED_PARTIES;
@@ -20,15 +49,19 @@ function getAuthorizedParties(): string[] | undefined {
  */
 export function getClerkClient(): ClerkClient {
   const secretKey = process.env.CLERK_SECRET_KEY?.trim();
-  if (!secretKey) {
-    throw new IdentityError(503, 'not_configured', IDENTITY_MESSAGES.notConfigured);
+  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim();
+  if (!secretKey || !publishableKey) {
+    throw notConfigured();
   }
 
   if (!cachedClient) {
     try {
-      cachedClient = createClerkClient({ secretKey });
+      cachedClient = createClerkClient({
+        secretKey,
+        publishableKey,
+      });
     } catch {
-      throw new IdentityError(503, 'not_configured', IDENTITY_MESSAGES.notConfigured);
+      throw notConfigured();
     }
   }
   return cachedClient;
@@ -40,8 +73,12 @@ async function readVerifiedIdentity(clerkUserId: string): Promise<VerifiedIdenti
   let user;
   try {
     user = await client.users.getUser(clerkUserId);
-  } catch {
-    throw new IdentityError(401, 'unauthenticated', IDENTITY_MESSAGES.unauthenticated);
+  } catch (error) {
+    if (isClerkAPIResponseError(error)) {
+      if (error.status === 404) throw unauthenticated();
+      if (error.status === 401 || error.status === 403) throw notConfigured();
+    }
+    throw providerUnavailable();
   }
 
   const primary = user.primaryEmailAddress;
@@ -78,17 +115,18 @@ export async function verifyClerkRequest(request: Request): Promise<VerifiedIden
     state = await client.authenticateRequest(request, {
       ...(authorizedParties ? { authorizedParties } : {}),
     });
-  } catch {
-    throw new IdentityError(401, 'unauthenticated', IDENTITY_MESSAGES.unauthenticated);
+  } catch (error) {
+    if (error instanceof TokenVerificationError) throw verificationFailure(error.reason);
+    throw providerUnavailable();
   }
 
   if (!state.isAuthenticated) {
-    throw new IdentityError(401, 'unauthenticated', IDENTITY_MESSAGES.unauthenticated);
+    throw verificationFailure(state.reason);
   }
 
   const auth = state.toAuth();
   if (!auth.userId) {
-    throw new IdentityError(401, 'unauthenticated', IDENTITY_MESSAGES.unauthenticated);
+    throw unauthenticated();
   }
 
   return readVerifiedIdentity(auth.userId);

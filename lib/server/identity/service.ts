@@ -13,6 +13,8 @@ import type {
   IdentityEnrollmentRecord,
   IdentityRepository,
   IdentityStudentRecord,
+  OwnerTransferInput,
+  OwnerTransferResult,
 } from './repository';
 
 export interface VerifiedIdentity {
@@ -33,11 +35,19 @@ export interface OwnerBootstrapRequest {
   displayName: string;
 }
 
+export interface OwnerTransferRequest {
+  clerkUserId: string;
+  verifiedEmail: string;
+  displayName: string;
+  dryRun?: boolean;
+}
+
 export interface IdentityService {
   resolvePrincipal(identity: VerifiedIdentity): Promise<SessionPrincipal>;
   completeOnboarding(identity: VerifiedIdentity, input: unknown): Promise<StudentSessionPrincipal>;
   activateStudent(identity: VerifiedIdentity, studentId: string): Promise<StudentActivationSummary>;
   bootstrapOwner(input: OwnerBootstrapRequest): Promise<BootstrapOwnerResult>;
+  transferOwner(input: OwnerTransferRequest): Promise<OwnerTransferResult>;
 }
 
 const DEFAULT_DISPLAY_NAME = 'Solvmate member';
@@ -253,10 +263,34 @@ export function createIdentityService(params: {
     return repository.bootstrapOwner(bootstrap);
   }
 
+  // Operator-only. Ownership is moved by an explicit command, never by an HTTP
+  // request, so a signed-in client can never grant itself owner authority. The
+  // target identity arrives already verified by the Clerk lookup in the caller.
+  async function transferOwner(input: OwnerTransferRequest): Promise<OwnerTransferResult> {
+    const clerkUserId = input.clerkUserId.trim();
+    if (!clerkUserId) {
+      throw new IdentityError(400, 'validation_failed', 'A Clerk user ID is required.');
+    }
+
+    const transfer: OwnerTransferInput = {
+      tenantId: config.tenantId,
+      tenantName: config.tenantName,
+      trackId: config.trackId,
+      clerkUserId,
+      verifiedEmail: normalizeEmail(input.verifiedEmail),
+      displayName: displayNameOrFallback(input.displayName),
+      operationKey: `identity.owner.transfer.v1:${clerkUserId}`,
+      dryRun: input.dryRun ?? false,
+      now: new Date(),
+    };
+    return repository.transferOwner(transfer);
+  }
+
   return {
     resolvePrincipal,
     completeOnboarding,
     activateStudent,
     bootstrapOwner,
+    transferOwner,
   };
 }

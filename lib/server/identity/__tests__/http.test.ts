@@ -3,6 +3,8 @@ import type { IdentityErrorBody } from '@/lib/identity/contracts';
 import { IdentityError } from '../errors';
 import { ApiError } from '@/lib/server/http';
 import { jsonResponse, readJsonObject, withIdentityRoute } from '../http';
+import { getClerkClient, getVerifiedClerkIdentity, verifyClerkRequest } from '../clerk';
+import { ClerkAPIResponseError } from '@clerk/backend/errors';
 
 let checks = 0;
 
@@ -13,6 +15,33 @@ async function test(name: string, run: () => Promise<void>): Promise<void> {
 }
 
 async function run(): Promise<void> {
+  await test('missing Clerk publishable key is a configuration failure instead of an expired session', async () => {
+    process.env.CLERK_SECRET_KEY = 'sk_test_fixture';
+    delete process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+    const handler = withIdentityRoute(async (request) => jsonResponse(await verifyClerkRequest(request)));
+    const response = await handler(new Request('http://localhost/api/auth/me'));
+    assert.equal(response.status, 503);
+    assert.equal((await response.json() as IdentityErrorBody).error.code, 'not_configured');
+  });
+
+  await test('temporary Clerk account lookup errors stay retryable and missing accounts stay blocked', async () => {
+    process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY = 'pk_test_' + Buffer.from('clerk.example.test$').toString('base64');
+    const client = getClerkClient();
+    const original = client.users.getUser;
+    try {
+      const handler = withIdentityRoute(async () => jsonResponse(await getVerifiedClerkIdentity('user_fixture')));
+      for (const [upstreamStatus, expected] of [[429, 503], [500, 503], [404, 401]]) {
+        client.users.getUser = async () => {
+          throw new ClerkAPIResponseError('private upstream message', { status: upstreamStatus, data: [] });
+        };
+        const response = await handler(new Request('http://localhost/api/auth/me'));
+        assert.equal(response.status, expected);
+        assert.doesNotMatch(await response.text(), /private upstream message/);
+      }
+    } finally {
+      client.users.getUser = original;
+    }
+  });
   await test('successful handlers return a typed request ID and JSON body', async () => {
     const handler = withIdentityRoute(async (_request, context) =>
       jsonResponse({ requestId: context.requestId, received: context.params.studentId })

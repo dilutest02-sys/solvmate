@@ -89,6 +89,25 @@ async function main() {
     });
   }
 
+  await test('a rejected cached session token is refreshed once before asking the user to sign in', async () => {
+    const calls: (boolean | undefined)[] = [];
+    const lifecycle = setup({
+      getToken: async (fresh?: boolean) => {
+        calls.push(fresh);
+        return fresh ? 'fresh-token' : 'old-token';
+      },
+      fetchPrincipal: async (token) => {
+        if (token === 'old-token') {
+          throw new IdentityApiError(401, 'unauthenticated', 'Sign in to continue.', null);
+        }
+        return student();
+      },
+    });
+    await lifecycle.setSession('a:1');
+    assert.equal(lifecycle.getSnapshot().phase, 'ready');
+    assert.deepEqual(calls.map(Boolean), [false, true]);
+  });
+
   for (const status of ['suspended', 'archived'] as const) {
     await test(`${status} never exposes a pending-activation identity`, async () => {
       const lifecycle = setup({ fetchPrincipal: async () => student('a', status) });

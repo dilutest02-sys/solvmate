@@ -289,7 +289,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clerkRef = useRef({ getToken, clerkSignOut });
   clerkRef.current = { getToken, clerkSignOut };
   const [lifecycle] = useState(() => createIdentityLifecycle({
-    getToken: () => clerkRef.current.getToken(),
+    getToken: (skipCache) => clerkRef.current.getToken({ skipCache }),
     fetchPrincipal: async (token, signal) => (await fetchMe(token, signal)).principal,
     submitOnboarding: async (token, input, signal) =>
       (await submitOnboarding(token, input, signal)).principal,

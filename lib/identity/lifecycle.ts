@@ -20,7 +20,7 @@ export interface IdentitySnapshot {
 }
 
 interface IdentityDependencies {
-  getToken: () => Promise<string | null>;
+  getToken: (skipCache?: boolean) => Promise<string | null>;
   fetchPrincipal: (token: string, signal: AbortSignal) => Promise<SessionPrincipal>;
   submitOnboarding: (
     token: string, input: StudentOnboardingInput, signal: AbortSignal
@@ -86,11 +86,22 @@ export function createIdentityLifecycle(dependencies: IdentityDependencies) {
   }
 
   async function withToken<T>(signal: AbortSignal,
-    work: (token: string) => Promise<T>): Promise<T> {
-    const token = await dependencies.getToken();
+    work: (token: string) => Promise<T>, skipCache = false): Promise<T> {
+    if (signal.aborted) throw new Error(STALE);
+    const token = await dependencies.getToken(skipCache);
     if (signal.aborted) throw new Error(STALE);
     if (!token) throw new IdentityApiError(401, 'unauthenticated', 'Sign in to continue.', null);
     return work(token);
+  }
+
+  async function fetchCurrentPrincipal(signal: AbortSignal): Promise<SessionPrincipal> {
+    const fetchPrincipal = (token: string) => dependencies.fetchPrincipal(token, signal);
+    try {
+      return await withToken(signal, fetchPrincipal);
+    } catch (error) {
+      if (!(error instanceof IdentityApiError) || error.status !== 401) throw error;
+      return withToken(signal, fetchPrincipal, true);
+    }
   }
 
   function fail(error: unknown): void {
@@ -120,8 +131,7 @@ export function createIdentityLifecycle(dependencies: IdentityDependencies) {
     const operation = invalidate();
     publish('loading');
     try {
-      const principal = await bounded((signal) => withToken(signal,
-        (token) => dependencies.fetchPrincipal(token, signal)));
+      const principal = await bounded(fetchCurrentPrincipal);
       if (operation === generation) accept(principal);
     } catch (error) {
       if (operation === generation) fail(error);
