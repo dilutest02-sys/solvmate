@@ -288,6 +288,7 @@ model Student {
   createdAt            DateTime           @default(now()) @db.Timestamptz(3)
   membership           Membership         @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
   enrollments          Enrollment[]
+  pilotAssignments     PilotCourseAssignment[]
   parentGrant          ParentReportGrant?
   privateAssets        BlobAsset[]
   careerEvidence       CareerEvidence[]
@@ -358,10 +359,24 @@ model Track {
   concepts     SubjectConcept[]
   skills       LearningSkill[]
   enrollments  Enrollment[]
+  pilotAssignments PilotCourseAssignment[]
   questions    SubjectQuestion[]
 
   @@id([tenantId, id])
 }
+
+model PilotCourseAssignment {
+  tenantId   String
+  studentId  String
+  trackId    String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  student    Student  @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track      Track    @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, trackId])
+  @@index([tenantId, trackId])
+}
+
 
 model Chapter {
   tenantId    String

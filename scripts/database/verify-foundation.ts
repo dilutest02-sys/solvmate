@@ -9,6 +9,8 @@ import { promisify } from 'node:util';
 import { Client, type DatabaseError } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../lib/server/generated/prisma/client';
+import { getPrismaClient } from '../../lib/server/db/client';
+import { verifyPilotCourseAccess } from './verify-pilot-course-access';
 
 const exec = promisify(execFile);
 const run = (file: string, args: string[], env = process.env) =>
@@ -112,6 +114,7 @@ async function main(): Promise<void> {
     assert.match(second.stdout, /No pending migrations/);
     console.log('PASS clean migration and idempotent second deployment');
     checks += 1;
+
 
     const tenant = 'fixture-tenant-a';
     const otherTenant = 'fixture-tenant-b';
@@ -236,6 +239,14 @@ async function main(): Promise<void> {
       assert.equal((await prisma.track.findUniqueOrThrow({ where: { tenantId_id: { tenantId: tenant, id: trackId } } })).title, 'How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)');
       console.log('PASS generated Prisma client reads migrated PostgreSQL'); checks += 1;
     } finally { await prisma.$disconnect(); }
+    const previousDatabaseUrl = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = url;
+    try {
+      checks += await verifyPilotCourseAccess(getPrismaClient(), tenant, otherTenant, trackId);    } finally {
+      await getPrismaClient().$disconnect();
+      if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabaseUrl;
+    }
     success = true;
     console.log(`${checks} database foundation checks passed.`);
   } finally {

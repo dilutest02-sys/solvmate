@@ -1,0 +1,55 @@
+name: Migrate Solvmate staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solvmate-staging-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Verify target and apply migrations
+        env:
+          DIRECT_URL: ${{ secrets.STAGING_DIRECT_URL }}
+        run: |
+          node <<'NODE'
+          let url;
+          try {
+            url = new URL(process.env.DIRECT_URL);
+          } catch {
+            console.error('STAGING_DIRECT_URL is missing or invalid.');
+            process.exit(1);
+          }
+          const stagingHost = 'ep-winter-surf-bd6egf1q.c-8.us-east-2.aws.neon.tech';
+          if (
+            !['postgres:', 'postgresql:'].includes(url.protocol) ||
+            url.hostname !== stagingHost ||
+            !['', '5432'].includes(url.port) ||
+            url.pathname !== '/neondb' ||
+            url.searchParams.get('sslmode') !== 'require' ||
+            url.searchParams.has('host') ||
+            url.searchParams.has('hostaddr')
+          ) {
+            console.error('The connection URL does not match Solvmate staging.');
+            process.exit(1);
+          }
+          console.log('Verified Solvmate staging database target.');
+          NODE
+          npm run db:migrate
+          npm run db:status
