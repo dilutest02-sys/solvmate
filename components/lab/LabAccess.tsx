@@ -93,6 +93,7 @@ export function OwnerLabAccess() {
     <>
       <Card style={styles.card}>
         <ThemedText variant="sectionHeader">Access requests</ThemedText>
+        <Button title="Refresh lab access" variant="outline" onPress={reload} disabled={action.busy} />
         {data.pending.length === 0 ? (
           <ThemedText variant="body">No student is waiting for a decision.</ThemedText>
         ) : data.pending.map((request) => (
@@ -155,7 +156,7 @@ export function OwnerLabAccess() {
       <Card style={styles.card}>
         <ThemedText variant="sectionHeader">Grants</ThemedText>
         {data.grants.length === 0 ? (
-          <ThemedText variant="body">No grant exists yet.</ThemedText>
+          <ThemedText variant="body">Grants appear here after you approve a request above.</ThemedText>
         ) : data.grants.map((grant) => (
           <View key={`${grant.studentId}-${grant.resourceId}`} style={styles.row}>
             <ThemedText variant="bodySemiBold">{grant.studentName}</ThemedText>
@@ -197,6 +198,10 @@ export function StudentLabAccess() {
   if (loading) return <LoadStateView reload={reload} />;
   if (error || !data || data.kind !== 'student') return <LoadStateView error={error} reload={reload} />;
 
+  const pendingResourceIds = new Set(
+    data.requests.filter(request => request.status === 'pending').map(request => request.resourceId)
+  );
+
   return (
     <>
       <Card style={styles.card}>
@@ -210,6 +215,8 @@ export function StudentLabAccess() {
               <ThemedText variant="caption" style={styles.subdued}>
                 Access until {formatDate(resource.expiresAt)}
               </ThemedText>
+            ) : pendingResourceIds.has(resource.id) ? (
+              <ThemedText variant="caption" style={styles.subdued}>Waiting for the Owner</ThemedText>
             ) : (
               <Button
                 title="Request access"
@@ -227,6 +234,7 @@ export function StudentLabAccess() {
 
       <Card style={styles.card}>
         <ThemedText variant="sectionHeader">My requests</ThemedText>
+        <Button title="Refresh lab access" variant="outline" onPress={reload} disabled={action.busy} />
         {data.requests.length === 0 ? (
           <ThemedText variant="body">You have not asked for anything yet.</ThemedText>
         ) : data.requests.map((request) => (

@@ -1,5 +1,5 @@
 import { useAuth as useClerkAuth } from '@clerk/expo';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -16,6 +16,8 @@ import type { PilotAssignmentOptions, PilotCourseSummary } from '@/lib/pilot/con
 
 function usePilotQuery<T>(load: (token: string, signal: AbortSignal) => Promise<T>) {
   const { getToken } = useClerkAuth();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
   const [result, setResult] = useState<T>();
   const [error, setError] = useState<string>();
   const [revision, setRevision] = useState(0);
@@ -29,7 +31,7 @@ function usePilotQuery<T>(load: (token: string, signal: AbortSignal) => Promise<
 
     void (async () => {
       try {
-        const token = await getToken();
+        const token = await getTokenRef.current();
         if (!token) throw new Error('No Clerk session');
         const data = await load(token, controller.signal);
         if (current) setResult(data);
@@ -45,7 +47,7 @@ function usePilotQuery<T>(load: (token: string, signal: AbortSignal) => Promise<
       clearTimeout(timer);
       controller.abort();
     };
-  }, [getToken, load, revision]);
+  }, [load, revision]);
 
   return { result, error, reload: () => setRevision(value => value + 1) };
 }
@@ -128,23 +130,23 @@ function AssignmentForm({ options, reload }: { options: PilotAssignmentOptions; 
 
   return (
     <>
-      {options.pendingStudents.length > 0 && (
-        <View style={styles.group}>
-          <ThemedText variant="bodySemiBold">Ready for activation</ThemedText>
-          {options.pendingStudents.map(item => (
-            <Button
-              key={item.id}
-              title={`Activate ${item.email}`}
-              variant="outline"
-              disabled={busy}
-              onPress={() => void run(async (token, signal) => {
-                await activateStudent(token, item.id, signal);
-                reload();
-              })}
-            />
-          ))}
-        </View>
-      )}
+      <View style={styles.group}>
+        <ThemedText variant="bodySemiBold">Ready for activation</ThemedText>
+        {options.pendingStudents.length === 0 ? (
+          <ThemedText>No students are waiting for activation. Students appear here after completing onboarding.</ThemedText>
+        ) : options.pendingStudents.map(item => (
+          <Button
+            key={item.id}
+            title={`Activate ${item.email}`}
+            variant="outline"
+            disabled={busy}
+            onPress={() => void run(async (token, signal) => {
+              await activateStudent(token, item.id, signal);
+              reload();
+            })}
+          />
+        ))}
+      </View>
       <ThemedText>Verify payment before assigning a course.</ThemedText>
       <ThemedText variant="bodySemiBold">1. Choose an active student</ThemedText>
       {options.students.length === 0 ? <ThemedText>No active students yet.</ThemedText> : null}

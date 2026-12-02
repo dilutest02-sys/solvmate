@@ -4,6 +4,8 @@ import type { PrismaClient } from '../../lib/server/generated/prisma/client';
 import { ApiError } from '../../lib/server/http';
 import {
   decideLabRequest,
+  listLabGrantsForOwner,
+  listLabRequestsForOwner,
   listLabRequestsForStudent,
   listLabResourcesForStudent,
   requestLabResource,
@@ -77,6 +79,8 @@ export async function verifyLabAccess(
 
   const request = await requestLabResource(first, inbox);
   assert.equal(request.status, 'pending');
+  assert.deepEqual((await listLabRequestsForOwner(owner)).map(row => row.id), [request.id]);
+  assert.deepEqual(await listLabGrantsForOwner(owner), []);
   assert.equal((await requestLabResource(first, inbox)).id, request.id);
   assert.equal(await db.labAccessRequest.count({ where: { tenantId, studentId: first.student.id, resourceId: inbox } }), 1);
   await assert.rejects(
@@ -102,6 +106,8 @@ export async function verifyLabAccess(
   const grant = await decideLabRequest(owner, { requestId: request.id, decision: 'approve' });
   assert.equal(grant.status, 'active');
   assert.equal(grant.resourceId, inbox);
+  assert.deepEqual(await listLabRequestsForOwner(owner), []);
+  assert.deepEqual((await listLabGrantsForOwner(owner)).map(row => row.resourceId), [inbox]);
   await requireLabResourceAccess(first, inbox);
   assert.deepEqual((await listLabResourcesForStudent(first)).map((row) => row.id), [inbox]);
   assert.ok(new Date(grant.expiresAt).getTime() > Date.now());
