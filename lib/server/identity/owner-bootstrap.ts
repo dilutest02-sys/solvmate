@@ -1,4 +1,3 @@
-import { isFounderEmail } from '@/lib/identity/validation';
 import { getVerifiedClerkIdentity } from './clerk';
 import { IdentityError, IDENTITY_MESSAGES } from './errors';
 import { getIdentityService } from './runtime';
@@ -6,8 +5,9 @@ import type { BootstrapOwnerResult } from './repository';
 
 /**
  * Explicit, operator-only owner bootstrap. The Clerk user must already exist and
- * own a Clerk-verified founder email. A normal HTTP request can never reach this
- * path, so a client can never grant itself owner authority.
+ * own the founder email configured in FOUNDER_EMAIL; the identity service
+ * verifies it before any write. A normal HTTP request can never reach this path,
+ * so a client can never grant itself owner authority.
  */
 export async function runOwnerBootstrap(clerkUserId: string): Promise<BootstrapOwnerResult> {
   const trimmedId = clerkUserId.trim();
@@ -16,13 +16,6 @@ export async function runOwnerBootstrap(clerkUserId: string): Promise<BootstrapO
   }
 
   const identity = await getVerifiedClerkIdentity(trimmedId);
-  if (!isFounderEmail(identity.email)) {
-    throw new IdentityError(
-      403,
-      'forbidden',
-      'Only the verified founder email may bootstrap the owner.'
-    );
-  }
 
   const service = getIdentityService();
   return service.bootstrapOwner({

@@ -1,5 +1,4 @@
 import {
-  FOUNDER_EMAIL,
   MAX_HOBBY_LENGTH,
   MAX_STUDY_STRUGGLE_LENGTH,
   ONBOARDING_HOBBY_COUNT,
@@ -17,8 +16,12 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function isFounderEmail(email: string): boolean {
-  return normalizeEmail(email) === normalizeEmail(FOUNDER_EMAIL);
+export function isFounderEmail(
+  email: string,
+  founderEmail: string | null | undefined
+): boolean {
+  if (!founderEmail) return false;
+  return normalizeEmail(email) === normalizeEmail(founderEmail);
 }
 
 export function isSchoolLevel(value: unknown): value is SchoolLevel {

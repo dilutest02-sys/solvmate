@@ -27,6 +27,11 @@ export interface IdentityServiceConfig {
   tenantId: string;
   tenantName: string;
   trackId: string;
+  /**
+   * Configured operator input. Gates owner bootstrap and the pre-bootstrap
+   * founder error; never grants authority by itself.
+   */
+  founderEmail: string | null;
 }
 
 export interface OwnerBootstrapRequest {
@@ -144,7 +149,7 @@ export function createIdentityService(params: {
     // The founder email never self-grants the owner role. Authority comes from
     // Tenant.ownerUserId plus an active admin_teacher membership created by the
     // explicit bootstrap command.
-    if (isFounderEmail(email)) {
+    if (isFounderEmail(email, config.founderEmail)) {
       const founder = await repository.findUserByClerkUserId(identity.clerkUserId);
       if (!founder) throw ownerNotBootstrapped();
       if (founder.disabledAt) throw forbidden();
@@ -249,8 +254,12 @@ export function createIdentityService(params: {
 
   async function bootstrapOwner(input: OwnerBootstrapRequest): Promise<BootstrapOwnerResult> {
     const email = normalizeEmail(input.verifiedEmail);
-    if (!isFounderEmail(email)) {
-      throw forbidden('Only the verified founder email may bootstrap the owner.');
+    const founderEmail = config.founderEmail ? normalizeEmail(config.founderEmail) : null;
+    if (!founderEmail) {
+      throw new IdentityError(503, 'not_configured', IDENTITY_MESSAGES.founderNotConfigured);
+    }
+    if (!isFounderEmail(email, founderEmail)) {
+      throw forbidden('Only the configured founder email may bootstrap the owner.');
     }
 
     const bootstrap: BootstrapOwnerInput = {
@@ -259,6 +268,7 @@ export function createIdentityService(params: {
       trackId: config.trackId,
       clerkUserId: input.clerkUserId,
       verifiedEmail: email,
+      founderEmail,
       displayName: displayNameOrFallback(input.displayName),
       operationKey: `identity.owner.bootstrap.v1:${input.clerkUserId}`,
       now: new Date(),

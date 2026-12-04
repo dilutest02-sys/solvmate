@@ -605,7 +605,7 @@ let storeState: SolvmateLiveStoreState = {
     'teacher-a-igcse': {
       teacherId: 'teacher-a-igcse',
       fullName: 'Adil K.P. (IGCSE)',
-      email: 'adhilkp3778@gmail.com',
+      email: 'adil.kp@solvmate.app',
       assignedDomainId: 'igcse_curriculum',
     },
   },
@@ -2386,7 +2386,7 @@ export const solvmateLiveActions = {
         'teacher-a-igcse': {
           teacherId: 'teacher-a-igcse',
           fullName: 'Adil K.P. (IGCSE)',
-          email: 'adhilkp3778@gmail.com',
+          email: 'adil.kp@solvmate.app',
           assignedDomainId: 'igcse_curriculum',
         },
       },

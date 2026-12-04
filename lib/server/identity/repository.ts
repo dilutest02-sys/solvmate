@@ -103,6 +103,8 @@ export interface BootstrapOwnerInput {
   trackId: string;
   clerkUserId: string;
   verifiedEmail: string;
+  /** Configured bootstrap-only founder email; the write boundary re-verifies it. */
+  founderEmail: string;
   displayName: string;
   operationKey: string;
   now: Date;
