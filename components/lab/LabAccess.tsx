@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Spacing } from '@/constants/theme';
 import {
   fetchLabAccess,
+  IdentityApiError,
   submitLabDecision,
   submitLabRequest,
   submitLabRevocation,
@@ -57,8 +58,15 @@ function useLabAction() {
       if (!token) throw new Error('No session');
       await action(token);
       reload();
-    } catch {
-      setError('That did not work. Refresh and try again.');
+    } catch (caught) {
+      setError(
+        caught instanceof IdentityApiError && caught.status === 409
+          ? 'Another Owner decision already landed. The queue is refreshing.'
+          : 'That did not work. Refresh and try again.'
+      );
+      // A conflicted button is a stale row: reload so the screen shows the
+      // decision that actually landed, never an action that looks successful.
+      reload();
     } finally {
       setBusy(false);
     }

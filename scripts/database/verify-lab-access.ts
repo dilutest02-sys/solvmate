@@ -45,10 +45,30 @@ export async function verifyLabAccess(
   const inbox = 'lab-inbox';
   const browserLab = 'browser-lab';
   const reviewLab = 'review-lab';
+  const raceLab = 'race-lab';
   const foreignLab = 'foreign-lab';
   const grantKey = (studentId: string, resourceId: string) => ({
     tenantId_studentId_resourceId: { tenantId, studentId, resourceId },
   });
+
+  // Both decisions must finish their read before either can claim the row, so
+  // hold the request row in a separate transaction and wait until both updates
+  // are visibly blocked. This makes the concurrency assertion deterministic.
+  async function waitForDecisionLockWaiters(expected: number): Promise<void> {
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      const waiting = await db.$queryRaw<Array<{ count: bigint }>>`
+        SELECT count(*)::bigint AS count
+        FROM pg_stat_activity
+        WHERE datname = current_database()
+          AND wait_event_type = 'Lock'
+          AND query ILIKE '%LabAccessRequest%'
+          AND pid <> pg_backend_pid()
+      `;
+      if (Number(waiting[0]?.count ?? 0) >= expected) return;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    throw new Error('Concurrent decisions never blocked on the request row.');
+  }
 
   await db.student.updateMany({ where: { tenantId }, data: { status: 'active' } });
   await db.labResource.createMany({
@@ -56,6 +76,7 @@ export async function verifyLabAccess(
       { tenantId, id: inbox, kind: 'email_resource', label: 'Shared inbox' },
       { tenantId, id: browserLab, kind: 'lab_environment', label: 'Browser lab' },
       { tenantId, id: reviewLab, kind: 'email_resource', label: 'Review inbox' },
+      { tenantId, id: raceLab, kind: 'lab_environment', label: 'Race lab' },
       { tenantId: otherTenantId, id: foreignLab, kind: 'lab_environment', label: 'Foreign lab' },
     ],
   });
@@ -121,11 +142,31 @@ export async function verifyLabAccess(
 
   const secondRequest = await requestLabResource(first, browserLab);
   await decideLabRequest(owner, { requestId: secondRequest.id, decision: 'approve' });
+
+  // Revoke-before-approve ordering: expire the old grant, revoke it, then let a
+  // new approval reactivate access. Approval is the later write and wins.
+  await db.labAccessRequest.update({
+    where: { tenantId_id: { tenantId, id: secondRequest.id } },
+    data: { decidedAt: new Date(Date.now() - 2 * DAY_MS) },
+  });
+  await db.labAccessGrant.update({
+    where: grantKey(first.student.id, browserLab),
+    data: { expiresAt: new Date(Date.now() - 1_000) },
+  });
+  const reRequest = await requestLabResource(first, browserLab);
+  await revokeLabGrant(owner, { studentId: first.student.id, resourceId: browserLab });
+  const reactivated = await decideLabRequest(owner, { requestId: reRequest.id, decision: 'approve' });
+  assert.equal(reactivated.status, 'active');
+  assert.equal(await db.labAccessGrant.count({ where: { tenantId, studentId: first.student.id, resourceId: browserLab } }), 1);
+  assert.equal(await db.auditEvent.count({ where: { tenantId, action: 'lab.grant.revoked' } }), 1);
+
+  // Approve-before-revoke ordering: the live grant is revoked, and the repeat
+  // revoke is a no-op. Each grant cycle gets exactly one revocation audit.
   await revokeLabGrant(owner, { studentId: first.student.id, resourceId: browserLab });
   await revokeLabGrant(owner, { studentId: first.student.id, resourceId: browserLab });
   await assert.rejects(requireLabResourceAccess(first, browserLab), hasStatus(404));
-  assert.equal(await db.auditEvent.count({ where: { tenantId, action: 'lab.grant.revoked' } }), 1);
-  console.log('PASS revocation denies the next request and is idempotent');
+  assert.equal(await db.auditEvent.count({ where: { tenantId, action: 'lab.grant.revoked' } }), 2);
+  console.log('PASS revocation is idempotent and both approve/revoke orderings are audited');
   checks += 1;
 
   await db.labAccessGrant.update({
@@ -158,6 +199,14 @@ export async function verifyLabAccess(
   const denial = await requestLabResource(first, reviewLab);
   const denied = await decideLabRequest(owner, { requestId: denial.id, decision: 'deny', note: 'Not this week.' });
   assert.equal((denied as { status: string }).status, 'denied');
+  // A retry after the commit replays the decision: it must not write a second
+  // audit or re-open the request.
+  const deniedAgain = await decideLabRequest(owner, { requestId: denial.id, decision: 'deny', note: 'Not this week.' });
+  assert.equal((deniedAgain as { status: string }).status, 'denied');
+  assert.equal(
+    await db.auditEvent.count({ where: { tenantId, operationKey: `lab.grant.denied.v1:${denial.id}` } }),
+    1
+  );
   const visible = await listLabRequestsForStudent(first);
   assert.ok(visible.some((row) => row.id === denial.id && row.status === 'denied' && row.note === 'Not this week.'));
   await assert.rejects(requestLabResource(first, reviewLab), hasStatus(409));
@@ -168,6 +217,48 @@ export async function verifyLabAccess(
   assert.equal((await requestLabResource(first, reviewLab)).status, 'pending');
   console.log('PASS a denial stays visible with its reason and can be retried after 24 hours');
   checks += 1;
+
+  const raceRequest = await requestLabResource(second, raceLab);
+  let releaseLock!: () => void;
+  const lockGate = new Promise<void>((resolve) => { releaseLock = resolve; });
+  let lockAcquired!: () => void;
+  const acquired = new Promise<void>((resolve) => { lockAcquired = resolve; });
+  const blocker = db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "LabAccessRequest" WHERE "tenantId" = ${tenantId} AND "id" = ${raceRequest.id} FOR UPDATE`;
+    lockAcquired();
+    await lockGate;
+  }, { maxWait: 30_000, timeout: 30_000 });
+  await acquired;
+  const decisions = Promise.allSettled([
+    decideLabRequest(owner, { requestId: raceRequest.id, decision: 'approve' }),
+    decideLabRequest(owner, { requestId: raceRequest.id, decision: 'approve' }),
+  ]);
+  try {
+    await waitForDecisionLockWaiters(2);
+  } finally {
+    releaseLock();
+  }
+  await blocker;
+  const outcomes = await decisions;
+  try {
+    assert.equal(outcomes.filter((outcome) => outcome.status === 'fulfilled').length, 1);
+    const loser = outcomes.find((outcome) => outcome.status === 'rejected');
+    assert(loser?.status === 'rejected');
+    assert.ok(loser.reason instanceof ApiError && loser.reason.status === 409);
+    assert.equal(await db.labAccessGrant.count({ where: { tenantId, studentId: second.student.id, resourceId: raceLab } }), 1);
+    assert.equal(
+      await db.auditEvent.count({ where: { tenantId, operationKey: `lab.grant.approved.v1:${raceRequest.id}` } }),
+      1
+    );
+    console.log('PASS concurrent approvals write one grant and one audit, and the loser gets 409');
+    checks += 1;
+  } finally {
+    await db.labAccessGrant.deleteMany({ where: { tenantId, studentId: second.student.id, resourceId: raceLab } });
+    await db.labAccessRequest.deleteMany({ where: { tenantId, id: raceRequest.id } });
+    // AuditEvent is append-only by database trigger; the disposable database
+    // removes it when the verification run ends.
+    await db.labResource.deleteMany({ where: { tenantId, id: raceLab } });
+  }
 
   assert.equal(await db.labAccessGrant.count({ where: { tenantId, studentId: second.student.id } }), 0);
   return checks;

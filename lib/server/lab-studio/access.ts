@@ -254,9 +254,19 @@ export async function decideLabRequest(
         }));
       }
       if (request.status !== 'pending') conflict('This request already has a decision.');
-      const updated = await tx.labAccessRequest.update({
-        where: { tenantId_id: { tenantId, id: request.id } },
+
+      // Claim the pending request atomically. Two concurrent decisions both read
+      // 'pending'; only the transaction that flips the row first may write the
+      // grant and the audit event. The loser gets 409 instead of silently
+      // overwriting the winner.
+      const claimed = await tx.labAccessRequest.updateMany({
+        where: { tenantId, id: request.id, status: 'pending' },
         data: { status: 'denied', decidedAt: now, decidedByUserId: owner.userId, note: input.note ?? null },
+      });
+      if (claimed.count === 0) conflict('Another Owner decision landed first.');
+
+      const updated = await tx.labAccessRequest.findUniqueOrThrow({
+        where: { tenantId_id: { tenantId, id: request.id } },
         select: { id: true, studentId: true, resourceId: true, status: true, requestedAt: true, decidedAt: true, note: true },
       });
       await tx.auditEvent.createMany({
@@ -285,6 +295,15 @@ export async function decideLabRequest(
     }
     if (request.status !== 'pending') conflict('This request already has a decision.');
 
+    // Claim first, then write the grant. The row lock survives until commit, so
+    // a second concurrent decision fails its claim and returns 409; a retry that
+    // starts after the commit sees 'approved' above and replays the grant.
+    const claimed = await tx.labAccessRequest.updateMany({
+      where: { tenantId, id: request.id, status: 'pending' },
+      data: { status: 'approved', decidedAt: now, decidedByUserId: owner.userId, note: input.note ?? null },
+    });
+    if (claimed.count === 0) conflict('Another Owner decision landed first.');
+
     const expiresAt = expiryFor(now, input.expiresInDays);
     const grant = await tx.labAccessGrant.upsert({
       where: { tenantId_studentId_resourceId: key },
@@ -306,10 +325,6 @@ export async function decideLabRequest(
       select: { studentId: true, resourceId: true, status: true, expiresAt: true },
     });
 
-    await tx.labAccessRequest.update({
-      where: { tenantId_id: { tenantId, id: request.id } },
-      data: { status: 'approved', decidedAt: now, decidedByUserId: owner.userId, note: input.note ?? null },
-    });
     await tx.auditEvent.createMany({
       data: [{
         tenantId, actorUserId: owner.userId,
@@ -338,22 +353,32 @@ export async function revokeLabGrant(
 
   await getPrismaClient().$transaction(async (tx) => {
     await verifyCurrentOwner(tx, owner);
-    const grant = await tx.labAccessGrant.findUnique({
-      where: { tenantId_studentId_resourceId: { tenantId, studentId: input.studentId, resourceId: input.resourceId } },
-      select: { status: true },
-    });
-    if (!grant) notFound();
-    if (grant.status === 'revoked') return;
-
     const now = new Date();
-    await tx.labAccessGrant.update({
-      where: { tenantId_studentId_resourceId: { tenantId, studentId: input.studentId, resourceId: input.resourceId } },
+    const key = { tenantId, studentId: input.studentId, resourceId: input.resourceId };
+
+    // Idempotent by construction: only the first transaction flips a
+    // non-revoked grant, and only that transaction writes the audit event.
+    const revoked = await tx.labAccessGrant.updateMany({
+      where: { ...key, status: { not: 'revoked' } },
       data: { status: 'revoked', revokedAt: now, revokedByUserId: owner.userId },
+    });
+    if (revoked.count === 0) {
+      const existing = await tx.labAccessGrant.findUnique({ where: { tenantId_studentId_resourceId: key }, select: { status: true } });
+      if (!existing) notFound();
+      return;
+    }
+
+    // Key the audit by the grant cycle, not the student/resource pair, so a
+    // re-approved grant can be revoked and audited again without duplicates
+    // inside one cycle.
+    const grant = await tx.labAccessGrant.findUniqueOrThrow({
+      where: { tenantId_studentId_resourceId: key },
+      select: { operationKey: true },
     });
     await tx.auditEvent.createMany({
       data: [{
         tenantId, actorUserId: owner.userId,
-        operationKey: `lab.grant.revoked.v1:${JSON.stringify([input.studentId, input.resourceId])}`,
+        operationKey: `lab.grant.revoked.v1:${grant.operationKey}`,
         action: 'lab.grant.revoked', subjectType: 'student', subjectId: input.studentId,
         details: { resourceId: input.resourceId },
       }],
