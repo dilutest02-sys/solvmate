@@ -61,7 +61,7 @@ function useLabAction() {
     } catch (caught) {
       setError(
         caught instanceof IdentityApiError && caught.status === 409
-          ? 'Another Owner decision already landed. The queue is refreshing.'
+          ? 'This request was already updated. Refreshing so you see the current state.'
           : 'That did not work. Refresh and try again.'
       );
       // A conflicted button is a stale row: reload so the screen shows the
