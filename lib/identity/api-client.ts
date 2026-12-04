@@ -3,7 +3,9 @@ import type {
   LabDecisionInput,
   LabGrantSummary,
   LabOwnerOverview,
+  LabOwnerResourceSummary,
   LabRequestSummary,
+  LabResourceCreateInput,
   LabRevokeInput,
   LabStudentOverview,
 } from '@/lib/lab-studio/contracts';
@@ -136,6 +138,26 @@ export function fetchLabAccess(token: string, signal?: AbortSignal) {
 
 export function submitLabRequest(token: string, resourceId: string, signal?: AbortSignal) {
   return requestIdentity<{ request: LabRequestSummary }>('/api/lab-studio/access', token, {
+    method: 'POST',
+    body: { resourceId },
+    signal,
+  });
+}
+
+export function submitLabResource(
+  token: string,
+  input: LabResourceCreateInput,
+  signal?: AbortSignal
+) {
+  return requestIdentity<{ resource: LabOwnerResourceSummary }>('/api/lab-studio/resources', token, {
+    method: 'POST',
+    body: input,
+    signal,
+  });
+}
+
+export function submitLabArchive(token: string, resourceId: string, signal?: AbortSignal) {
+  return requestIdentity<{ resource: LabOwnerResourceSummary }>('/api/lab-studio/resources/archive', token, {
     method: 'POST',
     body: { resourceId },
     signal,

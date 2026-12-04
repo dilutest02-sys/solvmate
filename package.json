@@ -18,6 +18,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:status": "prisma migrate status",
+    "seed:lab": "tsx scripts/database/seed-lab-resources.ts",
     "test:db": "tsx scripts/database/verify-foundation.ts",
     "test:identity": "tsx lib/identity/__tests__/validation.test.ts && tsx lib/identity/__tests__/navigation.test.ts && tsx lib/identity/__tests__/lifecycle.test.ts && tsx lib/server/identity/__tests__/identity-service.test.ts && tsx lib/server/identity/__tests__/http.test.ts",
     "identity:bootstrap-owner": "tsx scripts/identity/bootstrap-owner.ts",

@@ -13,6 +13,7 @@ export interface LabRequestSummary {
   id: string;
   studentId: string;
   resourceId: string;
+  resourceLabel: string;
   status: LabRequestStatusName;
   requestedAt: string;
   decidedAt: string | null;
@@ -58,13 +59,26 @@ export interface LabPriorDenialSummary {
 
 export interface LabOwnerRequestSummary extends LabRequestSummary {
   studentName: string;
-  resourceLabel: string;
   priorDenial: LabPriorDenialSummary | null;
+}
+
+export interface LabOwnerResourceSummary {
+  id: string;
+  kind: LabResourceKindName;
+  label: string;
+  archivedAt: string | null;
+  createdAt: string;
+}
+
+export interface LabResourceCreateInput {
+  kind: LabResourceKindName;
+  label: string;
 }
 
 export interface LabOwnerOverview {
   pending: LabOwnerRequestSummary[];
   grants: LabOwnerGrantSummary[];
+  resources: LabOwnerResourceSummary[];
 }
 
 export interface LabStudentOverview {

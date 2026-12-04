@@ -4,10 +4,14 @@ import { endOfDayInKolkata } from '../../lib/lab-studio/expiry';
 import type { PrismaClient } from '../../lib/server/generated/prisma/client';
 import { ApiError } from '../../lib/server/http';
 import {
+  archiveLabResource,
+  createLabResource,
   decideLabRequest,
+  listLabCatalogue,
   listLabGrantsForOwner,
   listLabRequestsForOwner,
   listLabRequestsForStudent,
+  listLabResourcesForOwner,
   listLabResourcesForStudent,
   requestLabResource,
   requireLabResourceAccess,
@@ -218,6 +222,7 @@ export async function verifyLabAccess(
   const deniedRow = visible.find((row) => row.id === denial.id);
   assert.ok(deniedRow);
   assert.equal(deniedRow.status, 'denied');
+  assert.equal(deniedRow.resourceLabel, 'Review inbox');
   assert.equal(deniedRow.note, 'Not this week.');
   assert.ok(deniedRow.decidedAt);
   assert.ok(deniedRow.retryAt);
@@ -306,6 +311,69 @@ export async function verifyLabAccess(
     // removes it when the verification run ends.
     await db.labResource.deleteMany({ where: { tenantId, id: raceLab } });
   }
+
+
+  const created = await createLabResource(owner, {
+    kind: 'email_resource',
+    label: '  Managed   inbox  ',
+  });
+  assert.equal(created.label, 'Managed inbox');
+  assert.equal(created.archivedAt, null);
+  assert.ok((await listLabResourcesForOwner(owner)).some((row) => row.id === created.id));
+  assert.ok((await listLabCatalogue(first)).some((row) => row.id === created.id));
+  await assert.rejects(
+    createLabResource(owner, { kind: 'email_resource', label: 'managed inbox' }),
+    hasStatus(409)
+  );
+  await assert.rejects(
+    createLabResource(first, { kind: 'email_resource', label: 'Student attempt' }),
+    hasStatus(403)
+  );
+  await assert.rejects(
+    createLabResource({ ...owner, isOwner: false }, { kind: 'email_resource', label: 'Non-owner attempt' }),
+    hasStatus(403)
+  );
+  assert.equal(
+    await db.auditEvent.count({ where: { tenantId, operationKey: `lab.resource.created.v1:${created.id}` } }),
+    1
+  );
+  console.log('PASS the Owner can add a resource while students and non-owners cannot');
+  checks += 1;
+
+  const managedRequest = await requestLabResource(first, created.id);
+  await assert.rejects(archiveLabResource(owner, created.id), hasStatus(409));
+  console.log('PASS a resource with a waiting request cannot be archived out from under the student');
+  checks += 1;
+
+  await decideLabRequest(owner, { requestId: managedRequest.id, decision: 'approve' });
+  const revocationsBefore = await db.auditEvent.count({ where: { tenantId, action: 'lab.grant.revoked' } });
+  const archived = await archiveLabResource(owner, created.id);
+  assert.ok(archived.archivedAt);
+  assert.ok(!(await listLabCatalogue(first)).some((row) => row.id === created.id));
+  await assert.rejects(requireLabResourceAccess(first, created.id), hasStatus(404));
+  await assert.rejects(requestLabResource(first, created.id), hasStatus(404));
+  assert.equal(
+    (await listLabGrantsForOwner(owner)).find((row) => row.resourceId === created.id)?.status,
+    'revoked'
+  );
+  assert.equal(
+    await db.auditEvent.count({ where: { tenantId, action: 'lab.grant.revoked' } }),
+    revocationsBefore + 1
+  );
+  const archivedAgain = await archiveLabResource(owner, created.id);
+  assert.equal(archivedAgain.archivedAt, archived.archivedAt);
+  assert.equal(
+    await db.auditEvent.count({ where: { tenantId, operationKey: `lab.resource.archived.v1:${created.id}` } }),
+    1
+  );
+  console.log('PASS archiving hides the resource, stops access and repeats without another audit');
+  checks += 1;
+
+  const archivedRequest = (await listLabRequestsForStudent(first)).find((row) => row.id === managedRequest.id);
+  assert.equal(archivedRequest?.resourceLabel, 'Managed inbox');
+  assert.ok((await listLabResourcesForOwner(owner)).some((row) => row.id === created.id && row.archivedAt));
+  console.log('PASS an archived resource keeps its request and grant history readable');
+  checks += 1;
 
   assert.equal(await db.labAccessGrant.count({ where: { tenantId, studentId: second.student.id } }), 0);
   return checks;

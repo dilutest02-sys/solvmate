@@ -6,11 +6,14 @@ import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Spacing } from '@/constants/theme';
 import { expiryFor } from '@/lib/lab-studio/expiry';
+import type { LabResourceKindName } from '@/lib/lab-studio/contracts';
 import {
   fetchLabAccess,
   IdentityApiError,
+  submitLabArchive,
   submitLabDecision,
   submitLabRequest,
+  submitLabResource,
   submitLabRevocation,
   type LabAccessResponse,
 } from '@/lib/identity/api-client';
@@ -62,7 +65,7 @@ function useLabAction() {
     } catch (caught) {
       setError(
         caught instanceof IdentityApiError && caught.status === 409
-          ? 'This request was already updated. Refreshing so you see the current state.'
+          ? caught.message
           : 'That did not work. Refresh and try again.'
       );
       // A conflicted button is a stale row: reload so the screen shows the
@@ -86,6 +89,11 @@ function isFuture(iso: string): boolean {
   return new Date(iso).getTime() > Date.now();
 }
 
+const RESOURCE_KIND_LABELS: Record<LabResourceKindName, string> = {
+  email_resource: 'Email resource',
+  lab_environment: 'Browser lab',
+};
+
 function LoadStateView({ error, reload }: { error?: string; reload: () => void }) {
   return (
     <Card style={styles.card}>
@@ -98,9 +106,13 @@ function LoadStateView({ error, reload }: { error?: string; reload: () => void }
 export function OwnerLabAccess() {
   const { data, error, loading, reload } = useLabAccess();
   const action = useLabAction();
+  const resourceAction = useLabAction();
   const [note, setNote] = useState('');
   const [days, setDays] = useState<1 | 7 | 31>(1);
   const [now, setNow] = useState<Date | null>(null);
+  const [resourceLabel, setResourceLabel] = useState('');
+  const [resourceKind, setResourceKind] = useState<LabResourceKindName>('email_resource');
+  const [confirmArchiveId, setConfirmArchiveId] = useState<string | null>(null);
 
   // The page can stay open across midnight, so refresh the preview every minute
   // instead of freezing the expiry shown before an approval.
@@ -118,6 +130,76 @@ export function OwnerLabAccess() {
 
   return (
     <>
+      <Card style={styles.card}>
+        <ThemedText variant="sectionHeader">Lab resources</ThemedText>
+        <ThemedText variant="caption" style={styles.subdued}>
+          Add the email resources and browser labs students may request. Archiving keeps history and stops access.
+        </ThemedText>
+        <TextInput
+          style={styles.input}
+          value={resourceLabel}
+          onChangeText={setResourceLabel}
+          placeholder="Resource name"
+          placeholderTextColor={Colors.light.textSubdued}
+          maxLength={120}
+        />
+        <View style={styles.actions}>
+          {(Object.keys(RESOURCE_KIND_LABELS) as LabResourceKindName[]).map((option) => (
+            <Button
+              key={option}
+              title={RESOURCE_KIND_LABELS[option]}
+              variant={resourceKind === option ? 'primary' : 'outline'}
+              onPress={() => setResourceKind(option)}
+            />
+          ))}
+        </View>
+        <Button
+          title="Add resource"
+          onPress={() => void resourceAction.run(async (token) => {
+            await submitLabResource(token, { kind: resourceKind, label: resourceLabel });
+            setResourceLabel('');
+          }, reload)}
+          disabled={!resourceLabel.trim() || resourceAction.busy}
+          loading={resourceAction.busy}
+        />
+        {data.resources.length === 0 ? (
+          <ThemedText variant="body">No resources have been added yet.</ThemedText>
+        ) : data.resources.map((resource) => (
+          <View key={resource.id} style={styles.row}>
+            <ThemedText variant="bodySemiBold">{resource.label}</ThemedText>
+            <ThemedText variant="caption" style={styles.subdued}>
+              {RESOURCE_KIND_LABELS[resource.kind]} · {resource.archivedAt
+                ? `Archived ${formatKolkata(resource.archivedAt)}`
+                : `Added ${formatKolkata(resource.createdAt)}`}
+            </ThemedText>
+            {resource.archivedAt ? null : confirmArchiveId === resource.id ? (
+              <View style={styles.actions}>
+                <Button
+                  title="Confirm archive"
+                  variant="outline"
+                  onPress={() => void resourceAction.run(async (token) => {
+                    await submitLabArchive(token, resource.id);
+                    setConfirmArchiveId(null);
+                  }, reload)}
+                  loading={resourceAction.busy}
+                />
+                <Button title="Cancel" variant="outline" onPress={() => setConfirmArchiveId(null)} />
+              </View>
+            ) : (
+              <Button
+                title="Archive"
+                variant="outline"
+                onPress={() => setConfirmArchiveId(resource.id)}
+                disabled={resourceAction.busy}
+              />
+            )}
+          </View>
+        ))}
+        {resourceAction.error ? (
+          <ThemedText variant="caption" style={styles.error}>{resourceAction.error}</ThemedText>
+        ) : null}
+      </Card>
+
       <Card style={styles.card}>
         <ThemedText variant="sectionHeader">Access requests</ThemedText>
         <Button title="Refresh lab access" variant="outline" onPress={reload} disabled={action.busy} />
@@ -288,6 +370,7 @@ export function StudentLabAccess() {
           <ThemedText variant="body">You have not asked for anything yet.</ThemedText>
         ) : data.requests.map((request) => (
           <View key={request.id} style={styles.row}>
+            <ThemedText variant="bodySemiBold">{request.resourceLabel}</ThemedText>
             <ThemedText variant="caption" style={styles.subdued}>
               {REQUEST_LABELS[request.status] ?? request.status} · asked {formatKolkata(request.requestedAt)}
             </ThemedText>

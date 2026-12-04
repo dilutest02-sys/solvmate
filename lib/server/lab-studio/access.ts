@@ -4,7 +4,9 @@ import type {
   LabGrantSummary,
   LabOwnerGrantSummary,
   LabOwnerRequestSummary,
+  LabOwnerResourceSummary,
   LabRequestSummary,
+  LabResourceCreateInput,
   LabResourceSummary,
   LabRevokeInput,
 } from '@/lib/lab-studio/contracts';
@@ -91,6 +93,7 @@ function toRequestSummary(row: {
   id: string;
   studentId: string;
   resourceId: string;
+  resource: { label: string };
   status: string;
   requestedAt: Date;
   decidedAt: Date | null;
@@ -100,6 +103,7 @@ function toRequestSummary(row: {
     id: row.id,
     studentId: row.studentId,
     resourceId: row.resourceId,
+    resourceLabel: row.resource.label,
     status: row.status as LabRequestSummary['status'],
     requestedAt: row.requestedAt.toISOString(),
     decidedAt: row.decidedAt?.toISOString() ?? null,
@@ -159,6 +163,7 @@ export async function listLabRequestsForStudent(
     select: {
       id: true, studentId: true, resourceId: true, status: true,
       requestedAt: true, decidedAt: true, note: true,
+      resource: { select: { label: true } },
     },
     orderBy: [{ requestedAt: 'desc' }, { id: 'asc' }],
   });
@@ -208,7 +213,6 @@ export async function listLabRequestsForOwner(
   return rows.map((row) => ({
     ...toRequestSummary(row),
     studentName: row.student.membership.user.displayName,
-    resourceLabel: row.resource.label,
     priorDenial: priorDenials.get(`${row.studentId}:${row.resourceId}`) ?? null,
   }));
 }
@@ -222,6 +226,7 @@ export async function requestLabResource(
   const select = {
     id: true, studentId: true, resourceId: true, status: true,
     requestedAt: true, decidedAt: true, note: true,
+    resource: { select: { label: true } },
   } as const;
 
   return getPrismaClient().$transaction(async (tx) => {
@@ -281,7 +286,11 @@ export async function decideLabRequest(
       if (request.status === 'denied') {
         return toRequestSummary(await tx.labAccessRequest.findUniqueOrThrow({
           where: { tenantId_id: { tenantId, id: request.id } },
-          select: { id: true, studentId: true, resourceId: true, status: true, requestedAt: true, decidedAt: true, note: true },
+          select: {
+            id: true, studentId: true, resourceId: true, status: true,
+            requestedAt: true, decidedAt: true, note: true,
+            resource: { select: { label: true } },
+          },
         }));
       }
       if (request.status !== 'pending') conflict('This request already has a decision.');
@@ -298,7 +307,11 @@ export async function decideLabRequest(
 
       const updated = await tx.labAccessRequest.findUniqueOrThrow({
         where: { tenantId_id: { tenantId, id: request.id } },
-        select: { id: true, studentId: true, resourceId: true, status: true, requestedAt: true, decidedAt: true, note: true },
+        select: {
+          id: true, studentId: true, resourceId: true, status: true,
+          requestedAt: true, decidedAt: true, note: true,
+          resource: { select: { label: true } },
+        },
       });
       await tx.auditEvent.createMany({
         data: [{
@@ -415,6 +428,170 @@ export async function revokeLabGrant(
       }],
       skipDuplicates: true,
     });
+  }, TX);
+}
+
+const RESOURCE_LABEL_MAX = 120;
+const RESOURCE_KINDS = ['email_resource', 'lab_environment'] as const;
+
+function normalizeResourceLabel(value: unknown): string {
+  if (typeof value !== 'string') throw new ApiError(400, 'validation_failed', 'Give the resource a name.');
+  const label = value.trim().replace(/\s+/g, ' ');
+  if (!label || label.length > RESOURCE_LABEL_MAX) {
+    throw new ApiError(400, 'validation_failed', 'Keep the resource name between 1 and 120 characters.');
+  }
+  return label;
+}
+
+function normalizeResourceKind(value: unknown): LabResourceCreateInput['kind'] {
+  if (!RESOURCE_KINDS.includes(value as LabResourceCreateInput['kind'])) {
+    throw new ApiError(400, 'validation_failed', 'Choose email resource or browser lab.');
+  }
+  return value as LabResourceCreateInput['kind'];
+}
+
+function toOwnerResourceSummary(row: {
+  id: string;
+  kind: string;
+  label: string;
+  archivedAt: Date | null;
+  createdAt: Date;
+}): LabOwnerResourceSummary {
+  return {
+    id: row.id,
+    kind: row.kind as LabOwnerResourceSummary['kind'],
+    label: row.label,
+    archivedAt: row.archivedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** All resources, including archived rows, so the Owner can see the full register. */
+export async function listLabResourcesForOwner(
+  principal: SessionPrincipal
+): Promise<LabOwnerResourceSummary[]> {
+  const owner = requireOwner(principal);
+  const db = getPrismaClient();
+  await verifyCurrentOwner(db as unknown as Prisma.TransactionClient, owner);
+  const rows = await db.labResource.findMany({
+    where: { tenantId: owner.tenantId },
+    select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+  });
+  return rows
+    .sort((left, right) => {
+      const activeOrder = Number(left.archivedAt !== null) - Number(right.archivedAt !== null);
+      return activeOrder || left.label.localeCompare(right.label) || left.id.localeCompare(right.id);
+    })
+    .map(toOwnerResourceSummary);
+}
+
+export async function createLabResource(
+  principal: SessionPrincipal,
+  input: LabResourceCreateInput
+): Promise<LabOwnerResourceSummary> {
+  const owner = requireOwner(principal);
+  const label = normalizeResourceLabel(input.label);
+  const kind = normalizeResourceKind(input.kind);
+
+  return getPrismaClient().$transaction(async (tx) => {
+    await verifyCurrentOwner(tx, owner);
+    const duplicate = await tx.labResource.findFirst({
+      where: { tenantId: owner.tenantId, archivedAt: null, label: { equals: label, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (duplicate) conflict('An active resource already uses that name.');
+
+    const resource = await tx.labResource.create({
+      data: { tenantId: owner.tenantId, kind, label },
+      select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+    });
+    await tx.auditEvent.createMany({
+      data: [{
+        tenantId: owner.tenantId,
+        actorUserId: owner.userId,
+        operationKey: `lab.resource.created.v1:${resource.id}`,
+        action: 'lab.resource.created',
+        subjectType: 'lab_resource',
+        subjectId: resource.id,
+        details: { kind: resource.kind, label: resource.label },
+      }],
+      skipDuplicates: true,
+    });
+    return toOwnerResourceSummary(resource);
+  }, TX);
+}
+
+export async function archiveLabResource(
+  principal: SessionPrincipal,
+  resourceId: string
+): Promise<LabOwnerResourceSummary> {
+  const owner = requireOwner(principal);
+  if (typeof resourceId !== 'string') {
+    throw new ApiError(400, 'validation_failed', 'Choose a resource to archive.');
+  }
+  const id = resourceId.trim();
+  if (!id || id.length > 128) {
+    throw new ApiError(400, 'validation_failed', 'Choose a resource to archive.');
+  }
+
+  return getPrismaClient().$transaction(async (tx) => {
+    await verifyCurrentOwner(tx, owner);
+    const resource = await tx.labResource.findFirst({
+      where: { tenantId: owner.tenantId, id },
+      select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+    });
+    if (!resource) notFound();
+    if (resource.archivedAt) return toOwnerResourceSummary(resource);
+
+    // Do not silently decide a waiting student's request. The Owner can deny or
+    // approve it first, then archive the resource.
+    const pending = await tx.labAccessRequest.count({
+      where: { tenantId: owner.tenantId, resourceId: id, status: 'pending' },
+    });
+    if (pending > 0) conflict('Decide the waiting requests before archiving this resource.');
+
+    const now = new Date();
+    const activeGrants = await tx.labAccessGrant.findMany({
+      where: { tenantId: owner.tenantId, resourceId: id, status: 'active' },
+      select: { studentId: true, operationKey: true },
+    });
+    if (activeGrants.length > 0) {
+      await tx.labAccessGrant.updateMany({
+        where: { tenantId: owner.tenantId, resourceId: id, status: 'active' },
+        data: { status: 'revoked', revokedAt: now, revokedByUserId: owner.userId },
+      });
+      await tx.auditEvent.createMany({
+        data: activeGrants.map((grant) => ({
+          tenantId: owner.tenantId,
+          actorUserId: owner.userId,
+          operationKey: `lab.grant.revoked.v1:${grant.operationKey}`,
+          action: 'lab.grant.revoked',
+          subjectType: 'student',
+          subjectId: grant.studentId,
+          details: { resourceId: id, reason: 'resource_archived' },
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    const archived = await tx.labResource.update({
+      where: { tenantId_id: { tenantId: owner.tenantId, id } },
+      data: { archivedAt: now },
+      select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+    });
+    await tx.auditEvent.createMany({
+      data: [{
+        tenantId: owner.tenantId,
+        actorUserId: owner.userId,
+        operationKey: `lab.resource.archived.v1:${id}`,
+        action: 'lab.resource.archived',
+        subjectType: 'lab_resource',
+        subjectId: id,
+        details: { kind: archived.kind, label: archived.label },
+      }],
+      skipDuplicates: true,
+    });
+    return toOwnerResourceSummary(archived);
   }, TX);
 }
 
