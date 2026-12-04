@@ -277,17 +277,17 @@ model TeacherInvitation {
 
 model Student {
   tenantId             String
-  id                   String             @default(cuid())
+  id                   String                  @default(cuid())
   userId               String
-  status               StudentStatus      @default(awaiting_activation)
-  tier                 StudentTier        @default(regular_mcq)
+  status               StudentStatus           @default(awaiting_activation)
+  tier                 StudentTier             @default(regular_mcq)
   schoolLevel          SchoolLevel?
-  hobbies              String[]           @default([])
+  hobbies              String[]                @default([])
   biggestStudyStruggle String?
-  onboardingAt         DateTime?          @db.Timestamptz(3)
-  activatedAt          DateTime?          @db.Timestamptz(3)
-  createdAt            DateTime           @default(now()) @db.Timestamptz(3)
-  membership           Membership         @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
+  onboardingAt         DateTime?               @db.Timestamptz(3)
+  activatedAt          DateTime?               @db.Timestamptz(3)
+  createdAt            DateTime                @default(now()) @db.Timestamptz(3)
+  membership           Membership              @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
   enrollments          Enrollment[]
   pilotAssignments     PilotCourseAssignment[]
   parentGrant          ParentReportGrant?
@@ -298,6 +298,7 @@ model Student {
   aiCalls              AiCall[]
   labAccessRequests    LabAccessRequest[]
   labAccessGrants      LabAccessGrant[]
+  labSessions          LabSession[]
 
   @@id([tenantId, id])
   @@unique([tenantId, userId])
@@ -351,34 +352,35 @@ model Enrollment {
 }
 
 model Track {
-  tenantId     String
-  id           String            @default("how_to_learn_v1")
-  title        String            @default("How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)")
-  pathRevision Int               @default(1)
-  archivedAt   DateTime?         @db.Timestamptz(3)
-  tenant       Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  chapters     Chapter[]
-  nodes        LessonNode[]
-  concepts     SubjectConcept[]
-  skills       LearningSkill[]
-  enrollments  Enrollment[]
+  tenantId         String
+  id               String                  @default("how_to_learn_v1")
+  title            String                  @default("How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)")
+  pathRevision     Int                     @default(1)
+  archivedAt       DateTime?               @db.Timestamptz(3)
+  tenant           Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  chapters         Chapter[]
+  nodes            LessonNode[]
+  concepts         SubjectConcept[]
+  skills           LearningSkill[]
+  enrollments      Enrollment[]
   pilotAssignments PilotCourseAssignment[]
-  questions    SubjectQuestion[]
+  questions        SubjectQuestion[]
 
   @@id([tenantId, id])
 }
 
 model PilotCourseAssignment {
-  tenantId   String
-  studentId  String
-  trackId    String
-  createdAt  DateTime @default(now()) @db.Timestamptz(3)
-  student    Student  @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
-  track      Track    @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  tenantId  String
+  studentId String
+  trackId   String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  student   Student  @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track     Track    @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
 
   @@id([tenantId, studentId, trackId])
   @@index([tenantId, trackId])
 }
+
 enum LabResourceKind {
   email_resource
   lab_environment
@@ -394,14 +396,16 @@ enum LabRequestStatus {
 /// Registry of email resources and lab environments a Student may be granted.
 model LabResource {
   tenantId   String
-  id         String           @default(cuid())
+  id         String               @default(cuid())
   kind       LabResourceKind
   label      String
-  archivedAt DateTime?        @db.Timestamptz(3)
-  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
-  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  archivedAt DateTime?            @db.Timestamptz(3)
+  createdAt  DateTime             @default(now()) @db.Timestamptz(3)
+  tenant     Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   requests   LabAccessRequest[]
   grants     LabAccessGrant[]
+  delivery   LabResourceDelivery?
+  sessions   LabSession[]
 
   @@id([tenantId, id])
   @@index([tenantId, kind, archivedAt])
@@ -441,6 +445,44 @@ model LabAccessGrant {
 
   @@id([tenantId, studentId, resourceId])
   @@unique([tenantId, operationKey])
+  @@index([tenantId, status, expiresAt])
+}
+
+/// AES-256-GCM delivery bundle. The plaintext is never stored in the database
+/// or the client bundle; only an authorized open-session call decrypts it.
+model LabResourceDelivery {
+  tenantId        String
+  resourceId      String
+  ciphertext      String
+  updatedAt       DateTime    @updatedAt @db.Timestamptz(3)
+  updatedByUserId String?
+  resource        LabResource @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, resourceId])
+}
+
+enum LabSessionStatus {
+  open
+  closed
+}
+
+/// One bounded opening of a resource by an authorized Student.
+model LabSession {
+  tenantId    String
+  id          String           @default(cuid())
+  studentId   String
+  resourceId  String
+  status      LabSessionStatus @default(open)
+  openedAt    DateTime         @default(now()) @db.Timestamptz(3)
+  expiresAt   DateTime         @db.Timestamptz(3)
+  closedAt    DateTime?        @db.Timestamptz(3)
+  closeReason String?
+  student     Student          @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  resource    LabResource      @relation(fields: [tenantId, resourceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@index([tenantId, studentId, status])
+  @@index([tenantId, resourceId, status])
   @@index([tenantId, status, expiresAt])
 }
 

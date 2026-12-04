@@ -5,6 +5,7 @@ import type { PrismaClient } from '../../lib/server/generated/prisma/client';
 import { ApiError } from '../../lib/server/http';
 import {
   archiveLabResource,
+  closeLabSession,
   createLabResource,
   decideLabRequest,
   listLabCatalogue,
@@ -13,12 +14,17 @@ import {
   listLabRequestsForStudent,
   listLabResourcesForOwner,
   listLabResourcesForStudent,
+  openLabSession,
   requestLabResource,
   requireLabResourceAccess,
   revokeLabGrant,
+  setLabResourceDelivery,
 } from '../../lib/server/lab-studio/access';
 
 const DAY_MS = 86_400_000;
+// The disposable database suite uses a fixed test key; production reads the
+// same variable from the server environment and fails closed when it is absent.
+process.env.LAB_DELIVERY_KEY = Buffer.alloc(32, 7).toString('base64');
 
 function hasStatus(status: number) {
   return (error: unknown) => error instanceof ApiError && error.status === status;
@@ -373,6 +379,206 @@ export async function verifyLabAccess(
   assert.equal(archivedRequest?.resourceLabel, 'Managed inbox');
   assert.ok((await listLabResourcesForOwner(owner)).some((row) => row.id === created.id && row.archivedAt));
   console.log('PASS an archived resource keeps its request and grant history readable');
+  checks += 1;
+
+
+  // #26: real delivery and session lifecycle. Both resources are fresh so the
+  // lifecycle assertions cannot inherit a revoked or expired fixture grant.
+  const sessionInbox = await createLabResource(owner, {
+    kind: 'email_resource',
+    label: 'Session inbox',
+  });
+  const sessionBrowser = await createLabResource(owner, {
+    kind: 'lab_environment',
+    label: 'Session browser',
+  });
+  const configuredEmail = await setLabResourceDelivery(owner, {
+    resourceId: sessionInbox.id,
+    delivery: {
+      kind: 'email_resource',
+      loginUrl: 'https://mail.example.test/login',
+      email: 'lab@example.test',
+      password: 'inbox-secret',
+      instructions: 'Open the shared inbox.',
+    },
+  });
+  const configuredBrowser = await setLabResourceDelivery(owner, {
+    resourceId: sessionBrowser.id,
+    delivery: {
+      kind: 'lab_environment',
+      launchUrl: 'https://lab.example.test/room',
+      accessCode: 'room-code',
+      instructions: null,
+    },
+  });
+  assert.equal(configuredEmail.deliveryReady, true);
+  assert.equal(configuredBrowser.deliveryReady, true);
+  const storedDelivery = await db.labResourceDelivery.findUniqueOrThrow({
+    where: { tenantId_resourceId: { tenantId, resourceId: sessionInbox.id } },
+  });
+  assert.ok(storedDelivery.ciphertext.startsWith('v1.'));
+  assert.ok(!storedDelivery.ciphertext.includes('inbox-secret'));
+  const publishedCatalogue = await listLabCatalogue(first);
+  assert.equal(publishedCatalogue.find((row) => row.id === sessionInbox.id)?.deliveryReady, true);
+  assert.ok(!JSON.stringify(publishedCatalogue).includes('inbox-secret'));
+  await assert.rejects(setLabResourceDelivery(first, {
+    resourceId: sessionInbox.id,
+    delivery: {
+      kind: 'email_resource',
+      loginUrl: 'https://mail.example.test/login',
+      email: 'lab@example.test',
+      password: 'inbox-secret',
+      instructions: null,
+    },
+  }), hasStatus(403));
+  await assert.rejects(setLabResourceDelivery(owner, {
+    resourceId: sessionInbox.id,
+    delivery: {
+      kind: 'lab_environment',
+      launchUrl: 'https://lab.example.test/room',
+      accessCode: null,
+      instructions: null,
+    },
+  }), hasStatus(400));
+  console.log('PASS delivery is encrypted, Owner-only and never published in the catalogue');
+  checks += 1;
+
+  const sessionExpiry = new Date(Date.now() + DAY_MS);
+  await db.labAccessGrant.create({
+    data: {
+      tenantId, studentId: first.student.id, resourceId: sessionInbox.id, status: 'active',
+      expiresAt: sessionExpiry, operationKey: 'fixture.session.inbox',
+    },
+  });
+  const openedEmail = await openLabSession(first, sessionInbox.id);
+  assert.equal(openedEmail.delivery.kind, 'email_resource');
+  if (openedEmail.delivery.kind !== 'email_resource') throw new Error('Expected an email delivery');
+  assert.equal(openedEmail.delivery.email, 'lab@example.test');
+  assert.equal(openedEmail.delivery.password, 'inbox-secret');
+  assert.equal(openedEmail.session.status, 'open');
+  assert.equal(openedEmail.session.resourceLabel, 'Session inbox');
+  assert.equal(
+    await db.auditEvent.count({ where: { tenantId, action: 'lab.session.opened', subjectId: sessionInbox.id } }),
+    1
+  );
+  console.log('PASS an approved, unexpired grant opens its own email resource and audits the open');
+  checks += 1;
+
+  // A missing grant on another live resource, a second student, a pending
+  // student and a denied request must all fail without returning a payload.
+  await assert.rejects(openLabSession(first, sessionBrowser.id), hasStatus(404));
+  await assert.rejects(openLabSession(second, sessionInbox.id), hasStatus(404));
+  await assert.rejects(openLabSession(pending, sessionInbox.id), hasStatus(403));
+  await assert.rejects(openLabSession(first, reviewLab), hasStatus(404));
+  assert.ok(
+    await db.auditEvent.count({ where: { tenantId, action: 'lab.session.denied' } }) >= 3,
+    'each active caller without a live grant is audited'
+  );
+  console.log('PASS denied, pending and other students receive no credentials and active denials are audited');
+  checks += 1;
+
+  const closedEmail = await closeLabSession(first, { sessionId: openedEmail.session.id });
+  assert.equal(closedEmail.status, 'closed');
+  assert.equal(closedEmail.closeReason, 'student');
+  assert.equal(
+    await db.auditEvent.count({ where: { tenantId, action: 'lab.session.closed', subjectId: sessionInbox.id } }),
+    1
+  );
+  console.log('PASS the student can close the session and the close is audited once');
+  checks += 1;
+
+  const openedForRevoke = await openLabSession(first, sessionInbox.id);
+  await revokeLabGrant(owner, { studentId: first.student.id, resourceId: sessionInbox.id });
+  const revokedSession = await db.labSession.findUniqueOrThrow({
+    where: { tenantId_id: { tenantId, id: openedForRevoke.session.id } },
+  });
+  assert.equal(revokedSession.status, 'closed');
+  assert.equal(revokedSession.closeReason, 'grant_revoked');
+  await assert.rejects(openLabSession(first, sessionInbox.id), hasStatus(404));
+  console.log('PASS revoking a grant closes its live session and blocks the next open');
+  checks += 1;
+
+  await db.labAccessGrant.create({
+    data: {
+      tenantId, studentId: first.student.id, resourceId: sessionBrowser.id, status: 'active',
+      expiresAt: sessionExpiry, operationKey: 'fixture.session.browser',
+    },
+  });
+  const openedBrowser = await openLabSession(first, sessionBrowser.id);
+  assert.equal(openedBrowser.delivery.kind, 'lab_environment');
+  if (openedBrowser.delivery.kind !== 'lab_environment') throw new Error('Expected a browser delivery');
+  assert.equal(openedBrowser.delivery.launchUrl, 'https://lab.example.test/room');
+  assert.equal(openedBrowser.delivery.accessCode, 'room-code');
+  await closeLabSession(first, { sessionId: openedBrowser.session.id });
+  console.log('PASS a browser lab opens only its own launch URL and access code');
+  checks += 1;
+
+  // Rotate the email bundle while a session is open: the old session closes and
+  // the next open decrypts the new password.
+  await db.labAccessGrant.update({
+    where: grantKey(first.student.id, sessionInbox.id),
+    data: { status: 'active', revokedAt: null, expiresAt: new Date(Date.now() + DAY_MS) },
+  });
+  const openedForRotation = await openLabSession(first, sessionInbox.id);
+  await setLabResourceDelivery(owner, {
+    resourceId: sessionInbox.id,
+    delivery: {
+      kind: 'email_resource',
+      loginUrl: 'https://mail.example.test/login',
+      email: 'lab@example.test',
+      password: 'rotated-secret',
+      instructions: null,
+    },
+  });
+  const rotatedSession = await db.labSession.findUniqueOrThrow({
+    where: { tenantId_id: { tenantId, id: openedForRotation.session.id } },
+  });
+  assert.equal(rotatedSession.status, 'closed');
+  assert.equal(rotatedSession.closeReason, 'delivery_updated');
+  const reopenedAfterRotation = await openLabSession(first, sessionInbox.id);
+  if (reopenedAfterRotation.delivery.kind !== 'email_resource') throw new Error('Expected an email delivery');
+  assert.equal(reopenedAfterRotation.delivery.password, 'rotated-secret');
+  console.log('PASS rotating delivery closes the old session and releases only the new bundle');
+  checks += 1;
+
+  // Expiry is enforced without a background job: the catalogue refresh closes
+  // the session at the grant deadline and the next open is refused.
+  await db.labAccessGrant.update({
+    where: grantKey(first.student.id, sessionInbox.id),
+    data: { expiresAt: new Date(Date.now() + DAY_MS) },
+  });
+  const openedForExpiry = await openLabSession(first, sessionInbox.id);
+  const past = new Date(Date.now() - 1_000);
+  await db.labAccessGrant.update({
+    where: grantKey(first.student.id, sessionInbox.id),
+    data: { expiresAt: past },
+  });
+  await db.labSession.update({
+    where: { tenantId_id: { tenantId, id: openedForExpiry.session.id } },
+    data: { expiresAt: past },
+  });
+  await listLabCatalogue(first);
+  const expiredSession = await db.labSession.findUniqueOrThrow({
+    where: { tenantId_id: { tenantId, id: openedForExpiry.session.id } },
+  });
+  assert.equal(expiredSession.status, 'closed');
+  assert.equal(expiredSession.closeReason, 'expired');
+  await assert.rejects(openLabSession(first, sessionInbox.id), hasStatus(404));
+  console.log('PASS grant expiry closes a live session on the next catalogue refresh');
+  checks += 1;
+
+  await db.labAccessGrant.update({
+    where: grantKey(first.student.id, sessionInbox.id),
+    data: { status: 'active', revokedAt: null, expiresAt: new Date(Date.now() + DAY_MS) },
+  });
+  const openedForArchive = await openLabSession(first, sessionInbox.id);
+  await archiveLabResource(owner, sessionInbox.id);
+  const archivedSession = await db.labSession.findUniqueOrThrow({
+    where: { tenantId_id: { tenantId, id: openedForArchive.session.id } },
+  });
+  assert.equal(archivedSession.status, 'closed');
+  assert.equal(archivedSession.closeReason, 'resource_archived');
+  console.log('PASS archiving a resource closes its live session');
   checks += 1;
 
   assert.equal(await db.labAccessGrant.count({ where: { tenantId, studentId: second.student.id } }), 0);

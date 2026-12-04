@@ -1,7 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import type { SessionPrincipal } from '@/lib/identity/contracts';
 import type {
+  LabCloseSessionInput,
   LabDecisionInput,
+  LabDeliveryInput,
   LabGrantSummary,
+  LabOpenSession,
   LabOwnerGrantSummary,
   LabOwnerRequestSummary,
   LabOwnerResourceSummary,
@@ -9,11 +13,14 @@ import type {
   LabResourceCreateInput,
   LabResourceSummary,
   LabRevokeInput,
+  LabSessionCloseReason,
+  LabSessionSummary,
 } from '@/lib/lab-studio/contracts';
 import { getPrismaClient } from '../db/client';
 import type { Prisma } from '../generated/prisma/client';
 import { expiryFor } from '@/lib/lab-studio/expiry';
 import { ApiError } from '../http';
+import { decryptLabDelivery, encryptLabDelivery, normalizeLabDelivery } from './delivery';
 
 const DAY_MS = 86_400_000;
 const REQUEST_HISTORY_MS = 30 * DAY_MS;
@@ -79,13 +86,43 @@ function liveGrant(tenantId: string, studentId: string): Prisma.LabAccessGrantWh
 
 function toResourceSummary(row: {
   expiresAt: Date;
-  resource: { id: string; kind: string; label: string };
+  resource: { id: string; kind: string; label: string; delivery: { resourceId: string } | null };
 }): LabResourceSummary {
   return {
     id: row.resource.id,
     kind: row.resource.kind as LabResourceSummary['kind'],
     label: row.resource.label,
     expiresAt: row.expiresAt.toISOString(),
+    deliveryReady: Boolean(row.resource.delivery),
+  };
+}
+
+function normalizeResourceId(value: unknown, message = 'Choose a resource.'): string {
+  if (typeof value !== 'string') throw new ApiError(400, 'validation_failed', message);
+  const id = value.trim();
+  if (!id || id.length > 128) throw new ApiError(400, 'validation_failed', message);
+  return id;
+}
+
+function toSessionSummary(row: {
+  id: string;
+  resourceId: string;
+  resource: { label: string };
+  status: string;
+  openedAt: Date;
+  expiresAt: Date;
+  closedAt: Date | null;
+  closeReason: string | null;
+}): LabSessionSummary {
+  return {
+    id: row.id,
+    resourceId: row.resourceId,
+    resourceLabel: row.resource.label,
+    status: row.status as LabSessionSummary['status'],
+    openedAt: row.openedAt.toISOString(),
+    expiresAt: row.expiresAt.toISOString(),
+    closedAt: row.closedAt?.toISOString() ?? null,
+    closeReason: row.closeReason as LabSessionCloseReason | null,
   };
 }
 
@@ -122,7 +159,12 @@ export async function listLabResourcesForStudent(
   const student = requireActiveStudent(principal);
   const rows = await getPrismaClient().labAccessGrant.findMany({
     where: liveGrant(principal.tenantId, student.id),
-    select: { expiresAt: true, resource: { select: { id: true, kind: true, label: true } } },
+    select: {
+      expiresAt: true,
+      resource: {
+        select: { id: true, kind: true, label: true, delivery: { select: { resourceId: true } } },
+      },
+    },
     orderBy: [{ resource: { label: 'asc' } }, { resourceId: 'asc' }],
   });
   return rows.map(toResourceSummary);
@@ -409,6 +451,11 @@ export async function revokeLabGrant(
     if (revoked.count === 0) {
       const existing = await tx.labAccessGrant.findUnique({ where: { tenantId_studentId_resourceId: key }, select: { status: true } });
       if (!existing) notFound();
+      // Heal an interrupted earlier revoke: no open session may survive it.
+      await closeOpenLabSessions(tx, {
+        tenantId, resourceId: input.resourceId, studentId: input.studentId,
+        reason: 'grant_revoked', actorUserId: owner.userId,
+      });
       return;
     }
 
@@ -427,6 +474,10 @@ export async function revokeLabGrant(
         details: { resourceId: input.resourceId },
       }],
       skipDuplicates: true,
+    });
+    await closeOpenLabSessions(tx, {
+      tenantId, resourceId: input.resourceId, studentId: input.studentId,
+      reason: 'grant_revoked', actorUserId: owner.userId,
     });
   }, TX);
 }
@@ -456,6 +507,7 @@ function toOwnerResourceSummary(row: {
   label: string;
   archivedAt: Date | null;
   createdAt: Date;
+  delivery: { updatedAt: Date } | null;
 }): LabOwnerResourceSummary {
   return {
     id: row.id,
@@ -463,6 +515,8 @@ function toOwnerResourceSummary(row: {
     label: row.label,
     archivedAt: row.archivedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
+    deliveryReady: Boolean(row.delivery),
+    deliveryUpdatedAt: row.delivery?.updatedAt.toISOString() ?? null,
   };
 }
 
@@ -475,7 +529,10 @@ export async function listLabResourcesForOwner(
   await verifyCurrentOwner(db as unknown as Prisma.TransactionClient, owner);
   const rows = await db.labResource.findMany({
     where: { tenantId: owner.tenantId },
-    select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+    select: {
+        id: true, kind: true, label: true, archivedAt: true, createdAt: true,
+        delivery: { select: { updatedAt: true } },
+      },
   });
   return rows
     .sort((left, right) => {
@@ -503,7 +560,10 @@ export async function createLabResource(
 
     const resource = await tx.labResource.create({
       data: { tenantId: owner.tenantId, kind, label },
-      select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+      select: {
+        id: true, kind: true, label: true, archivedAt: true, createdAt: true,
+        delivery: { select: { updatedAt: true } },
+      },
     });
     await tx.auditEvent.createMany({
       data: [{
@@ -538,7 +598,10 @@ export async function archiveLabResource(
     await verifyCurrentOwner(tx, owner);
     const resource = await tx.labResource.findFirst({
       where: { tenantId: owner.tenantId, id },
-      select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+      select: {
+        id: true, kind: true, label: true, archivedAt: true, createdAt: true,
+        delivery: { select: { updatedAt: true } },
+      },
     });
     if (!resource) notFound();
     if (resource.archivedAt) return toOwnerResourceSummary(resource);
@@ -574,10 +637,18 @@ export async function archiveLabResource(
       });
     }
 
+    await closeOpenLabSessions(tx, {
+      tenantId: owner.tenantId, resourceId: id,
+      reason: 'resource_archived', actorUserId: owner.userId,
+    });
+
     const archived = await tx.labResource.update({
       where: { tenantId_id: { tenantId: owner.tenantId, id } },
       data: { archivedAt: now },
-      select: { id: true, kind: true, label: true, archivedAt: true, createdAt: true },
+      select: {
+        id: true, kind: true, label: true, archivedAt: true, createdAt: true,
+        delivery: { select: { updatedAt: true } },
+      },
     });
     await tx.auditEvent.createMany({
       data: [{
@@ -595,15 +666,306 @@ export async function archiveLabResource(
   }, TX);
 }
 
+async function closeOpenLabSessions(
+  db: Prisma.TransactionClient,
+  input: {
+    tenantId: string;
+    resourceId: string;
+    studentId?: string;
+    reason: LabSessionCloseReason;
+    actorUserId: string;
+  }
+): Promise<void> {
+  const rows = await db.labSession.findMany({
+    where: {
+      tenantId: input.tenantId,
+      resourceId: input.resourceId,
+      status: 'open',
+      ...(input.studentId ? { studentId: input.studentId } : {}),
+    },
+    select: { id: true, studentId: true },
+  });
+  if (rows.length === 0) return;
+
+  const closedAt = new Date();
+  await db.labSession.updateMany({
+    where: { tenantId: input.tenantId, id: { in: rows.map((row) => row.id) }, status: 'open' },
+    data: { status: 'closed', closedAt, closeReason: input.reason },
+  });
+  await db.auditEvent.createMany({
+    data: rows.map((row) => ({
+      tenantId: input.tenantId,
+      actorUserId: input.actorUserId,
+      operationKey: `lab.session.closed.v1:${row.id}`,
+      action: 'lab.session.closed',
+      subjectType: 'lab_resource',
+      subjectId: input.resourceId,
+      details: { reason: input.reason, sessionId: row.id, studentId: row.studentId },
+    })),
+    skipDuplicates: true,
+  });
+}
+
+/**
+ * Expiry is enforced by the open/close checks. This lazy sweep closes any
+ * session whose grant deadline passed while the Student left the page open.
+ * The Student who refreshes the catalogue is the actor for its audit event.
+ */
+async function closeExpiredLabSessions(
+  db: Prisma.TransactionClient,
+  tenantId: string,
+  studentId: string
+): Promise<void> {
+  const expired = await db.labSession.findMany({
+    where: { tenantId, studentId, status: 'open', expiresAt: { lte: new Date() } },
+    select: { id: true, resourceId: true, student: { select: { userId: true } } },
+  });
+  if (expired.length === 0) return;
+
+  const closedAt = new Date();
+  await db.labSession.updateMany({
+    where: { tenantId, id: { in: expired.map((row) => row.id) }, status: 'open' },
+    data: { status: 'closed', closedAt, closeReason: 'expired' },
+  });
+  await db.auditEvent.createMany({
+    data: expired.map((row) => ({
+      tenantId,
+      actorUserId: row.student.userId,
+      operationKey: `lab.session.closed.v1:${row.id}`,
+      action: 'lab.session.closed',
+      subjectType: 'lab_resource',
+      subjectId: row.resourceId,
+      details: { reason: 'expired', sessionId: row.id },
+    })),
+    skipDuplicates: true,
+  });
+}
+
+async function auditDeniedSession(
+  tx: Prisma.TransactionClient,
+  input: { tenantId: string; actorUserId: string; resourceId: string; reason: string }
+): Promise<void> {
+  await tx.auditEvent.create({
+    data: {
+      tenantId: input.tenantId,
+      actorUserId: input.actorUserId,
+      operationKey: `lab.session.denied.v1:${input.actorUserId}:${input.resourceId}:${randomUUID()}`,
+      action: 'lab.session.denied',
+      subjectType: 'lab_resource',
+      subjectId: input.resourceId,
+      details: { reason: input.reason },
+    },
+  });
+}
+
+/** Store an Owner-managed delivery bundle, encrypted at rest. */
+export async function setLabResourceDelivery(
+  principal: SessionPrincipal,
+  input: { resourceId: string; delivery: LabDeliveryInput }
+): Promise<LabOwnerResourceSummary> {
+  const owner = requireOwner(principal);
+  const resourceId = normalizeResourceId(input.resourceId, 'Choose a resource to configure.');
+
+  return getPrismaClient().$transaction(async (tx) => {
+    await verifyCurrentOwner(tx, owner);
+    const resource = await tx.labResource.findFirst({
+      where: { tenantId: owner.tenantId, id: resourceId },
+      select: {
+        id: true, kind: true, label: true, archivedAt: true, createdAt: true,
+        delivery: { select: { updatedAt: true } },
+      },
+    });
+    if (!resource) notFound();
+    if (resource.archivedAt) conflict('Archived resources cannot receive delivery details.');
+
+    const delivery = normalizeLabDelivery(resource.kind as LabResourceSummary['kind'], input.delivery);
+    const ciphertext = encryptLabDelivery(delivery, { tenantId: owner.tenantId, resourceId });
+    await tx.labResourceDelivery.upsert({
+      where: { tenantId_resourceId: { tenantId: owner.tenantId, resourceId } },
+      create: {
+        tenantId: owner.tenantId,
+        resourceId,
+        ciphertext,
+        updatedByUserId: owner.userId,
+      },
+      update: { ciphertext, updatedByUserId: owner.userId },
+    });
+
+    // Rotating the bundle invalidates every credential already handed out in
+    // an open session. The next open uses the new bundle.
+    await closeOpenLabSessions(tx, {
+      tenantId: owner.tenantId,
+      resourceId,
+      reason: 'delivery_updated',
+      actorUserId: owner.userId,
+    });
+    await tx.auditEvent.create({
+      data: {
+        tenantId: owner.tenantId,
+        actorUserId: owner.userId,
+        operationKey: `lab.resource.delivery.updated.v1:${resourceId}:${randomUUID()}`,
+        action: 'lab.resource.delivery.updated',
+        subjectType: 'lab_resource',
+        subjectId: resourceId,
+        details: { kind: resource.kind },
+      },
+    });
+
+    const updated = await tx.labResource.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId: owner.tenantId, id: resourceId } },
+      select: {
+        id: true, kind: true, label: true, archivedAt: true, createdAt: true,
+        delivery: { select: { updatedAt: true } },
+      },
+    });
+    return toOwnerResourceSummary(updated);
+  }, TX);
+}
+
+/**
+ * Open one resource for one active Student. The grant, resource kind, delivery
+ * bundle and session creation are checked inside one transaction. A caller who
+ * holds no live grant gets the same 404 whether the resource exists or not.
+ */
+export async function openLabSession(
+  principal: SessionPrincipal,
+  resourceId: string
+): Promise<LabOpenSession> {
+  const student = requireActiveStudent(principal);
+  const id = normalizeResourceId(resourceId);
+  const tenantId = principal.tenantId;
+
+  const outcome = await getPrismaClient().$transaction(async (tx): Promise<
+    | { kind: 'opened'; value: LabOpenSession }
+    | { kind: 'denied'; reason: 'no_live_grant' | 'delivery_not_ready' }
+  > => {
+    await closeExpiredLabSessions(tx, tenantId, student.id);
+    const grant = await tx.labAccessGrant.findFirst({
+      where: { ...liveGrant(tenantId, student.id), resourceId: id },
+      select: {
+        expiresAt: true,
+        resource: {
+          select: {
+            id: true,
+            label: true,
+            kind: true,
+            delivery: { select: { ciphertext: true } },
+          },
+        },
+      },
+    });
+    if (!grant) return { kind: 'denied', reason: 'no_live_grant' };
+    if (!grant.resource.delivery) return { kind: 'denied', reason: 'delivery_not_ready' };
+
+    const delivery = decryptLabDelivery(grant.resource.delivery.ciphertext, grant.resource.kind as LabResourceSummary['kind'], {
+      tenantId, resourceId: id,
+    });
+    const session = await tx.labSession.create({
+      data: {
+        tenantId,
+        studentId: student.id,
+        resourceId: id,
+        expiresAt: grant.expiresAt,
+      },
+      select: {
+        id: true, resourceId: true, status: true, openedAt: true, expiresAt: true,
+        closedAt: true, closeReason: true, resource: { select: { label: true } },
+      },
+    });
+    await tx.auditEvent.create({
+      data: {
+        tenantId,
+        actorUserId: principal.userId,
+        operationKey: `lab.session.opened.v1:${session.id}`,
+        action: 'lab.session.opened',
+        subjectType: 'lab_resource',
+        subjectId: id,
+        details: { sessionId: session.id, expiresAt: session.expiresAt.toISOString() },
+      },
+    });
+
+    return {
+      kind: 'opened',
+      value: { session: toSessionSummary(session) as LabOpenSession['session'], delivery },
+    };
+  }, TX);
+
+  if (outcome.kind === 'denied') {
+    // Auditing inside the transaction that throws would roll the denial back.
+    await getPrismaClient().$transaction((tx) => auditDeniedSession(tx, {
+      tenantId, actorUserId: principal.userId, resourceId: id, reason: outcome.reason,
+    }));
+    if (outcome.reason === 'delivery_not_ready') {
+      throw new ApiError(409, 'delivery_not_ready', 'The Owner is still setting up this resource.');
+    }
+    notFound();
+  }
+  return outcome.value;
+}
+
+/** Close the caller's own session. Closing twice is idempotent. */
+export async function closeLabSession(
+  principal: SessionPrincipal,
+  input: LabCloseSessionInput
+): Promise<LabSessionSummary> {
+  const student = requireActiveStudent(principal);
+  const sessionId = normalizeResourceId(input.sessionId, 'Choose a session to close.');
+  const tenantId = principal.tenantId;
+
+  return getPrismaClient().$transaction(async (tx) => {
+    const session = await tx.labSession.findFirst({
+      where: { tenantId, id: sessionId, studentId: student.id },
+      select: {
+        id: true, resourceId: true, status: true, openedAt: true, expiresAt: true,
+        closedAt: true, closeReason: true, resource: { select: { label: true } },
+      },
+    });
+    if (!session) notFound();
+    if (session.status === 'closed') return toSessionSummary(session);
+
+    const closedAt = new Date();
+    const reason: LabSessionCloseReason = session.expiresAt.getTime() <= closedAt.getTime()
+      ? 'expired'
+      : 'student';
+    const updated = await tx.labSession.update({
+      where: { tenantId_id: { tenantId, id: sessionId } },
+      data: { status: 'closed', closedAt, closeReason: reason },
+      select: {
+        id: true, resourceId: true, status: true, openedAt: true, expiresAt: true,
+        closedAt: true, closeReason: true, resource: { select: { label: true } },
+      },
+    });
+    await tx.auditEvent.createMany({
+      data: [{
+        tenantId,
+        actorUserId: principal.userId,
+        operationKey: `lab.session.closed.v1:${sessionId}`,
+        action: 'lab.session.closed',
+        subjectType: 'lab_resource',
+        subjectId: session.resourceId,
+        details: { reason, sessionId },
+      }],
+      skipDuplicates: true,
+    });
+    return toSessionSummary(updated);
+  }, TX);
+}
+
 /** Every visible resource, with the student's expiry when they hold a grant. */
 export async function listLabCatalogue(principal: SessionPrincipal): Promise<LabResourceSummary[]> {
   const student = requireActiveStudent(principal);
-  const rows = await getPrismaClient().labResource.findMany({
+  const db = getPrismaClient();
+  // A Student can leave the page open past expiry. Refresh the session state
+  // whenever they load the catalogue so an expired session is closed in the
+  // database and audited, not merely hidden by the UI.
+  await closeExpiredLabSessions(db as unknown as Prisma.TransactionClient, principal.tenantId, student.id);
+  const rows = await db.labResource.findMany({
     where: { tenantId: principal.tenantId, archivedAt: null },
     select: {
       id: true,
       kind: true,
       label: true,
+      delivery: { select: { resourceId: true } },
       grants: {
         where: { studentId: student.id, status: 'active', expiresAt: { gt: new Date() } },
         select: { expiresAt: true },
@@ -611,11 +973,12 @@ export async function listLabCatalogue(principal: SessionPrincipal): Promise<Lab
     },
     orderBy: [{ label: 'asc' }, { id: 'asc' }],
   });
-  return rows.map(({ grants, ...resource }) => ({
+  return rows.map(({ grants, delivery, ...resource }) => ({
     id: resource.id,
     kind: resource.kind as LabResourceSummary['kind'],
     label: resource.label,
     expiresAt: grants[0]?.expiresAt.toISOString() ?? null,
+    deliveryReady: Boolean(delivery),
   }));
 }
 

@@ -7,6 +7,60 @@ export interface LabResourceSummary {
   kind: LabResourceKindName;
   label: string;
   expiresAt: string | null;
+  /** True when the Owner has stored a delivery bundle for this resource. */
+  deliveryReady: boolean;
+}
+
+/**
+ * The credential payload is encrypted at rest and is only returned inside an
+ * authorized open-session response. It never enters the catalogue.
+ */
+export interface LabEmailDelivery {
+  kind: 'email_resource';
+  loginUrl: string;
+  email: string;
+  password: string;
+  instructions: string | null;
+}
+
+export interface LabBrowserDelivery {
+  kind: 'lab_environment';
+  launchUrl: string;
+  accessCode: string | null;
+  instructions: string | null;
+}
+
+export type LabDelivery = LabEmailDelivery | LabBrowserDelivery;
+
+export type LabDeliveryInput = LabDelivery;
+
+export type LabSessionStatusName = 'open' | 'closed';
+
+export type LabSessionCloseReason =
+  | 'student'
+  | 'expired'
+  | 'grant_revoked'
+  | 'resource_archived'
+  | 'delivery_updated';
+
+export interface LabSessionSummary {
+  id: string;
+  resourceId: string;
+  resourceLabel: string;
+  status: LabSessionStatusName;
+  openedAt: string;
+  expiresAt: string;
+  closedAt: string | null;
+  closeReason: LabSessionCloseReason | null;
+}
+
+export interface LabOpenSession {
+  session: LabSessionSummary & { status: 'open' };
+  delivery: LabDelivery;
+}
+
+export interface LabCloseSessionInput {
+  sessionId: string;
 }
 
 export interface LabRequestSummary {
@@ -68,6 +122,8 @@ export interface LabOwnerResourceSummary {
   label: string;
   archivedAt: string | null;
   createdAt: string;
+  deliveryReady: boolean;
+  deliveryUpdatedAt: string | null;
 }
 
 export interface LabResourceCreateInput {
