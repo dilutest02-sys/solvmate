@@ -17,6 +17,8 @@ export interface LabRequestSummary {
   requestedAt: string;
   decidedAt: string | null;
   note: string | null;
+  /** The first instant a new request is allowed after an approved/denied decision. */
+  retryAt: string | null;
 }
 
 export type LabDecision = 'approve' | 'deny';
@@ -49,9 +51,15 @@ export interface LabOwnerGrantSummary {
   expiresAt: string;
 }
 
+export interface LabPriorDenialSummary {
+  decidedAt: string;
+  note: string | null;
+}
+
 export interface LabOwnerRequestSummary extends LabRequestSummary {
   studentName: string;
   resourceLabel: string;
+  priorDenial: LabPriorDenialSummary | null;
 }
 
 export interface LabOwnerOverview {

@@ -14,6 +14,7 @@ import { expiryFor } from '@/lib/lab-studio/expiry';
 import { ApiError } from '../http';
 
 const DAY_MS = 86_400_000;
+const REQUEST_HISTORY_MS = 30 * DAY_MS;
 const TX = { isolationLevel: 'ReadCommitted', maxWait: 30_000, timeout: 60_000 } as const;
 
 function forbidden(): never {
@@ -103,6 +104,11 @@ function toRequestSummary(row: {
     requestedAt: row.requestedAt.toISOString(),
     decidedAt: row.decidedAt?.toISOString() ?? null,
     note: row.note,
+    retryAt: row.status === 'approved' || row.status === 'denied'
+      ? row.decidedAt
+        ? new Date(row.decidedAt.getTime() + DAY_MS).toISOString()
+        : null
+      : null,
   };
 }
 
@@ -137,8 +143,19 @@ export async function listLabRequestsForStudent(
   principal: SessionPrincipal
 ): Promise<LabRequestSummary[]> {
   const student = requireActiveStudent(principal);
+  const cutoff = new Date(Date.now() - REQUEST_HISTORY_MS);
   const rows = await getPrismaClient().labAccessRequest.findMany({
-    where: { tenantId: principal.tenantId, studentId: student.id },
+    // Keep every pending request visible. Decided history leaves this list 30
+    // days after the decision, while the database and audit trail retain it.
+    where: {
+      tenantId: principal.tenantId,
+      studentId: student.id,
+      OR: [
+        { status: 'pending' },
+        { status: 'withdrawn', requestedAt: { gte: cutoff } },
+        { decidedAt: { gte: cutoff } },
+      ],
+    },
     select: {
       id: true, studentId: true, resourceId: true, status: true,
       requestedAt: true, decidedAt: true, note: true,
@@ -164,10 +181,35 @@ export async function listLabRequestsForOwner(
     },
     orderBy: [{ requestedAt: 'asc' }, { id: 'asc' }],
   });
+  if (rows.length === 0) return [];
+
+  // One batched lookup gives each pending row its most recent visible denial.
+  // A denial can only precede the pending request for the same student/resource.
+  const cutoff = new Date(Date.now() - REQUEST_HISTORY_MS);
+  const denials = await db.labAccessRequest.findMany({
+    where: {
+      tenantId: owner.tenantId,
+      status: 'denied',
+      decidedAt: { gte: cutoff },
+      OR: rows.map((row) => ({ studentId: row.studentId, resourceId: row.resourceId })),
+    },
+    select: { studentId: true, resourceId: true, decidedAt: true, note: true },
+    orderBy: [{ decidedAt: 'desc' }, { id: 'desc' }],
+  });
+  const priorDenials = new Map<string, { decidedAt: string; note: string | null }>();
+  for (const denial of denials) {
+    if (!denial.decidedAt) continue;
+    const key = `${denial.studentId}:${denial.resourceId}`;
+    if (!priorDenials.has(key)) {
+      priorDenials.set(key, { decidedAt: denial.decidedAt.toISOString(), note: denial.note });
+    }
+  }
+
   return rows.map((row) => ({
     ...toRequestSummary(row),
     studentName: row.student.membership.user.displayName,
     resourceLabel: row.resource.label,
+    priorDenial: priorDenials.get(`${row.studentId}:${row.resourceId}`) ?? null,
   }));
 }
 

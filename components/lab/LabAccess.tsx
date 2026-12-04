@@ -76,14 +76,14 @@ function useLabAction() {
   return { busy, error, run };
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-function formatExpiry(iso: string): string {
+function formatKolkata(iso: string): string {
   return `${new Date(iso).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
   })} IST`;
+}
+
+function isFuture(iso: string): boolean {
+  return new Date(iso).getTime() > Date.now();
 }
 
 function LoadStateView({ error, reload }: { error?: string; reload: () => void }) {
@@ -114,7 +114,7 @@ export function OwnerLabAccess() {
   if (loading) return <LoadStateView reload={reload} />;
   if (error || !data || data.kind !== 'teacher') return <LoadStateView error={error} reload={reload} />;
 
-  const expiryPreview = now ? formatExpiry(expiryFor(now, days).toISOString()) : null;
+  const expiryPreview = now ? formatKolkata(expiryFor(now, days).toISOString()) : null;
 
   return (
     <>
@@ -155,8 +155,13 @@ export function OwnerLabAccess() {
           <View key={request.id} style={styles.row}>
             <ThemedText variant="bodySemiBold">{request.studentName}</ThemedText>
             <ThemedText variant="caption" style={styles.subdued}>
-              {request.resourceLabel} · asked {formatDate(request.requestedAt)}
+              {request.resourceLabel} · asked {formatKolkata(request.requestedAt)}
             </ThemedText>
+            {request.priorDenial ? (
+              <ThemedText variant="caption" style={styles.subdued}>
+                Earlier denial {formatKolkata(request.priorDenial.decidedAt)}: {request.priorDenial.note ?? 'No reason recorded.'}
+              </ThemedText>
+            ) : null}
             <View style={styles.actions}>
               <Button
                 title={`Approve for ${days} ${days === 1 ? 'day' : 'days'}`}
@@ -193,7 +198,7 @@ export function OwnerLabAccess() {
           <View key={`${grant.studentId}-${grant.resourceId}`} style={styles.row}>
             <ThemedText variant="bodySemiBold">{grant.studentName}</ThemedText>
             <ThemedText variant="caption" style={styles.subdued}>
-              {grant.resourceLabel} · {grant.status} until {formatExpiry(grant.expiresAt)}
+              {grant.resourceLabel} · {grant.status} until {formatKolkata(grant.expiresAt)}
             </ThemedText>
             {grant.status === 'active' ? (
               <Button
@@ -233,6 +238,10 @@ export function StudentLabAccess() {
   const pendingResourceIds = new Set(
     data.requests.filter(request => request.status === 'pending').map(request => request.resourceId)
   );
+  const latestByResource = new Map<string, (typeof data.requests)[number]>();
+  for (const request of data.requests) {
+    if (!latestByResource.has(request.resourceId)) latestByResource.set(request.resourceId, request);
+  }
 
   return (
     <>
@@ -240,27 +249,35 @@ export function StudentLabAccess() {
         <ThemedText variant="sectionHeader">Resources</ThemedText>
         {data.resources.length === 0 ? (
           <ThemedText variant="body">No lab resources have been set up yet.</ThemedText>
-        ) : data.resources.map((resource) => (
-          <View key={resource.id} style={styles.row}>
-            <ThemedText variant="bodySemiBold">{resource.label}</ThemedText>
-            {resource.expiresAt ? (
-              <ThemedText variant="caption" style={styles.subdued}>
-                Access until {formatExpiry(resource.expiresAt)}
-              </ThemedText>
-            ) : pendingResourceIds.has(resource.id) ? (
-              <ThemedText variant="caption" style={styles.subdued}>Waiting for the Owner</ThemedText>
-            ) : (
-              <Button
-                title="Request access"
-                onPress={() => void action.run(
-                  (token) => submitLabRequest(token, resource.id),
-                  reload
-                )}
-                loading={action.busy}
-              />
-            )}
-          </View>
-        ))}
+        ) : data.resources.map((resource) => {
+          const retryAt = latestByResource.get(resource.id)?.retryAt;
+          const coolingDown = retryAt ? isFuture(retryAt) : false;
+          return (
+            <View key={resource.id} style={styles.row}>
+              <ThemedText variant="bodySemiBold">{resource.label}</ThemedText>
+              {resource.expiresAt ? (
+                <ThemedText variant="caption" style={styles.subdued}>
+                  Access until {formatKolkata(resource.expiresAt)}
+                </ThemedText>
+              ) : pendingResourceIds.has(resource.id) ? (
+                <ThemedText variant="caption" style={styles.subdued}>Waiting for the Owner</ThemedText>
+              ) : coolingDown && retryAt ? (
+                <ThemedText variant="caption" style={styles.subdued}>
+                  You can ask again from {formatKolkata(retryAt)}.
+                </ThemedText>
+              ) : (
+                <Button
+                  title="Request access"
+                  onPress={() => void action.run(
+                    (token) => submitLabRequest(token, resource.id),
+                    reload
+                  )}
+                  loading={action.busy}
+                />
+              )}
+            </View>
+          );
+        })}
         {action.error ? <ThemedText variant="caption" style={styles.error}>{action.error}</ThemedText> : null}
       </Card>
 
@@ -272,10 +289,22 @@ export function StudentLabAccess() {
         ) : data.requests.map((request) => (
           <View key={request.id} style={styles.row}>
             <ThemedText variant="caption" style={styles.subdued}>
-              {REQUEST_LABELS[request.status] ?? request.status} · {formatDate(request.requestedAt)}
+              {REQUEST_LABELS[request.status] ?? request.status} · asked {formatKolkata(request.requestedAt)}
             </ThemedText>
+            {request.decidedAt ? (
+              <ThemedText variant="caption" style={styles.subdued}>
+                Decision {formatKolkata(request.decidedAt)}
+              </ThemedText>
+            ) : null}
             {request.note ? (
-              <ThemedText variant="caption" style={styles.subdued}>Reason: {request.note}</ThemedText>
+              <ThemedText variant="caption" style={styles.subdued}>
+                {request.status === 'denied' ? 'Reason' : 'Owner note'}: {request.note}
+              </ThemedText>
+            ) : null}
+            {request.retryAt && isFuture(request.retryAt) ? (
+              <ThemedText variant="caption" style={styles.subdued}>
+                You can ask again from {formatKolkata(request.retryAt)}.
+              </ThemedText>
             ) : null}
           </View>
         ))}

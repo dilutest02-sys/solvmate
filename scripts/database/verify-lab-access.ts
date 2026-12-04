@@ -215,14 +215,54 @@ export async function verifyLabAccess(
     1
   );
   const visible = await listLabRequestsForStudent(first);
-  assert.ok(visible.some((row) => row.id === denial.id && row.status === 'denied' && row.note === 'Not this week.'));
+  const deniedRow = visible.find((row) => row.id === denial.id);
+  assert.ok(deniedRow);
+  assert.equal(deniedRow.status, 'denied');
+  assert.equal(deniedRow.note, 'Not this week.');
+  assert.ok(deniedRow.decidedAt);
+  assert.ok(deniedRow.retryAt);
+  assert.equal(
+    new Date(deniedRow.retryAt).getTime() - new Date(deniedRow.decidedAt).getTime(),
+    DAY_MS
+  );
+  console.log('PASS a denied request exposes its reason, decision time, and exact retry time');
+  checks += 1;
+
   await assert.rejects(requestLabResource(first, reviewLab), hasStatus(409));
   await db.labAccessRequest.updateMany({
     where: { tenantId, studentId: first.student.id, resourceId: reviewLab, status: 'denied' },
-    data: { decidedAt: new Date(Date.now() - 2 * DAY_MS) },
+    data: { decidedAt: new Date(Date.now() - DAY_MS) },
   });
-  assert.equal((await requestLabResource(first, reviewLab)).status, 'pending');
-  console.log('PASS a denial stays visible with its reason and can be retried after 24 hours');
+  const retryRequest = await requestLabResource(first, reviewLab);
+  assert.equal(retryRequest.status, 'pending');
+  const ownerQueue = await listLabRequestsForOwner(owner);
+  const repeated = ownerQueue.find((row) => row.id === retryRequest.id);
+  assert.ok(repeated?.priorDenial);
+  assert.equal(repeated.priorDenial.note, 'Not this week.');
+  console.log('PASS a denial can be retried after 24 hours and the Owner sees the prior denial');
+  checks += 1;
+
+  await db.labAccessRequest.create({
+    data: {
+      tenantId,
+      id: 'lab-request-stale-denial',
+      studentId: first.student.id,
+      resourceId: inbox,
+      status: 'denied',
+      requestedAt: new Date(Date.now() - 40 * DAY_MS),
+      decidedAt: new Date(Date.now() - 40 * DAY_MS),
+      note: 'Too old to keep in the list.',
+    },
+  });
+  const windowed = await listLabRequestsForStudent(first);
+  assert.ok(windowed.some((row) => row.id === denial.id), 'a recent denial stays visible');
+  assert.ok(!windowed.some((row) => row.id === 'lab-request-stale-denial'), 'a stale denial leaves the list');
+  assert.equal(
+    await db.labAccessRequest.count({ where: { tenantId, id: 'lab-request-stale-denial' } }),
+    1,
+    'the stale record remains in the database'
+  );
+  console.log('PASS decided requests leave the student list after 30 days while the record remains');
   checks += 1;
 
   const raceRequest = await requestLabResource(second, raceLab);
