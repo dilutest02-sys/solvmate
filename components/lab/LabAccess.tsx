@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Spacing } from '@/constants/theme';
+import { expiryFor } from '@/lib/lab-studio/expiry';
 import {
   fetchLabAccess,
   IdentityApiError,
@@ -79,6 +80,12 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+function formatExpiry(iso: string): string {
+  return `${new Date(iso).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
+  })} IST`;
+}
+
 function LoadStateView({ error, reload }: { error?: string; reload: () => void }) {
   return (
     <Card style={styles.card}>
@@ -93,15 +100,55 @@ export function OwnerLabAccess() {
   const action = useLabAction();
   const [note, setNote] = useState('');
   const [days, setDays] = useState<1 | 7 | 31>(1);
+  const [now, setNow] = useState<Date | null>(null);
+
+  // The page can stay open across midnight, so refresh the preview every minute
+  // instead of freezing the expiry shown before an approval.
+  useEffect(() => {
+    const update = () => setNow(new Date());
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   if (loading) return <LoadStateView reload={reload} />;
   if (error || !data || data.kind !== 'teacher') return <LoadStateView error={error} reload={reload} />;
+
+  const expiryPreview = now ? formatExpiry(expiryFor(now, days).toISOString()) : null;
 
   return (
     <>
       <Card style={styles.card}>
         <ThemedText variant="sectionHeader">Access requests</ThemedText>
         <Button title="Refresh lab access" variant="outline" onPress={reload} disabled={action.busy} />
+        <ThemedText variant="caption" style={styles.subdued}>
+          Choose a duration before approving. Every grant ends at 11:59 PM IST on its last day.
+        </ThemedText>
+        <View style={styles.actions}>
+          {([1, 7, 31] as const).map((option) => (
+            <Button
+              key={option}
+              title={`${option}d`}
+              variant={days === option ? 'primary' : 'outline'}
+              onPress={() => setDays(option)}
+            />
+          ))}
+        </View>
+        <ThemedText variant="caption" style={styles.subdued} accessibilityLiveRegion="polite">
+          {expiryPreview ? `Selected approvals end ${expiryPreview}.` : 'Expiry is calculated in Asia/Kolkata.'}
+        </ThemedText>
+        <TextInput
+          style={styles.input}
+          value={note}
+          onChangeText={setNote}
+          placeholder="Reason shown to the student (optional)"
+          placeholderTextColor={Colors.light.textSubdued}
+          maxLength={500}
+          multiline
+        />
+        <ThemedText variant="caption" style={styles.subdued}>
+          Approve uses the duration above; Deny keeps the reason for the student.
+        </ThemedText>
         {data.pending.length === 0 ? (
           <ThemedText variant="body">No student is waiting for a decision.</ThemedText>
         ) : data.pending.map((request) => (
@@ -112,7 +159,7 @@ export function OwnerLabAccess() {
             </ThemedText>
             <View style={styles.actions}>
               <Button
-                title={`Approve ${days} ${days === 1 ? 'day' : 'days'}`}
+                title={`Approve for ${days} ${days === 1 ? 'day' : 'days'}`}
                 onPress={() => void action.run(
                   (token) => submitLabDecision(token, { requestId: request.id, decision: 'approve', expiresInDays: days }),
                   reload
@@ -135,29 +182,6 @@ export function OwnerLabAccess() {
             </View>
           </View>
         ))}
-
-        <ThemedText variant="caption" style={styles.subdued}>
-          Both buttons use the choice below. A denial keeps the reason for the student.
-        </ThemedText>
-        <View style={styles.actions}>
-          {([1, 7, 31] as const).map((option) => (
-            <Button
-              key={option}
-              title={`${option}d`}
-              variant={days === option ? 'primary' : 'outline'}
-              onPress={() => setDays(option)}
-            />
-          ))}
-        </View>
-        <TextInput
-          style={styles.input}
-          value={note}
-          onChangeText={setNote}
-          placeholder="Reason shown to the student (optional)"
-          placeholderTextColor={Colors.light.textSubdued}
-          maxLength={500}
-          multiline
-        />
         {action.error ? <ThemedText variant="caption" style={styles.error}>{action.error}</ThemedText> : null}
       </Card>
 
@@ -169,7 +193,7 @@ export function OwnerLabAccess() {
           <View key={`${grant.studentId}-${grant.resourceId}`} style={styles.row}>
             <ThemedText variant="bodySemiBold">{grant.studentName}</ThemedText>
             <ThemedText variant="caption" style={styles.subdued}>
-              {grant.resourceLabel} · {grant.status} until {formatDate(grant.expiresAt)}
+              {grant.resourceLabel} · {grant.status} until {formatExpiry(grant.expiresAt)}
             </ThemedText>
             {grant.status === 'active' ? (
               <Button
@@ -221,7 +245,7 @@ export function StudentLabAccess() {
             <ThemedText variant="bodySemiBold">{resource.label}</ThemedText>
             {resource.expiresAt ? (
               <ThemedText variant="caption" style={styles.subdued}>
-                Access until {formatDate(resource.expiresAt)}
+                Access until {formatExpiry(resource.expiresAt)}
               </ThemedText>
             ) : pendingResourceIds.has(resource.id) ? (
               <ThemedText variant="caption" style={styles.subdued}>Waiting for the Owner</ThemedText>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { StudentSessionPrincipal, TeacherSessionPrincipal } from '../../lib/identity/contracts';
+import { endOfDayInKolkata } from '../../lib/lab-studio/expiry';
 import type { PrismaClient } from '../../lib/server/generated/prisma/client';
 import { ApiError } from '../../lib/server/http';
 import {
@@ -124,6 +125,7 @@ export async function verifyLabAccess(
   console.log('PASS only the current Owner of the request tenant can decide it');
   checks += 1;
 
+  const expiryBefore = endOfDayInKolkata(new Date());
   const grant = await decideLabRequest(owner, { requestId: request.id, decision: 'approve' });
   assert.equal(grant.status, 'active');
   assert.equal(grant.resourceId, inbox);
@@ -132,7 +134,12 @@ export async function verifyLabAccess(
   await requireLabResourceAccess(first, inbox);
   assert.deepEqual((await listLabResourcesForStudent(first)).map((row) => row.id), [inbox]);
   assert.ok(new Date(grant.expiresAt).getTime() > Date.now());
+  const expiryAfter = endOfDayInKolkata(new Date());
+  assert.ok([expiryBefore.toISOString(), expiryAfter.toISOString()].includes(grant.expiresAt));
   console.log('PASS approval grants access immediately, including for an open session');
+  checks += 1;
+
+  console.log('PASS the default approval expires at 23:59:59.999 IST today, not 24 hours later');
   checks += 1;
 
   assert.deepEqual(await decideLabRequest(owner, { requestId: request.id, decision: 'approve' }), grant);

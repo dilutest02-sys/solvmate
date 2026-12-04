@@ -10,10 +10,10 @@ import type {
 } from '@/lib/lab-studio/contracts';
 import { getPrismaClient } from '../db/client';
 import type { Prisma } from '../generated/prisma/client';
+import { expiryFor } from '@/lib/lab-studio/expiry';
 import { ApiError } from '../http';
 
 const DAY_MS = 86_400_000;
-const IST_OFFSET_MS = 5.5 * 3_600_000;
 const TX = { isolationLevel: 'ReadCommitted', maxWait: 30_000, timeout: 60_000 } as const;
 
 function forbidden(): never {
@@ -26,17 +26,6 @@ function notFound(): never {
 
 function conflict(message: string): never {
   throw new ApiError(409, 'conflict', message);
-}
-
-/** End of the current day in Asia/Kolkata, expressed as an instant. */
-export function endOfDayInKolkata(now: Date): Date {
-  const ist = new Date(now.getTime() + IST_OFFSET_MS);
-  const nextMidnightIst = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + 1);
-  return new Date(nextMidnightIst - IST_OFFSET_MS);
-}
-
-export function expiryFor(now: Date, days?: 1 | 7 | 31): Date {
-  return days ? new Date(now.getTime() + days * DAY_MS) : endOfDayInKolkata(now);
 }
 
 function requireActiveStudent(principal: SessionPrincipal) {
