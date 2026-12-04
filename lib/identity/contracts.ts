@@ -1,7 +1,6 @@
 // Shared identity contracts. Safe for client and server imports.
 import type { ApiErrorBody } from '@/lib/http/contracts';
 
-export const FOUNDER_EMAIL = 'adhilkp3778@gmail.com';
 export const DEFAULT_TENANT_ID = 'solvmate_main';
 export const DEFAULT_TRACK_ID = 'how_to_learn_v1';
 export const ONBOARDING_HOBBY_COUNT = 3;

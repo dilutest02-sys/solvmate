@@ -365,7 +365,7 @@ export default function ParentBentoPortalScreen() {
 
             <ThemedText variant="body">
               {studentTelemetry.isFrozenBySixHourDebt
-                ? `${studentTelemetry.fullName} has reached the maximum 6-hour (360-minute) unfinished study debt limit. Progression is paused until Admin (adhilkp3778@gmail.com) reviews the reason and unlocks the path.`
+                ? `${studentTelemetry.fullName} has reached the maximum 6-hour (360-minute) unfinished study debt limit. Progression is paused until Admin reviews the reason and unlocks the path.`
                 : escalationCheck.alertMessage}
             </ThemedText>
 

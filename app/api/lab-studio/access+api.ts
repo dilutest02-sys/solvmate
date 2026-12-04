@@ -11,6 +11,7 @@ import {
   listLabGrantsForOwner,
   listLabRequestsForOwner,
   listLabRequestsForStudent,
+  listLabResourcesForOwner,
   requestLabResource,
 } from '@/lib/server/lab-studio/access';
 
@@ -22,6 +23,7 @@ export const GET = withApiRoute(async (request, { requestId }) => {
       kind: 'teacher',
       pending: await listLabRequestsForOwner(principal),
       grants: await listLabGrantsForOwner(principal),
+      resources: await listLabResourcesForOwner(principal),
     });
   }
   return jsonResponse({

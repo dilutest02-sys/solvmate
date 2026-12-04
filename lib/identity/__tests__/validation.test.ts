@@ -20,9 +20,11 @@ const validOnboarding = {
   biggestStudyStruggle: 'I freeze in timed tests.',
 };
 
-test('founder email comparison is case-insensitive and trimmed', () => {
-  assert.equal(isFounderEmail('  ADHILKP3778@GMAIL.COM  '), true);
-  assert.equal(isFounderEmail('someone-else@example.invalid'), false);
+test('founder email comparison is case-insensitive, trimmed and disabled without config', () => {
+  const founderEmail = 'founder@example.invalid';
+  assert.equal(isFounderEmail('  FOUNDER@EXAMPLE.INVALID  ', founderEmail), true);
+  assert.equal(isFounderEmail('  FOUNDER@EXAMPLE.INVALID  ', null), false);
+  assert.equal(isFounderEmail('someone-else@example.invalid', founderEmail), false);
   assert.equal(normalizeEmail('  Mixed@Example.INVALID '), 'mixed@example.invalid');
 });
 

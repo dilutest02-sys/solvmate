@@ -576,7 +576,7 @@ export function calculateSessionEffectivenessAndGrade(params: {
  * 2. The 6-Hour (360m) Hard Freeze Check:
  *    Clamps updatedDebtMinutes at a maximum of 360 minutes (HARD_DEBT_LOCK_THRESHOLD_MINUTES).
  *    When updatedDebtMinutes >= 360, sets isAccountFrozenBySixHourDebt: true and alertType: 'six_hour_debt_locked',
- *    stopping further study until Admin (adhilkp3778@gmail.com) grants permission!
+ *    stopping further study until Admin grants permission!
  */
 export function evaluateEndOfDayDebtAndEscalation(params: {
   studentName: string;
@@ -628,7 +628,7 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
   // The 6-Hour (360m) Hard Freeze Check:
   // Clamps updatedDebtMinutes at a maximum of 360 minutes (HARD_DEBT_LOCK_THRESHOLD_MINUTES).
   // When updatedDebtMinutes >= 360, sets isAccountFrozenBySixHourDebt: true and alertType: 'six_hour_debt_locked',
-  // stopping further study until Admin (adhilkp3778@gmail.com) grants permission!
+  // stopping further study until Admin grants permission!
   const updatedDebtMinutes = Math.min(
     HARD_DEBT_LOCK_THRESHOLD_MINUTES,
     currentDebt
@@ -648,7 +648,7 @@ export function evaluateEndOfDayDebtAndEscalation(params: {
       isAccountFrozenBySixHourDebt: true,
       alertType: 'six_hour_debt_locked',
       alertTitle: `CRITICAL: 6-Hour Hard Debt Lockout (${updatedDebtMinutes}m) for ${params.studentName}`,
-      alertMessage: `${params.studentName}'s study debt has reached 360 minutes (6 hours max cap). Further study is stopped until Admin (adhilkp3778@gmail.com) grants permission.`,
+      alertMessage: `${params.studentName}'s study debt has reached 360 minutes (6 hours max cap). Further study is stopped until Admin grants permission.`,
     };
   }
 

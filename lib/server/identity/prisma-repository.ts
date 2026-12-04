@@ -343,7 +343,7 @@ export function createPrismaIdentityRepository(
 
   async function bootstrapOwner(input: BootstrapOwnerInput): Promise<BootstrapOwnerResult> {
     const email = normalizeEmail(input.verifiedEmail);
-    if (!isFounderEmail(email)) {
+    if (!isFounderEmail(email, input.founderEmail)) {
       throw forbidden();
     }
 
@@ -366,7 +366,7 @@ export function createPrismaIdentityRepository(
           'The founder identity is already pinned to a different Clerk user.'
         );
       }
-      if (existingUser && !isFounderEmail(existingUser.verifiedEmail)) {
+      if (existingUser && !isFounderEmail(existingUser.verifiedEmail, input.founderEmail)) {
         throw new IdentityError(
           409,
           'conflict',

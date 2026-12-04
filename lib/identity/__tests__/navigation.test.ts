@@ -47,7 +47,7 @@ test('every blocked legacy group has an explicit leaf destination for each princ
     { state: { kind: 'teacher', studentStatus: null, studentOnboarded: null } as const, expected: '/(v1)/lab-studio' },
     { state: student('awaiting_activation', false), expected: '/(v1)/onboarding' },
     { state: student('awaiting_activation', true), expected: '/(v1)/pending-activation' },
-    { state: student('active', true), expected: '/(v1)/home' },
+    { state: student('active', true), expected: '/(v1)/student' },
     { state: student('suspended', true), expected: '/(v1)/access-unavailable' },
     { state: student('archived', true), expected: '/(v1)/access-unavailable' },
   ];
@@ -120,7 +120,11 @@ test('onboarded but unactivated students can only reach pending activation', () 
   );
 });
 
-test('active students reach home and Lab Studio but cannot re-enter onboarding', () => {
+test('active students land in the student area while home stays a secondary deep link', () => {
+  assert.equal(
+    resolvePrincipalRoute(student('active', true), { top: '(v1)', second: '' }),
+    '/(v1)/student'
+  );
   assert.equal(
     resolvePrincipalRoute(student('active', true), { top: '(v1)', second: 'home' }),
     null
@@ -131,11 +135,15 @@ test('active students reach home and Lab Studio but cannot re-enter onboarding',
   );
   assert.equal(
     resolvePrincipalRoute(student('active', true), { top: '(v1)', second: 'onboarding' }),
-    '/(v1)/home'
+    '/(v1)/student'
+  );
+  assert.equal(
+    resolvePrincipalRoute(student('active', true), { top: '(v1)', second: 'lab-studio' }),
+    '/(v1)/student'
   );
   assert.equal(
     resolvePrincipalRoute(student('active', true), { top: '(student)', second: 'study' }),
-    '/(v1)/home'
+    '/(v1)/student'
   );
 });
 

@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { OwnerLabAccess, StudentLabAccess } from '@/components/lab/LabAccess';
+import { OwnerPilotAssignments } from '@/components/pilot/PilotCourseAccess';
 import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
 
@@ -30,7 +31,10 @@ export default function LabStudioScreen() {
         </View>
 
         {principal?.kind === 'teacher' && principal.isOwner ? (
-          <OwnerLabAccess key={principal.userId} />
+          <React.Fragment key={principal.userId}>
+            <OwnerPilotAssignments />
+            <OwnerLabAccess />
+          </React.Fragment>
         ) : null}
 
         {principal?.kind === 'student' && principal.student.status === 'active' ? (

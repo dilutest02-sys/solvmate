@@ -21,6 +21,8 @@ export const IDENTITY_MESSAGES = {
   conflict: 'This action conflicts with the current state.',
   validationFailed: 'Check the highlighted fields and try again.',
   notConfigured: 'Identity is not configured for this environment.',
+  founderNotConfigured:
+    'Founder bootstrap is not configured for this environment. Set FOUNDER_EMAIL to the Clerk-verified founder email.',
   providerUnavailable: 'The sign-in service is temporarily unavailable. Please try again.',
   internalError: 'Something went wrong. Try again.',
 } as const;

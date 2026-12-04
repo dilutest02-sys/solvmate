@@ -25,7 +25,7 @@ function PendingActivationView({ student }: { student: SessionStudent }) {
 
   useEffect(() => {
     if (student.status === 'active') {
-      router.replace('/(v1)/home');
+      router.replace('/(v1)/student');
     }
   }, [router, student.status]);
 
@@ -112,7 +112,7 @@ function PendingActivationView({ student }: { student: SessionStudent }) {
             3
           </ThemedText>
           <ThemedText variant="caption" style={styles.nextStepText}>
-            Refresh this screen. Once active, your authenticated home replaces this page.
+            Refresh this screen. Once active, your student area replaces this page.
           </ThemedText>
         </View>
         <ThemedText variant="caption" style={styles.noBypass}>

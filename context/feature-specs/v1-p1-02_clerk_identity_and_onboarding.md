@@ -47,7 +47,7 @@ This spec does **not**:
 - Tenant ID: `SOLVMATE_TENANT_ID` or `solvmate_main`.
 - Track ID: `how_to_learn_v1` (the schema default and the only V1 track).
 - Tenant name: `SOLVMATE_TENANT_NAME` or `Solvmate`.
-- Founder email: `adhilkp3778@gmail.com`.
+- Founder email: `FOUNDER_EMAIL` (operator configuration; bootstrap-only input, never a source constant or authority grant).
 - Owner Clerk user ID: `OWNER_CLERK_USER_ID` (required only by the bootstrap command; never accepted from a client request).
 - Clerk publishable key: `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` (public).
 - Clerk secret key: `CLERK_SECRET_KEY` (server only).

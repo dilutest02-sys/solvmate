@@ -30,8 +30,6 @@ import {
   UserRole,
 } from '@/types/database';
 
-export const FOUNDER_ADMIN_EMAIL = 'adhilkp3778@gmail.com';
-
 const DEMO_ROLE_STORAGE_KEY = '@solvmate:demo_role';
 const DEMO_PROFILE_OVERRIDES_KEY = '@solvmate:demo_profile_overrides';
 

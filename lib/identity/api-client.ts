@@ -1,10 +1,16 @@
 import { resolveApiUrl } from '@/lib/clerk-config';
 import type {
+  LabCloseSessionInput,
   LabDecisionInput,
+  LabDeliveryInput,
   LabGrantSummary,
+  LabOpenSession,
   LabOwnerOverview,
+  LabOwnerResourceSummary,
   LabRequestSummary,
+  LabResourceCreateInput,
   LabRevokeInput,
+  LabSessionSummary,
   LabStudentOverview,
 } from '@/lib/lab-studio/contracts';
 import type { PilotAssignmentInput, PilotAssignmentOptions, PilotAssignmentSummary, PilotCourseSummary } from '@/lib/pilot/contracts';
@@ -138,6 +144,58 @@ export function submitLabRequest(token: string, resourceId: string, signal?: Abo
   return requestIdentity<{ request: LabRequestSummary }>('/api/lab-studio/access', token, {
     method: 'POST',
     body: { resourceId },
+    signal,
+  });
+}
+
+export function submitLabResource(
+  token: string,
+  input: LabResourceCreateInput,
+  signal?: AbortSignal
+) {
+  return requestIdentity<{ resource: LabOwnerResourceSummary }>('/api/lab-studio/resources', token, {
+    method: 'POST',
+    body: input,
+    signal,
+  });
+}
+
+export function submitLabArchive(token: string, resourceId: string, signal?: AbortSignal) {
+  return requestIdentity<{ resource: LabOwnerResourceSummary }>('/api/lab-studio/resources/archive', token, {
+    method: 'POST',
+    body: { resourceId },
+    signal,
+  });
+}
+
+export function submitLabDelivery(
+  token: string,
+  input: { resourceId: string; delivery: LabDeliveryInput },
+  signal?: AbortSignal
+) {
+  return requestIdentity<{ resource: LabOwnerResourceSummary }>('/api/lab-studio/resources/delivery', token, {
+    method: 'POST',
+    body: input,
+    signal,
+  });
+}
+
+export function submitLabOpenSession(token: string, resourceId: string, signal?: AbortSignal) {
+  return requestIdentity<LabOpenSession>('/api/lab-studio/sessions', token, {
+    method: 'POST',
+    body: { resourceId },
+    signal,
+  });
+}
+
+export function submitLabCloseSession(
+  token: string,
+  input: LabCloseSessionInput,
+  signal?: AbortSignal
+) {
+  return requestIdentity<{ session: LabSessionSummary }>('/api/lab-studio/sessions/close', token, {
+    method: 'POST',
+    body: input,
     signal,
   });
 }

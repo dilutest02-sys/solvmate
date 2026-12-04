@@ -407,7 +407,7 @@ export class InMemoryIdentityRepository implements IdentityRepository {
 
   async bootstrapOwner(input: BootstrapOwnerInput): Promise<BootstrapOwnerResult> {
     const email = normalizeEmail(input.verifiedEmail);
-    if (!isFounderEmail(email)) throw forbidden();
+    if (!isFounderEmail(email, input.founderEmail)) throw forbidden();
 
     const existingUser = this.findUserByClerkUserIdSync(input.clerkUserId);
     const existingByEmail = await this.findUserByVerifiedEmail(email);
@@ -418,7 +418,7 @@ export class InMemoryIdentityRepository implements IdentityRepository {
         'The founder identity is already pinned to a different Clerk user.'
       );
     }
-    if (existingUser && !isFounderEmail(existingUser.verifiedEmail)) {
+    if (existingUser && !isFounderEmail(existingUser.verifiedEmail, input.founderEmail)) {
       throw new IdentityError(
         409,
         'conflict',

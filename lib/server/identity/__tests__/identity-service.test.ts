@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict';
-import { FOUNDER_EMAIL, type StudentOnboardingInput } from '@/lib/identity/contracts';
+import type { StudentOnboardingInput } from '@/lib/identity/contracts';
 import { IdentityError } from '../errors';
-import { createIdentityService, type VerifiedIdentity } from '../service';
+import {
+  createIdentityService,
+  type IdentityServiceConfig,
+  type VerifiedIdentity,
+} from '../service';
 import { InMemoryIdentityRepository } from './in-memory-repository';
 
-const CONFIG = {
+const FOUNDER_EMAIL = 'founder@example.invalid';
+
+const CONFIG: IdentityServiceConfig = {
   tenantId: 'tenant-a',
   tenantName: 'TEST ONLY tenant',
   trackId: 'how_to_learn_v1',
+  founderEmail: FOUNDER_EMAIL,
 };
 
 const COACH: VerifiedIdentity = {
@@ -49,8 +56,11 @@ async function test(name: string, run: () => Promise<void>): Promise<void> {
   }
 }
 
-function makeService(repository: InMemoryIdentityRepository) {
-  return createIdentityService({ repository, config: CONFIG });
+function makeService(
+  repository: InMemoryIdentityRepository,
+  overrides: Partial<IdentityServiceConfig> = {}
+) {
+  return createIdentityService({ repository, config: { ...CONFIG, ...overrides } });
 }
 
 function expectIdentityError(
@@ -398,6 +408,26 @@ async function run(): Promise<void> {
         }),
       403,
       'forbidden'
+    );
+
+    assert.equal(repository.users.size, 0);
+    assert.equal(repository.tenants.size, 0);
+    assert.equal(repository.auditEvents.size, 0);
+  });
+
+  await test('owner bootstrap fails closed when the founder email is not configured', async () => {
+    const repository = new InMemoryIdentityRepository();
+    const service = makeService(repository, { founderEmail: null });
+
+    await expectIdentityError(
+      () =>
+        service.bootstrapOwner({
+          clerkUserId: 'founder-clerk',
+          verifiedEmail: FOUNDER_EMAIL,
+          displayName: 'TEST ONLY founder',
+        }),
+      503,
+      'not_configured'
     );
 
     assert.equal(repository.users.size, 0);

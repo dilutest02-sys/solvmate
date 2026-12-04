@@ -9,13 +9,13 @@ import {
  * Operator-only owner bootstrap. Requires a stable Clerk user ID whose primary
  * email is Clerk-verified and matches the configured founder email.
  *
- * Usage: OWNER_CLERK_USER_ID=user_... npm run identity:bootstrap-owner
+ * Usage: OWNER_CLERK_USER_ID=user_... FOUNDER_EMAIL=founder@example.com npm run identity:bootstrap-owner
  */
 async function main(): Promise<void> {
   const clerkUserId = process.env.OWNER_CLERK_USER_ID?.trim();
   if (!clerkUserId) {
     console.error(
-      'Owner bootstrap failed: set OWNER_CLERK_USER_ID to the verified founder Clerk user ID.'
+      'Owner bootstrap failed: set OWNER_CLERK_USER_ID and FOUNDER_EMAIL to the verified founder identity.'
     );
     process.exitCode = 1;
     return;
