@@ -39,7 +39,7 @@ Two untracked files named `brilliant-feature-catalog.md` were found in sibling w
 | Course edition transitions | Follow edition pinning and explicit approved carryover, with withdrawal and rollback protections. |
 | Synthesized audio and haptic cues | Decide the value, platform support, mute/reduced-motion behavior and accessible feedback before scheduling. |
 
-[Seven-item catalog in the audit worktree](<C:/Users/itsad/.gemini/antigravity/worktrees/A-GEM-SOLVMATE/audit_brilliant_integration_status/brilliant-feature-catalog.md:428>) · [Wayfinder tracker](../context/progress-tracker.md#brilliant-adaptation-wayfinder)
+[Seven-item catalog](research/brilliant-feature-catalog.md) · [Wayfinder tracker](../context/progress-tracker.md#brilliant-adaptation-wayfinder)
 
 ## Scope and verification limits
 
