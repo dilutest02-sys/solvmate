@@ -138,7 +138,7 @@ The dated follow-ups record what was known in each environment at the time. Use 
 The signed-in acceptance run used candidate `118948c` on Vercel deployment `dpl_28xhgiqPLwkHjHQaHHfG1Ya6QyCy` at the protected staging alias `solvmate-preview-itsadilkp-3247.vercel.app`.
 
 - **Owner web.** `/api/auth/me` returned an authorized Owner and the root reached Lab Studio. The Owner activated a pending Student and later approved and revoked a lab grant.
-- **Student web.** Before activation, protected routes redirected to pending activation. After activation, the Student could reach the Student area and request and receive lab access. Student calls to Owner-only endpoints returned 403 and a second active Student saw neither the grant nor the request.
+- **Student web.** Before activation, `/home` and `/student` both redirected to `/pending-activation`. On the tested revision, the activated Student landed on `/home` from the root and could reach `/student`. The Student requested lab access and saw the approved grant. Student calls to Owner-only endpoints returned 403 and a second active Student saw neither the grant nor the request.
 - **Evidence and limits.** The [signed-in acceptance record](https://github.com/dilutest02-sys/solvmate/pull/19#issuecomment-7369594927) lists the observed outcomes and the follow-ups, including the landing route on that revision. The run supports those web scenarios. The native Clerk account-state flows, TalkBack and VoiceOver, P1-04 visual review, and account states or recovery scenarios outside this record still require evidence.
 
 ### Follow-up handoff

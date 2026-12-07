@@ -2,9 +2,9 @@
 
 ## Production V1 screens
 
-Use the active feature spec for the screen's routes, behavior and acceptance checks. Consult the [production plan](v1-production-architecture-plan.md) for applicable layout patterns and [UI verification guidance](v1-production-architecture-plan.md#ui-verification-rules-across-phases). Follow the accepted [Course Path and Lesson Player design](course-path-and-study-session-design.md) for progression and playback and the [account authorization design](account-authorization-design.md) for role-based access.
+Use the active feature spec for the screen's routes, behavior and acceptance checks. Consult the [production plan](v1-production-architecture-plan.md) for applicable layout patterns. Follow the mandatory [UI verification guidance](v1-production-architecture-plan.md#ui-verification-rules-across-phases). Follow the accepted [Course Path and Lesson Player design](course-path-and-study-session-design.md) for progression and playback and the [account authorization design](account-authorization-design.md) for role-based access.
 
-Keep the light academic style and restrained glass HUD where specified. Use the [theme tokens](../constants/theme.ts), shared primitives and one cognitive action per viewport. Preserve safe areas, accessible text scaling and responsive layout. Plan for 44pt iOS and 48dp Android hit targets, visible keyboard focus, screen-reader labels, icon-plus-text status, reduced motion, and accessible alternatives for graphs and gesture-based controls where applicable. Verify the environments and interactions required by the active spec.
+Keep the light academic style and restrained glass HUD where specified. Use the [theme tokens](../constants/theme.ts), shared primitives and one cognitive action per viewport. Verify the environments and interactions required by the active spec.
 
 ## 1. Aesthetic Direction
 - **Theme Mode:** Light Mode First (`Colors.light` as V1 default, structured so `Colors.dark` can be added in V1.5 without refactoring screens)[cite: 1].
