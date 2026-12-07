@@ -1,16 +1,12 @@
 # SOLVMATE — PROJECT OVERVIEW & SCOPE LOCK
 
-## Production V1 scope — authoritative from 2026-11-09
+## Current Production V1 scope
 
-**2026-11-15 accepted authorization design:** The Owner-confirmed [Owner, Student and Parent Account authorization design](account-authorization-design.md) defines exclusive account roles, Parent Invitations and revocation, suspension, archival, identity recovery and returning Students' continuation. Q1–Q19 and final shared understanding are accepted. This is design completion; implementation remains staged through scoped feature specs.
+The flagship course is **How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)**. The initial product has one Owner, one Student experience and signed-in, independently revocable Parent Accounts linked to one child each. Every Owner-published Lesson belongs to the required Course Path. Voice and career features are standard capabilities. First completion can award XP once and a new replay earns zero XP. Completion and mastery measure different outcomes.
 
-**2026-11-13 product revision:** [ADR 0001](../docs/adr/0001-single-student-experience-and-required-course-path.md) supersedes the Regular/VIP split, co-teacher capability, parent bearer-link model and Side Quests below. The initial product has one Owner, one Student experience, signed-in single-child Parent Accounts, and a required Course Path. Its implementation remains staged; historical paragraphs below describe the previous design until their feature specs are revised.
+Follow [ADR 0001](../docs/adr/0001-single-student-experience-and-required-course-path.md) for the required Course Path and single Student experience, the [accepted authorization design](account-authorization-design.md) for account roles and access, and the [Course Path and Lesson Player design](course-path-and-study-session-design.md) for publication and playback. The Regular/VIP split, co-teacher capability, bearer-link Parent access and optional Side Quests are superseded by ADR 0001.
 
-The flagship is **How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)**: learning skills practiced on subject concepts, with VIP career discovery. One course, no course switchers. Roles are `admin_teacher` (owner/co-teacher permissions), `student` (`regular_mcq`/`vip_voice`), and single-child parent capability links without parent sign-in. Completion is not mastery; first completion rewards once and replay rewards zero XP.
-
-[The production architecture plan](v1-production-architecture-plan.md) is the active scope and phase sequence. The Owner authors each Learning Skill and its entry-level practice session; students continue learning skills and practicing subject topics according to their Course Path progression. There is no separate 2+5 reinforcement schedule in this version. Clerk, Prisma/PostgreSQL, Expo API Routes, Blob, Trigger.dev, VIP voice/AI, rewards/prizes and published career PDFs are explicitly in scope. The old prohibitions below are historical and do not override that plan.
-
-The following pedagogical material remains reference where compatible with the new specification; historical tab layouts, course structure and provider restrictions are not new implementation instructions.
+The Owner authors each Learning Skill and its entry-level practice session. Students progress through Learning Skills and subject topic practice along their Course Path, without a separate 2+5 reinforcement schedule. The [production architecture plan](v1-production-architecture-plan.md) provides approved sequencing and dependencies. Clerk, Prisma/PostgreSQL, Expo API Routes, Blob, Trigger.dev, voice and AI, rewards and prizes, and published career PDFs are in scope. Use the [Progress Tracker](progress-tracker.md) to find the current implementation state and the active feature spec for the unit's boundaries.
 
 ## 1. Core Objective (North Star — Highest Priority)
 **Learning that lasts. Understanding that transfers.**
@@ -18,7 +14,9 @@ Solvmate helps NEET/JEE coaching students study more effectively, achieve durabl
 
 A student is NEVER considered to have mastered a concept merely because they read notes, watched a video, completed a lesson, or answered a familiar question once. Mastery must be demonstrated through evidence that the student can **recall, explain, apply, analyze, and independently transfer** the concept across time.
 
-## 2. Core Pedagogical Systems
+## 2. Pedagogical and prototype reference
+
+Use the general learning principles below where they agree with Production V1. The older tab layouts, chapter flow, content grading rules and provider restrictions document the prototype. Follow the current designs and active spec for Production V1 implementation.
 
 ### A. The 6-Step Solvmate Learning Cycle
 1. **Learn:** Study teacher-approved notes, videos, diagrams, and concept explanations.

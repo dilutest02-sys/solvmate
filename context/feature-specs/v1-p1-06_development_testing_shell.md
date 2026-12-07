@@ -2,7 +2,7 @@
 
 ## Status
 
-IMPLEMENTED — verification IN PROGRESS. Automated gates, local web interaction, nested lesson-player shell access, storage-failure retry, production-export exclusion and native Android emulator runs were verified 2026-11-15, including corrections for protected deep links and hidden-tab navigation. Remaining screen-reader (TalkBack/VoiceOver) and real signed-in Clerk account-state checks are pending. Do not mark the full verification gate COMPLETE until the remaining review is recorded. Owner requested resuming the cutover interview after implementation.
+Implemented. Verification remains in progress. November 15 evidence covers the automated gates, local web interaction, nested lesson-player shell access, storage-failure retry, production-export exclusion and Android emulator demo checks. The [December 3 protected staging evidence](#2026-12-03-protected-staging-web-evidence) covers specific signed-in Owner and Student web journeys. P1-02 native Clerk, TalkBack/VoiceOver, P1-04 visual review and signed-in account-state scenarios outside the staging record remain open. P1-06 and the Phase 1 gate remain open. The Owner requested resuming the cutover interview after implementation.
 
 ## Objective
 
@@ -72,6 +72,8 @@ Do not pre-create helper files merely to match this list. Prefer the existing au
 - [x] Existing identity/navigation/recovery suites pass; added behavioral coverage for entry policy and asynchronous ordering.
 - [x] `npm test`, `npm run check:server-imports`, `npm run typecheck` and `npm run build:web` pass. Production output/control exclusion and SSR branches were inspected in addition to the existing secret scan.
 - [ ] Review development UI and production exclusion at available web/native surfaces; record unavailable checks explicitly. Do not substitute local persona previews for real Clerk/native integration verification.
+- [x] Protected staging web on December 3 exercised the signed-in Owner and pending-to-active Student journeys recorded below.
+- [ ] Gather required native Clerk, TalkBack/VoiceOver and P1-04 visual evidence. Keep remaining account-state scenarios, including inactive and unonboarded identities and session recovery, open until exercised in the required environment.
 - [ ] Update this spec and the progress tracker with actual results and limitations. Mark only this unit complete when its required checks pass; Phase 1 and the cutover plan remain incomplete.
 - [x] Native Android emulator (emulator-5554, Pixel_9_Pro Android 35, Expo Go 58.0.5): app bundles/runs; Development preview banner ("Signed out", "Testing") visible at sign-in; Development testing panel opens with HUD "TEST DATA"/"Student preview"; Native font_scale=2.0 scales text without truncation; 320dp width panel (wm size 960x1920@480dpi) scrolls to reveal reset shortcut, "Return to sign-in", "Close"; Parent preview loads; Android Back key (keyevent 4) dismisses modal cleanly.
 
@@ -87,6 +89,8 @@ Do not pre-create helper files merely to match this list. Prefer the existing au
 - Browser/native limitation: computer-use inventory returned no enabled surfaces and reported the browser access host and native pipe unavailable. No interactive click journey, narrow/wide screenshot, large-text layout, keyboard/screen-reader interaction or native run is claimed. Source layout review and SSR passed. Keep this unit's interactive checklist items pending until a working browser/device is available; Phase 1 is not complete.
 
 ## Implementation handoff
+
+The dated follow-ups record what was known in each environment at the time. Use the current status and checklist above for open work.
 
 ### 2026-11-15 local browser follow-up
 
@@ -129,4 +133,14 @@ Do not pre-create helper files merely to match this list. Prefer the existing au
 - Clerk Backend API responded 200; four test users created and persisted via API.
 - Full real sign-in journey verification blocked at database layer: `npx prisma migrate status` failed P1001, cannot reach Neon PostgreSQL at `ep-red-pond-aoyp8hu1-...:5432` from this execution environment. Real Clerk account-state journeys therefore cannot be exercised against live app identity/database state here.
 
-Read the six context files and this full spec, mark this unit IN PROGRESS, then implement only this scope. The stop condition is a usable development testing shell with preserved demo access and verified production/real-session exclusion. Additional scenario tooling is separate work, not a reason to expand this unit.
+### 2026-12-03 protected staging web evidence
+
+The signed-in acceptance run used candidate `118948c` on Vercel deployment `dpl_28xhgiqPLwkHjHQaHHfG1Ya6QyCy` at the protected staging alias `solvmate-preview-itsadilkp-3247.vercel.app`.
+
+- **Owner web.** `/api/auth/me` returned an authorized Owner and the root reached Lab Studio. The Owner activated a pending Student and later approved and revoked a lab grant.
+- **Student web.** Before activation, protected routes redirected to pending activation. After activation, the Student could reach the Student area and request and receive lab access. Student calls to Owner-only endpoints returned 403 and a second active Student saw neither the grant nor the request.
+- **Evidence and limits.** The [signed-in acceptance record](https://github.com/dilutest02-sys/solvmate/pull/19#issuecomment-7369594927) lists the observed outcomes and the follow-ups, including the landing route on that revision. The run supports those web scenarios. The native Clerk account-state flows, TalkBack and VoiceOver, P1-04 visual review, and account states or recovery scenarios outside this record still require evidence.
+
+### Follow-up handoff
+
+For follow-up work, start with [AGENTS.md](../../AGENTS.md) and follow the [task-based reading requirements](../ai-workflow-rules.md#reading-by-task), including this full spec when it governs the task. Keep follow-up within this unit's scope and record each remaining required check here before closing the unit.

@@ -1,10 +1,10 @@
 # SOLVMATE — UI CONTEXT & DESIGN SYSTEM (LIGHT MODE FIRST)
 
-## Production V1 screen architecture — authoritative from 2026-11-09
+## Production V1 screens
 
-Follow [the production plan](v1-production-architecture-plan.md) for the four student tabs (Path, Brain Vault, Rank & Prizes, Profile), four unified teacher tabs, single-sign-in/onboarding and four-card single-child parent page. No role tabs or course switchers. Preserve the 48px HUD, 52px consistency banner, 56px lesson header, single active viewport, 288px clamped path popover and 260px/460px/flexible desktop studio columns with accessible responsive behavior. The requested restrained glass HUD supersedes the old blanket glass restriction.
+Use the active feature spec for the screen's routes, behavior and acceptance checks. Consult the [production plan](v1-production-architecture-plan.md) for applicable layout patterns and [UI verification guidance](v1-production-architecture-plan.md#ui-verification-rules-across-phases). Follow the accepted [Course Path and Lesson Player design](course-path-and-study-session-design.md) for progression and playback and the [account authorization design](account-authorization-design.md) for role-based access.
 
-Theme tokens, accessible status labels and one cognitive action per viewport below remain valid. Historical four-phase concept wizards and tab arrangements are reference only when they differ from the new ten-archetype lesson contract. This database foundation spec makes no UI changes.
+Keep the light academic style and restrained glass HUD where specified. Use the [theme tokens](../constants/theme.ts), shared primitives and one cognitive action per viewport. Preserve safe areas, accessible text scaling and responsive layout. Plan for 44pt iOS and 48dp Android hit targets, visible keyboard focus, screen-reader labels, icon-plus-text status, reduced motion, and accessible alternatives for graphs and gesture-based controls where applicable. Verify the environments and interactions required by the active spec.
 
 ## 1. Aesthetic Direction
 - **Theme Mode:** Light Mode First (`Colors.light` as V1 default, structured so `Colors.dark` can be added in V1.5 without refactoring screens)[cite: 1].
@@ -82,9 +82,11 @@ export const Colors = {
 
 
 2. **Cognitive Level Badge (`CognitiveLevelBadge`):** Displays `L1 Recall`, `L2 Understand`, `L3 Apply`, `L4 Analyze`, or `L5 Transfer` at the top of question cards.
-3. **Topics Mind Map Tree (`MindMapTree`):** Expandable/collapsible indented tree rows (`paddingLeft: depth * 16`) with chevron expanders, node title, Mastery Status Pill, and quick-action menu for teachers (`Add Child`, `Edit`, `Reorder`, `Delete`).
+3. **Retained prototype Topics Mind Map Tree (`MindMapTree`):** Expandable/collapsible indented tree rows (`paddingLeft: depth * 16`) with chevron expanders, node title, Mastery Status Pill, and quick-action menu for teachers (`Add Child`, `Edit`, `Reorder`, `Delete`).
 
-## 5. Student Curriculum Lesson UX Architecture (Pattern 2 + Pattern 3 Hybrid)
+## 5. Retained prototype lesson UX
+
+Use this four-phase wizard and micro-slide reference when maintaining those legacy screens. Use the active spec and accepted Lesson Player design for the Production V1 player.
 
 ### A. Strict "One Cognitive Action Per Screen" Rule
 - **Eliminate Scroll Anxiety:** NEVER stack Video, Notes, Higher-Order Thinking Chat, and Practice Questions on a single scrollable page. Stacking induces cognitive overload and passive skim-reading.
