@@ -419,6 +419,8 @@
       ];
 
       var state = {
+        stage: 1,
+        quizStarted: false,
         prediction: null,
         qIndex: 0,
         correct: 0,
@@ -436,6 +438,23 @@
         }
       }
 
+      function emitCheckpoint(progressPct, resumeLabel) {
+        post({
+          type: "solvmate:checkpoint",
+          schemaVersion: 1,
+          progressPct: progressPct,
+          resumeLabel: resumeLabel,
+          state: {
+            stage: state.stage,
+            prediction: state.prediction,
+            quizStarted: Boolean(state.quizStarted),
+            qIndex: state.qIndex,
+            correct: state.correct,
+            completedSent: Boolean(state.completedSent)
+          }
+        });
+      }
+
       function notifyResize() {
         var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight || 0);
         post({ type: "solvmate:resize", height: Math.round(h + 8) });
@@ -449,6 +468,7 @@
       }
 
       function showStage(stage) {
+        state.stage = stage;
         setDots(stage);
         document.getElementById("stage-1").classList.toggle("hidden", stage !== 1);
         document.getElementById("stage-2").classList.toggle("hidden", stage !== 2);
@@ -496,16 +516,19 @@
           ? "Spot on! Active recall retains over 3× more after 7 days than re-reading alone."
           : "Almost everyone falls for this trap! Re-reading feels easier, so our brain overestimates it — yet active recall retains over 3× more after 7 days.";
         document.getElementById("stage-1-reveal").classList.remove("hidden");
+        emitCheckpoint(20, "Stage 1 prediction complete");
         notifyResize();
       }
 
       function startQuiz() {
         stopTimer();
+        state.quizStarted = true;
         state.qIndex = 0;
         state.correct = 0;
         document.getElementById("study-phase").classList.add("hidden");
         document.getElementById("quiz-phase").classList.remove("hidden");
         renderQuestion();
+        emitCheckpoint(45, "Recall Check 1 of " + QUESTIONS.length);
       }
 
       function renderQuestion() {
@@ -556,9 +579,65 @@
         var pct = Math.round((state.correct / QUESTIONS.length) * 100);
         document.getElementById("final-score").textContent = pct + "%";
         document.getElementById("final-detail").textContent = state.correct + " of " + QUESTIONS.length + " recalled accurately";
-        document.getElementById("complete-btn").disabled = false;
-        document.getElementById("complete-note").classList.add("hidden");
+        document.getElementById("complete-btn").disabled = state.completedSent;
+        document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
         showStage(3);
+        emitCheckpoint(100, "Scorecard ready");
+      }
+
+      function applyRestoredCheckpoint(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+        stopTimer();
+        var s = raw;
+        var nextStage = s.stage === 2 || s.stage === 3 ? s.stage : 1;
+        state.prediction = s.prediction === "reread" || s.prediction === "recall" ? s.prediction : null;
+        state.quizStarted = Boolean(s.quizStarted);
+        state.qIndex =
+          typeof s.qIndex === "number" && s.qIndex >= 0 && s.qIndex < QUESTIONS.length
+            ? Math.floor(s.qIndex)
+            : 0;
+        state.correct =
+          typeof s.correct === "number" && s.correct >= 0 && s.correct <= QUESTIONS.length
+            ? Math.floor(s.correct)
+            : 0;
+        state.completedSent = Boolean(s.completedSent);
+
+        if (state.prediction) {
+          var btnA = document.getElementById("pred-reread");
+          var btnB = document.getElementById("pred-recall");
+          btnA.disabled = true;
+          btnB.disabled = true;
+          btnA.className = "choice" + (state.prediction === "reread" ? " selected wrong" : "");
+          btnB.className = "choice correct";
+          var fb = document.getElementById("pred-feedback");
+          fb.className = state.prediction === "recall" ? "callout teal" : "callout amber";
+          fb.textContent = state.prediction === "recall"
+            ? "Spot on! Active recall retains over 3× more after 7 days than re-reading alone."
+            : "Almost everyone falls for this trap! Re-reading feels easier, so our brain overestimates it — yet active recall retains over 3× more after 7 days.";
+          document.getElementById("stage-1-reveal").classList.remove("hidden");
+        }
+
+        if (nextStage === 3) {
+          var pct = Math.round((state.correct / QUESTIONS.length) * 100);
+          document.getElementById("final-score").textContent = pct + "%";
+          document.getElementById("final-detail").textContent = state.correct + " of " + QUESTIONS.length + " recalled accurately";
+          document.getElementById("complete-btn").disabled = state.completedSent;
+          document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
+          showStage(3);
+        } else if (nextStage === 2) {
+          showStage(2);
+          if (state.quizStarted) {
+            document.getElementById("study-phase").classList.add("hidden");
+            document.getElementById("quiz-phase").classList.remove("hidden");
+            renderQuestion();
+          } else {
+            document.getElementById("study-phase").classList.remove("hidden");
+            document.getElementById("quiz-phase").classList.add("hidden");
+            startTimer();
+          }
+        } else {
+          showStage(1);
+        }
       }
 
       function resetExperiment() {
@@ -583,14 +662,20 @@
       document.getElementById("pred-reread").addEventListener("click", function () { pickPrediction("reread"); });
       document.getElementById("pred-recall").addEventListener("click", function () { pickPrediction("recall"); });
       document.getElementById("to-stage-2").addEventListener("click", function () {
+        state.quizStarted = false;
         showStage(2);
         startTimer();
+        emitCheckpoint(35, "Stage 2 study timer");
       });
       document.getElementById("hide-and-test").addEventListener("click", startQuiz);
       document.getElementById("q-next").addEventListener("click", function () {
         if (state.qIndex < QUESTIONS.length - 1) {
           state.qIndex += 1;
           renderQuestion();
+          emitCheckpoint(
+            Math.round(45 + ((state.qIndex + 1) / QUESTIONS.length) * 45),
+            "Recall Check " + (state.qIndex + 1) + " of " + QUESTIONS.length
+          );
         } else {
           openScorecard();
         }
@@ -609,6 +694,12 @@
         notifyResize();
       });
       document.getElementById("replay-btn").addEventListener("click", resetExperiment);
+
+      window.addEventListener("message", function (event) {
+        if (!event || !event.data || event.data.type !== "solvmate:restore_checkpoint") return;
+        if (event.data.schemaVersion !== 1) return;
+        applyRestoredCheckpoint(event.data.state);
+      });
 
       if (typeof ResizeObserver !== "undefined") {
         new ResizeObserver(notifyResize).observe(document.body);

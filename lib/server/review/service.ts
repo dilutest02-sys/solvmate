@@ -15,9 +15,11 @@ import {
   type SubmitReviewAnswerResult,
 } from '@/lib/review/contracts';
 import { clampReviewQueueLimit } from '@/lib/review/validation';
+import { MAX_REVIEW_ACTIVITY_SECONDS } from '@/lib/habits/contracts';
 import type { MasteryStatus } from '@/types/database';
 import { getPrismaClient } from '../db/client';
 import type { Prisma } from '../generated/prisma/client';
+import { recordStudentDailyActivityTx } from '../habits/service';
 import { ApiError } from '../http';
 import {
   asCourseAccentColor,
@@ -323,6 +325,18 @@ export async function submitStudentReviewAnswer(
       usedHint,
       rating: recordedRating,
       responseTimeMs: input.responseTimeMs ?? null,
+      now,
+    });
+
+    const boundedReviewSeconds =
+      input.responseTimeMs !== undefined && input.responseTimeMs !== null
+        ? Math.min(MAX_REVIEW_ACTIVITY_SECONDS, Math.max(0, Math.round(input.responseTimeMs / 1000)))
+        : 0;
+    await recordStudentDailyActivityTx(tx, {
+      tenantId: student.tenantId,
+      studentId: student.student.id,
+      reviewAnswersDelta: 1,
+      activeSecondsDelta: boundedReviewSeconds,
       now,
     });
 

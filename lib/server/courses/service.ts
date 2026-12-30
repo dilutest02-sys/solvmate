@@ -28,6 +28,7 @@ import type { SessionPrincipal } from '@/lib/identity/contracts';
 import { getPrismaClient } from '../db/client';
 import type { Prisma } from '../generated/prisma/client';
 import { ApiError } from '../http';
+import { recordStudentDailyActivityTx } from '../habits/service';
 import {
   enrollAndRecordLessonQuizReviewsTx,
   ensureLessonReviewCardsEnrolledTx,
@@ -1168,6 +1169,40 @@ export async function getStudentCoursePath(
   };
 }
 
+/** Shared transactional check verifying active student, assigned published course, and sequential unlock. */
+export async function verifyStudentLessonUnlockedTx(
+  tx: Prisma.TransactionClient,
+  principal: ReturnType<typeof requireActiveStudent>,
+  lessonId: string
+): Promise<{ lessonId: string; trackId: string }> {
+  await verifyActiveStudentInDb(tx, principal);
+  const lesson = await tx.courseLesson.findFirst({
+    where: {
+      tenantId: principal.tenantId,
+      id: lessonId,
+      archivedAt: null,
+      publishedAt: { not: null },
+      module: { archivedAt: null },
+      track: { archivedAt: null, publishedAt: { not: null } },
+    },
+    select: { id: true, trackId: true },
+  });
+  if (!lesson) notFound('Lesson not found.');
+
+  const pathData = await loadOrderedStudentCourseData(
+    tx,
+    principal.tenantId,
+    principal.student.id,
+    lesson.trackId
+  );
+  const entry = pathData.orderedLessons.find((l) => l.id === lesson.id);
+  if (!entry) notFound('Lesson not found.');
+  if (!entry.isUnlocked) {
+    throw new ApiError(403, 'lesson_locked', 'Complete the previous lesson first.');
+  }
+  return { lessonId: lesson.id, trackId: lesson.trackId };
+}
+
 export async function getStudentLesson(
   principal: SessionPrincipal,
   lessonId: string
@@ -1229,6 +1264,41 @@ export async function getStudentLesson(
     throw new ApiError(403, 'lesson_locked', 'Complete the previous lesson first.');
   }
 
+  const checkpointRow = await db.studentLessonCheckpoint.findUnique({
+    where: {
+      tenantId_studentId_lessonId: {
+        tenantId: student.tenantId,
+        studentId: student.student.id,
+        lessonId: lesson.id,
+      },
+    },
+    select: {
+      lessonId: true,
+      stateJson: true,
+      schemaVersion: true,
+      progressPct: true,
+      resumeLabel: true,
+      savedAt: true,
+      updatedAt: true,
+    },
+  });
+
+  const checkpoint =
+    checkpointRow &&
+    checkpointRow.stateJson &&
+    typeof checkpointRow.stateJson === 'object' &&
+    !Array.isArray(checkpointRow.stateJson)
+      ? {
+          lessonId: checkpointRow.lessonId,
+          state: checkpointRow.stateJson as Record<string, unknown>,
+          schemaVersion: checkpointRow.schemaVersion,
+          progressPct: checkpointRow.progressPct,
+          resumeLabel: checkpointRow.resumeLabel,
+          savedAt: checkpointRow.savedAt.toISOString(),
+          updatedAt: checkpointRow.updatedAt.toISOString(),
+        }
+      : null;
+
   return {
     id: lesson.id,
     courseId: pathData.course.id,
@@ -1250,6 +1320,7 @@ export async function getStudentLesson(
     bestScorePct: entry.bestScorePct,
     attemptsCount: entry.attemptsCount,
     nextLessonId: pathData.orderedLessons[pathData.orderedLessons.indexOf(entry) + 1]?.id ?? null,
+    checkpoint,
     questions: lesson.questions.map((q) => ({
       id: q.id,
       sortOrder: q.sortOrder,
@@ -1388,6 +1459,15 @@ export async function submitStudentLessonAction(
         now,
       });
 
+      const newlyCompleted = nextStatus === 'completed' && existing?.status !== 'completed';
+      await recordStudentDailyActivityTx(tx, {
+        tenantId: student.tenantId,
+        studentId: student.student.id,
+        quizSubmissionsDelta: 1,
+        lessonsCompletedDelta: newlyCompleted ? 1 : 0,
+        now,
+      });
+
       const afterStats = computePathStats(beforePath.orderedLessons, lesson.id, nextStatus);
       return {
         lessonId: lesson.id,
@@ -1445,6 +1525,16 @@ export async function submitStudentLessonAction(
       questionIds: lesson.questions.map((q) => q.id),
       now,
     });
+
+    const newlyCompleted = existing?.status !== 'completed';
+    if (newlyCompleted) {
+      await recordStudentDailyActivityTx(tx, {
+        tenantId: student.tenantId,
+        studentId: student.student.id,
+        lessonsCompletedDelta: 1,
+        now,
+      });
+    }
 
     const afterStats = computePathStats(beforePath.orderedLessons, lesson.id, 'completed');
     return {

@@ -1,6 +1,7 @@
 import type {
   StudentCourseCard,
   StudentCoursePath,
+  StudentLessonCheckpointDto,
   StudentLessonPayload,
 } from './contracts';
 
@@ -141,4 +142,19 @@ export function invalidateCourseProgressCache(
     }
   }
   notifyInvalidationListeners(userId);
+}
+
+export function patchCachedStudentLessonCheckpoint(
+  userId: string | undefined,
+  lessonId: string,
+  checkpoint: StudentLessonCheckpointDto | null
+): void {
+  if (!userId) return;
+  const bucket = cacheByUser.get(userId);
+  const existing = bucket?.lessons.get(lessonId);
+  if (!existing) return;
+  existing.data = {
+    ...existing.data,
+    checkpoint,
+  };
 }

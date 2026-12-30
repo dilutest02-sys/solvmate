@@ -12,6 +12,7 @@ import { PrismaClient } from '../../lib/server/generated/prisma/client';
 import { getPrismaClient } from '../../lib/server/db/client';
 import { verifyAgentApi } from './verify-agent-api';
 import { verifyCourses } from './verify-courses';
+import { verifyHabitsCheckpoints } from './verify-habits-checkpoints';
 import { verifyLabAccess } from './verify-lab-access';
 import { verifyPilotCourseAccess } from './verify-pilot-course-access';
 import { verifyReview } from './verify-review';
@@ -128,6 +129,11 @@ async function main(): Promise<void> {
       drift,
       /\b(ConceptTag|StudentReviewCard|StudentReviewAttempt|StudentConceptMastery)\b/,
       `review migration drifted from the schema:\n${drift}`
+    );
+    assert.doesNotMatch(
+      drift,
+      /\b(StudentDailyActivity|StudentLessonCheckpoint)\b/,
+      `habits/checkpoints migration drifted from the schema:\n${drift}`
     );
     console.log('PASS lab migration matches prisma/schema.prisma');
     checks += 1;
@@ -262,6 +268,7 @@ async function main(): Promise<void> {
       checks += await verifyLabAccess(getPrismaClient(), tenant, otherTenant);
       checks += await verifyCourses(getPrismaClient(), client, tenant, otherTenant);
       checks += await verifyReview(getPrismaClient(), client, tenant, otherTenant);
+      checks += await verifyHabitsCheckpoints(getPrismaClient(), client, tenant, otherTenant);
       checks += await verifyAgentApi(getPrismaClient(), tenant, otherTenant);
     } finally {
       await getPrismaClient().$disconnect();

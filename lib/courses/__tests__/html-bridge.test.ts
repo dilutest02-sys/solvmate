@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import {
+  buildHtmlBridgeRestoreMessage,
   MAX_BRIDGE_HEIGHT,
   MIN_BRIDGE_HEIGHT,
   parseHtmlBridgeMessage,
 } from '../html-bridge';
+import { MAX_CHECKPOINT_JSON_BYTES } from '../contracts';
 
 let checks = 0;
 function check(label: string, fn: () => void): void {
@@ -62,6 +64,52 @@ check('validates and clamps optional scorePct on solvmate:complete', () => {
   });
   assert.equal(parseHtmlBridgeMessage({ type: 'solvmate:complete', scorePct: '100' }), null);
   assert.equal(parseHtmlBridgeMessage({ type: 'solvmate:complete', scorePct: Number.POSITIVE_INFINITY }), null);
+});
+
+check('validates solvmate:checkpoint and builds solvmate:restore_checkpoint', () => {
+  assert.deepEqual(
+    parseHtmlBridgeMessage({
+      type: 'solvmate:checkpoint',
+      state: { stage: 2, score: 1 },
+      progressPct: 66.4,
+      resumeLabel: 'Stage 2 of 3',
+      schemaVersion: 1,
+    }),
+    {
+      type: 'solvmate:checkpoint',
+      state: { stage: 2, score: 1 },
+      progressPct: 66,
+      resumeLabel: 'Stage 2 of 3',
+      schemaVersion: 1,
+    }
+  );
+  assert.equal(
+    parseHtmlBridgeMessage({
+      type: 'solvmate:checkpoint',
+      state: { xss: '<script>alert(1)</script>' },
+    }),
+    null
+  );
+  assert.equal(
+    parseHtmlBridgeMessage({
+      type: 'solvmate:checkpoint',
+      state: { blob: 'x'.repeat(MAX_CHECKPOINT_JSON_BYTES) },
+    }),
+    null
+  );
+  assert.deepEqual(
+    buildHtmlBridgeRestoreMessage({
+      state: { stage: 2 },
+      schemaVersion: 1,
+      savedAt: '2026-12-30T19:00:00.000Z',
+    }),
+    {
+      type: 'solvmate:restore_checkpoint',
+      state: { stage: 2 },
+      schemaVersion: 1,
+      savedAt: '2026-12-30T19:00:00.000Z',
+    }
+  );
 });
 
 console.log(`HTML bridge parser: ${checks} checks passed.`);

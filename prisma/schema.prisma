@@ -285,6 +285,7 @@ model Student {
   schoolLevel          SchoolLevel?
   hobbies              String[]                @default([])
   biggestStudyStruggle String?
+  dailyTargetMinutes   Int                     @default(15)
   onboardingAt         DateTime?               @db.Timestamptz(3)
   activatedAt          DateTime?               @db.Timestamptz(3)
   createdAt            DateTime                @default(now()) @db.Timestamptz(3)
@@ -304,6 +305,8 @@ model Student {
   studentReviewCards   StudentReviewCard[]
   studentReviewAttempts StudentReviewAttempt[]
   studentConceptMasteries StudentConceptMastery[]
+  dailyActivities      StudentDailyActivity[]
+  lessonCheckpoints    StudentLessonCheckpoint[]
 
   @@id([tenantId, id])
   @@unique([tenantId, userId])
@@ -382,6 +385,7 @@ model Track {
   studentReviewCards StudentReviewCard[]
   studentReviewAttempts StudentReviewAttempt[]
   studentConceptMasteries StudentConceptMastery[]
+  lessonCheckpoints StudentLessonCheckpoint[]
 
   @@id([tenantId, id])
 }
@@ -475,6 +479,7 @@ model CourseLesson {
   progress         StudentLessonProgress[]
   reviewCards      StudentReviewCard[]
   reviewAttempts   StudentReviewAttempt[]
+  checkpoints      StudentLessonCheckpoint[]
 
   @@id([tenantId, id])
   @@index([tenantId, trackId, moduleId, sortOrder])
@@ -613,6 +618,47 @@ model StudentConceptMastery {
 
   @@id([tenantId, studentId, conceptTagId])
   @@index([tenantId, studentId, trackId, status])
+}
+
+/// Per-student IST daily activity rollup for multi-course LMS habits and streaks.
+model StudentDailyActivity {
+  tenantId              String
+  studentId             String
+  localDate             String
+  timezone              String    @default("Asia/Kolkata")
+  activeSeconds         Int       @default(0)
+  lessonsCompletedCount Int       @default(0)
+  quizSubmissionsCount  Int       @default(0)
+  reviewAnswersCount    Int       @default(0)
+  targetMinutesSnapshot Int       @default(15)
+  targetMet             Boolean   @default(false)
+  targetMetAt           DateTime? @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+  student               Student   @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, localDate])
+  @@index([tenantId, studentId, targetMet, localDate])
+}
+
+/// Strictly validated JSON mid-lesson resume checkpoint (1 per student + lesson).
+model StudentLessonCheckpoint {
+  tenantId      String
+  studentId     String
+  trackId       String
+  lessonId      String
+  stateJson     Json
+  schemaVersion Int          @default(1)
+  progressPct   Int?
+  resumeLabel   String?
+  savedAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
+  student       Student      @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track         Track        @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lesson        CourseLesson @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, lessonId])
+  @@index([tenantId, studentId, trackId])
 }
 
 model StudentLessonProgress {

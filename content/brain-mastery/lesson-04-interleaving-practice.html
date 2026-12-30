@@ -299,6 +299,19 @@
                 } else {
                   document.getElementById("blocked-done").classList.remove("hidden");
                   document.getElementById("to-stage-2").classList.remove("hidden");
+                  post({
+                    type: "solvmate:checkpoint",
+                    schemaVersion: 1,
+                    progressPct: 35,
+                    resumeLabel: "Blocked warm-up done",
+                    state: {
+                      stage: 1,
+                      bIdx: state.bIdx,
+                      iIdx: state.iIdx,
+                      iCorrect: state.iCorrect,
+                      completedSent: Boolean(state.completedSent)
+                    }
+                  });
                   notifyResize();
                 }
               }, 260);
@@ -370,16 +383,82 @@
         document.getElementById("complete-btn").disabled = state.completedSent;
         document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
         setStage(3);
+        post({
+          type: "solvmate:checkpoint",
+          schemaVersion: 1,
+          progressPct: 100,
+          resumeLabel: "Interleaving scorecard ready",
+          state: {
+            stage: 3,
+            bIdx: state.bIdx,
+            iIdx: state.iIdx,
+            iCorrect: state.iCorrect,
+            completedSent: Boolean(state.completedSent)
+          }
+        });
+      }
+
+      function emitCheckpoint(stage, progressPct, resumeLabel) {
+        post({
+          type: "solvmate:checkpoint",
+          schemaVersion: 1,
+          progressPct: progressPct,
+          resumeLabel: resumeLabel,
+          state: {
+            stage: stage,
+            bIdx: state.bIdx,
+            iIdx: state.iIdx,
+            iCorrect: state.iCorrect,
+            completedSent: Boolean(state.completedSent)
+          }
+        });
+      }
+
+      function applyRestoredCheckpoint(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+        state.bIdx = typeof raw.bIdx === "number" ? Math.max(0, Math.floor(raw.bIdx)) : 0;
+        state.iIdx =
+          typeof raw.iIdx === "number" && raw.iIdx >= 0 && raw.iIdx < SCENARIOS.length
+            ? Math.floor(raw.iIdx)
+            : 0;
+        state.iCorrect =
+          typeof raw.iCorrect === "number" && raw.iCorrect >= 0 && raw.iCorrect <= SCENARIOS.length
+            ? Math.floor(raw.iCorrect)
+            : 0;
+        state.completedSent = Boolean(raw.completedSent);
+        var nextStage = raw.stage === 3 ? 3 : raw.stage === 2 ? 2 : 1;
+
+        if (nextStage === 3) {
+          var pct = Math.round((state.iCorrect / SCENARIOS.length) * 100);
+          document.getElementById("final-score").textContent = pct + "%";
+          document.getElementById("final-detail").textContent =
+            state.iCorrect + " / " + SCENARIOS.length + " interleaved scenarios right";
+          document.getElementById("complete-btn").disabled = state.completedSent;
+          document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
+          setStage(3);
+        } else if (nextStage === 2) {
+          renderScenario();
+          setStage(2);
+        } else {
+          renderBlocked();
+          setStage(1);
+        }
       }
 
       document.getElementById("to-stage-2").addEventListener("click", function () {
         renderScenario();
         setStage(2);
+        emitCheckpoint(2, 50, "Scenario 1 of " + SCENARIOS.length);
       });
       document.getElementById("inter-next").addEventListener("click", function () {
         if (state.iIdx < SCENARIOS.length - 1) {
           state.iIdx += 1;
           renderScenario();
+          emitCheckpoint(
+            2,
+            Math.round(50 + ((state.iIdx + 1) / SCENARIOS.length) * 40),
+            "Scenario " + (state.iIdx + 1) + " of " + SCENARIOS.length
+          );
         } else {
           openScorecard();
         }
@@ -407,6 +486,12 @@
         note.classList.remove("hidden");
         document.getElementById("complete-btn").disabled = true;
         notifyResize();
+      });
+
+      window.addEventListener("message", function (event) {
+        if (!event || !event.data || event.data.type !== "solvmate:restore_checkpoint") return;
+        if (event.data.schemaVersion !== 1) return;
+        applyRestoredCheckpoint(event.data.state);
       });
 
       if (typeof ResizeObserver !== "undefined") {

@@ -5,28 +5,48 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Radii, Spacing } from '@/constants/theme';
-import { parseHtmlBridgeMessage } from '@/lib/courses/html-bridge';
+import type { StudentLessonCheckpointDto } from '@/lib/courses/contracts';
+import {
+  buildHtmlBridgeRestoreMessage,
+  parseHtmlBridgeMessage,
+} from '@/lib/courses/html-bridge';
 
 const DEFAULT_STAGE_HEIGHT = 420;
 const EXPANDED_STAGE_HEIGHT = 680;
+
+export interface BridgeCheckpointPayload {
+  state: Record<string, unknown>;
+  progressPct?: number;
+  resumeLabel?: string;
+  schemaVersion: number;
+}
 
 export interface Html5GameStageProps {
   lessonId: string;
   htmlContent: string | null;
   htmlAssetUrl: string | null;
+  initialCheckpoint?: StudentLessonCheckpointDto | null;
   onBridgeComplete: (scorePct?: number) => void;
+  onBridgeCheckpoint?: (checkpoint: BridgeCheckpointPayload) => void;
 }
 
 export function Html5GameStage({
   lessonId,
   htmlContent,
   htmlAssetUrl,
+  initialCheckpoint = null,
   onBridgeComplete,
+  onBridgeCheckpoint,
 }: Html5GameStageProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const completedRef = useRef(false);
+  const restoredRef = useRef(false);
+  const initialCheckpointRef = useRef(initialCheckpoint);
+  initialCheckpointRef.current = initialCheckpoint;
   const onCompleteRef = useRef(onBridgeComplete);
   onCompleteRef.current = onBridgeComplete;
+  const onCheckpointRef = useRef(onBridgeCheckpoint);
+  onCheckpointRef.current = onBridgeCheckpoint;
 
   const [height, setHeight] = useState(DEFAULT_STAGE_HEIGHT);
   const [expanded, setExpanded] = useState(false);
@@ -35,6 +55,7 @@ export function Html5GameStage({
 
   useEffect(() => {
     completedRef.current = false;
+    restoredRef.current = false;
     setReady(false);
     setBridgeDone(false);
     setExpanded(false);
@@ -51,6 +72,16 @@ export function Html5GameStage({
 
       if (message.type === 'solvmate:ready') {
         setReady(true);
+        const cp = initialCheckpointRef.current;
+        if (cp && !restoredRef.current) {
+          restoredRef.current = true;
+          const restoreMsg = buildHtmlBridgeRestoreMessage({
+            state: cp.state,
+            schemaVersion: cp.schemaVersion,
+            savedAt: cp.savedAt,
+          });
+          iframeWindow.postMessage(restoreMsg, '*');
+        }
       } else if (message.type === 'solvmate:resize') {
         setHeight(message.height);
       } else if (message.type === 'solvmate:complete') {
@@ -59,6 +90,13 @@ export function Html5GameStage({
           setBridgeDone(true);
           onCompleteRef.current(message.scorePct);
         }
+      } else if (message.type === 'solvmate:checkpoint') {
+        onCheckpointRef.current?.({
+          state: message.state,
+          ...(message.progressPct !== undefined ? { progressPct: message.progressPct } : {}),
+          ...(message.resumeLabel !== undefined ? { resumeLabel: message.resumeLabel } : {}),
+          schemaVersion: message.schemaVersion ?? 1,
+        });
       }
     };
     window.addEventListener('message', handleMessage);

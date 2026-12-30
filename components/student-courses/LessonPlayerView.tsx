@@ -1,26 +1,36 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useAuth as useClerkAuth } from '@clerk/expo';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Radii, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
-import { fetchStudentLesson, submitStudentLessonCheck } from '@/lib/courses/api-client';
+import {
+  clearStudentLessonCheckpointRequest,
+  fetchStudentLesson,
+  saveStudentLessonCheckpointRequest,
+  submitStudentLessonCheck,
+} from '@/lib/courses/api-client';
 import {
   getCachedStudentLesson,
   invalidateCourseProgressCache,
+  patchCachedStudentLessonCheckpoint,
   setCachedStudentLesson,
 } from '@/lib/courses/client-cache';
 import type {
   CourseLessonKind,
+  StudentLessonCheckpointDto,
   StudentLessonPayload,
   SubmitLessonCheckResult,
 } from '@/lib/courses/contracts';
+import { recordStudentStudyTimeRequest } from '@/lib/habits/api-client';
+import { setCachedHabits } from '@/lib/habits/client-cache';
 import { IdentityApiError } from '@/lib/identity/errors';
-import { Html5GameStage } from './Html5GameStage';
+import { Html5GameStage, type BridgeCheckpointPayload } from './Html5GameStage';
 import { LessonQuizCard } from './LessonQuizCard';
 import { VideoEmbedBlock } from './VideoEmbedBlock';
 
@@ -108,7 +118,31 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
   const [bridgeNotice, setBridgeNotice] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
   const [infographicZoomed, setInfographicZoomed] = useState(false);
+  const [checkpoint, setCheckpoint] = useState<StudentLessonCheckpointDto | null>(
+    initialCache?.data.checkpoint ?? null
+  );
+  const [checkpointStatus, setCheckpointStatus] = useState<
+    'idle' | 'saving' | 'saved' | 'resumed' | 'error'
+  >(initialCache?.data.checkpoint ? 'resumed' : 'idle');
+  const [checkpointError, setCheckpointError] = useState<string | null>(null);
+  const [stageResetKey, setStageResetKey] = useState(0);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [resettingCheckpoint, setResettingCheckpoint] = useState(false);
   const requestIdRef = useRef(0);
+  const mountedRef = useRef(true);
+  const checkpointTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingCheckpointRef = useRef<BridgeCheckpointPayload | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (checkpointTimerRef.current !== null) {
+        clearTimeout(checkpointTimerRef.current);
+        checkpointTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const loadLesson = useCallback(
     async (forceRefresh = false) => {
@@ -116,6 +150,8 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
       const cached = forceRefresh ? null : getCachedStudentLesson(userId, lessonId);
       if (cached) {
         setLesson(cached.data);
+        setCheckpoint(cached.data.checkpoint ?? null);
+        setCheckpointStatus(cached.data.checkpoint ? 'resumed' : 'idle');
         setLoading(false);
       } else {
         setLoading(true);
@@ -124,6 +160,7 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
       setErrorMessage(null);
       setActionError(null);
       setBridgeNotice(null);
+      setCheckpointError(null);
       setInfographicZoomed(false);
       try {
         const token = await getTokenRef.current();
@@ -132,6 +169,8 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
         if (requestId !== requestIdRef.current) return;
         setCachedStudentLesson(userId, lessonId, response.lesson);
         setLesson(response.lesson);
+        setCheckpoint(response.lesson.checkpoint ?? null);
+        setCheckpointStatus(response.lesson.checkpoint ? 'resumed' : 'idle');
       } catch (caught) {
         if (requestId !== requestIdRef.current) return;
         if (!cached) {
@@ -159,6 +198,98 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
   useEffect(() => {
     void loadLesson(false);
   }, [loadLesson]);
+
+  // Bounded 60s visibility-aware active-study heartbeat (silent on transient failures).
+  useEffect(() => {
+    if (!lesson || !userId) return;
+    const intervalId = setInterval(() => {
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        if (document.visibilityState !== 'visible') return;
+      }
+      void (async () => {
+        try {
+          const token = await getTokenRef.current();
+          if (!token || !mountedRef.current) return;
+          const updated = await recordStudentStudyTimeRequest(token, { deltaSeconds: 60 });
+          if (mountedRef.current) {
+            setCachedHabits(userId, updated);
+          }
+        } catch {
+          // Non-fatal: never interrupt active lesson playback.
+        }
+      })();
+    }, 60_000);
+    return () => clearInterval(intervalId);
+  }, [lesson?.id, userId]);
+
+  const handleBridgeCheckpoint = useCallback(
+    (payload: BridgeCheckpointPayload) => {
+      if (!lesson) return;
+      pendingCheckpointRef.current = payload;
+      setCheckpointStatus('saving');
+      setCheckpointError(null);
+      if (checkpointTimerRef.current !== null) {
+        clearTimeout(checkpointTimerRef.current);
+      }
+      const targetLessonId = lesson.id;
+      checkpointTimerRef.current = setTimeout(() => {
+        checkpointTimerRef.current = null;
+        const latest = pendingCheckpointRef.current;
+        pendingCheckpointRef.current = null;
+        if (!latest || !mountedRef.current) return;
+        void (async () => {
+          try {
+            const token = await getTokenRef.current();
+            if (!token || !mountedRef.current) return;
+            const res = await saveStudentLessonCheckpointRequest(token, targetLessonId, latest);
+            if (!mountedRef.current) return;
+            patchCachedStudentLessonCheckpoint(userId, targetLessonId, res.checkpoint);
+            setCheckpoint(res.checkpoint);
+            setCheckpointStatus('saved');
+          } catch (caught) {
+            if (!mountedRef.current) return;
+            setCheckpointStatus('error');
+            setCheckpointError(
+              caught instanceof IdentityApiError ? caught.message : 'Could not save progress.'
+            );
+          }
+        })();
+      }, 500);
+    },
+    [lesson, userId]
+  );
+
+  const handleConfirmResetActivity = useCallback(async () => {
+    if (!lesson || resettingCheckpoint) return;
+    if (checkpointTimerRef.current !== null) {
+      clearTimeout(checkpointTimerRef.current);
+      checkpointTimerRef.current = null;
+    }
+    pendingCheckpointRef.current = null;
+    setResettingCheckpoint(true);
+    setCheckpointError(null);
+    try {
+      const token = await getTokenRef.current();
+      if (!token) throw new Error('No session');
+      await clearStudentLessonCheckpointRequest(token, lesson.id);
+      if (!mountedRef.current) return;
+      patchCachedStudentLessonCheckpoint(userId, lesson.id, null);
+      setCheckpoint(null);
+      setCheckpointStatus('idle');
+      setConfirmResetOpen(false);
+      setStageResetKey((k) => k + 1);
+    } catch (caught) {
+      if (!mountedRef.current) return;
+      setCheckpointError(
+        caught instanceof IdentityApiError ? caught.message : 'Could not reset activity.'
+      );
+      setConfirmResetOpen(false);
+    } finally {
+      if (mountedRef.current) {
+        setResettingCheckpoint(false);
+      }
+    }
+  }, [lesson, resettingCheckpoint, userId]);
 
   const applyLessonResult = useCallback(
     (current: StudentLessonPayload, result: SubmitLessonCheckResult) => {
@@ -337,14 +468,72 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
       ) : null}
 
       {lesson.htmlContent || lesson.htmlAssetUrl ? (
-        <Html5GameStage
-          lessonId={lesson.id}
-          htmlContent={lesson.htmlContent}
-          htmlAssetUrl={lesson.htmlAssetUrl}
-          onBridgeComplete={(scorePct) => {
-            void markComplete('html_bridge', scorePct);
-          }}
-        />
+        <View style={styles.stageGroup}>
+          {checkpoint || checkpointStatus === 'saving' || checkpointStatus === 'saved' || checkpointError ? (
+            <View style={styles.checkpointBar}>
+              <View style={styles.checkpointStatusRow}>
+                {checkpointStatus === 'saving' ? (
+                  <ThemedText variant="caption" style={styles.subdued}>
+                    Saving progress…
+                  </ThemedText>
+                ) : checkpointStatus === 'saved' ? (
+                  <View style={styles.checkpointBadge}>
+                    <Ionicons name="cloud-done-outline" size={14} color={Colors.light.success} />
+                    <ThemedText variant="caption" style={styles.checkpointBadgeText}>
+                      Progress saved
+                    </ThemedText>
+                  </View>
+                ) : checkpointStatus === 'resumed' && checkpoint ? (
+                  <View style={styles.checkpointBadge}>
+                    <Ionicons name="play-circle-outline" size={14} color={Colors.light.info} />
+                    <ThemedText variant="caption" style={styles.infoText}>
+                      {checkpoint.resumeLabel
+                        ? `Resumed: ${checkpoint.resumeLabel}`
+                        : 'Progress resumed'}
+                    </ThemedText>
+                  </View>
+                ) : null}
+                {checkpointError ? (
+                  <ThemedText variant="caption" style={styles.errorText}>
+                    {checkpointError}
+                  </ThemedText>
+                ) : null}
+              </View>
+              {checkpoint ? (
+                <Button
+                  title="Reset activity"
+                  variant="ghost"
+                  size="sm"
+                  iconName="refresh-outline"
+                  disabled={resettingCheckpoint}
+                  onPress={() => setConfirmResetOpen(true)}
+                />
+              ) : null}
+            </View>
+          ) : null}
+          <Html5GameStage
+            key={`${lesson.id}-${stageResetKey}`}
+            lessonId={lesson.id}
+            htmlContent={lesson.htmlContent}
+            htmlAssetUrl={lesson.htmlAssetUrl}
+            initialCheckpoint={checkpoint}
+            onBridgeCheckpoint={handleBridgeCheckpoint}
+            onBridgeComplete={(scorePct) => {
+              void markComplete('html_bridge', scorePct);
+            }}
+          />
+          <ConfirmDialog
+            visible={confirmResetOpen}
+            title="Reset activity progress?"
+            description="This clears your saved mid-lesson checkpoint so you can start the interactive activity from the beginning."
+            confirmLabel="Reset"
+            cancelLabel="Keep progress"
+            destructive
+            loading={resettingCheckpoint}
+            onConfirm={() => void handleConfirmResetActivity()}
+            onCancel={() => setConfirmResetOpen(false)}
+          />
+        </View>
       ) : null}
 
       {bridgeNotice ? (
@@ -494,4 +683,30 @@ const styles = StyleSheet.create({
   footerCard: { gap: Spacing.md },
   completedRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   completedText: { color: Colors.light.success, flex: 1 },
+  stageGroup: { gap: Spacing.xs },
+  checkpointBar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.xs,
+  },
+  checkpointStatusRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flexShrink: 1,
+  },
+  checkpointBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.light.surfaceMuted,
+  },
+  checkpointBadgeText: { color: Colors.light.success, fontWeight: '600' },
 });

@@ -320,12 +320,57 @@
       }
 
       function setStage(stage) {
+        state.stage = stage;
         for (var i = 1; i <= 3; i++) {
           document.getElementById("stage-" + i).classList.toggle("hidden", i !== stage);
           var dot = document.getElementById("dot-" + i);
           dot.className = "dot" + (i < stage ? " done" : i === stage ? " active" : "");
         }
         notifyResize();
+      }
+
+      function emitCheckpoint(progressPct, resumeLabel) {
+        post({
+          type: "solvmate:checkpoint",
+          schemaVersion: 1,
+          progressPct: progressPct,
+          resumeLabel: resumeLabel,
+          state: {
+            stage: state.stage || 1,
+            rawDone: Boolean(state.rawDone),
+            rawCorrect: Math.min(12, Math.max(0, Math.floor(state.rawCorrect || 0))),
+            chunkCorrect: Math.min(12, Math.max(0, Math.floor(state.chunkCorrect || 0))),
+            completedSent: Boolean(state.completedSent)
+          }
+        });
+      }
+
+      function applyRestoredCheckpoint(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+        stopTimer();
+        state.rawDone = Boolean(raw.rawDone);
+        state.rawCorrect =
+          typeof raw.rawCorrect === "number" ? Math.min(12, Math.max(0, Math.floor(raw.rawCorrect))) : 0;
+        state.chunkCorrect =
+          typeof raw.chunkCorrect === "number" ? Math.min(12, Math.max(0, Math.floor(raw.chunkCorrect))) : 0;
+        state.completedSent = Boolean(raw.completedSent);
+        var nextStage = raw.stage === 3 ? 3 : raw.stage === 2 ? 2 : 1;
+
+        if (state.rawDone) {
+          document.getElementById("s1-intro").classList.add("hidden");
+          document.getElementById("s1-flash").classList.add("hidden");
+          document.getElementById("s1-input-wrap").classList.add("hidden");
+          document.getElementById("s1-result").classList.remove("hidden");
+          document.getElementById("s1-result-text").textContent =
+            "Round 1 (Raw): " + state.rawCorrect + " / 12 letters in order. Without patterns, 12 random slots easily overwhelm working memory.";
+        }
+        if (nextStage === 3) {
+          document.getElementById("raw-score").textContent = state.rawCorrect + "/12";
+          document.getElementById("chunk-score").textContent = state.chunkCorrect + "/12";
+          document.getElementById("complete-btn").disabled = state.completedSent;
+          document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
+        }
+        setStage(nextStage);
       }
 
       function countMatched(rawText) {
@@ -367,15 +412,18 @@
 
       document.getElementById("s1-submit").addEventListener("click", function () {
         state.rawCorrect = countMatched(document.getElementById("s1-input").value);
+        state.rawDone = true;
         document.getElementById("s1-input-wrap").classList.add("hidden");
         document.getElementById("s1-result").classList.remove("hidden");
         document.getElementById("s1-result-text").textContent =
           "Round 1 (Raw): " + state.rawCorrect + " / 12 letters in order. Without patterns, 12 random slots easily overwhelm working memory.";
+        emitCheckpoint(40, "Round 1 complete (" + state.rawCorrect + "/12)");
         notifyResize();
       });
 
       document.getElementById("to-stage-2").addEventListener("click", function () {
         setStage(2);
+        emitCheckpoint(55, "Stage 2 chunked recall");
       });
 
       document.getElementById("s2-start").addEventListener("click", function () {
@@ -404,10 +452,12 @@
         document.getElementById("complete-btn").disabled = state.completedSent;
         document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
         setStage(3);
+        emitCheckpoint(100, "Chunking comparison ready");
       });
 
       document.getElementById("replay-btn").addEventListener("click", function () {
         stopTimer();
+        state.rawDone = false;
         state.rawCorrect = 0;
         state.chunkCorrect = 0;
         state.completedSent = false;
@@ -434,6 +484,12 @@
         note.classList.remove("hidden");
         document.getElementById("complete-btn").disabled = true;
         notifyResize();
+      });
+
+      window.addEventListener("message", function (event) {
+        if (!event || !event.data || event.data.type !== "solvmate:restore_checkpoint") return;
+        if (event.data.schemaVersion !== 1) return;
+        applyRestoredCheckpoint(event.data.state);
       });
 
       if (typeof ResizeObserver !== "undefined") {
