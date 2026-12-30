@@ -4,6 +4,7 @@ import { useAuth as useClerkAuth } from '@clerk/expo';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StudentLabAccess } from '@/components/lab/LabAccess';
+import { DailyReviewBannerCard } from '@/components/student-review/DailyReviewBannerCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
@@ -17,6 +18,13 @@ import {
 } from '@/lib/courses/client-cache';
 import type { CourseAccentColor, StudentCourseCard } from '@/lib/courses/contracts';
 import { IdentityApiError } from '@/lib/identity/errors';
+import { fetchStudentDailyReview } from '@/lib/review/api-client';
+import {
+  getCachedDailyReview,
+  invalidateReviewCache,
+  setCachedDailyReview,
+} from '@/lib/review/client-cache';
+import type { StudentDailyReviewResponse } from '@/lib/review/contracts';
 
 export function courseAccentTokens(color: CourseAccentColor): { fg: string; bg: string } {
   switch (color) {
@@ -40,15 +48,61 @@ export function StudentDashboardShell() {
   const userId = principal?.userId;
 
   const initialCache = getCachedStudentCourses(userId);
+  const initialReviewCache = getCachedDailyReview(userId);
   const [courses, setCourses] = useState<StudentCourseCard[]>(initialCache?.data ?? []);
   const [loading, setLoading] = useState(!initialCache);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reviewData, setReviewData] = useState<StudentDailyReviewResponse | null>(
+    initialReviewCache?.data ?? null
+  );
+  const [reviewLoading, setReviewLoading] = useState(!initialReviewCache);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [showResources, setShowResources] = useState(false);
   const requestIdRef = useRef(0);
+  const reviewRequestIdRef = useRef(0);
 
   const displayName = principal?.displayName ?? 'Student';
+
+  const loadReviewSummary = useCallback(
+    async (forceRefresh = false) => {
+      const requestId = ++reviewRequestIdRef.current;
+      if (forceRefresh) {
+        invalidateReviewCache(userId);
+      }
+      const cached = forceRefresh ? null : getCachedDailyReview(userId);
+      if (cached) {
+        setReviewData(cached.data);
+        setReviewLoading(false);
+      } else {
+        setReviewLoading(true);
+      }
+      setReviewError(null);
+      try {
+        const token = await getTokenRef.current();
+        if (!token) throw new Error('No session');
+        const response = await fetchStudentDailyReview(token);
+        if (requestId !== reviewRequestIdRef.current) return;
+        setCachedDailyReview(userId, response);
+        setReviewData(response);
+      } catch (caught) {
+        if (requestId !== reviewRequestIdRef.current) return;
+        if (!cached) {
+          setReviewError(
+            caught instanceof IdentityApiError
+              ? caught.message
+              : 'Could not load your review schedule.'
+          );
+        }
+      } finally {
+        if (requestId === reviewRequestIdRef.current) {
+          setReviewLoading(false);
+        }
+      }
+    },
+    [userId]
+  );
 
   const loadCourses = useCallback(
     async (forceRefresh = false) => {
@@ -87,9 +141,15 @@ export function StudentDashboardShell() {
     [userId]
   );
 
+  const refreshAll = useCallback(() => {
+    void loadCourses(true);
+    void loadReviewSummary(true);
+  }, [loadCourses, loadReviewSummary]);
+
   useEffect(() => {
     void loadCourses(false);
-  }, [loadCourses]);
+    void loadReviewSummary(false);
+  }, [loadCourses, loadReviewSummary]);
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
@@ -127,7 +187,7 @@ export function StudentDashboardShell() {
               variant="outline"
               size="sm"
               iconName="refresh-outline"
-              onPress={() => void loadCourses(true)}
+              onPress={refreshAll}
             />
             <Button
               title="Profile"
@@ -154,6 +214,14 @@ export function StudentDashboardShell() {
           </View>
         ) : null}
       </Card>
+
+      <DailyReviewBannerCard
+        data={reviewData}
+        loading={reviewLoading}
+        error={reviewError}
+        onRetry={() => void loadReviewSummary(true)}
+        onOpenReview={() => router.push('/(v1)/review')}
+      />
 
       <View style={styles.sectionHeader}>
         <ThemedText variant="sectionHeader">My Courses</ThemedText>

@@ -28,7 +28,7 @@
     "agent:push-course": "tsx scripts/agent/push-course.ts",
     "check:server-imports": "tsx scripts/check-server-imports.ts",
     "typecheck": "prisma generate && tsc --noEmit",
-    "test": "tsx lib/courses/__tests__/validation.test.ts && tsx lib/courses/__tests__/media.test.ts && tsx lib/courses/__tests__/html-bridge.test.ts && tsx lib/evaluation/__tests__/deterministic-evaluator.test.ts && tsx lib/evaluation/__tests__/higher-order-matcher.test.ts && tsx lib/fsrs/__tests__/fsrs.test.ts && tsx lib/mastery/__tests__/concept-mastery-engine.test.ts && tsx lib/lab-studio/__tests__/expiry.test.ts && tsx lib/server/lab-studio/__tests__/delivery.test.ts && tsx lib/reports/__tests__/txt-parent-report.test.ts && tsx lib/evaluation/__tests__/prerequisite-mcq-verifier.test.ts && npm run test:identity && npm run test:http"
+    "test": "tsx lib/courses/__tests__/validation.test.ts && tsx lib/courses/__tests__/media.test.ts && tsx lib/courses/__tests__/html-bridge.test.ts && tsx lib/review/__tests__/validation.test.ts && tsx lib/evaluation/__tests__/deterministic-evaluator.test.ts && tsx lib/evaluation/__tests__/higher-order-matcher.test.ts && tsx lib/fsrs/__tests__/fsrs.test.ts && tsx lib/mastery/__tests__/concept-mastery-engine.test.ts && tsx lib/lab-studio/__tests__/expiry.test.ts && tsx lib/server/lab-studio/__tests__/delivery.test.ts && tsx lib/reports/__tests__/txt-parent-report.test.ts && tsx lib/evaluation/__tests__/prerequisite-mcq-verifier.test.ts && npm run test:identity && npm run test:http"
   },
   "dependencies": {
     "@clerk/backend": "^3.27.0",

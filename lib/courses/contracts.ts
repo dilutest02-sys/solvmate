@@ -32,6 +32,7 @@ export interface OwnerQuestionInput {
   correctOptionId: string;
   hint?: string | null;
   explanation?: string | null;
+  conceptTags?: string[];
 }
 
 export interface OwnerQuestionDetail {
@@ -42,6 +43,7 @@ export interface OwnerQuestionDetail {
   correctOptionId: string;
   hint: string | null;
   explanation: string | null;
+  conceptTags: string[];
 }
 
 export interface OwnerLessonSummary {
@@ -53,6 +55,7 @@ export interface OwnerLessonSummary {
   estimatedMinutes: number;
   sortOrder: number;
   requiresQuizPass: boolean;
+  conceptTags: string[];
   questionCount: number;
   publishedAt: string | null;
   archivedAt: string | null;
@@ -147,6 +150,7 @@ export interface UpsertOwnerLessonInput {
   htmlAssetUrl?: string | null;
   markdownNotes?: string | null;
   requiresQuizPass?: boolean;
+  conceptTags?: string[];
   published?: boolean;
   questions?: OwnerQuestionInput[];
 }
@@ -204,6 +208,7 @@ export interface StudentQuestionPrompt {
   prompt: string;
   options: CourseQuestionOption[];
   hint: string | null;
+  conceptTags: string[];
 }
 
 export interface StudentLessonPayload {
@@ -222,6 +227,7 @@ export interface StudentLessonPayload {
   htmlAssetUrl: string | null;
   markdownNotes: string | null;
   requiresQuizPass: boolean;
+  conceptTags: string[];
   status: LessonProgressStatus;
   bestScorePct: number | null;
   attemptsCount: number;

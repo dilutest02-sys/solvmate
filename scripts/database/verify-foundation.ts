@@ -14,6 +14,7 @@ import { verifyAgentApi } from './verify-agent-api';
 import { verifyCourses } from './verify-courses';
 import { verifyLabAccess } from './verify-lab-access';
 import { verifyPilotCourseAccess } from './verify-pilot-course-access';
+import { verifyReview } from './verify-review';
 
 const exec = promisify(execFile);
 const run = (file: string, args: string[], env = process.env) =>
@@ -123,6 +124,11 @@ async function main(): Promise<void> {
     await run(process.execPath, [cli, 'migrate', 'diff', '--from-url', url, '--to-schema', path.join(root, 'prisma/schema.prisma'), '--script', '--output', driftPath], { ...env, DATABASE_URL: url, DIRECT_URL: url }).catch(() => undefined);
     const drift = (await readFile(driftPath, 'utf8').catch(() => '')).replace(/--.*$/gm, '').trim();
     assert.doesNotMatch(drift, /\bLab(Resource|AccessRequest|AccessGrant)\b/, `lab migration drifted from the schema:\n${drift}`);
+    assert.doesNotMatch(
+      drift,
+      /\b(ConceptTag|StudentReviewCard|StudentReviewAttempt|StudentConceptMastery)\b/,
+      `review migration drifted from the schema:\n${drift}`
+    );
     console.log('PASS lab migration matches prisma/schema.prisma');
     checks += 1;
 
@@ -255,6 +261,7 @@ async function main(): Promise<void> {
       checks += await verifyPilotCourseAccess(getPrismaClient(), tenant, otherTenant, trackId);
       checks += await verifyLabAccess(getPrismaClient(), tenant, otherTenant);
       checks += await verifyCourses(getPrismaClient(), client, tenant, otherTenant);
+      checks += await verifyReview(getPrismaClient(), client, tenant, otherTenant);
       checks += await verifyAgentApi(getPrismaClient(), tenant, otherTenant);
     } finally {
       await getPrismaClient().$disconnect();

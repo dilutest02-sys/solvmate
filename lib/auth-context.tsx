@@ -12,6 +12,7 @@ import React, {
 import { useAuth as useClerkAuth } from '@clerk/expo';
 import { fetchMe, submitOnboarding } from '@/lib/identity/api-client';
 import { invalidateCourseCache } from '@/lib/courses/client-cache';
+import { invalidateReviewCache } from '@/lib/review/client-cache';
 import type { SessionPrincipal, StudentOnboardingInput } from '@/lib/identity/contracts';
 import {
   createIdentityLifecycle,
@@ -101,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async (): Promise<void> => {
     invalidateCourseCache();
+    invalidateReviewCache();
     await lifecycle.signOut();
   }, [lifecycle]);
 

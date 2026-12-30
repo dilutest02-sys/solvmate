@@ -23,6 +23,7 @@ import {
 } from '@/lib/courses/contracts';
 import { validateUpsertLessonInput } from '@/lib/courses/validation';
 import { IdentityApiError } from '@/lib/identity/errors';
+import { formatConceptTagsInput, parseConceptTagsInput } from '@/lib/review/validation';
 
 const KIND_LABELS: Record<CourseLessonKind, string> = {
   mixed: 'Mixed',
@@ -36,7 +37,11 @@ function makeId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function emptyQuestion(): OwnerQuestionInput {
+interface EditableQuestion extends OwnerQuestionInput {
+  conceptTagsText: string;
+}
+
+function emptyQuestion(): EditableQuestion {
   const optA = makeId('opt');
   const optB = makeId('opt');
   return {
@@ -48,6 +53,7 @@ function emptyQuestion(): OwnerQuestionInput {
     correctOptionId: optA,
     hint: '',
     explanation: '',
+    conceptTagsText: '',
   };
 }
 
@@ -77,6 +83,9 @@ export function LessonEditorView({
   const [sortOrder, setSortOrder] = useState(String(lesson?.sortOrder ?? 0));
   const [published, setPublished] = useState(Boolean(lesson?.publishedAt));
   const [requiresQuizPass, setRequiresQuizPass] = useState(lesson?.requiresQuizPass ?? false);
+  const [conceptTagsText, setConceptTagsText] = useState(
+    formatConceptTagsInput(lesson?.conceptTags ?? [])
+  );
 
   const [videoUrl, setVideoUrl] = useState(lesson?.videoUrl ?? '');
   const [infographicUrl, setInfographicUrl] = useState(lesson?.infographicUrl ?? '');
@@ -85,7 +94,7 @@ export function LessonEditorView({
   const [markdownNotes, setMarkdownNotes] = useState(lesson?.markdownNotes ?? '');
   const [showPreview, setShowPreview] = useState(false);
 
-  const [questions, setQuestions] = useState<OwnerQuestionInput[]>(
+  const [questions, setQuestions] = useState<EditableQuestion[]>(
     lesson?.questions.map((q) => ({
       id: q.id,
       sortOrder: q.sortOrder,
@@ -94,6 +103,7 @@ export function LessonEditorView({
       correctOptionId: q.correctOptionId,
       hint: q.hint ?? '',
       explanation: q.explanation ?? '',
+      conceptTagsText: formatConceptTagsInput(q.conceptTags ?? []),
     })) ?? []
   );
 
@@ -134,7 +144,7 @@ export function LessonEditorView({
     input.click();
   };
 
-  const updateQuestion = (index: number, patch: Partial<OwnerQuestionInput>) => {
+  const updateQuestion = (index: number, patch: Partial<EditableQuestion>) => {
     setQuestions((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   };
 
@@ -179,6 +189,20 @@ export function LessonEditorView({
 
   const handleSave = async () => {
     setErrorMessage(null);
+    let lessonConceptTags: string[];
+    let normalizedQuestions: OwnerQuestionInput[];
+    try {
+      lessonConceptTags = parseConceptTagsInput(conceptTagsText, 'Lesson concept tags');
+      normalizedQuestions = questions.map(({ conceptTagsText: rawTags, ...rest }, index) => ({
+        ...rest,
+        sortOrder: index,
+        conceptTags: parseConceptTagsInput(rawTags, `Question ${index + 1} concept tags`),
+      }));
+    } catch (caught) {
+      setErrorMessage(caught instanceof Error ? caught.message : 'Invalid concept tags.');
+      return;
+    }
+
     const parsed = validateUpsertLessonInput({
       ...(lesson ? { id: lesson.id } : {}),
       moduleId,
@@ -193,11 +217,9 @@ export function LessonEditorView({
       htmlAssetUrl,
       markdownNotes,
       requiresQuizPass,
+      conceptTags: lessonConceptTags,
       published,
-      questions: questions.map((q, index) => ({
-        ...q,
-        sortOrder: index,
-      })),
+      questions: normalizedQuestions,
     });
     if (!parsed.ok) {
       setErrorMessage(parsed.message);
@@ -315,6 +337,23 @@ export function LessonEditorView({
         <View style={styles.switchRow}>
           <ThemedText variant="body">Require quiz pass (70%+) to unlock next lesson</ThemedText>
           <Switch value={requiresQuizPass} onValueChange={setRequiresQuizPass} />
+        </View>
+        <View style={styles.field}>
+          <ThemedText variant="caption" style={styles.label}>
+            Concept tags (optional, comma-separated, max 8)
+          </ThemedText>
+          <TextInput
+            style={styles.input}
+            value={conceptTagsText}
+            onChangeText={setConceptTagsText}
+            placeholder="active-recall, retrieval-practice"
+            placeholderTextColor={Colors.light.textSubdued}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <ThemedText variant="caption" style={styles.subdued}>
+            Used to track student concept mastery. Automatically normalized to kebab-case slugs.
+          </ThemedText>
         </View>
       </Card>
 
@@ -545,6 +584,20 @@ export function LessonEditorView({
                 placeholder="Explanation shown after grading (optional)"
                 placeholderTextColor={Colors.light.textSubdued}
               />
+              <View style={styles.field}>
+                <ThemedText variant="caption" style={styles.label}>
+                  Concept tags (optional)
+                </ThemedText>
+                <TextInput
+                  style={styles.input}
+                  value={question.conceptTagsText}
+                  onChangeText={(text) => updateQuestion(qIndex, { conceptTagsText: text })}
+                  placeholder="Inherits lesson tags if blank"
+                  placeholderTextColor={Colors.light.textSubdued}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
             </View>
           ))
         )}

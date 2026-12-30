@@ -159,4 +159,35 @@ check('validates student lesson check submissions', () => {
   );
 });
 
+check('validates optional conceptTags on lessons and questions', () => {
+  const lesson = validateUpsertLessonInput({
+    moduleId: 'mod_1',
+    title: 'Active Recall Lesson',
+    conceptTags: ['Active Recall', 'active_recall'],
+    questions: [
+      {
+        prompt: 'What boosts retention?',
+        options: [
+          { id: 'a', label: 'Retrieval practice' },
+          { id: 'b', label: 'Re-reading' },
+        ],
+        correctOptionId: 'a',
+        conceptTags: ['Retrieval Practice'],
+      },
+    ],
+  });
+  assert.equal(lesson.ok, true);
+  if (lesson.ok) {
+    assert.deepEqual(lesson.value.conceptTags, ['active-recall']);
+    assert.deepEqual(lesson.value.questions?.[0].conceptTags, ['retrieval-practice']);
+  }
+
+  const badTags = validateUpsertLessonInput({
+    moduleId: 'mod_1',
+    title: 'Bad tags',
+    conceptTags: ['---'],
+  });
+  assert.equal(badTags.ok, false);
+});
+
 console.log(`Course validation: ${checks} checks passed.`);

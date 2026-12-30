@@ -163,8 +163,8 @@ test('suspended and archived students see unavailable access, never pending admi
   }
 });
 
-test('course and lesson routes are allowed only for active students', () => {
-  for (const second of ['course', 'lesson'] as const) {
+test('course, lesson, and review routes are allowed only for active students', () => {
+  for (const second of ['course', 'lesson', 'review'] as const) {
     assert.equal(resolvePrincipalRoute(student('active', true), { top: '(v1)', second }), null);
     assert.equal(
       resolvePrincipalRoute(student('awaiting_activation', true), { top: '(v1)', second }),
