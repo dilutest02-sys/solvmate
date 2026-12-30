@@ -58,7 +58,7 @@ function schoolLevelLabel(level: SchoolLevel | null): string {
 
 function OnboardingForm({ student }: { student: SessionStudent }) {
   const router = useRouter();
-  const { completeOnboarding } = useAuth();
+  const { completeOnboarding, signOut } = useAuth();
 
   const [schoolLevel, setSchoolLevel] = useState<SchoolLevel>(
     student.schoolLevel ?? 'grade_10'
@@ -67,6 +67,7 @@ function OnboardingForm({ student }: { student: SessionStudent }) {
   const [customHobby, setCustomHobby] = useState('');
   const [struggle, setStruggle] = useState(student.biggestStudyStruggle ?? '');
   const [isSaving, setIsSaving] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [hobbyHint, setHobbyHint] = useState<string | null>(null);
 
@@ -104,7 +105,10 @@ function OnboardingForm({ student }: { student: SessionStudent }) {
   };
 
   const canSubmit =
-    hobbies.length === ONBOARDING_HOBBY_COUNT && struggle.trim().length > 0 && !isSaving;
+    hobbies.length === ONBOARDING_HOBBY_COUNT &&
+    struggle.trim().length > 0 &&
+    !isSaving &&
+    !isSigningOut;
 
   const handleSubmit = async () => {
     setErrorMessage(null);
@@ -123,6 +127,19 @@ function OnboardingForm({ student }: { student: SessionStudent }) {
     // must never navigate a new account or bypass an incomplete sign-out.
   };
 
+  const handleSignOut = async () => {
+    if (isSigningOut || isSaving) return;
+    setErrorMessage(null);
+    setIsSigningOut(true);
+    try {
+      await signOut();
+    } catch {
+      setErrorMessage('Could not sign out right now. Please try again.');
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
   if (student.onboardingCompleted) {
     return (
       <View style={styles.completedWrap}>
@@ -135,10 +152,26 @@ function OnboardingForm({ student }: { student: SessionStudent }) {
             School level: {schoolLevelLabel(student.schoolLevel)}. The Owner still needs to
             activate your account before study access unlocks.
           </ThemedText>
+          {errorMessage ? (
+            <View style={styles.errorBanner}>
+              <Ionicons name="alert-circle" size={18} color={Colors.light.error} />
+              <ThemedText variant="caption" style={styles.errorText}>
+                {errorMessage}
+              </ThemedText>
+            </View>
+          ) : null}
           <Button
             title="Go to Activation Status →"
             variant="primary"
+            disabled={isSigningOut}
             onPress={() => router.replace('/(v1)/pending-activation')}
+          />
+          <Button
+            title={isSigningOut ? 'Signing out…' : 'Sign out'}
+            variant="ghost"
+            loading={isSigningOut}
+            disabled={isSigningOut}
+            onPress={() => void handleSignOut()}
           />
         </Card>
       </View>
@@ -148,11 +181,20 @@ function OnboardingForm({ student }: { student: SessionStudent }) {
   return (
     <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
       <View style={styles.header}>
-        <View style={styles.stepPill}>
-          <Ionicons name="timer-outline" size={14} color={Colors.light.secondary} />
-          <ThemedText variant="caption" style={styles.stepPillText}>
-            15-SECOND SETUP
-          </ThemedText>
+        <View style={styles.headerTopRow}>
+          <View style={styles.stepPill}>
+            <Ionicons name="timer-outline" size={14} color={Colors.light.secondary} />
+            <ThemedText variant="caption" style={styles.stepPillText}>
+              15-SECOND SETUP
+            </ThemedText>
+          </View>
+          <Button
+            title={isSigningOut ? 'Signing out…' : 'Sign out'}
+            variant="ghost"
+            loading={isSigningOut}
+            disabled={isSaving || isSigningOut}
+            onPress={() => void handleSignOut()}
+          />
         </View>
         <ThemedText variant="screenTitle" style={styles.title}>
           Tell the Owner the essentials
@@ -319,6 +361,12 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: Spacing.xs,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
   },
   stepPill: {
     alignSelf: 'flex-start',
