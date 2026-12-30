@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Working Memory & Chunking Lab</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --sub: #475569;
+      --hint: #64748b;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .progress { display: flex; gap: 8px; }
+    .dot { flex: 1; height: 6px; border-radius: 999px; background: var(--border); transition: background 0.2s ease; }
+    .dot.active { background: var(--primary); }
+    .dot.done { background: var(--teal); }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    h1 { font-size: 20px; line-height: 1.3; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: var(--sub); font-size: 14px; }
+    p:last-child { margin-bottom: 0; }
+
+    .flash-box {
+      margin: 14px 0;
+      min-height: 98px;
+      border-radius: 12px;
+      border: 2px dashed var(--border);
+      background: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .letters {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .chunks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .chunk-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      border: 1.5px solid var(--teal);
+      color: #0f766e;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .timer-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      background: var(--card);
+    }
+
+    .input-field:focus { outline: none; border-color: var(--primary); }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--muted);
+      text-align: center;
+    }
+
+    .stat-card.chunk { background: var(--teal-soft); border-color: var(--teal); }
+    .stat-num { font-size: 32px; font-weight: 800; line-height: 1.1; color: var(--text); }
+    .stat-card.chunk .stat-num { color: var(--teal); }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--sub); margin-top: 4px; }
+
+    .callout {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .callout.teal { background: var(--teal-soft); color: #0f766e; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 140px;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: var(--muted); color: var(--text); border-color: var(--border); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hidden { display: none; }
+    .tiny { font-size: 12px; color: var(--hint); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card" style="padding: 12px 18px;">
+      <div class="progress" aria-label="Activity progress">
+        <div class="dot active" id="dot-1"></div>
+        <div class="dot" id="dot-2"></div>
+        <div class="dot" id="dot-3"></div>
+      </div>
+    </div>
+
+    <!-- Stage 1: Raw 12-Letter Overload Test -->
+    <section class="card" id="stage-1">
+      <div class="eyebrow">Stage 1 of 3 · Working Memory Limit</div>
+      <h1>The 12-letter overload test</h1>
+      <p>Working memory can only hold about <strong>4–7 ungrouped items</strong> at once. Tap Start to see 12 letters for <strong>5 seconds</strong>, then type what you remember.</p>
+
+      <div id="s1-intro">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="s1-start">Start 5-Second Flash</button>
+        </div>
+      </div>
+
+      <div id="s1-flash" class="hidden">
+        <div class="flash-box">
+          <span class="timer-pill" id="s1-timer">5s remaining</span>
+          <div class="letters">I B M P H D C I A N B A</div>
+        </div>
+      </div>
+
+      <div id="s1-input-wrap" class="hidden">
+        <div class="flash-box">
+          <span class="tiny">Letters hidden — type as many as you remember in order:</span>
+        </div>
+        <input class="input-field" id="s1-input" type="text" maxlength="24" placeholder="Type letters here..." autocomplete="off" />
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="s1-submit">Check Round 1 →</button>
+        </div>
+      </div>
+
+      <div id="s1-result" class="hidden">
+        <div class="callout" id="s1-result-text"></div>
+        <p style="margin-top: 10px;">Now let's try the <strong>exact same 12 letters</strong> — grouped into 4 meaningful chunks.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="to-stage-2">Try the Chunking Round →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 2: Chunked Round -->
+    <section class="card hidden" id="stage-2">
+      <div class="eyebrow">Stage 2 of 3 · Chunking Round</div>
+      <h1>Same 12 letters — 4 chunks</h1>
+      <p>Watch how your brain collapses 12 noisy letters into just 4 familiar units for <strong>5 seconds</strong>.</p>
+
+      <div id="s2-intro">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="s2-start">Flash Chunked Version</button>
+        </div>
+      </div>
+
+      <div id="s2-flash" class="hidden">
+        <div class="flash-box">
+          <span class="timer-pill" id="s2-timer">5s remaining</span>
+          <div class="chunks">
+            <span class="chunk-pill">IBM</span>
+            <span class="chunk-pill">PHD</span>
+            <span class="chunk-pill">CIA</span>
+            <span class="chunk-pill">NBA</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="s2-input-wrap" class="hidden">
+        <div class="flash-box">
+          <span class="tiny">Chunks hidden — type the 12 letters (spaces optional):</span>
+        </div>
+        <input class="input-field" id="s2-input" type="text" maxlength="24" placeholder="e.g. IBM PHD CIA NBA" autocomplete="off" />
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="s2-submit">See My Comparison →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 3: Comparison Scorecard -->
+    <section class="card hidden" id="stage-3">
+      <div class="eyebrow">Stage 3 of 3 · Comparison Scorecard</div>
+      <h1>Chunking frees your working memory</h1>
+      <div class="compare-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="raw-score">0/12</div>
+          <div class="stat-label">Raw Letters (12 slots)</div>
+        </div>
+        <div class="stat-card chunk">
+          <div class="stat-num" id="chunk-score">0/12</div>
+          <div class="stat-label">Chunked (4 slots)</div>
+        </div>
+      </div>
+      <div class="callout teal" id="compare-note"></div>
+      <p style="margin-top: 10px;"><strong>Why this helps on exams:</strong> When you master core formulas and concepts as <em>chunks</em>, solving a complex multi-step problem uses 2 memory slots instead of overloading all 7.</p>
+      <div class="callout hidden" id="complete-note"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="replay-btn">Replay Lab</button>
+        <button type="button" class="btn btn-primary" id="complete-btn">Complete Activity</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var TARGET = "IBMPHDCIANBA";
+      var state = {
+        rawCorrect: 0,
+        chunkCorrect: 0,
+        timerId: null,
+        completedSent: false
+      };
+
+      function post(msg) {
+        try { window.parent.postMessage(msg, "*"); } catch (e) {}
+      }
+
+      function notifyResize() {
+        var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        post({ type: "solvmate:resize", height: h });
+      }
+
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function setStage(stage) {
+        for (var i = 1; i <= 3; i++) {
+          document.getElementById("stage-" + i).classList.toggle("hidden", i !== stage);
+          var dot = document.getElementById("dot-" + i);
+          dot.className = "dot" + (i < stage ? " done" : i === stage ? " active" : "");
+        }
+        notifyResize();
+      }
+
+      function countMatched(rawText) {
+        var cleaned = (rawText || "").toUpperCase().replace(/[^A-Z]/g, "");
+        var score = 0;
+        for (var i = 0; i < TARGET.length; i++) {
+          if (cleaned[i] === TARGET[i]) score += 1;
+        }
+        return score;
+      }
+
+      function runCountdown(timerElId, onDone) {
+        stopTimer();
+        var secs = 5;
+        var el = document.getElementById(timerElId);
+        el.textContent = secs + "s remaining";
+        state.timerId = setInterval(function () {
+          secs -= 1;
+          if (secs <= 0) {
+            stopTimer();
+            onDone();
+          } else {
+            el.textContent = secs + "s remaining";
+          }
+        }, 1000);
+      }
+
+      document.getElementById("s1-start").addEventListener("click", function () {
+        document.getElementById("s1-intro").classList.add("hidden");
+        document.getElementById("s1-flash").classList.remove("hidden");
+        notifyResize();
+        runCountdown("s1-timer", function () {
+          document.getElementById("s1-flash").classList.add("hidden");
+          document.getElementById("s1-input-wrap").classList.remove("hidden");
+          document.getElementById("s1-input").focus();
+          notifyResize();
+        });
+      });
+
+      document.getElementById("s1-submit").addEventListener("click", function () {
+        state.rawCorrect = countMatched(document.getElementById("s1-input").value);
+        document.getElementById("s1-input-wrap").classList.add("hidden");
+        document.getElementById("s1-result").classList.remove("hidden");
+        document.getElementById("s1-result-text").textContent =
+          "Round 1 (Raw): " + state.rawCorrect + " / 12 letters in order. Without patterns, 12 random slots easily overwhelm working memory.";
+        notifyResize();
+      });
+
+      document.getElementById("to-stage-2").addEventListener("click", function () {
+        setStage(2);
+      });
+
+      document.getElementById("s2-start").addEventListener("click", function () {
+        document.getElementById("s2-intro").classList.add("hidden");
+        document.getElementById("s2-flash").classList.remove("hidden");
+        notifyResize();
+        runCountdown("s2-timer", function () {
+          document.getElementById("s2-flash").classList.add("hidden");
+          document.getElementById("s2-input-wrap").classList.remove("hidden");
+          document.getElementById("s2-input").focus();
+          notifyResize();
+        });
+      });
+
+      document.getElementById("s2-submit").addEventListener("click", function () {
+        state.chunkCorrect = countMatched(document.getElementById("s2-input").value);
+        document.getElementById("raw-score").textContent = state.rawCorrect + "/12";
+        document.getElementById("chunk-score").textContent = state.chunkCorrect + "/12";
+        var delta = state.chunkCorrect - state.rawCorrect;
+        var note = document.getElementById("compare-note");
+        if (delta > 0) {
+          note.textContent = "Chunking boosted your recall by +" + delta + " letters on the exact same string! Four familiar units fit effortlessly inside working memory.";
+        } else {
+          note.textContent = "Great memory! Notice how much calmer and faster it felt to hold 4 chunks (IBM · PHD · CIA · NBA) instead of 12 loose letters.";
+        }
+        document.getElementById("complete-btn").disabled = state.completedSent;
+        document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
+        setStage(3);
+      });
+
+      document.getElementById("replay-btn").addEventListener("click", function () {
+        stopTimer();
+        state.rawCorrect = 0;
+        state.chunkCorrect = 0;
+        state.completedSent = false;
+        document.getElementById("s1-input").value = "";
+        document.getElementById("s2-input").value = "";
+        document.getElementById("s1-intro").classList.remove("hidden");
+        document.getElementById("s1-flash").classList.add("hidden");
+        document.getElementById("s1-input-wrap").classList.add("hidden");
+        document.getElementById("s1-result").classList.add("hidden");
+        document.getElementById("s2-intro").classList.remove("hidden");
+        document.getElementById("s2-flash").classList.add("hidden");
+        document.getElementById("s2-input-wrap").classList.add("hidden");
+        setStage(1);
+      });
+
+      document.getElementById("complete-btn").addEventListener("click", function () {
+        var scorePct = Math.round((Math.max(state.chunkCorrect, state.rawCorrect) / TARGET.length) * 100);
+        if (!state.completedSent) {
+          state.completedSent = true;
+          post({ type: "solvmate:complete", scorePct: scorePct });
+        }
+        var note = document.getElementById("complete-note");
+        note.textContent = "Activity recorded (" + scorePct + "%). Memory upgraded!";
+        note.classList.remove("hidden");
+        document.getElementById("complete-btn").disabled = true;
+        notifyResize();
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(notifyResize).observe(document.body);
+      }
+
+      post({ type: "solvmate:ready" });
+      notifyResize();
+    })();
+  </script>
+</body>
+</html>

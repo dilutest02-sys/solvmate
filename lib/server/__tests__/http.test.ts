@@ -48,7 +48,7 @@ async function run(): Promise<void> {
     assert.equal(response.headers.get('x-request-id'), body.requestId);
   });
 
-  await test('unexpected exceptions and request data cannot enter responses or logs', async () => {
+  await test('unexpected exceptions emit safe structured 5xx JSON without leaking details', async () => {
     const original = console.error;
     const logs: string[] = [];
     console.error = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
@@ -56,14 +56,34 @@ async function run(): Promise<void> {
       const route = withApiRoute(async () => {
         throw new Error('private-student-answer secret-token database-password');
       });
-      const response = await route(jsonRequest('{"private":"private-student-answer"}'));
+      const response = await route(new Request('https://solvmate.test/api/onboarding?token=query-secret', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer header-secret',
+        },
+        body: '{"private":"private-student-answer"}',
+      }));
       const text = await response.text();
       const body = JSON.parse(text);
       assert.equal(response.status, 500);
       assert.equal(body.error.code, 'internal_error');
       assert.equal(logs.length, 1);
-      assert.ok(logs[0].includes(`requestId=${body.requestId}`));
-      assert.doesNotMatch(text + logs.join(''), /private-student-answer|secret-token|database-password/);
+      const parsedLog = JSON.parse(logs[0]);
+      assert.deepEqual(parsedLog, {
+        level: 'error',
+        event: 'api.unhandled_error',
+        requestId: body.requestId,
+        method: 'POST',
+        path: '/api/onboarding',
+        status: 500,
+        code: 'internal_error',
+        errorName: 'Error',
+      });
+      assert.doesNotMatch(
+        text + logs.join(''),
+        /private-student-answer|secret-token|database-password|query-secret|header-secret/
+      );
     } finally { console.error = original; }
   });
 

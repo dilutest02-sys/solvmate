@@ -96,7 +96,12 @@ async function run(): Promise<void> {
       assert.equal(body.error.message, 'Something went wrong. Try again.');
       assert.doesNotMatch(JSON.stringify(body), /leaked|secret|sk_test/i);
       assert.equal(logLines.length, 1);
-      assert.match(logLines[0], /requestId=/);
+      const parsedLog = JSON.parse(logLines[0]) as Record<string, unknown>;
+      assert.equal(parsedLog.level, 'error');
+      assert.equal(parsedLog.event, 'api.unhandled_error');
+      assert.equal(parsedLog.requestId, body.requestId);
+      assert.equal(parsedLog.status, 500);
+      assert.equal(parsedLog.code, 'internal_error');
       assert.doesNotMatch(logLines[0], /leaked|secret|sk_test/i);
     } finally {
       console.error = originalConsoleError;

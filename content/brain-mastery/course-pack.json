@@ -1,0 +1,163 @@
+{
+  "course": {
+    "id": "how_to_learn_v1",
+    "title": "Brain Mastery: How to Learn",
+    "subtitle": "Evidence-based study mechanics that make learning stick",
+    "description": "Master the core cognitive habits that turn short study sessions into durable exam-ready memory. Each lesson pairs an interactive simulation with study notes and server-graded checks.",
+    "accentColor": "primary",
+    "sortOrder": 0
+  },
+  "modules": [
+    {
+      "title": "Foundations of Learning",
+      "description": "Core cognitive mechanics behind fast recall and long-term retention.",
+      "sortOrder": 0,
+      "lessons": [
+        {
+          "title": "The Illusion of Fluency",
+          "summary": "Discover why re-reading feels productive while active recall actually builds durable memory.",
+          "lessonKind": "mixed",
+          "estimatedMinutes": 5,
+          "sortOrder": 0,
+          "htmlFile": "lesson-01-active-recall.html",
+          "markdownNotes": "### Key Takeaways\n- Familiarity is not mastery: recognizing notes while reading feels smooth but does not guarantee recall on an exam.\n- Active retrieval forces your brain to rebuild a memory trace, which strengthens long-term retention.\n- Close your notes after reading a page and write or speak 3 key points before checking.\n- Struggling briefly to pull an answer out is the signal that learning is actually happening.",
+          "requiresQuizPass": true,
+          "questions": [
+            {
+              "prompt": "Why does re-reading highlighted notes often create an illusion of fluency?",
+              "options": [
+                { "id": "a", "label": "Recognizing familiar words feels easy even without being able to recall them unprompted." },
+                { "id": "b", "label": "Highlighting permanently deletes weak memory pathways in the hippocampus." },
+                { "id": "c", "label": "Re-reading works only when done late at night before sleeping." },
+                { "id": "d", "label": "Visual reading uses too much working memory to let any facts stick." }
+              ],
+              "correctOptionId": "a",
+              "hint": "Think about the difference between recognizing a face and drawing it from memory.",
+              "explanation": "Re-reading boosts passive recognition, which tricks you into feeling ready even though active exam recall requires retrieving the idea with no cues."
+            },
+            {
+              "prompt": "Which study action best converts a chapter reading into durable memory?",
+              "options": [
+                { "id": "a", "label": "Reading the same summary four times in a row with two highlighter colors." },
+                { "id": "b", "label": "Copying every bold sentence verbatim into a fresh notebook." },
+                { "id": "c", "label": "Closing the book and recalling the main ideas from a blank page before verifying." },
+                { "id": "d", "label": "Listening to a recorded lecture at 2x speed while skimming slides." }
+              ],
+              "correctOptionId": "c",
+              "hint": "Choose the method that forces your brain to pull information out rather than take it in.",
+              "explanation": "Active recall from a blank page requires genuine retrieval effort, then immediate checking corrects gaps."
+            }
+          ]
+        },
+        {
+          "title": "Beating the Forgetting Curve",
+          "summary": "Use expanding review intervals to lock ideas into memory with less total study time.",
+          "lessonKind": "mixed",
+          "estimatedMinutes": 6,
+          "sortOrder": 1,
+          "htmlFile": "lesson-02-spaced-repetition.html",
+          "markdownNotes": "### Key Takeaways\n- Memory decays rapidly after a single session, but each timely review flattens the forgetting curve.\n- Cramming spikes performance for one night and collapses days later.\n- Expanding gaps such as Day 1, Day 3, Day 7, and Day 21 produce far stronger retention with the same number of sessions.\n- Review just before you are about to forget — a little friction strengthens the memory.",
+          "requiresQuizPass": true,
+          "questions": [
+            {
+              "prompt": "You have 4 study sessions across 14 days before an exam on Day 14. Which schedule uses spaced repetition best?",
+              "options": [
+                { "id": "a", "label": "Days 10, 11, 12, and 13" },
+                { "id": "b", "label": "Days 1, 2, 3, and 4" },
+                { "id": "c", "label": "Days 1, 3, 7, and 12" },
+                { "id": "d", "label": "Four separate hours on Day 13" }
+              ],
+              "correctOptionId": "c",
+              "hint": "Look for an expanding gap that starts early and ends close to the exam.",
+              "explanation": "Days 1, 3, 7, and 12 start promptly, widen intervals as stability grows, and land one crisp refresh shortly before Day 14."
+            },
+            {
+              "prompt": "Why does spaced repetition outperform cramming even when total study minutes are equal?",
+              "options": [
+                { "id": "a", "label": "It avoids the need to ever check whether an answer is correct." },
+                { "id": "b", "label": "Each spaced retrieval happens after slight forgetting, forcing stronger reconsolidation." },
+                { "id": "c", "label": "Cramming only trains visual memory while spacing trains auditory memory." },
+                { "id": "d", "label": "Short gaps erase difficult topics so exams feel lighter." }
+              ],
+              "correctOptionId": "b",
+              "hint": "Think about what happens to a memory trace when you retrieve it after a few days of rest.",
+              "explanation": "Allowing mild forgetting before retrieving makes the brain rebuild the pathway more strongly, sharply slowing future decay."
+            }
+          ]
+        },
+        {
+          "title": "Working Memory & Chunking",
+          "summary": "See why ungrouped facts overload working memory and how chunking frees up problem-solving space.",
+          "lessonKind": "mixed",
+          "estimatedMinutes": 5,
+          "sortOrder": 2,
+          "htmlFile": "lesson-03-chunking-working-memory.html",
+          "markdownNotes": "### Key Takeaways\n- Working memory can hold only a handful of loose items at once (roughly 4 to 7 slots).\n- Grouping raw pieces into meaningful chunks compresses 12 items down to 3 or 4 units.\n- Mastery of core formulas turns multi-step derivations into reusable building blocks.\n- Chunking works best when paired with understanding so the label actually points to the underlying concept.",
+          "requiresQuizPass": true,
+          "questions": [
+            {
+              "prompt": "Why is 'IBM PHD CIA NBA' dramatically easier to recall than 'IBMPHDCIANBA' after a 5-second glance?",
+              "options": [
+                { "id": "a", "label": "Familiar acronyms compress 12 separate letters into 4 meaningful working-memory slots." },
+                { "id": "b", "label": "Spaces visually enlarge the font so the retina stores extra pixels." },
+                { "id": "c", "label": "Short groups use long-term muscle memory rather than working memory." },
+                { "id": "d", "label": "Working memory ignores vowels whenever consonants appear together." }
+              ],
+              "correctOptionId": "a",
+              "hint": "Count how many independent units your brain must hold in each version.",
+              "explanation": "Chunking maps multiple raw letters onto 4 familiar concepts already stored in long-term memory, keeping working memory well within its limit."
+            },
+            {
+              "prompt": "How does chunking directly help during a tough multi-step math or physics exam problem?",
+              "options": [
+                { "id": "a", "label": "It guarantees you never need to read the question carefully." },
+                { "id": "b", "label": "It frees up limited working-memory slots for reasoning instead of juggling raw sub-steps." },
+                { "id": "c", "label": "It replaces the need to practice applying formulas." },
+                { "id": "d", "label": "It doubles the time allowed by eliminating recall checks." }
+              ],
+              "correctOptionId": "b",
+              "hint": "Think about what happens to your mental scratchpad when basic patterns feel automatic.",
+              "explanation": "When core steps act as single chunks, you spend working memory on strategy and error checking rather than holding every tiny piece separately."
+            }
+          ]
+        },
+        {
+          "title": "Interleaving vs. Blocked Practice",
+          "summary": "Learn why mixing problem types trains exam strategy selection instead of autopilot repetition.",
+          "lessonKind": "mixed",
+          "estimatedMinutes": 7,
+          "sortOrder": 3,
+          "htmlFile": "lesson-04-interleaving-practice.html",
+          "markdownNotes": "### Key Takeaways\n- Blocked practice (repeating one formula 20 times) feels fast because you never have to decide which method applies.\n- Exams strip away chapter labels and force you to pick the right tool before calculating.\n- Interleaving mixes 2 to 3 related topics in one session so you practice discriminating between problem types.\n- Feeling slightly slower during interleaved practice is normal — it is the desirable difficulty that transfers to test day.",
+          "requiresQuizPass": true,
+          "questions": [
+            {
+              "prompt": "What critical exam skill does blocked practice (20 identical problems in a row) fail to train?",
+              "options": [
+                { "id": "a", "label": "Writing neatly inside exam margins." },
+                { "id": "b", "label": "Identifying which concept or strategy a problem actually calls for without a label." },
+                { "id": "c", "label": "Checking basic arithmetic addition." },
+                { "id": "d", "label": "Finishing homework before dinner." }
+              ],
+              "correctOptionId": "b",
+              "hint": "Compare a textbook problem set heading with a real mixed exam paper.",
+              "explanation": "In blocked sets you already know which formula to apply before reading. Real exams require selecting the right tool first."
+            },
+            {
+              "prompt": "When interleaving feels harder and slower than blocked practice, what does that usually indicate?",
+              "options": [
+                { "id": "a", "label": "You are wasting time and should immediately switch back to re-reading examples." },
+                { "id": "b", "label": "Your brain is actively discriminating between methods, which improves exam transfer." },
+                { "id": "c", "label": "You have exceeded the daily limit for long-term memory." },
+                { "id": "d", "label": "Interleaving only works for vocabulary flashcards, never problem solving." }
+              ],
+              "correctOptionId": "b",
+              "hint": "Think about whether productive effort feels smooth or slightly challenging.",
+              "explanation": "The extra pause to compare and select between strategies is the exact skill tested on comprehensive exams."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
