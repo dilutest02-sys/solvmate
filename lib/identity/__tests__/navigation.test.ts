@@ -163,4 +163,29 @@ test('suspended and archived students see unavailable access, never pending admi
   }
 });
 
+test('course and lesson routes are allowed only for active students', () => {
+  for (const second of ['course', 'lesson'] as const) {
+    assert.equal(resolvePrincipalRoute(student('active', true), { top: '(v1)', second }), null);
+    assert.equal(
+      resolvePrincipalRoute(student('awaiting_activation', true), { top: '(v1)', second }),
+      '/(v1)/pending-activation'
+    );
+    assert.equal(
+      resolvePrincipalRoute(student('awaiting_activation', false), { top: '(v1)', second }),
+      '/(v1)/onboarding'
+    );
+    assert.equal(
+      resolvePrincipalRoute(student('suspended', true), { top: '(v1)', second }),
+      '/(v1)/access-unavailable'
+    );
+    assert.equal(
+      resolvePrincipalRoute(
+        { kind: 'teacher', studentStatus: null, studentOnboarded: null },
+        { top: '(v1)', second }
+      ),
+      '/(v1)/lab-studio'
+    );
+  }
+});
+
 console.log(`\n${checks} identity navigation checks passed.`);
