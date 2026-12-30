@@ -7,7 +7,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Radii, Spacing } from '@/constants/theme';
+import { useAuth } from '@/lib/auth-context';
 import { fetchStudentCoursePath } from '@/lib/courses/api-client';
+import {
+  getCachedCoursePath,
+  invalidateCourseProgressCache,
+  setCachedCoursePath,
+} from '@/lib/courses/client-cache';
 import type { CourseLessonKind, StudentCoursePath } from '@/lib/courses/contracts';
 import { IdentityApiError } from '@/lib/identity/errors';
 import { courseAccentTokens } from './StudentDashboardShell';
@@ -33,37 +39,61 @@ export interface CourseMiniAppViewProps {
 }
 
 export function CourseMiniAppView({ courseId }: CourseMiniAppViewProps) {
+  const { principal } = useAuth();
   const { getToken } = useClerkAuth();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
+  const userId = principal?.userId;
 
-  const [pathData, setPathData] = useState<StudentCoursePath | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialCache = getCachedCoursePath(userId, courseId);
+  const [pathData, setPathData] = useState<StudentCoursePath | null>(initialCache?.data ?? null);
+  const [loading, setLoading] = useState(!initialCache);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
-  const loadPath = useCallback(async () => {
-    setLoading(true);
-    setErrorMessage(null);
-    try {
-      const token = await getTokenRef.current();
-      if (!token) throw new Error('No session');
-      const response = await fetchStudentCoursePath(token, courseId);
-      setPathData(response);
-    } catch (caught) {
-      if (caught instanceof IdentityApiError && (caught.status === 403 || caught.status === 404)) {
-        setErrorMessage('This course is unavailable or not assigned to your account.');
-      } else {
-        setErrorMessage(
-          caught instanceof IdentityApiError ? caught.message : 'Could not load course path.'
-        );
+  const loadPath = useCallback(
+    async (forceRefresh = false) => {
+      const requestId = ++requestIdRef.current;
+      if (forceRefresh) {
+        invalidateCourseProgressCache(userId, courseId);
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [courseId]);
+      const cached = forceRefresh ? null : getCachedCoursePath(userId, courseId);
+      if (cached) {
+        setPathData(cached.data);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+      setErrorMessage(null);
+      try {
+        const token = await getTokenRef.current();
+        if (!token) throw new Error('No session');
+        const response = await fetchStudentCoursePath(token, courseId);
+        if (requestId !== requestIdRef.current) return;
+        setCachedCoursePath(userId, courseId, response);
+        setPathData(response);
+      } catch (caught) {
+        if (requestId !== requestIdRef.current) return;
+        if (!cached) {
+          if (caught instanceof IdentityApiError && (caught.status === 403 || caught.status === 404)) {
+            setErrorMessage('This course is unavailable or not assigned to your account.');
+          } else {
+            setErrorMessage(
+              caught instanceof IdentityApiError ? caught.message : 'Could not load course path.'
+            );
+          }
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [courseId, userId]
+  );
 
   useEffect(() => {
-    void loadPath();
+    void loadPath(false);
   }, [loadPath]);
 
   if (loading) {
@@ -113,7 +143,7 @@ export function CourseMiniAppView({ courseId }: CourseMiniAppViewProps) {
           variant="outline"
           size="sm"
           iconName="refresh-outline"
-          onPress={() => void loadPath()}
+          onPress={() => void loadPath(true)}
         />
       </View>
 

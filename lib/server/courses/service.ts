@@ -895,31 +895,122 @@ export async function listStudentAssignedCourses(
       track: {
         select: {
           id: true,
-          sortOrder: true,
           title: true,
+          subtitle: true,
+          description: true,
+          accentColor: true,
+          sortOrder: true,
         },
       },
     },
     orderBy: [{ track: { sortOrder: 'asc' } }, { track: { title: 'asc' } }, { trackId: 'asc' }],
   });
 
-  const cards: StudentCourseCard[] = [];
-  for (const row of assignments) {
-    const data = await loadOrderedStudentCourseData(
-      db,
-      student.tenantId,
-      student.student.id,
-      row.track.id
-    );
-    cards.push({
-      ...data.course,
-      totalLessons: data.orderedLessons.length,
-      completedLessons: data.completedLessons,
-      progressPct: data.progressPct,
-      nextLessonId: data.nextLessonId,
-    });
+  if (assignments.length === 0) return [];
+  const trackIds = assignments.map((row) => row.track.id);
+
+  const [lessons, progressRows] = await Promise.all([
+    db.courseLesson.findMany({
+      where: {
+        tenantId: student.tenantId,
+        trackId: { in: trackIds },
+        archivedAt: null,
+        publishedAt: { not: null },
+        module: { archivedAt: null },
+      },
+      select: {
+        id: true,
+        trackId: true,
+        sortOrder: true,
+        module: {
+          select: {
+            id: true,
+            sortOrder: true,
+          },
+        },
+      },
+    }),
+    db.studentLessonProgress.findMany({
+      where: {
+        tenantId: student.tenantId,
+        studentId: student.student.id,
+        trackId: { in: trackIds },
+      },
+      select: {
+        trackId: true,
+        lessonId: true,
+        status: true,
+      },
+    }),
+  ]);
+
+  const lessonsByTrack = new Map<string, typeof lessons>();
+  for (const lesson of lessons) {
+    const bucket = lessonsByTrack.get(lesson.trackId) ?? [];
+    bucket.push(lesson);
+    lessonsByTrack.set(lesson.trackId, bucket);
   }
-  return cards;
+
+  const completedByTrack = new Map<string, Set<string>>();
+  for (const row of progressRows) {
+    if (row.status !== 'completed') continue;
+    const bucket = completedByTrack.get(row.trackId) ?? new Set<string>();
+    bucket.add(row.lessonId);
+    completedByTrack.set(row.trackId, bucket);
+  }
+
+  return assignments.map(({ track }) => {
+    const ordered = (lessonsByTrack.get(track.id) ?? []).slice().sort((a, b) => {
+      if (a.module.sortOrder !== b.module.sortOrder) return a.module.sortOrder - b.module.sortOrder;
+      if (a.module.id !== b.module.id) return a.module.id.localeCompare(b.module.id);
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      return a.id.localeCompare(b.id);
+    });
+    const completedSet = completedByTrack.get(track.id) ?? new Set<string>();
+    let completedLessons = 0;
+    let nextLessonId: string | null = null;
+    for (const lesson of ordered) {
+      if (completedSet.has(lesson.id)) {
+        completedLessons += 1;
+      } else if (nextLessonId === null) {
+        nextLessonId = lesson.id;
+      }
+    }
+    const totalLessons = ordered.length;
+    const progressPct = totalLessons === 0 ? 0 : Math.round((completedLessons / totalLessons) * 100);
+    return {
+      id: track.id,
+      title: track.title,
+      subtitle: track.subtitle,
+      description: track.description,
+      accentColor: asAccentColor(track.accentColor),
+      totalLessons,
+      completedLessons,
+      progressPct,
+      nextLessonId,
+    };
+  });
+}
+
+function computePathStats(
+  orderedLessons: readonly OrderedPathLesson[],
+  targetLessonId: string,
+  nextStatus: LessonProgressStatus
+): { nextLessonId: string | null; courseProgressPct: number } {
+  let completedLessons = 0;
+  let nextLessonId: string | null = null;
+  for (const lesson of orderedLessons) {
+    const effectiveStatus = lesson.id === targetLessonId ? nextStatus : lesson.status;
+    if (effectiveStatus === 'completed') {
+      completedLessons += 1;
+    } else if (nextLessonId === null) {
+      nextLessonId = lesson.id;
+    }
+  }
+  const totalLessons = orderedLessons.length;
+  const courseProgressPct =
+    totalLessons === 0 ? 0 : Math.round((completedLessons / totalLessons) * 100);
+  return { nextLessonId, courseProgressPct };
 }
 
 export async function getStudentCoursePath(
@@ -1171,12 +1262,7 @@ export async function submitStudentLessonAction(
         },
       });
 
-      const afterPath = await loadOrderedStudentCourseData(
-        tx,
-        student.tenantId,
-        student.student.id,
-        lesson.trackId
-      );
+      const afterStats = computePathStats(beforePath.orderedLessons, lesson.id, nextStatus);
       return {
         lessonId: lesson.id,
         status: nextStatus,
@@ -1184,8 +1270,8 @@ export async function submitStudentLessonAction(
         passed,
         bestScorePct: nextBestScore,
         attemptsCount: nextAttempts,
-        nextLessonId: afterPath.nextLessonId,
-        courseProgressPct: afterPath.progressPct,
+        nextLessonId: afterStats.nextLessonId,
+        courseProgressPct: afterStats.courseProgressPct,
         results,
       };
     }
@@ -1225,12 +1311,7 @@ export async function submitStudentLessonAction(
       },
     });
 
-    const afterPath = await loadOrderedStudentCourseData(
-      tx,
-      student.tenantId,
-      student.student.id,
-      lesson.trackId
-    );
+    const afterStats = computePathStats(beforePath.orderedLessons, lesson.id, 'completed');
     return {
       lessonId: lesson.id,
       status: 'completed',
@@ -1238,8 +1319,8 @@ export async function submitStudentLessonAction(
       passed: null,
       bestScorePct: nextBestScore,
       attemptsCount: nextAttempts,
-      nextLessonId: afterPath.nextLessonId,
-      courseProgressPct: afterPath.progressPct,
+      nextLessonId: afterStats.nextLessonId,
+      courseProgressPct: afterStats.courseProgressPct,
     };
   });
 }

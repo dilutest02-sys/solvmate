@@ -1,12 +1,10 @@
 import { ApiError, jsonResponse, readJsonObject, withApiRoute } from '@/lib/server/http';
-import { verifyClerkRequest } from '@/lib/server/identity/clerk';
-import { getIdentityService } from '@/lib/server/identity/runtime';
+import { resolveRequestPrincipal } from '@/lib/server/identity/runtime';
 import { createOwnerCourse, listOwnerCourses } from '@/lib/server/courses/service';
 import { validateCreateCourseInput } from '@/lib/courses/validation';
 
 async function ownerPrincipal(request: Request) {
-  const identity = await verifyClerkRequest(request);
-  return getIdentityService().resolvePrincipal(identity);
+  return resolveRequestPrincipal(request);
 }
 
 export const GET = withApiRoute(async (request, { requestId }) => {
