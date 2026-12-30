@@ -5,9 +5,11 @@ import type {
   OwnerCourseSummary,
   OwnerLessonDetail,
   OwnerModuleDetail,
+  SaveLessonCheckpointInput,
   SetCourseAssignmentInput,
   StudentCourseCard,
   StudentCoursePath,
+  StudentLessonCheckpointDto,
   StudentLessonPayload,
   SubmitLessonCheckInput,
   SubmitLessonCheckResult,
@@ -170,5 +172,30 @@ export function submitStudentLessonCheck(
     `/api/student/lessons/${encodeURIComponent(lessonId)}`,
     token,
     { method: 'POST', body: input, signal }
+  );
+}
+
+export function saveStudentLessonCheckpointRequest(
+  token: string,
+  lessonId: string,
+  input: SaveLessonCheckpointInput,
+  signal?: AbortSignal
+) {
+  return requestAuthenticatedJson<{ checkpoint: StudentLessonCheckpointDto }>(
+    `/api/student/lessons/${encodeURIComponent(lessonId)}/checkpoint`,
+    token,
+    { method: 'PUT', body: input, signal }
+  );
+}
+
+export function clearStudentLessonCheckpointRequest(
+  token: string,
+  lessonId: string,
+  signal?: AbortSignal
+) {
+  return requestAuthenticatedJson<{ ok: true; cleared: true }>(
+    `/api/student/lessons/${encodeURIComponent(lessonId)}/checkpoint`,
+    token,
+    { method: 'DELETE', signal }
   );
 }

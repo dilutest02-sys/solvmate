@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StudentLabAccess } from '@/components/lab/LabAccess';
 import { DailyReviewBannerCard } from '@/components/student-review/DailyReviewBannerCard';
+import { StudyHabitCard } from '@/components/student-habits/StudyHabitCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
@@ -17,6 +18,16 @@ import {
   setCachedStudentCourses,
 } from '@/lib/courses/client-cache';
 import type { CourseAccentColor, StudentCourseCard } from '@/lib/courses/contracts';
+import {
+  fetchStudentHabits,
+  updateStudentDailyTargetRequest,
+} from '@/lib/habits/api-client';
+import {
+  getCachedHabits,
+  invalidateHabitsCache,
+  setCachedHabits,
+} from '@/lib/habits/client-cache';
+import type { StudentHabitSummary } from '@/lib/habits/contracts';
 import { IdentityApiError } from '@/lib/identity/errors';
 import { fetchStudentDailyReview } from '@/lib/review/api-client';
 import {
@@ -49,6 +60,7 @@ export function StudentDashboardShell() {
 
   const initialCache = getCachedStudentCourses(userId);
   const initialReviewCache = getCachedDailyReview(userId);
+  const initialHabitsCache = getCachedHabits(userId);
   const [courses, setCourses] = useState<StudentCourseCard[]>(initialCache?.data ?? []);
   const [loading, setLoading] = useState(!initialCache);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -57,13 +69,69 @@ export function StudentDashboardShell() {
   );
   const [reviewLoading, setReviewLoading] = useState(!initialReviewCache);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [habitsData, setHabitsData] = useState<StudentHabitSummary | null>(
+    initialHabitsCache?.data ?? null
+  );
+  const [habitsLoading, setHabitsLoading] = useState(!initialHabitsCache);
+  const [habitsError, setHabitsError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [showResources, setShowResources] = useState(false);
   const requestIdRef = useRef(0);
   const reviewRequestIdRef = useRef(0);
+  const habitsRequestIdRef = useRef(0);
 
   const displayName = principal?.displayName ?? 'Student';
+
+  const loadHabits = useCallback(
+    async (forceRefresh = false) => {
+      const requestId = ++habitsRequestIdRef.current;
+      if (forceRefresh) {
+        invalidateHabitsCache(userId);
+      }
+      const cached = forceRefresh ? null : getCachedHabits(userId);
+      if (cached) {
+        setHabitsData(cached.data);
+        setHabitsLoading(false);
+      } else {
+        setHabitsLoading(true);
+      }
+      setHabitsError(null);
+      try {
+        const token = await getTokenRef.current();
+        if (!token) throw new Error('No session');
+        const response = await fetchStudentHabits(token);
+        if (requestId !== habitsRequestIdRef.current) return;
+        setCachedHabits(userId, response);
+        setHabitsData(response);
+      } catch (caught) {
+        if (requestId !== habitsRequestIdRef.current) return;
+        if (!cached) {
+          setHabitsError(
+            caught instanceof IdentityApiError
+              ? caught.message
+              : 'Could not load your study habits.'
+          );
+        }
+      } finally {
+        if (requestId === habitsRequestIdRef.current) {
+          setHabitsLoading(false);
+        }
+      }
+    },
+    [userId]
+  );
+
+  const handleUpdateTarget = useCallback(
+    async (dailyTargetMinutes: number) => {
+      const token = await getTokenRef.current();
+      if (!token) throw new Error('No session');
+      const updated = await updateStudentDailyTargetRequest(token, { dailyTargetMinutes });
+      setCachedHabits(userId, updated);
+      setHabitsData(updated);
+    },
+    [userId]
+  );
 
   const loadReviewSummary = useCallback(
     async (forceRefresh = false) => {
@@ -144,12 +212,14 @@ export function StudentDashboardShell() {
   const refreshAll = useCallback(() => {
     void loadCourses(true);
     void loadReviewSummary(true);
-  }, [loadCourses, loadReviewSummary]);
+    void loadHabits(true);
+  }, [loadCourses, loadReviewSummary, loadHabits]);
 
   useEffect(() => {
     void loadCourses(false);
     void loadReviewSummary(false);
-  }, [loadCourses, loadReviewSummary]);
+    void loadHabits(false);
+  }, [loadCourses, loadReviewSummary, loadHabits]);
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
@@ -214,6 +284,14 @@ export function StudentDashboardShell() {
           </View>
         ) : null}
       </Card>
+
+      <StudyHabitCard
+        data={habitsData}
+        loading={habitsLoading}
+        error={habitsError}
+        onRetry={() => void loadHabits(true)}
+        onUpdateTarget={handleUpdateTarget}
+      />
 
       <DailyReviewBannerCard
         data={reviewData}

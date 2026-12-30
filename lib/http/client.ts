@@ -35,7 +35,7 @@ function parseError(payload: unknown): {
 export async function requestAuthenticatedJson<T>(
   path: string,
   token: string,
-  init: { method: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal }
+  init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal }
 ): Promise<T> {
   const headers: Record<string, string> = {
     authorization: `Bearer ${token}`,

@@ -352,6 +352,7 @@
   <script>
     (function () {
       var state = {
+        stage: 1,
         mode: "cram",
         pickedDays: [],
         efficiency: 0,
@@ -362,12 +363,29 @@
         try { window.parent.postMessage(msg, "*"); } catch (e) {}
       }
 
+      function emitCheckpoint(progressPct, resumeLabel) {
+        post({
+          type: "solvmate:checkpoint",
+          schemaVersion: 1,
+          progressPct: progressPct,
+          resumeLabel: resumeLabel,
+          state: {
+            stage: state.stage,
+            mode: state.mode,
+            pickedDays: state.pickedDays.slice(0, 4),
+            efficiency: Math.round(state.efficiency),
+            completedSent: Boolean(state.completedSent)
+          }
+        });
+      }
+
       function notifyResize() {
         var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
         post({ type: "solvmate:resize", height: h });
       }
 
       function setStage(stage) {
+        state.stage = stage;
         for (var i = 1; i <= 3; i++) {
           document.getElementById("stage-" + i).classList.toggle("hidden", i !== stage);
           var dot = document.getElementById("dot-" + i);
@@ -492,6 +510,40 @@
           return;
         }
         renderCalendar();
+        emitCheckpoint(
+          Math.min(85, 35 + state.pickedDays.length * 12),
+          "Stage 2: " + state.pickedDays.length + " of 4 sessions placed"
+        );
+      }
+
+      function applyRestoredCheckpoint(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+        var mode = raw.mode === "spaced" ? "spaced" : "cram";
+        var picked = [];
+        if (Array.isArray(raw.pickedDays)) {
+          for (var i = 0; i < raw.pickedDays.length && picked.length < 4; i++) {
+            var d = Math.floor(Number(raw.pickedDays[i]));
+            if (d >= 1 && d <= 13 && picked.indexOf(d) === -1) picked.push(d);
+          }
+        }
+        state.pickedDays = picked;
+        state.completedSent = Boolean(raw.completedSent);
+        state.efficiency = picked.length === 4 ? computeSpacingScore(picked) : 0;
+        setMode(mode);
+        var nextStage = raw.stage === 3 && picked.length === 4 ? 3 : raw.stage === 2 ? 2 : 1;
+        if (nextStage === 3) {
+          var sorted = picked.slice().sort(function (a, b) { return a - b; });
+          document.getElementById("final-score").textContent = state.efficiency + "%";
+          document.getElementById("final-days-label").textContent = "Selected days: Day " + sorted.join(", Day ") + " (Exam: Day 14)";
+          document.getElementById("complete-btn").disabled = state.completedSent;
+          document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
+          setStage(3);
+        } else if (nextStage === 2) {
+          renderCalendar();
+          setStage(2);
+        } else {
+          setStage(1);
+        }
       }
 
       function openScorecard() {
@@ -514,17 +566,26 @@
         document.getElementById("complete-btn").disabled = state.completedSent;
         document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
         setStage(3);
+        emitCheckpoint(100, "Spacing scorecard ready");
       }
 
-      document.getElementById("mode-cram").addEventListener("click", function () { setMode("cram"); });
-      document.getElementById("mode-spaced").addEventListener("click", function () { setMode("spaced"); });
+      document.getElementById("mode-cram").addEventListener("click", function () {
+        setMode("cram");
+        emitCheckpoint(15, "Comparing cramming curve");
+      });
+      document.getElementById("mode-spaced").addEventListener("click", function () {
+        setMode("spaced");
+        emitCheckpoint(20, "Comparing spaced curve");
+      });
       document.getElementById("to-stage-2").addEventListener("click", function () {
         renderCalendar();
         setStage(2);
+        emitCheckpoint(35, "Stage 2 schedule builder");
       });
       document.getElementById("clear-days").addEventListener("click", function () {
         state.pickedDays = [];
         renderCalendar();
+        emitCheckpoint(35, "Stage 2: 0 of 4 sessions placed");
       });
       document.getElementById("score-plan").addEventListener("click", openScorecard);
       document.getElementById("replay-btn").addEventListener("click", function () {
@@ -546,6 +607,12 @@
         note.classList.remove("hidden");
         document.getElementById("complete-btn").disabled = true;
         notifyResize();
+      });
+
+      window.addEventListener("message", function (event) {
+        if (!event || !event.data || event.data.type !== "solvmate:restore_checkpoint") return;
+        if (event.data.schemaVersion !== 1) return;
+        applyRestoredCheckpoint(event.data.state);
       });
 
       if (typeof ResizeObserver !== "undefined") {

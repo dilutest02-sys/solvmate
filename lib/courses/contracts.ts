@@ -17,7 +17,25 @@ export type LessonProgressStatus = (typeof LESSON_PROGRESS_STATUSES)[number];
 
 export const MAX_HTML_CONTENT_BYTES = 524_288; // 512 KB
 export const MAX_OWNER_LESSON_BODY_BYTES = 768 * 1024; // 768 KB
+export const MAX_CHECKPOINT_JSON_BYTES = 16_384; // 16 KB
 export const QUIZ_PASS_THRESHOLD_PCT = 70;
+
+export interface StudentLessonCheckpointDto {
+  lessonId: string;
+  state: Record<string, unknown>;
+  schemaVersion: number;
+  progressPct: number | null;
+  resumeLabel: string | null;
+  savedAt: string;
+  updatedAt: string;
+}
+
+export interface SaveLessonCheckpointInput {
+  state: Record<string, unknown>;
+  schemaVersion?: number;
+  progressPct?: number | null;
+  resumeLabel?: string | null;
+}
 
 export interface CourseQuestionOption {
   id: string;
@@ -232,6 +250,7 @@ export interface StudentLessonPayload {
   bestScorePct: number | null;
   attemptsCount: number;
   nextLessonId: string | null;
+  checkpoint?: StudentLessonCheckpointDto | null;
   questions: StudentQuestionPrompt[];
 }
 

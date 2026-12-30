@@ -10,6 +10,22 @@ interface CacheEntry<T> {
 }
 
 const cacheByUser = new Map<string, Map<string, CacheEntry<StudentDailyReviewResponse>>>();
+const invalidationListeners = new Set<(userId?: string) => void>();
+
+export function registerReviewCacheInvalidator(
+  listener: (userId?: string) => void
+): () => void {
+  invalidationListeners.add(listener);
+  return () => {
+    invalidationListeners.delete(listener);
+  };
+}
+
+function notifyInvalidationListeners(userId?: string): void {
+  for (const listener of invalidationListeners) {
+    listener(userId);
+  }
+}
 
 function filterKey(courseId?: string | null): string {
   const trimmed = courseId?.trim();
@@ -58,9 +74,10 @@ export function setCachedDailyReview(
 export function invalidateReviewCache(userId?: string): void {
   if (userId) {
     cacheByUser.delete(userId);
-    return;
+  } else {
+    cacheByUser.clear();
   }
-  cacheByUser.clear();
+  notifyInvalidationListeners(userId);
 }
 
 // Automatically clear Daily Review cache whenever course/progress caches invalidate (zero circular imports).
