@@ -10,6 +10,8 @@ import { Client, type DatabaseError } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../lib/server/generated/prisma/client';
 import { getPrismaClient } from '../../lib/server/db/client';
+import { verifyAgentApi } from './verify-agent-api';
+import { verifyCourses } from './verify-courses';
 import { verifyLabAccess } from './verify-lab-access';
 import { verifyPilotCourseAccess } from './verify-pilot-course-access';
 
@@ -252,6 +254,8 @@ async function main(): Promise<void> {
     try {
       checks += await verifyPilotCourseAccess(getPrismaClient(), tenant, otherTenant, trackId);
       checks += await verifyLabAccess(getPrismaClient(), tenant, otherTenant);
+      checks += await verifyCourses(getPrismaClient(), client, tenant, otherTenant);
+      checks += await verifyAgentApi(getPrismaClient(), tenant, otherTenant);
     } finally {
       await getPrismaClient().$disconnect();
       if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;

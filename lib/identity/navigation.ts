@@ -11,10 +11,6 @@ export interface RouteLocation {
   second: string;
 }
 
-export function canRenderLegacyRoutes(isDemoMode: boolean, hasDemoProfile: boolean): boolean {
-  return isDemoMode && hasDemoProfile;
-}
-
 function isAt(location: RouteLocation, top: string, second: string): boolean {
   return location.top === top && location.second === second;
 }
@@ -43,9 +39,12 @@ export function resolvePrincipalRoute(
   }
 
   if (state.studentStatus === 'active') {
-    return isAt(location, '(v1)', 'home') || isAt(location, '(v1)', 'student')
-      ? null
-      : '/(v1)/student';
+    const allowed =
+      isAt(location, '(v1)', 'home') ||
+      isAt(location, '(v1)', 'student') ||
+      isAt(location, '(v1)', 'course') ||
+      isAt(location, '(v1)', 'lesson');
+    return allowed ? null : '/(v1)/student';
   }
 
   if (state.studentStatus === 'suspended' || state.studentStatus === 'archived') {

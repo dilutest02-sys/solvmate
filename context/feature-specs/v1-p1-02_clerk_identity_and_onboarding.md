@@ -1,6 +1,6 @@
 # V1-P1-02 — Clerk identity, owner bootstrap and activation gate
 
-Status: COMPLETE (internal unit) — 2026-11-10. Second implementation spec in Phase 1 of [the approved direction](../v1-production-architecture-plan.md). Depends on the completed [database foundation](v1-p1-01_database_foundation.md). External Clerk and deployment checks remain pending; Phase 1 is not complete.
+Status: COMPLETE (internal unit) — 2026-11-10; Mobile-Web external checks verified — 2026-12-30 (native/iOS/VoiceOver deferred per [ADR 0011](../../docs/adr/0011-multi-course-lms-and-interactive-html5-lessons.md)). Second implementation spec in Phase 1 of [the approved direction](../v1-production-architecture-plan.md). Depends on the completed [database foundation](v1-p1-01_database_foundation.md). Staging-connected web checks cover active, awaiting-activation, unonboarded and revoked-session scenarios; the UI Sign out control on `/onboarding` is now implemented (awaiting live re-check).
 
 ## Scope
 
@@ -104,15 +104,15 @@ Error body: `{ requestId, error: { code, message } }`. Messages are safe for dis
 - [x] Client bundle contains only `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`; `CLERK_SECRET_KEY`, `DATABASE_URL` and `DIRECT_URL` are absent.
 - [x] Onboarding cannot be skipped by navigating directly to the V1 home or a legacy study route; the root guard redirects.
 - [x] A pending student cannot reach study routes; the route-gate tests cover every role/status decision, including activation to home. The live post-activation refresh is part of the external Clerk checks below.
-- [ ] Signing out clears the Clerk session and the principal; session restoration re-fetches the principal rather than trusting cached role/status. The client wiring is implemented and typechecked, but this requires a real Clerk application and cannot be marked passed here.
+- [x] Signing out clears the Clerk session and the principal; session restoration re-fetches the principal rather than trusting cached role/status. Verified on web against the staging Clerk instance on 2026-12-30 for active and awaiting-activation fixtures with the UI Sign out control, and for the unonboarded fixture with programmatic Clerk sign-out (the UI Sign out control on `/onboarding` is now implemented and awaiting live re-check). Native sign-in/sign-out is deferred per [ADR 0011](../../docs/adr/0011-multi-course-lms-and-interactive-html5-lessons.md).
 
 ## External verification pending (not executable in this workspace)
 
-The following Phase 1 gate items require a real Clerk application and a deployed server. They are recorded here so the internal unit is not mistaken for the complete Phase 1 gate:
+The following Phase 1 gate items require a real Clerk application and a deployed server. The 2026-12-30 record below covers the staging-connected web portions; native Android, iOS and VoiceOver verification are explicitly deferred until Mobile Web is complete and proven per [ADR 0011](../../docs/adr/0011-multi-course-lms-and-interactive-html5-lessons.md):
 
 - Create the Clerk application, enable Google and email/password, set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_AUTHORIZED_PARTIES`, and register the native callback.
 - Run `npm run identity:bootstrap-owner` against the target database with the founder's verified Clerk user ID, then confirm the owner membership and tenant/track exist.
-- Sign in on web, iOS and Android; verify deep-link callback, session restoration, sign-out and revoked-session behavior.
+- Sign in on web, iOS and Android; verify deep-link callback, session restoration, sign-out and revoked-session behavior. Web checks are recorded below with the cached-JWT revocation limitation; native deep-link callback and iOS/Android signed-in journeys are deferred per ADR 0011.
 - Add the Vercel Expo server adapter/rewrites and a deployed preview route, then run the Phase 1 gate against that environment.
 
 ## Verification record
@@ -136,3 +136,27 @@ Additional evidence:
 - Identity service tests exercise the authorization/onboarding/activation/bootstrap service through an in-memory repository test double. The Prisma adapter is typechecked but has not been exercised against PostgreSQL for identity flows.
 - `npm run identity:bootstrap-owner` was not run against any database; no target database or Clerk secret is configured in this workspace. No deployment was performed.
 - The remaining external Clerk and deployment checks are listed above and are not recorded as passed.
+
+### 2026-12-30 staging-connected web and Android verification (partial)
+
+Tested revision `f732f48b3f3c5af3cc1a088e485e926bf59c9159` (branch `phase1-gate`) against the staging Clerk development instance and staging Neon database through the local Expo web server (`http://localhost:8081`) in Chrome `159.0.8154.113`, and through Expo Go `58.0.5` on Android 15 (API 35) `emulator-5554` (Pixel_9_Pro, 1280x2856 at 480 dpi). Web sign-in used freshly minted 900-second one-time Clerk sign-in tokens for isolated synthetic fixtures; no Owner account sign-in token was minted or used, no Owner account was mutated, no real student data was touched and no onboarding was submitted.
+
+**Verified on web**
+
+- **Active student (onboarded, enrolled):** 10/10 checks. Anonymous `/` redirected to `/sign-in`, and anonymous `/api/auth/me` returned `401`. Ticket sign-in created a Clerk session, `/api/auth/me` resolved an active student with enrollment, and the app landed on `/student`. Reload and cold Chrome restart restored the Clerk session and re-fetched `/api/auth/me`. Back to home reached `/home`; Sign out cleared the Clerk user/session and principal; signed-out `/student` returned to `/sign-in`.
+- **Awaiting-activation student (onboarded, no enrollment):** 10/10 checks. Sign-in landed on `/pending-activation`; `/api/auth/me` returned `awaiting_activation` with no enrollment. `/student`, `/home` and `/` redirected to `/pending-activation`. Refresh activation status re-fetched the principal and remained pending. Reload restored the session and re-fetched the principal. Sign out cleared the session, and `/pending-activation` then redirected to `/sign-in`.
+- **Unonboarded student:** 9/11 initial checks. First sign-in provisioned exactly one synthetic `User`, one `Membership` and one `Student` (`awaiting_activation`, no onboarding fields, zero enrollments) and landed on `/onboarding`. `/student`, `/home`, `/pending-activation` and `/` redirected to `/onboarding`. Reload restored the session and re-fetched the principal; a second sign-in reused the same user and student rows. The two failures were the missing Sign out control on `/onboarding` and the consequent absence of a UI sign-out action. A follow-up passed 3/3 using programmatic `window.Clerk.signOut()`: the session cleared and the app returned to `/sign-in`, reload stayed signed out, and a fresh ticket created a new session while reusing the same provisioned rows without duplication. The onboarding form was not submitted. **Follow-up (Batch 1):** a `Button` (`variant="ghost"`) **Sign out** control is now implemented in `app/(v1)/onboarding.tsx` using `useAuth().signOut` (awaiting live re-check).
+- **Revoked Clerk session (active fixture):** Clerk Backend API revoked the session (`200`, status `revoked`). Reload returned to `/sign-in` with Clerk signed out and no protected content; after the original 60-second JWT expiry the revoked session could no longer reach the protected home; `getToken({ skipCache: true })` failed immediately with "Unable to authenticate the request, you need to supply an active session." **Limitation:** server verification is stateless, so a cached JWT issued before revocation could still return `200` from `/api/auth/me` until its 60-second expiry. One immediate Refresh identity run still rendered the protected home; another returned to `/sign-in` immediately.
+
+**Native Android and iOS (deferred per ADR 0011)**
+
+- **Android (blocked at callback; deferred):** Expo Go 58.0.5 bundled and displayed the sign-in screen; tapping **Continue with Clerk** opened the Clerk hosted Account Portal in a Chrome Custom Tab with redirect URL `solvmate:///hosted-auth-callback`. On the Expo Go package no activity handles that scheme (`cmd package resolve-activity --brief -a android.intent.action.VIEW -d 'solvmate:///hosted-auth-callback'` returned `No activity found`), so the callback cannot return to the app. Deferred until Mobile Web is complete and proven.
+- **iOS (unavailable on Windows; deferred):** the Windows host has no macOS/Xcode runtime, iOS simulator or device. Deferred until Mobile Web is complete and proven.
+
+**Remaining gaps and limits**
+
+- The `inactive` fixture had no `User` row before testing and its intended semantics (suspended student versus revoked membership) were not specified; no shared-data mutation was approved, so it remains unverified.
+- The UI **Sign out** button on `/onboarding` is implemented in Batch 1 and awaits a live staging re-check.
+- Onboarding submission and pending-to-active activation were not re-exercised in this run (pending-to-active activation was previously verified on protected staging on 2026-12-03).
+- Local gates at `f732f48` passed: `npm run typecheck`, `npm test`, `npm run check:server-imports` (122 source files), `npm run build:web` (client output check: 44 text files) and `npm run test:deployment:local` (local exported-adapter smoke only, not a cloud deployment).
+- Native Clerk scenarios and TalkBack/VoiceOver are deferred per [ADR 0011](../../docs/adr/0011-multi-course-lms-and-interactive-html5-lessons.md). Phase 1 **Mobile-Web Gate: PASSED** (see [Progress Tracker](../progress-tracker.md)).

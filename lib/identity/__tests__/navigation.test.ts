@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { canRenderLegacyRoutes, resolvePrincipalRoute } from '../navigation';
+import { resolvePrincipalRoute } from '../navigation';
 
 let checks = 0;
 
@@ -16,13 +16,6 @@ function student(status: 'awaiting_activation' | 'active' | 'suspended' | 'archi
     studentOnboarded: onboarded,
   };
 }
-
-test('legacy route trees render only for an active development preview', () => {
-  assert.equal(canRenderLegacyRoutes(false, false), false);
-  assert.equal(canRenderLegacyRoutes(false, true), false);
-  assert.equal(canRenderLegacyRoutes(true, false), false);
-  assert.equal(canRenderLegacyRoutes(true, true), true);
-});
 
 test('anonymous users are redirected to sign-in', () => {
   assert.equal(
@@ -167,6 +160,31 @@ test('suspended and archived students see unavailable access, never pending admi
     null
   );
     }
+  }
+});
+
+test('course and lesson routes are allowed only for active students', () => {
+  for (const second of ['course', 'lesson'] as const) {
+    assert.equal(resolvePrincipalRoute(student('active', true), { top: '(v1)', second }), null);
+    assert.equal(
+      resolvePrincipalRoute(student('awaiting_activation', true), { top: '(v1)', second }),
+      '/(v1)/pending-activation'
+    );
+    assert.equal(
+      resolvePrincipalRoute(student('awaiting_activation', false), { top: '(v1)', second }),
+      '/(v1)/onboarding'
+    );
+    assert.equal(
+      resolvePrincipalRoute(student('suspended', true), { top: '(v1)', second }),
+      '/(v1)/access-unavailable'
+    );
+    assert.equal(
+      resolvePrincipalRoute(
+        { kind: 'teacher', studentStatus: null, studentOnboarded: null },
+        { top: '(v1)', second }
+      ),
+      '/(v1)/lab-studio'
+    );
   }
 });
 

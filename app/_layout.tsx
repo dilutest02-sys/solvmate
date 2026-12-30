@@ -10,9 +10,8 @@ import { Colors, Radii, Spacing } from '@/constants/theme';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
 import { IdentityRecoveryScreen } from '@/components/auth/IdentityRecoveryScreen';
-import { canRenderLegacyRoutes, resolvePrincipalRoute } from '@/lib/identity/navigation';
+import { resolvePrincipalRoute } from '@/lib/identity/navigation';
 import { CLERK_PUBLISHABLE_KEY, isClerkConfigured } from '@/lib/clerk-config';
-import { DevelopmentTestingShell } from '@/components/development/DevelopmentTestingShell';
 
 const ROOT_STACK_SCREEN_OPTIONS = {
   headerShown: false,
@@ -37,10 +36,13 @@ function ClerkConfigurationScreen() {
 }
 
 function RootNavigationGuard() {
-  const { profile, principal, isLoading, isDemoMode, identityPhase, refreshPrincipal, signOut } = useAuth();
-  const identityBlocked = !isDemoMode && identityPhase !== 'ready' &&
-    identityPhase !== 'signed_out' && identityPhase !== 'loading' && identityPhase !== 'initializing';
-  const segments = useSegments();
+  const { principal, isLoading, identityPhase, refreshPrincipal, signOut } = useAuth();
+  const identityBlocked =
+    identityPhase !== 'ready' &&
+    identityPhase !== 'signed_out' &&
+    identityPhase !== 'loading' &&
+    identityPhase !== 'initializing';
+  const segments: readonly string[] = useSegments();
   const router = useRouter();
   const navigationState = useRootNavigationState();
   const lastRedirectRef = useRef<string | null>(null);
@@ -49,9 +51,6 @@ function RootNavigationGuard() {
   const topSegment = segments[0] ?? '';
   const secondSegment = segments[1] ?? '';
   const navKey = navigationState?.key;
-  const profileId = profile?.id ?? null;
-  const role = profile?.role ?? null;
-  const profileOnboarded = profile?.onboarding_completed ?? true;
   const principalKind = principal?.kind ?? null;
   const principalStatus = principal?.kind === 'student' ? principal.student.status : null;
   const principalOnboarded =
@@ -63,33 +62,14 @@ function RootNavigationGuard() {
       return;
     }
 
-    let targetRoute: string | null = null;
-
-    if (isDemoMode) {
-      // Development-only personas keep the untouched V5 learning screens useful.
-      if (!profileId || !role) {
-        if (topSegment !== '(auth)') targetRoute = '/(auth)/sign-in';
-      } else if (role === 'teacher' || role === 'admin') {
-        if (topSegment !== '(teacher)') targetRoute = '/(teacher)/students';
-      } else if (role === 'parent') {
-        if (topSegment !== '(parent)') targetRoute = '/(parent)';
-      } else if (!profileOnboarded) {
-        if (topSegment !== '(student)' || secondSegment !== 'onboarding') {
-          targetRoute = '/(student)/onboarding';
-        }
-      } else if (topSegment !== '(student)' || secondSegment === 'onboarding') {
-        targetRoute = '/(student)/study';
-      }
-    } else {
-      targetRoute = resolvePrincipalRoute(
-        {
-          kind: principalKind,
-          studentStatus: principalStatus,
-          studentOnboarded: principalOnboarded,
-        },
-        { top: topSegment, second: secondSegment }
-      );
-    }
+    const targetRoute = resolvePrincipalRoute(
+      {
+        kind: principalKind,
+        studentStatus: principalStatus,
+        studentOnboarded: principalOnboarded,
+      },
+      { top: topSegment, second: secondSegment }
+    );
 
     if (!targetRoute) {
       lastRedirectRef.current = null;
@@ -97,9 +77,6 @@ function RootNavigationGuard() {
     }
 
     const redirectSignature = [
-      profileId ?? 'anon',
-      role ?? 'none',
-      isDemoMode ? 'demo' : 'clerk',
       principalKind ?? 'none',
       principalStatus ?? 'none',
       principalOnboarded === null ? 'unknown' : String(principalOnboarded),
@@ -115,10 +92,6 @@ function RootNavigationGuard() {
     isLoading,
     identityBlocked,
     navKey,
-    isDemoMode,
-    profileId,
-    role,
-    profileOnboarded,
     principalKind,
     principalStatus,
     principalOnboarded,
@@ -136,32 +109,20 @@ function RootNavigationGuard() {
   }
 
   if (identityBlocked) {
-    return <IdentityRecoveryScreen phase={identityPhase}
-      onRetry={() => void refreshPrincipal()} onSignOut={() => void signOut()} />;
+    return (
+      <IdentityRecoveryScreen
+        phase={identityPhase}
+        onRetry={() => void refreshPrincipal()}
+        onSignOut={() => void signOut()}
+      />
+    );
   }
 
   return (
-    <DevelopmentTestingShell>
-      <Stack screenOptions={ROOT_STACK_SCREEN_OPTIONS}>
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(v1)" />
-        <Stack.Protected
-          guard={canRenderLegacyRoutes(isDemoMode, Boolean(profile))}
-          redirectTo={resolvePrincipalRoute(
-            {
-              kind: principalKind,
-              studentStatus: principalStatus,
-              studentOnboarded: principalOnboarded,
-            },
-            { top: '(student)', second: '' }
-          ) ?? '/(auth)/sign-in'}
-        >
-          <Stack.Screen name="(student)" />
-          <Stack.Screen name="(teacher)" />
-          <Stack.Screen name="(parent)" />
-        </Stack.Protected>
-      </Stack>
-    </DevelopmentTestingShell>
+    <Stack screenOptions={ROOT_STACK_SCREEN_OPTIONS}>
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(v1)" />
+    </Stack>
   );
 }
 

@@ -7,9 +7,9 @@ import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Spacing } from '@/constants/theme';
 import { expiryFor } from '@/lib/lab-studio/expiry';
 import type { LabResourceKindName } from '@/lib/lab-studio/contracts';
+import { IdentityApiError } from '@/lib/identity/errors';
 import {
   fetchLabAccess,
-  IdentityApiError,
   submitLabArchive,
   submitLabCloseSession,
   submitLabDecision,
@@ -19,7 +19,7 @@ import {
   submitLabResource,
   submitLabRevocation,
   type LabAccessResponse,
-} from '@/lib/identity/api-client';
+} from '@/lib/lab-studio/api-client';
 import type {
   LabDeliveryInput,
   LabOpenSession,

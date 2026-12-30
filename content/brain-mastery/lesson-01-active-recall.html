@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Illusion of Fluency — Active Recall Lab</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --sub: #475569;
+      --hint: #64748b;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .progress {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.2s ease;
+    }
+
+    .dot.active { background: var(--primary); }
+    .dot.done { background: var(--teal); }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 16px;
+      line-height: 1.35;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+      color: var(--sub);
+      font-size: 14px;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      min-height: 52px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .choice.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .choice.correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .choice.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .choice:disabled { cursor: default; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-outline { background: var(--card); color: var(--primary); border-color: var(--border); }
+
+    .fact-list {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .fact {
+      background: var(--muted);
+      border-left: 3px solid var(--teal);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .fact strong { color: var(--primary); }
+
+    .callout {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .callout.teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: #99f6e4;
+    }
+
+    .callout.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: #fde68a;
+    }
+
+    .svg-box {
+      margin-top: 14px;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .timer-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+
+    .score-ring {
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      margin: 10px 0 12px;
+    }
+
+    .score-value {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1.1;
+    }
+
+    .score-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="eyebrow">Brain Mastery · Interactive Lab 01</div>
+      <h1>The Illusion of Fluency</h1>
+      <p>Active recall vs. re-reading — experience why familiarity feels like mastery, and prove it yourself in 2 minutes.</p>
+      <div class="progress" style="margin-top: 12px;" aria-label="Activity progress">
+        <div class="dot active" id="dot-1"></div>
+        <div class="dot" id="dot-2"></div>
+        <div class="dot" id="dot-3"></div>
+      </div>
+    </section>
+
+    <!-- STAGE 1: THE PREDICTION TRAP -->
+    <section class="card" id="stage-1">
+      <div class="eyebrow">Stage 1 of 3 · Prediction Trap</div>
+      <h2>Two students study the same chapter for 30 minutes. Who remembers more 7 days later?</h2>
+      <p>Pick your gut prediction before seeing the retention curve.</p>
+
+      <div class="choices">
+        <button class="choice" id="pred-reread" type="button">
+          Student A: Re-reads the highlighted notes 4 times
+        </button>
+        <button class="choice" id="pred-recall" type="button">
+          Student B: Reads once, closes the book, and recalls from a blank page
+        </button>
+      </div>
+
+      <div id="stage-1-reveal" class="hidden">
+        <div id="pred-feedback" class="callout"></div>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 360 175" width="100%" role="img" aria-label="7-day memory retention comparison">
+            <line x1="36" y1="20" x2="36" y2="145" stroke="#cbd5e1" stroke-width="1.5" />
+            <line x1="36" y1="145" x2="340" y2="145" stroke="#cbd5e1" stroke-width="1.5" />
+            <line x1="36" y1="52" x2="340" y2="52" stroke="#e2e8f0" stroke-dasharray="4 4" />
+            <line x1="36" y1="98" x2="340" y2="98" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+            <text x="8" y="25" font-size="10" fill="#64748b">100%</text>
+            <text x="14" y="88" font-size="10" fill="#64748b">50%</text>
+            <text x="20" y="148" font-size="10" fill="#64748b">0%</text>
+
+            <text x="32" y="162" font-size="10" fill="#64748b">Day 0</text>
+            <text x="116" y="162" font-size="10" fill="#64748b">Day 1</text>
+            <text x="204" y="162" font-size="10" fill="#64748b">Day 3</text>
+            <text x="304" y="162" font-size="10" fill="#64748b">Day 7</text>
+
+            <!-- Active recall curve (stays high) -->
+            <path d="M36 22 Q115 44, 150 48 T330 62" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="330" cy="62" r="5" fill="#0d9488" />
+            <text x="292" y="52" font-size="11" font-weight="700" fill="#0d9488">~66%</text>
+
+            <!-- Re-reading curve (steep decay) -->
+            <path d="M36 22 Q105 88, 150 104 T330 124" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" />
+            <circle cx="330" cy="124" r="5" fill="#dc2626" />
+            <text x="292" y="114" font-size="11" font-weight="700" fill="#dc2626">~18%</text>
+          </svg>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span>Active Recall</span>
+            <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span>Re-Reading 4×</span>
+          </div>
+        </div>
+
+        <p style="margin-top: 10px;">
+          <strong>Why the trap works:</strong> Re-reading floods your eyes with familiar words, tricking your brain into feeling fluent — even though you never practiced pulling the idea out on your own.
+        </p>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="to-stage-2" type="button">Try the 30-Second Recall Challenge →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: 30-SECOND RECALL CHALLENGE -->
+    <section class="card hidden" id="stage-2">
+      <div class="eyebrow">Stage 2 of 3 · 30-Second Recall Challenge</div>
+
+      <div id="study-phase">
+        <span class="timer-pill" id="study-timer">Study time left: 30s</span>
+        <h2>Memorize these 3 facts on Memory Consolidation</h2>
+        <div class="fact-list">
+          <div class="fact"><strong>1. Brain region:</strong> The <em>hippocampus</em> transfers new memories into long-term storage.</div>
+          <div class="fact"><strong>2. Best timing:</strong> Most consolidation happens during <em>deep sleep</em> after studying.</div>
+          <div class="fact"><strong>3. Strongest trigger:</strong> Pulling an idea <em>out of memory</em> (retrieval) strengthens the pathway more than reading it again.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-teal" id="hide-and-test" type="button">Hide &amp; Test Myself</button>
+        </div>
+      </div>
+
+      <div id="quiz-phase" class="hidden">
+        <p id="q-counter" style="font-weight:700; color:var(--primary);"></p>
+        <h2 id="q-prompt"></h2>
+        <div class="choices" id="q-options"></div>
+        <div id="q-feedback" class="callout hidden"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary hidden" id="q-next" type="button">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: EXPERIMENT SCORECARD -->
+    <section class="card hidden" id="stage-3">
+      <div class="eyebrow">Stage 3 of 3 · Experiment Scorecard</div>
+      <h2>Your Active Recall Result</h2>
+      <div class="score-ring">
+        <div class="score-value" id="final-score">0%</div>
+        <div class="score-label" id="final-detail">0 of 3 recalled accurately</div>
+      </div>
+      <div class="callout teal">
+        <strong>Key Takeaway:</strong> Next time you finish a page, close it for 30 seconds and write down every fact you can recall before peeking. That small struggle is where long-term memory actually builds.
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-teal" id="complete-btn" type="button">Complete Activity</button>
+        <button class="btn btn-outline" id="replay-btn" type="button">Replay Experiment</button>
+      </div>
+      <div id="complete-note" class="callout hidden"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var QUESTIONS = [
+        {
+          prompt: "Which brain region helps transfer new memories into long-term storage?",
+          options: ["Hippocampus", "Medulla", "Retina"],
+          answer: 0,
+          explain: "The hippocampus coordinates transferring short-term learning into long-term cortex storage."
+        },
+        {
+          prompt: "When does most memory consolidation happen after studying?",
+          options: ["While scrolling right after", "During deep sleep", "Only during morning caffeine"],
+          answer: 1,
+          explain: "Deep sleep replays and stabilizes newly formed neural connections."
+        },
+        {
+          prompt: "Which action builds a stronger memory pathway?",
+          options: ["Highlighting sentences twice", "Passive re-reading", "Pulling the idea out of memory (retrieval)"],
+          answer: 2,
+          explain: "Active retrieval forces reconstruction, which makes the pathway far easier to access later."
+        }
+      ];
+
+      var state = {
+        prediction: null,
+        qIndex: 0,
+        correct: 0,
+        answered: false,
+        timerId: null,
+        secondsLeft: 30,
+        completedSent: false
+      };
+
+      function post(msg) {
+        try {
+          window.parent.postMessage(msg, "*");
+        } catch (e) {
+          // Ignore outside iframe context.
+        }
+      }
+
+      function notifyResize() {
+        var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight || 0);
+        post({ type: "solvmate:resize", height: Math.round(h + 8) });
+      }
+
+      function setDots(stage) {
+        for (var i = 1; i <= 3; i++) {
+          var dot = document.getElementById("dot-" + i);
+          dot.className = "dot" + (i < stage ? " done" : i === stage ? " active" : "");
+        }
+      }
+
+      function showStage(stage) {
+        setDots(stage);
+        document.getElementById("stage-1").classList.toggle("hidden", stage !== 1);
+        document.getElementById("stage-2").classList.toggle("hidden", stage !== 2);
+        document.getElementById("stage-3").classList.toggle("hidden", stage !== 3);
+        notifyResize();
+      }
+
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.secondsLeft = 30;
+        var pill = document.getElementById("study-timer");
+        pill.textContent = "Study time left: " + state.secondsLeft + "s";
+        state.timerId = setInterval(function () {
+          state.secondsLeft -= 1;
+          if (state.secondsLeft <= 0) {
+            stopTimer();
+            startQuiz();
+            return;
+          }
+          pill.textContent = "Study time left: " + state.secondsLeft + "s";
+        }, 1000);
+      }
+
+      function pickPrediction(choice) {
+        state.prediction = choice;
+        var btnA = document.getElementById("pred-reread");
+        var btnB = document.getElementById("pred-recall");
+        btnA.disabled = true;
+        btnB.disabled = true;
+        btnA.classList.toggle("selected", choice === "reread");
+        btnB.classList.toggle("correct", true);
+        if (choice === "reread") {
+          btnA.classList.add("wrong");
+        }
+        var fb = document.getElementById("pred-feedback");
+        fb.className = choice === "recall" ? "callout teal" : "callout amber";
+        fb.textContent = choice === "recall"
+          ? "Spot on! Active recall retains over 3× more after 7 days than re-reading alone."
+          : "Almost everyone falls for this trap! Re-reading feels easier, so our brain overestimates it — yet active recall retains over 3× more after 7 days.";
+        document.getElementById("stage-1-reveal").classList.remove("hidden");
+        notifyResize();
+      }
+
+      function startQuiz() {
+        stopTimer();
+        state.qIndex = 0;
+        state.correct = 0;
+        document.getElementById("study-phase").classList.add("hidden");
+        document.getElementById("quiz-phase").classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        state.answered = false;
+        var q = QUESTIONS[state.qIndex];
+        document.getElementById("q-counter").textContent = "Recall Check " + (state.qIndex + 1) + " of " + QUESTIONS.length;
+        document.getElementById("q-prompt").textContent = q.prompt;
+        var fb = document.getElementById("q-feedback");
+        fb.classList.add("hidden");
+        var nextBtn = document.getElementById("q-next");
+        nextBtn.classList.add("hidden");
+        nextBtn.textContent = state.qIndex === QUESTIONS.length - 1 ? "See My Scorecard →" : "Next Question →";
+
+        var box = document.getElementById("q-options");
+        box.innerHTML = "";
+        q.options.forEach(function (label, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice";
+          btn.textContent = label;
+          btn.addEventListener("click", function () { answerQuestion(idx); });
+          box.appendChild(btn);
+        });
+        notifyResize();
+      }
+
+      function answerQuestion(idx) {
+        if (state.answered) return;
+        state.answered = true;
+        var q = QUESTIONS[state.qIndex];
+        var buttons = document.getElementById("q-options").querySelectorAll("button");
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].disabled = true;
+          if (i === q.answer) buttons[i].classList.add("correct");
+          else if (i === idx) buttons[i].classList.add("wrong");
+        }
+        var ok = idx === q.answer;
+        if (ok) state.correct += 1;
+        var fb = document.getElementById("q-feedback");
+        fb.className = ok ? "callout teal" : "callout amber";
+        fb.textContent = (ok ? "Recalled! " : "Good try — ") + q.explain;
+        fb.classList.remove("hidden");
+        document.getElementById("q-next").classList.remove("hidden");
+        notifyResize();
+      }
+
+      function openScorecard() {
+        var pct = Math.round((state.correct / QUESTIONS.length) * 100);
+        document.getElementById("final-score").textContent = pct + "%";
+        document.getElementById("final-detail").textContent = state.correct + " of " + QUESTIONS.length + " recalled accurately";
+        document.getElementById("complete-btn").disabled = false;
+        document.getElementById("complete-note").classList.add("hidden");
+        showStage(3);
+      }
+
+      function resetExperiment() {
+        stopTimer();
+        state.prediction = null;
+        state.qIndex = 0;
+        state.correct = 0;
+        state.answered = false;
+        state.completedSent = false;
+        var btnA = document.getElementById("pred-reread");
+        var btnB = document.getElementById("pred-recall");
+        btnA.disabled = false;
+        btnB.disabled = false;
+        btnA.className = "choice";
+        btnB.className = "choice";
+        document.getElementById("stage-1-reveal").classList.add("hidden");
+        document.getElementById("study-phase").classList.remove("hidden");
+        document.getElementById("quiz-phase").classList.add("hidden");
+        showStage(1);
+      }
+
+      document.getElementById("pred-reread").addEventListener("click", function () { pickPrediction("reread"); });
+      document.getElementById("pred-recall").addEventListener("click", function () { pickPrediction("recall"); });
+      document.getElementById("to-stage-2").addEventListener("click", function () {
+        showStage(2);
+        startTimer();
+      });
+      document.getElementById("hide-and-test").addEventListener("click", startQuiz);
+      document.getElementById("q-next").addEventListener("click", function () {
+        if (state.qIndex < QUESTIONS.length - 1) {
+          state.qIndex += 1;
+          renderQuestion();
+        } else {
+          openScorecard();
+        }
+      });
+      document.getElementById("complete-btn").addEventListener("click", function () {
+        var scorePct = Math.round((state.correct / QUESTIONS.length) * 100);
+        if (!state.completedSent) {
+          state.completedSent = true;
+          post({ type: "solvmate:complete", scorePct: scorePct });
+        }
+        var note = document.getElementById("complete-note");
+        note.className = "callout teal";
+        note.textContent = "Activity recorded (" + scorePct + "%). Great work!";
+        note.classList.remove("hidden");
+        document.getElementById("complete-btn").disabled = true;
+        notifyResize();
+      });
+      document.getElementById("replay-btn").addEventListener("click", resetExperiment);
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(notifyResize).observe(document.body);
+      }
+
+      post({ type: "solvmate:ready" });
+      notifyResize();
+    })();
+  </script>
+</body>
+</html>
