@@ -299,6 +299,7 @@ model Student {
   labAccessRequests    LabAccessRequest[]
   labAccessGrants      LabAccessGrant[]
   labSessions          LabSession[]
+  lessonProgress       StudentLessonProgress[]
 
   @@id([tenantId, id])
   @@unique([tenantId, userId])
@@ -355,7 +356,12 @@ model Track {
   tenantId         String
   id               String                  @default("how_to_learn_v1")
   title            String                  @default("How to Learn Effectively (Practiced on High-Yield +1 & +2 Concepts)")
+  subtitle         String?
+  description      String?
+  accentColor      String                  @default("primary")
   pathRevision     Int                     @default(1)
+  sortOrder        Int                     @default(0)
+  publishedAt      DateTime?               @db.Timestamptz(3)
   archivedAt       DateTime?               @db.Timestamptz(3)
   tenant           Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   chapters         Chapter[]
@@ -365,6 +371,9 @@ model Track {
   enrollments      Enrollment[]
   pilotAssignments PilotCourseAssignment[]
   questions        SubjectQuestion[]
+  courseModules    CourseModule[]
+  courseLessons    CourseLesson[]
+  lessonProgress   StudentLessonProgress[]
 
   @@id([tenantId, id])
 }
@@ -379,6 +388,105 @@ model PilotCourseAssignment {
 
   @@id([tenantId, studentId, trackId])
   @@index([tenantId, trackId])
+}
+
+enum CourseLessonKind {
+  mixed
+  video
+  interactive_html
+  infographic
+  quiz
+}
+
+enum LessonProgressStatus {
+  not_started
+  in_progress
+  completed
+}
+
+model CourseModule {
+  tenantId    String
+  id          String         @default(cuid())
+  trackId     String
+  title       String
+  description String?
+  sortOrder   Int            @default(0)
+  archivedAt  DateTime?      @db.Timestamptz(3)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+  track       Track          @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lessons     CourseLesson[]
+
+  @@id([tenantId, id])
+  @@index([tenantId, trackId, sortOrder])
+}
+
+model CourseLesson {
+  tenantId         String
+  id               String                  @default(cuid())
+  trackId          String
+  moduleId         String
+  title            String
+  summary          String?
+  lessonKind       CourseLessonKind        @default(mixed)
+  estimatedMinutes Int                     @default(5)
+  sortOrder        Int                     @default(0)
+  videoUrl         String?
+  infographicUrl   String?
+  htmlContent      String?
+  htmlAssetUrl     String?
+  markdownNotes    String?
+  requiresQuizPass Boolean                 @default(false)
+  publishedAt      DateTime?               @db.Timestamptz(3)
+  archivedAt       DateTime?               @db.Timestamptz(3)
+  createdAt        DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                @updatedAt @db.Timestamptz(3)
+  track            Track                   @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  module           CourseModule            @relation(fields: [tenantId, moduleId], references: [tenantId, id], onDelete: Restrict)
+  questions        CourseLessonQuestion[]
+  progress         StudentLessonProgress[]
+
+  @@id([tenantId, id])
+  @@index([tenantId, trackId, moduleId, sortOrder])
+}
+
+/// Server-only grading bank. `correctOptionId` must never enter Student DTOs.
+model CourseLessonQuestion {
+  tenantId        String
+  id              String       @default(cuid())
+  lessonId        String
+  sortOrder       Int          @default(0)
+  prompt          String
+  optionsJson     Json
+  correctOptionId String
+  hint            String?
+  explanation     String?
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(3)
+  lesson          CourseLesson @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, id])
+  @@index([tenantId, lessonId, sortOrder])
+}
+
+model StudentLessonProgress {
+  tenantId       String
+  studentId      String
+  trackId        String
+  lessonId       String
+  status         LessonProgressStatus @default(in_progress)
+  bestScorePct   Int?
+  attemptsCount  Int                  @default(0)
+  completedAt    DateTime?            @db.Timestamptz(3)
+  lastActivityAt DateTime             @default(now()) @db.Timestamptz(3)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @db.Timestamptz(3)
+  student        Student              @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track          Track                @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lesson         CourseLesson         @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, studentId, lessonId])
+  @@index([tenantId, studentId, trackId])
 }
 
 enum LabResourceKind {

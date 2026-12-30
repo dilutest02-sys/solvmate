@@ -87,7 +87,10 @@ function invalidJson(): ApiError {
 }
 
 /** Limit actual streamed bytes; Content-Length alone is not a trustworthy bound. */
-export async function readJsonObject(request: Request): Promise<Record<string, unknown>> {
+export async function readJsonObject(
+  request: Request,
+  maxBytes: number = MAX_JSON_BODY_BYTES
+): Promise<Record<string, unknown>> {
   const mediaType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
   if (mediaType !== 'application/json') {
     throw new ApiError(415, 'unsupported_media_type', 'Send an application/json body.');
@@ -95,7 +98,7 @@ export async function readJsonObject(request: Request): Promise<Record<string, u
   const declaredLength = request.headers.get('content-length');
   if (declaredLength !== null) {
     if (!/^\d+$/.test(declaredLength)) throw invalidJson();
-    if (Number(declaredLength) > MAX_JSON_BODY_BYTES) {
+    if (Number(declaredLength) > maxBytes) {
       throw new ApiError(413, 'request_too_large', 'The request body is too large.');
     }
   }
@@ -110,7 +113,7 @@ export async function readJsonObject(request: Request): Promise<Record<string, u
       const chunk = await reader.read();
       if (chunk.done) break;
       bytes += chunk.value.byteLength;
-      if (bytes > MAX_JSON_BODY_BYTES) {
+      if (bytes > maxBytes) {
         void reader.cancel().catch(() => undefined);
         throw new ApiError(413, 'request_too_large', 'The request body is too large.');
       }
