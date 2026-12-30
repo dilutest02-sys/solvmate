@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Spacing } from '@/constants/theme';
+import { activateStudent } from '@/lib/identity/api-client';
+import { IdentityApiError } from '@/lib/identity/errors';
 import {
-  activateStudent,
   fetchPilotAssignmentOptions,
   fetchPilotCourses,
   submitPilotAssignment,
-} from '@/lib/identity/api-client';
-import { IdentityApiError } from '@/lib/identity/errors';
+} from '@/lib/pilot/api-client';
 import type { PilotAssignmentOptions, PilotCourseSummary } from '@/lib/pilot/contracts';
 
 function usePilotQuery<T>(load: (token: string, signal: AbortSignal) => Promise<T>) {

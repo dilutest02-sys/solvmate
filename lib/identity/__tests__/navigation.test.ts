@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { canRenderLegacyRoutes, resolvePrincipalRoute } from '../navigation';
+import { resolvePrincipalRoute } from '../navigation';
 
 let checks = 0;
 
@@ -16,13 +16,6 @@ function student(status: 'awaiting_activation' | 'active' | 'suspended' | 'archi
     studentOnboarded: onboarded,
   };
 }
-
-test('legacy route trees render only for an active development preview', () => {
-  assert.equal(canRenderLegacyRoutes(false, false), false);
-  assert.equal(canRenderLegacyRoutes(false, true), false);
-  assert.equal(canRenderLegacyRoutes(true, false), false);
-  assert.equal(canRenderLegacyRoutes(true, true), true);
-});
 
 test('anonymous users are redirected to sign-in', () => {
   assert.equal(

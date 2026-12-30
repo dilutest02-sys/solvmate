@@ -11,10 +11,6 @@ export interface RouteLocation {
   second: string;
 }
 
-export function canRenderLegacyRoutes(isDemoMode: boolean, hasDemoProfile: boolean): boolean {
-  return isDemoMode && hasDemoProfile;
-}
-
 function isAt(location: RouteLocation, top: string, second: string): boolean {
   return location.top === top && location.second === second;
 }
