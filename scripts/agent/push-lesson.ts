@@ -9,6 +9,7 @@ import {
   validateHttpsUrl,
   validateLessonKind,
 } from '../../lib/courses/validation';
+import { parseConceptTagsInput } from '../../lib/review/validation';
 
 interface ParsedArgs {
   origin: string;
@@ -21,6 +22,7 @@ interface ParsedArgs {
   htmlFile: string | null;
   videoUrl: string | null;
   infographicUrl: string | null;
+  conceptTags?: string[];
   publish: boolean;
   dryRun: boolean;
 }
@@ -91,6 +93,12 @@ function parseFlags(argv: string[]): ParsedArgs {
   const infographicCheck = validateHttpsUrl(values.get('--infographic-url'), 'Infographic URL');
   if (!infographicCheck.ok) throw new Error(infographicCheck.message);
 
+  const rawConceptTags = values.get('--concept-tags');
+  const conceptTags =
+    rawConceptTags !== undefined
+      ? parseConceptTagsInput(rawConceptTags, 'Lesson concept tags')
+      : undefined;
+
   return {
     origin,
     courseId: course.value,
@@ -102,6 +110,7 @@ function parseFlags(argv: string[]): ParsedArgs {
     htmlFile: values.get('--html-file') ?? null,
     videoUrl: videoCheck.value ?? null,
     infographicUrl: infographicCheck.value ?? null,
+    ...(conceptTags !== undefined ? { conceptTags } : {}),
     publish,
     dryRun,
   };
@@ -216,6 +225,7 @@ async function main(): Promise<void> {
         htmlContent,
         videoUrl: args.videoUrl,
         infographicUrl: args.infographicUrl,
+        ...(args.conceptTags !== undefined ? { conceptTags: args.conceptTags } : {}),
         published: args.publish,
       },
     }

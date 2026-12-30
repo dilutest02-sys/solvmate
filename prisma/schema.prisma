@@ -301,6 +301,9 @@ model Student {
   labAccessGrants      LabAccessGrant[]
   labSessions          LabSession[]
   lessonProgress       StudentLessonProgress[]
+  studentReviewCards   StudentReviewCard[]
+  studentReviewAttempts StudentReviewAttempt[]
+  studentConceptMasteries StudentConceptMastery[]
 
   @@id([tenantId, id])
   @@unique([tenantId, userId])
@@ -375,6 +378,10 @@ model Track {
   courseModules    CourseModule[]
   courseLessons    CourseLesson[]
   lessonProgress   StudentLessonProgress[]
+  conceptTags      ConceptTag[]
+  studentReviewCards StudentReviewCard[]
+  studentReviewAttempts StudentReviewAttempt[]
+  studentConceptMasteries StudentConceptMastery[]
 
   @@id([tenantId, id])
 }
@@ -457,6 +464,7 @@ model CourseLesson {
   htmlAssetUrl     String?
   markdownNotes    String?
   requiresQuizPass Boolean                 @default(false)
+  conceptTags      String[]                @default([])
   publishedAt      DateTime?               @db.Timestamptz(3)
   archivedAt       DateTime?               @db.Timestamptz(3)
   createdAt        DateTime                @default(now()) @db.Timestamptz(3)
@@ -465,6 +473,8 @@ model CourseLesson {
   module           CourseModule            @relation(fields: [tenantId, moduleId], references: [tenantId, id], onDelete: Restrict)
   questions        CourseLessonQuestion[]
   progress         StudentLessonProgress[]
+  reviewCards      StudentReviewCard[]
+  reviewAttempts   StudentReviewAttempt[]
 
   @@id([tenantId, id])
   @@index([tenantId, trackId, moduleId, sortOrder])
@@ -481,12 +491,128 @@ model CourseLessonQuestion {
   correctOptionId String
   hint            String?
   explanation     String?
-  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime     @updatedAt @db.Timestamptz(3)
-  lesson          CourseLesson @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Cascade)
+  conceptTags     String[]               @default([])
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @db.Timestamptz(3)
+  lesson          CourseLesson           @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Cascade)
+  reviewCards     StudentReviewCard[]
+  reviewAttempts  StudentReviewAttempt[]
 
   @@id([tenantId, id])
   @@index([tenantId, lessonId, sortOrder])
+}
+
+/// Per-course normalized concept tag for multi-course LMS mastery tracking.
+model ConceptTag {
+  tenantId  String
+  id        String                  @default(cuid())
+  trackId   String
+  slug      String
+  label     String
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+  track     Track                   @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  masteries StudentConceptMastery[]
+
+  @@id([tenantId, id])
+  @@unique([tenantId, trackId, slug])
+  @@index([tenantId, trackId])
+}
+
+/// Multi-course FSRS review card state (1 per student + course lesson question).
+model StudentReviewCard {
+  tenantId                     String
+  studentId                    String
+  questionId                   String
+  trackId                      String
+  lessonId                     String
+  state                        FsrsState              @default(new_card)
+  stabilityDays                Float                  @default(0)
+  difficulty                   Float                  @default(5)
+  elapsedDays                  Int                    @default(0)
+  scheduledDays                Int                    @default(0)
+  reps                         Int                    @default(0)
+  lapses                       Int                    @default(0)
+  consecutiveUnassistedCorrect Int                    @default(0)
+  inWeakReviewQueue            Boolean                @default(false)
+  lastReviewAt                 DateTime?              @db.Timestamptz(3)
+  dueAt                        DateTime               @default(now()) @db.Timestamptz(3)
+  schedulerVersion             String                 @default("fsrs-v1")
+  version                      Int                    @default(0)
+  createdAt                    DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt                    DateTime               @updatedAt @db.Timestamptz(3)
+  student                      Student                @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track                        Track                  @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lesson                       CourseLesson           @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Restrict)
+  question                     CourseLessonQuestion   @relation(fields: [tenantId, questionId], references: [tenantId, id], onDelete: Cascade)
+  attempts                     StudentReviewAttempt[]
+
+  @@id([tenantId, studentId, questionId])
+  @@index([tenantId, studentId, dueAt])
+  @@index([tenantId, studentId, trackId, dueAt])
+  @@index([tenantId, lessonId])
+}
+
+/// Multi-course review attempt audit log supporting deterministic rating adjustment.
+model StudentReviewAttempt {
+  tenantId            String
+  id                  String               @default(cuid())
+  studentId           String
+  questionId          String
+  trackId             String
+  lessonId            String
+  source              String               @default("daily_review")
+  selectedOptionId    String
+  isCorrect           Boolean
+  usedHint            Boolean              @default(false)
+  rating              Int
+  responseTimeMs      Int?
+  cardStateBeforeJson Json
+  stabilityBefore     Float
+  stabilityAfter      Float
+  difficultyAfter     Float
+  scheduledDays       Int
+  dueAtAfter          DateTime             @db.Timestamptz(3)
+  schedulerVersion    String               @default("fsrs-v1")
+  reviewedAt          DateTime             @default(now()) @db.Timestamptz(3)
+  ratingAdjustedAt    DateTime?            @db.Timestamptz(3)
+  card                StudentReviewCard    @relation(fields: [tenantId, studentId, questionId], references: [tenantId, studentId, questionId], onDelete: Cascade)
+  student             Student              @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track               Track                @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  lesson              CourseLesson         @relation(fields: [tenantId, lessonId], references: [tenantId, id], onDelete: Restrict)
+  question            CourseLessonQuestion @relation(fields: [tenantId, questionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, id])
+  @@index([tenantId, studentId, reviewedAt])
+  @@index([tenantId, studentId, questionId, reviewedAt])
+}
+
+/// Per-student, per-concept mastery state for multi-course LMS tracks.
+model StudentConceptMastery {
+  tenantId                     String
+  studentId                    String
+  conceptTagId                 String
+  trackId                      String
+  status                       MasteryStatus @default(not_assessed)
+  totalAttempts                Int           @default(0)
+  correctAttempts              Int           @default(0)
+  recentAccuracyPct            Float         @default(0)
+  highestCognitiveLevelPassed  Int           @default(0)
+  hasPassedHigherOrder         Boolean       @default(false)
+  consecutiveUnassistedCorrect Int           @default(0)
+  inWeakReviewQueue            Boolean       @default(false)
+  provisionalAchievedAt        DateTime?     @db.Timestamptz(3)
+  retainedAchievedAt           DateTime?     @db.Timestamptz(3)
+  lastAssessedAt               DateTime?     @db.Timestamptz(3)
+  engineVersion                String        @default("mastery-v1")
+  createdAt                    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt                    DateTime      @updatedAt @db.Timestamptz(3)
+  student                      Student       @relation(fields: [tenantId, studentId], references: [tenantId, id], onDelete: Restrict)
+  track                        Track         @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: Restrict)
+  conceptTag                   ConceptTag    @relation(fields: [tenantId, conceptTagId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([tenantId, studentId, conceptTagId])
+  @@index([tenantId, studentId, trackId, status])
 }
 
 model StudentLessonProgress {

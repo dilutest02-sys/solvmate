@@ -13,6 +13,9 @@ import {
   type UpsertOwnerLessonInput,
   type UpsertOwnerModuleInput,
 } from './contracts';
+import { validateConceptTags } from '../review/validation';
+
+export { conceptSlugToLabel, normalizeConceptTagSlug, validateConceptTags } from '../review/validation';
 
 export type ValidationResult<T> =
   | { ok: true; value: T }
@@ -199,6 +202,13 @@ export function validateQuestionInput(raw: unknown, index: number): ValidationRe
   );
   if (!explanation.ok) return explanation;
 
+  let conceptTags: string[] | undefined;
+  if (raw.conceptTags !== undefined) {
+    const parsedTags = validateConceptTags(raw.conceptTags, `Question ${index + 1} concept tags`);
+    if (!parsedTags.ok) return parsedTags;
+    conceptTags = parsedTags.value;
+  }
+
   return {
     ok: true,
     value: {
@@ -209,6 +219,7 @@ export function validateQuestionInput(raw: unknown, index: number): ValidationRe
       correctOptionId: correctOptionId.value,
       hint: hint.value ?? null,
       explanation: explanation.value ?? null,
+      ...(conceptTags !== undefined ? { conceptTags } : {}),
     },
   };
 }
@@ -388,6 +399,13 @@ export function validateUpsertLessonInput(raw: unknown): ValidationResult<Upsert
     published = raw.published;
   }
 
+  let conceptTags: string[] | undefined;
+  if (raw.conceptTags !== undefined) {
+    const parsedTags = validateConceptTags(raw.conceptTags, 'Lesson concept tags');
+    if (!parsedTags.ok) return parsedTags;
+    conceptTags = parsedTags.value;
+  }
+
   let questions: OwnerQuestionInput[] | undefined;
   if (raw.questions !== undefined) {
     if (!Array.isArray(raw.questions) || raw.questions.length > 50) {
@@ -417,6 +435,7 @@ export function validateUpsertLessonInput(raw: unknown): ValidationResult<Upsert
       htmlAssetUrl: htmlAssetUrl.value ?? null,
       markdownNotes: markdownNotes.value ?? null,
       requiresQuizPass,
+      ...(conceptTags !== undefined ? { conceptTags } : {}),
       ...(published !== undefined ? { published } : {}),
       ...(questions !== undefined ? { questions } : {}),
     },

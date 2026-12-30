@@ -43,7 +43,8 @@ export function resolvePrincipalRoute(
       isAt(location, '(v1)', 'home') ||
       isAt(location, '(v1)', 'student') ||
       isAt(location, '(v1)', 'course') ||
-      isAt(location, '(v1)', 'lesson');
+      isAt(location, '(v1)', 'lesson') ||
+      isAt(location, '(v1)', 'review');
     return allowed ? null : '/(v1)/student';
   }
 

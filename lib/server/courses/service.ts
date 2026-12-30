@@ -28,6 +28,11 @@ import type { SessionPrincipal } from '@/lib/identity/contracts';
 import { getPrismaClient } from '../db/client';
 import type { Prisma } from '../generated/prisma/client';
 import { ApiError } from '../http';
+import {
+  enrollAndRecordLessonQuizReviewsTx,
+  ensureLessonReviewCardsEnrolledTx,
+  upsertCourseConceptTagsTx,
+} from '../review/enrollment';
 
 function forbidden(): never {
   throw new ApiError(403, 'forbidden', 'This account does not have access.');
@@ -115,6 +120,7 @@ function mapOwnerQuestion(q: {
   correctOptionId: string;
   hint: string | null;
   explanation: string | null;
+  conceptTags: string[];
 }): OwnerQuestionDetail {
   return {
     id: q.id,
@@ -124,6 +130,7 @@ function mapOwnerQuestion(q: {
     correctOptionId: q.correctOptionId,
     hint: q.hint,
     explanation: q.explanation,
+    conceptTags: q.conceptTags,
   };
 }
 
@@ -349,6 +356,7 @@ export async function getOwnerCourseDetail(
       htmlAssetUrl: lesson.htmlAssetUrl,
       markdownNotes: lesson.markdownNotes,
       requiresQuizPass: lesson.requiresQuizPass,
+      conceptTags: lesson.conceptTags,
       questionCount: lesson.questions.length,
       publishedAt: lesson.publishedAt?.toISOString() ?? null,
       archivedAt: lesson.archivedAt?.toISOString() ?? null,
@@ -559,6 +567,7 @@ export async function upsertOwnerLesson(
           htmlAssetUrl: input.htmlAssetUrl ?? null,
           markdownNotes: input.markdownNotes ?? null,
           requiresQuizPass: input.requiresQuizPass ?? false,
+          ...(input.conceptTags !== undefined ? { conceptTags: input.conceptTags } : {}),
           ...(publishedAt !== undefined ? { publishedAt } : {}),
         },
       });
@@ -579,6 +588,7 @@ export async function upsertOwnerLesson(
           htmlAssetUrl: input.htmlAssetUrl ?? null,
           markdownNotes: input.markdownNotes ?? null,
           requiresQuizPass: input.requiresQuizPass ?? false,
+          conceptTags: input.conceptTags ?? [],
           publishedAt: input.published ? new Date() : null,
         },
         select: { id: true },
@@ -587,23 +597,105 @@ export async function upsertOwnerLesson(
     }
 
     if (input.questions !== undefined) {
-      await tx.courseLessonQuestion.deleteMany({
+      const existingQuestions = await tx.courseLessonQuestion.findMany({
         where: { tenantId: owner.tenantId, lessonId },
+        orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+        select: { id: true, prompt: true, conceptTags: true },
       });
-      if (input.questions.length > 0) {
-        await tx.courseLessonQuestion.createMany({
-          data: input.questions.map((q, index) => ({
+      const existingById = new Map(existingQuestions.map((q) => [q.id, q]));
+      const usedExistingIds = new Set<string>();
+      const matchedTarget = new Map<number, { id: string; conceptTags: string[] }>();
+
+      // Pass 1: reject duplicate explicit IDs and match explicit IDs belonging to this lesson.
+      const seenExplicitIds = new Set<string>();
+      const foreignCandidateIds: string[] = [];
+      for (let index = 0; index < input.questions.length; index += 1) {
+        const q = input.questions[index];
+        if (!q.id) continue;
+        if (seenExplicitIds.has(q.id)) {
+          throw new ApiError(400, 'validation_failed', `Duplicate question ID "${q.id}".`);
+        }
+        seenExplicitIds.add(q.id);
+        const existing = existingById.get(q.id);
+        if (existing) {
+          usedExistingIds.add(existing.id);
+          matchedTarget.set(index, { id: existing.id, conceptTags: existing.conceptTags });
+        } else {
+          foreignCandidateIds.push(q.id);
+        }
+      }
+
+      if (foreignCandidateIds.length > 0) {
+        const foreign = await tx.courseLessonQuestion.findFirst({
+          where: {
             tenantId: owner.tenantId,
-            ...(q.id ? { id: q.id } : {}),
-            lessonId,
-            sortOrder: q.sortOrder ?? index,
-            prompt: q.prompt,
-            optionsJson: q.options as unknown as Prisma.InputJsonValue,
-            correctOptionId: q.correctOptionId,
-            hint: q.hint ?? null,
-            explanation: q.explanation ?? null,
-          })),
+            id: { in: foreignCandidateIds },
+            lessonId: { not: lessonId },
+          },
+          select: { id: true },
         });
+        if (foreign) {
+          throw new ApiError(409, 'conflict', `Question ID "${foreign.id}" belongs to another lesson.`);
+        }
+      }
+
+      // Pass 2: for questions without explicit ID, match an unused existing row by exact trimmed prompt.
+      for (let index = 0; index < input.questions.length; index += 1) {
+        const q = input.questions[index];
+        if (q.id || matchedTarget.has(index)) continue;
+        const trimmedPrompt = q.prompt.trim();
+        const match = existingQuestions.find(
+          (row) => !usedExistingIds.has(row.id) && row.prompt.trim() === trimmedPrompt
+        );
+        if (match) {
+          usedExistingIds.add(match.id);
+          matchedTarget.set(index, { id: match.id, conceptTags: match.conceptTags });
+        }
+      }
+
+      // Delete only genuinely removed questions so preserved questions keep FSRS review history.
+      const toDeleteIds = existingQuestions
+        .map((row) => row.id)
+        .filter((id) => !usedExistingIds.has(id));
+      if (toDeleteIds.length > 0) {
+        await tx.courseLessonQuestion.deleteMany({
+          where: { tenantId: owner.tenantId, lessonId, id: { in: toDeleteIds } },
+        });
+      }
+
+      // Update matched rows in place and create new rows for remaining questions.
+      for (let index = 0; index < input.questions.length; index += 1) {
+        const q = input.questions[index];
+        const target = matchedTarget.get(index);
+        if (target) {
+          await tx.courseLessonQuestion.update({
+            where: { tenantId_id: { tenantId: owner.tenantId, id: target.id } },
+            data: {
+              sortOrder: q.sortOrder ?? index,
+              prompt: q.prompt,
+              optionsJson: q.options as unknown as Prisma.InputJsonValue,
+              correctOptionId: q.correctOptionId,
+              hint: q.hint ?? null,
+              explanation: q.explanation ?? null,
+              conceptTags: q.conceptTags ?? target.conceptTags,
+            },
+          });
+        } else {
+          await tx.courseLessonQuestion.create({
+            data: {
+              tenantId: owner.tenantId,
+              ...(q.id ? { id: q.id } : {}),
+              lessonId,
+              sortOrder: q.sortOrder ?? index,
+              prompt: q.prompt,
+              optionsJson: q.options as unknown as Prisma.InputJsonValue,
+              correctOptionId: q.correctOptionId,
+              hint: q.hint ?? null,
+              explanation: q.explanation ?? null,
+              conceptTags: q.conceptTags ?? [],
+            },
+          });
+        }
       }
     }
 
@@ -611,6 +703,13 @@ export async function upsertOwnerLesson(
       where: { tenantId_id: { tenantId: owner.tenantId, id: lessonId } },
       include: { questions: { orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] } },
     });
+
+    // Auto-upsert normalized ConceptTag rows for all slugs used on the lesson and its questions.
+    const allConceptSlugs = [
+      ...saved.conceptTags,
+      ...saved.questions.flatMap((q) => q.conceptTags),
+    ];
+    await upsertCourseConceptTagsTx(tx, owner.tenantId, courseId, allConceptSlugs);
 
     await writeCourseAudit(
       tx,
@@ -636,6 +735,7 @@ export async function upsertOwnerLesson(
       htmlAssetUrl: saved.htmlAssetUrl,
       markdownNotes: saved.markdownNotes,
       requiresQuizPass: saved.requiresQuizPass,
+      conceptTags: saved.conceptTags,
       questionCount: saved.questions.length,
       publishedAt: saved.publishedAt?.toISOString() ?? null,
       archivedAt: saved.archivedAt?.toISOString() ?? null,
@@ -1099,6 +1199,7 @@ export async function getStudentLesson(
       htmlAssetUrl: true,
       markdownNotes: true,
       requiresQuizPass: true,
+      conceptTags: true,
       module: { select: { title: true } },
       // Public prompt projection ONLY — correctOptionId and explanation are NEVER selected here.
       questions: {
@@ -1109,6 +1210,7 @@ export async function getStudentLesson(
           prompt: true,
           optionsJson: true,
           hint: true,
+          conceptTags: true,
         },
       },
     },
@@ -1143,6 +1245,7 @@ export async function getStudentLesson(
     htmlAssetUrl: lesson.htmlAssetUrl,
     markdownNotes: lesson.markdownNotes,
     requiresQuizPass: lesson.requiresQuizPass,
+    conceptTags: lesson.conceptTags,
     status: entry.status,
     bestScorePct: entry.bestScorePct,
     attemptsCount: entry.attemptsCount,
@@ -1153,6 +1256,7 @@ export async function getStudentLesson(
       prompt: q.prompt,
       options: asOptions(q.optionsJson),
       hint: q.hint,
+      conceptTags: q.conceptTags,
     })),
   };
 }
@@ -1180,12 +1284,15 @@ export async function submitStudentLessonAction(
         id: true,
         trackId: true,
         requiresQuizPass: true,
+        conceptTags: true,
+        track: { select: { title: true } },
         questions: {
           orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
           select: {
             id: true,
             correctOptionId: true,
             explanation: true,
+            conceptTags: true,
           },
         },
       },
@@ -1262,6 +1369,25 @@ export async function submitStudentLessonAction(
         },
       });
 
+      await enrollAndRecordLessonQuizReviewsTx(tx, {
+        tenantId: student.tenantId,
+        studentId: student.student.id,
+        trackId: lesson.trackId,
+        courseTitle: lesson.track.title,
+        lessonId: lesson.id,
+        lessonConceptTags: lesson.conceptTags,
+        gradedQuestions: lesson.questions.map((question) => {
+          const selected = submittedMap.get(question.id) ?? '';
+          return {
+            questionId: question.id,
+            questionConceptTags: question.conceptTags,
+            selectedOptionId: selected,
+            isCorrect: selected === question.correctOptionId,
+          };
+        }),
+        now,
+      });
+
       const afterStats = computePathStats(beforePath.orderedLessons, lesson.id, nextStatus);
       return {
         lessonId: lesson.id,
@@ -1309,6 +1435,15 @@ export async function submitStudentLessonAction(
         completedAt,
         lastActivityAt: now,
       },
+    });
+
+    await ensureLessonReviewCardsEnrolledTx(tx, {
+      tenantId: student.tenantId,
+      studentId: student.student.id,
+      trackId: lesson.trackId,
+      lessonId: lesson.id,
+      questionIds: lesson.questions.map((q) => q.id),
+      now,
     });
 
     const afterStats = computePathStats(beforePath.orderedLessons, lesson.id, 'completed');

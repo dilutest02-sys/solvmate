@@ -22,9 +22,11 @@
           "htmlFile": "lesson-01-active-recall.html",
           "markdownNotes": "### Key Takeaways\n- Familiarity is not mastery: recognizing notes while reading feels smooth but does not guarantee recall on an exam.\n- Active retrieval forces your brain to rebuild a memory trace, which strengthens long-term retention.\n- Close your notes after reading a page and write or speak 3 key points before checking.\n- Struggling briefly to pull an answer out is the signal that learning is actually happening.",
           "requiresQuizPass": true,
+          "conceptTags": ["active-recall", "illusion-of-fluency", "retrieval-practice"],
           "questions": [
             {
               "prompt": "Why does re-reading highlighted notes often create an illusion of fluency?",
+              "conceptTags": ["illusion-of-fluency", "recognition-vs-recall"],
               "options": [
                 { "id": "a", "label": "Recognizing familiar words feels easy even without being able to recall them unprompted." },
                 { "id": "b", "label": "Highlighting permanently deletes weak memory pathways in the hippocampus." },
@@ -37,6 +39,7 @@
             },
             {
               "prompt": "Which study action best converts a chapter reading into durable memory?",
+              "conceptTags": ["active-recall", "retrieval-practice"],
               "options": [
                 { "id": "a", "label": "Reading the same summary four times in a row with two highlighter colors." },
                 { "id": "b", "label": "Copying every bold sentence verbatim into a fresh notebook." },
@@ -58,9 +61,11 @@
           "htmlFile": "lesson-02-spaced-repetition.html",
           "markdownNotes": "### Key Takeaways\n- Memory decays rapidly after a single session, but each timely review flattens the forgetting curve.\n- Cramming spikes performance for one night and collapses days later.\n- Expanding gaps such as Day 1, Day 3, Day 7, and Day 21 produce far stronger retention with the same number of sessions.\n- Review just before you are about to forget — a little friction strengthens the memory.",
           "requiresQuizPass": true,
+          "conceptTags": ["spaced-repetition", "forgetting-curve"],
           "questions": [
             {
               "prompt": "You have 4 study sessions across 14 days before an exam on Day 14. Which schedule uses spaced repetition best?",
+              "conceptTags": ["spaced-repetition", "review-scheduling"],
               "options": [
                 { "id": "a", "label": "Days 10, 11, 12, and 13" },
                 { "id": "b", "label": "Days 1, 2, 3, and 4" },
@@ -73,6 +78,7 @@
             },
             {
               "prompt": "Why does spaced repetition outperform cramming even when total study minutes are equal?",
+              "conceptTags": ["forgetting-curve", "spaced-repetition"],
               "options": [
                 { "id": "a", "label": "It avoids the need to ever check whether an answer is correct." },
                 { "id": "b", "label": "Each spaced retrieval happens after slight forgetting, forcing stronger reconsolidation." },
@@ -94,9 +100,11 @@
           "htmlFile": "lesson-03-chunking-working-memory.html",
           "markdownNotes": "### Key Takeaways\n- Working memory can hold only a handful of loose items at once (roughly 4 to 7 slots).\n- Grouping raw pieces into meaningful chunks compresses 12 items down to 3 or 4 units.\n- Mastery of core formulas turns multi-step derivations into reusable building blocks.\n- Chunking works best when paired with understanding so the label actually points to the underlying concept.",
           "requiresQuizPass": true,
+          "conceptTags": ["working-memory", "chunking"],
           "questions": [
             {
               "prompt": "Why is 'IBM PHD CIA NBA' dramatically easier to recall than 'IBMPHDCIANBA' after a 5-second glance?",
+              "conceptTags": ["chunking", "working-memory"],
               "options": [
                 { "id": "a", "label": "Familiar acronyms compress 12 separate letters into 4 meaningful working-memory slots." },
                 { "id": "b", "label": "Spaces visually enlarge the font so the retina stores extra pixels." },
@@ -109,6 +117,7 @@
             },
             {
               "prompt": "How does chunking directly help during a tough multi-step math or physics exam problem?",
+              "conceptTags": ["chunking", "problem-solving"],
               "options": [
                 { "id": "a", "label": "It guarantees you never need to read the question carefully." },
                 { "id": "b", "label": "It frees up limited working-memory slots for reasoning instead of juggling raw sub-steps." },
@@ -130,9 +139,11 @@
           "htmlFile": "lesson-04-interleaving-practice.html",
           "markdownNotes": "### Key Takeaways\n- Blocked practice (repeating one formula 20 times) feels fast because you never have to decide which method applies.\n- Exams strip away chapter labels and force you to pick the right tool before calculating.\n- Interleaving mixes 2 to 3 related topics in one session so you practice discriminating between problem types.\n- Feeling slightly slower during interleaved practice is normal — it is the desirable difficulty that transfers to test day.",
           "requiresQuizPass": true,
+          "conceptTags": ["interleaving", "blocked-practice"],
           "questions": [
             {
               "prompt": "What critical exam skill does blocked practice (20 identical problems in a row) fail to train?",
+              "conceptTags": ["blocked-practice", "strategy-selection"],
               "options": [
                 { "id": "a", "label": "Writing neatly inside exam margins." },
                 { "id": "b", "label": "Identifying which concept or strategy a problem actually calls for without a label." },
@@ -145,6 +156,7 @@
             },
             {
               "prompt": "When interleaving feels harder and slower than blocked practice, what does that usually indicate?",
+              "conceptTags": ["interleaving", "desirable-difficulty"],
               "options": [
                 { "id": "a", "label": "You are wasting time and should immediately switch back to re-reading examples." },
                 { "id": "b", "label": "Your brain is actively discriminating between methods, which improves exam transfer." },

@@ -28,6 +28,7 @@ interface PackLesson {
   htmlAssetUrl?: string | null;
   markdownNotes?: string | null;
   requiresQuizPass?: boolean;
+  conceptTags?: string[];
   questions?: OwnerQuestionInput[];
 }
 
@@ -152,6 +153,7 @@ interface PreparedLesson {
   htmlAssetUrl: string | null;
   markdownNotes: string | null;
   requiresQuizPass: boolean;
+  conceptTags?: string[];
   questions: OwnerQuestionInput[];
 }
 
@@ -221,6 +223,7 @@ async function loadAndValidatePack(packPath: string): Promise<{
         htmlAssetUrl: lesson.htmlAssetUrl ?? null,
         markdownNotes: lesson.markdownNotes ?? null,
         requiresQuizPass: lesson.requiresQuizPass ?? false,
+        ...(lesson.conceptTags !== undefined ? { conceptTags: lesson.conceptTags } : {}),
         questions: lesson.questions ?? [],
       });
       if (!lessonResult.ok) {
@@ -244,6 +247,9 @@ async function loadAndValidatePack(packPath: string): Promise<{
         htmlAssetUrl: lessonResult.value.htmlAssetUrl ?? null,
         markdownNotes: lessonResult.value.markdownNotes ?? null,
         requiresQuizPass: lessonResult.value.requiresQuizPass ?? false,
+        ...(lessonResult.value.conceptTags !== undefined
+          ? { conceptTags: lessonResult.value.conceptTags }
+          : {}),
         questions: lessonResult.value.questions ?? [],
       });
     }
@@ -401,6 +407,7 @@ async function main(): Promise<void> {
             htmlAssetUrl: lesson.htmlAssetUrl,
             markdownNotes: lesson.markdownNotes,
             requiresQuizPass: lesson.requiresQuizPass,
+            ...(lesson.conceptTags !== undefined ? { conceptTags: lesson.conceptTags } : {}),
             published: args.publish,
             questions: lesson.questions,
           },

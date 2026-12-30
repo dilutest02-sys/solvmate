@@ -18,6 +18,22 @@ interface UserCourseCache {
 }
 
 const cacheByUser = new Map<string, UserCourseCache>();
+const invalidationListeners = new Set<(userId?: string) => void>();
+
+export function registerCourseCacheInvalidator(
+  listener: (userId?: string) => void
+): () => void {
+  invalidationListeners.add(listener);
+  return () => {
+    invalidationListeners.delete(listener);
+  };
+}
+
+function notifyInvalidationListeners(userId?: string): void {
+  for (const listener of invalidationListeners) {
+    listener(userId);
+  }
+}
 
 function getOrCreateBucket(userId: string): UserCourseCache {
   let bucket = cacheByUser.get(userId);
@@ -104,9 +120,10 @@ export function setCachedStudentLesson(
 export function invalidateCourseCache(userId?: string): void {
   if (userId) {
     cacheByUser.delete(userId);
-    return;
+  } else {
+    cacheByUser.clear();
   }
-  cacheByUser.clear();
+  notifyInvalidationListeners(userId);
 }
 
 export function invalidateCourseProgressCache(
@@ -116,10 +133,12 @@ export function invalidateCourseProgressCache(
 ): void {
   if (!userId) return;
   const bucket = cacheByUser.get(userId);
-  if (!bucket) return;
-  bucket.courses = null;
-  bucket.coursePaths.delete(courseId);
-  if (lessonId) {
-    bucket.lessons.delete(lessonId);
+  if (bucket) {
+    bucket.courses = null;
+    bucket.coursePaths.delete(courseId);
+    if (lessonId) {
+      bucket.lessons.delete(lessonId);
+    }
   }
+  notifyInvalidationListeners(userId);
 }
