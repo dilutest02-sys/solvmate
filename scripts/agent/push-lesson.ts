@@ -112,10 +112,12 @@ async function apiJson<T>(
   agentKey: string,
   init: { method: 'GET' | 'POST' | 'PATCH'; body?: unknown }
 ): Promise<T> {
+  const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim() ?? '';
   const response = await fetch(url, {
     method: init.method,
     headers: {
       authorization: `Bearer ${agentKey}`,
+      ...(bypassSecret ? { 'x-vercel-protection-bypass': bypassSecret } : {}),
       ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
     },
     ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),

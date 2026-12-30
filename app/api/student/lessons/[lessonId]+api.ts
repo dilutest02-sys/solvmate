@@ -1,7 +1,6 @@
 import { validateSubmitLessonCheckInput } from '@/lib/courses/validation';
 import { ApiError, jsonResponse, readJsonObject, withApiRoute } from '@/lib/server/http';
-import { verifyClerkRequest } from '@/lib/server/identity/clerk';
-import { getIdentityService } from '@/lib/server/identity/runtime';
+import { resolveRequestPrincipal } from '@/lib/server/identity/runtime';
 import { getStudentLesson, submitStudentLessonAction } from '@/lib/server/courses/service';
 
 function lessonIdParam(params: Record<string, string>): string {
@@ -11,14 +10,12 @@ function lessonIdParam(params: Record<string, string>): string {
 }
 
 export const GET = withApiRoute(async (request, { requestId, params }) => {
-  const identity = await verifyClerkRequest(request);
-  const principal = await getIdentityService().resolvePrincipal(identity);
+  const principal = await resolveRequestPrincipal(request);
   return jsonResponse({ requestId, lesson: await getStudentLesson(principal, lessonIdParam(params)) });
 });
 
 export const POST = withApiRoute(async (request, { requestId, params }) => {
-  const identity = await verifyClerkRequest(request);
-  const principal = await getIdentityService().resolvePrincipal(identity);
+  const principal = await resolveRequestPrincipal(request);
   const parsed = validateSubmitLessonCheckInput(await readJsonObject(request));
   if (!parsed.ok) throw new ApiError(400, 'validation_failed', parsed.message);
   return jsonResponse({

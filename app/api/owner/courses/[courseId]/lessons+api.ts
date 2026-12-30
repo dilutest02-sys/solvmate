@@ -1,13 +1,11 @@
 import { MAX_OWNER_LESSON_BODY_BYTES } from '@/lib/courses/contracts';
 import { validateUpsertLessonInput } from '@/lib/courses/validation';
 import { ApiError, jsonResponse, readJsonObject, withApiRoute } from '@/lib/server/http';
-import { verifyClerkRequest } from '@/lib/server/identity/clerk';
-import { getIdentityService } from '@/lib/server/identity/runtime';
+import { resolveRequestPrincipal } from '@/lib/server/identity/runtime';
 import { archiveOwnerLesson, upsertOwnerLesson } from '@/lib/server/courses/service';
 
 async function ownerPrincipal(request: Request) {
-  const identity = await verifyClerkRequest(request);
-  const principal = await getIdentityService().resolvePrincipal(identity);
+  const principal = await resolveRequestPrincipal(request);
   if (principal.kind !== 'teacher' || !principal.isOwner) {
     throw new ApiError(403, 'forbidden', 'This account does not have access.');
   }

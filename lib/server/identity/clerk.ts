@@ -110,11 +110,11 @@ async function readVerifiedIdentity(clerkUserId: string): Promise<VerifiedIdenti
 }
 
 /**
- * Verifies the Clerk session on an incoming request and returns only the
- * identity facts the identity service may trust: pinned Clerk user ID and the
- * Clerk-verified primary email.
+ * Cryptographically verifies the Clerk session JWT without calling Clerk's REST
+ * profile API. Callers resolve live authority from PostgreSQL first and fall
+ * back to `getVerifiedClerkIdentity(clerkUserId)` only for first-time signup.
  */
-export async function verifyClerkRequest(request: Request): Promise<VerifiedIdentity> {
+export async function verifyClerkSession(request: Request): Promise<{ clerkUserId: string }> {
   const client = getClerkClient();
   const authorizedParties = getAuthorizedParties();
 
@@ -137,7 +137,16 @@ export async function verifyClerkRequest(request: Request): Promise<VerifiedIden
     throw unauthenticated();
   }
 
-  return readVerifiedIdentity(auth.userId);
+  return { clerkUserId: auth.userId };
+}
+
+/**
+ * Verifies the Clerk session on an incoming request and fetches the live Clerk
+ * profile. Prefer `verifyClerkSession` + `resolvePrincipalFromSession` on hot paths.
+ */
+export async function verifyClerkRequest(request: Request): Promise<VerifiedIdentity> {
+  const { clerkUserId } = await verifyClerkSession(request);
+  return readVerifiedIdentity(clerkUserId);
 }
 
 /**

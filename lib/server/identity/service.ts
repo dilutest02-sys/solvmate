@@ -49,6 +49,10 @@ export interface OwnerTransferRequest {
 
 export interface IdentityService {
   resolvePrincipal(identity: VerifiedIdentity): Promise<SessionPrincipal>;
+  resolvePrincipalFromSession(
+    clerkUserId: string,
+    fetchProfile: (clerkUserId: string) => Promise<VerifiedIdentity>
+  ): Promise<SessionPrincipal>;
   completeOnboarding(identity: VerifiedIdentity, input: unknown): Promise<StudentSessionPrincipal>;
   activateStudent(identity: VerifiedIdentity, studentId: string): Promise<StudentActivationSummary>;
   bootstrapOwner(input: OwnerBootstrapRequest): Promise<BootstrapOwnerResult>;
@@ -201,6 +205,57 @@ export function createIdentityService(params: {
     return toSessionPrincipal(principal);
   }
 
+  /**
+   * Hot-path resolver: enforces live PostgreSQL authority without an external
+   * Clerk REST call for already-provisioned users. Falls back to `fetchProfile`
+   * only when `clerkUserId` has no local User row yet.
+   */
+  async function resolvePrincipalFromSession(
+    clerkUserId: string,
+    fetchProfile: (clerkUserId: string) => Promise<VerifiedIdentity>
+  ): Promise<SessionPrincipal> {
+    const existing = await repository.findUserByClerkUserId(clerkUserId);
+    if (!existing) {
+      const profile = await fetchProfile(clerkUserId);
+      return resolvePrincipal(profile);
+    }
+
+    if (existing.disabledAt) throw forbidden();
+
+    if (isFounderEmail(normalizeEmail(existing.verifiedEmail), config.founderEmail)) {
+      const ownerPrincipal = await repository.findPrincipal({
+        tenantId: config.tenantId,
+        userId: existing.id,
+        trackId: config.trackId,
+      });
+      if (
+        !ownerPrincipal ||
+        ownerPrincipal.kind !== 'teacher' ||
+        ownerPrincipal.role !== 'admin_teacher' ||
+        !ownerPrincipal.isOwner
+      ) {
+        throw ownerNotBootstrapped();
+      }
+      return toSessionPrincipal(ownerPrincipal);
+    }
+
+    const membershipState = await repository.getMembershipState(config.tenantId, existing.id);
+    if (membershipState !== 'active') {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(`[identity] access denied clerkUserId=${existing.clerkUserId} membership=${membershipState}`);
+      }
+      throw forbidden();
+    }
+
+    const principal = await repository.findPrincipal({
+      tenantId: config.tenantId,
+      userId: existing.id,
+      trackId: config.trackId,
+    });
+    if (!principal) throw forbidden();
+    return toSessionPrincipal(principal);
+  }
+
   async function completeOnboarding(
     identity: VerifiedIdentity,
     input: unknown
@@ -301,6 +356,7 @@ export function createIdentityService(params: {
 
   return {
     resolvePrincipal,
+    resolvePrincipalFromSession,
     completeOnboarding,
     activateStudent,
     bootstrapOwner,

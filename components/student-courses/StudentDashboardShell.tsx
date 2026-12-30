@@ -10,6 +10,11 @@ import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Radii, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
 import { fetchStudentCourses } from '@/lib/courses/api-client';
+import {
+  getCachedStudentCourses,
+  invalidateCourseCache,
+  setCachedStudentCourses,
+} from '@/lib/courses/client-cache';
 import type { CourseAccentColor, StudentCourseCard } from '@/lib/courses/contracts';
 import { IdentityApiError } from '@/lib/identity/errors';
 
@@ -32,35 +37,58 @@ export function StudentDashboardShell() {
   const { getToken } = useClerkAuth();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
+  const userId = principal?.userId;
 
-  const [courses, setCourses] = useState<StudentCourseCard[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = getCachedStudentCourses(userId);
+  const [courses, setCourses] = useState<StudentCourseCard[]>(initialCache?.data ?? []);
+  const [loading, setLoading] = useState(!initialCache);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [showResources, setShowResources] = useState(false);
+  const requestIdRef = useRef(0);
 
   const displayName = principal?.displayName ?? 'Student';
 
-  const loadCourses = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const token = await getTokenRef.current();
-      if (!token) throw new Error('No session');
-      const response = await fetchStudentCourses(token);
-      setCourses(response.courses);
-    } catch (caught) {
-      setLoadError(
-        caught instanceof IdentityApiError ? caught.message : 'Could not load your courses.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadCourses = useCallback(
+    async (forceRefresh = false) => {
+      const requestId = ++requestIdRef.current;
+      if (forceRefresh) {
+        invalidateCourseCache(userId);
+      }
+      const cached = forceRefresh ? null : getCachedStudentCourses(userId);
+      if (cached) {
+        setCourses(cached.data);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+      setLoadError(null);
+      try {
+        const token = await getTokenRef.current();
+        if (!token) throw new Error('No session');
+        const response = await fetchStudentCourses(token);
+        if (requestId !== requestIdRef.current) return;
+        setCachedStudentCourses(userId, response.courses);
+        setCourses(response.courses);
+      } catch (caught) {
+        if (requestId !== requestIdRef.current) return;
+        if (!cached) {
+          setLoadError(
+            caught instanceof IdentityApiError ? caught.message : 'Could not load your courses.'
+          );
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [userId]
+  );
 
   useEffect(() => {
-    void loadCourses();
+    void loadCourses(false);
   }, [loadCourses]);
 
   const handleSignOut = async () => {
@@ -99,7 +127,7 @@ export function StudentDashboardShell() {
               variant="outline"
               size="sm"
               iconName="refresh-outline"
-              onPress={() => void loadCourses()}
+              onPress={() => void loadCourses(true)}
             />
             <Button
               title="Profile"
@@ -146,7 +174,7 @@ export function StudentDashboardShell() {
           <ThemedText variant="body" style={styles.errorText}>
             {loadError}
           </ThemedText>
-          <Button title="Try again" variant="outline" onPress={() => void loadCourses()} />
+          <Button title="Try again" variant="outline" onPress={() => void loadCourses(true)} />
         </Card>
       ) : courses.length === 0 ? (
         <Card style={styles.centerCard}>
@@ -155,7 +183,7 @@ export function StudentDashboardShell() {
           <ThemedText variant="body" style={styles.emptyText}>
             Your courses will appear here as soon as your mentor assigns them to your account.
           </ThemedText>
-          <Button title="Refresh courses" variant="outline" onPress={() => void loadCourses()} />
+          <Button title="Refresh courses" variant="outline" onPress={() => void loadCourses(true)} />
         </Card>
       ) : (
         <View style={styles.courseList}>

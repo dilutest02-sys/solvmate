@@ -7,7 +7,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { Colors, Radii, Spacing } from '@/constants/theme';
+import { useAuth } from '@/lib/auth-context';
 import { fetchStudentLesson, submitStudentLessonCheck } from '@/lib/courses/api-client';
+import {
+  getCachedStudentLesson,
+  invalidateCourseProgressCache,
+  setCachedStudentLesson,
+} from '@/lib/courses/client-cache';
 import type {
   CourseLessonKind,
   StudentLessonPayload,
@@ -87,47 +93,88 @@ export interface LessonPlayerViewProps {
 }
 
 export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
+  const { principal } = useAuth();
   const { getToken } = useClerkAuth();
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
+  const userId = principal?.userId;
 
-  const [lesson, setLesson] = useState<StudentLessonPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialCache = getCachedStudentLesson(userId, lessonId);
+  const [lesson, setLesson] = useState<StudentLessonPayload | null>(initialCache?.data ?? null);
+  const [loading, setLoading] = useState(!initialCache);
   const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [bridgeNotice, setBridgeNotice] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
   const [infographicZoomed, setInfographicZoomed] = useState(false);
+  const requestIdRef = useRef(0);
 
-  const loadLesson = useCallback(async () => {
-    setLoading(true);
-    setLockedMessage(null);
-    setErrorMessage(null);
-    setActionError(null);
-    setBridgeNotice(null);
-    setInfographicZoomed(false);
-    try {
-      const token = await getTokenRef.current();
-      if (!token) throw new Error('No session');
-      const response = await fetchStudentLesson(token, lessonId);
-      setLesson(response.lesson);
-    } catch (caught) {
-      if (caught instanceof IdentityApiError && caught.status === 403 && String(caught.code) === 'lesson_locked') {
-        setLockedMessage(caught.message);
+  const loadLesson = useCallback(
+    async (forceRefresh = false) => {
+      const requestId = ++requestIdRef.current;
+      const cached = forceRefresh ? null : getCachedStudentLesson(userId, lessonId);
+      if (cached) {
+        setLesson(cached.data);
+        setLoading(false);
       } else {
-        setErrorMessage(
-          caught instanceof IdentityApiError ? caught.message : 'Could not load this lesson.'
-        );
+        setLoading(true);
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [lessonId]);
+      setLockedMessage(null);
+      setErrorMessage(null);
+      setActionError(null);
+      setBridgeNotice(null);
+      setInfographicZoomed(false);
+      try {
+        const token = await getTokenRef.current();
+        if (!token) throw new Error('No session');
+        const response = await fetchStudentLesson(token, lessonId);
+        if (requestId !== requestIdRef.current) return;
+        setCachedStudentLesson(userId, lessonId, response.lesson);
+        setLesson(response.lesson);
+      } catch (caught) {
+        if (requestId !== requestIdRef.current) return;
+        if (!cached) {
+          if (
+            caught instanceof IdentityApiError &&
+            caught.status === 403 &&
+            String(caught.code) === 'lesson_locked'
+          ) {
+            setLockedMessage(caught.message);
+          } else {
+            setErrorMessage(
+              caught instanceof IdentityApiError ? caught.message : 'Could not load this lesson.'
+            );
+          }
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [lessonId, userId]
+  );
 
   useEffect(() => {
-    void loadLesson();
+    void loadLesson(false);
   }, [loadLesson]);
+
+  const applyLessonResult = useCallback(
+    (current: StudentLessonPayload, result: SubmitLessonCheckResult) => {
+      const updated: StudentLessonPayload = {
+        ...current,
+        status: result.status,
+        bestScorePct: result.bestScorePct,
+        attemptsCount: result.attemptsCount,
+        nextLessonId: result.nextLessonId ?? current.nextLessonId,
+      };
+      setCachedStudentLesson(userId, updated.id, updated);
+      invalidateCourseProgressCache(userId, updated.courseId);
+      setLesson(updated);
+    },
+    [userId]
+  );
 
   const markComplete = useCallback(
     async (source: 'manual' | 'html_bridge', scorePct?: number) => {
@@ -149,17 +196,7 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
           source,
           ...(scorePct !== undefined ? { scorePct } : {}),
         });
-        setLesson((prev) =>
-          prev
-            ? {
-                ...prev,
-                status: result.status,
-                bestScorePct: result.bestScorePct,
-                attemptsCount: result.attemptsCount,
-                nextLessonId: result.nextLessonId ?? prev.nextLessonId,
-              }
-            : prev
-        );
+        applyLessonResult(lesson, result);
       } catch (caught) {
         setActionError(
           caught instanceof IdentityApiError ? caught.message : 'Could not mark lesson complete.'
@@ -168,21 +205,12 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
         setCompleting(false);
       }
     },
-    [lesson]
+    [applyLessonResult, lesson]
   );
 
   const handleGraded = (result: SubmitLessonCheckResult) => {
-    setLesson((prev) =>
-      prev
-        ? {
-            ...prev,
-            status: result.status,
-            bestScorePct: result.bestScorePct,
-            attemptsCount: result.attemptsCount,
-            nextLessonId: result.nextLessonId ?? prev.nextLessonId,
-          }
-        : prev
-    );
+    if (!lesson) return;
+    applyLessonResult(lesson, result);
   };
 
   if (loading) {
@@ -222,7 +250,7 @@ export function LessonPlayerView({ lessonId }: LessonPlayerViewProps) {
           {errorMessage ?? 'This lesson could not be found.'}
         </ThemedText>
         <View style={styles.rowWrap}>
-          <Button title="Try again" variant="outline" onPress={() => void loadLesson()} />
+          <Button title="Try again" variant="outline" onPress={() => void loadLesson(true)} />
           <Button
             title="Back to My Courses"
             variant="primary"

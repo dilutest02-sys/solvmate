@@ -689,6 +689,99 @@ async function run(): Promise<void> {
       'conflict'
     );
   });
+  await test('fast-path resolvePrincipalFromSession skips Clerk profile lookup for existing users', async () => {
+    const repository = seedFoundation();
+    repository.seedStudent({
+      tenantId: CONFIG.tenantId,
+      clerkUserId: STUDENT.clerkUserId,
+      email: STUDENT.email,
+      onboarded: true,
+      activated: true,
+    });
+    const service = makeService(repository);
+    let clerkFetches = 0;
+    const fetchProfile = async () => {
+      clerkFetches += 1;
+      return STUDENT;
+    };
+
+    const ownerPrincipal = await service.resolvePrincipalFromSession(OWNER.clerkUserId, fetchProfile);
+    assert.equal(ownerPrincipal.kind, 'teacher');
+    assert.equal(ownerPrincipal.isOwner, true);
+    const studentPrincipal = await service.resolvePrincipalFromSession(STUDENT.clerkUserId, fetchProfile);
+    assert.equal(studentPrincipal.kind, 'student');
+    assert.equal(studentPrincipal.student.status, 'active');
+    assert.equal(clerkFetches, 0);
+  });
+
+  await test('fast-path fails closed for revoked/disabled users without calling Clerk profile API', async () => {
+    const repository = seedFoundation();
+    const revoked = repository.seedStudent({
+      tenantId: CONFIG.tenantId,
+      clerkUserId: 'revoked-clerk',
+      email: 'revoked@example.invalid',
+    });
+    repository.revokeMembership(CONFIG.tenantId, revoked.userId);
+    const disabled = repository.seedTeacher({
+      tenantId: CONFIG.tenantId,
+      clerkUserId: 'disabled-clerk',
+      email: 'disabled@example.invalid',
+      disabled: true,
+    });
+    const service = makeService(repository);
+    let clerkFetches = 0;
+    const fetchProfile = async () => {
+      clerkFetches += 1;
+      throw new Error('must not call Clerk');
+    };
+
+    await expectIdentityError(
+      () => service.resolvePrincipalFromSession('revoked-clerk', fetchProfile),
+      403,
+      'forbidden'
+    );
+    await expectIdentityError(
+      () => service.resolvePrincipalFromSession(disabled.clerkUserId, fetchProfile),
+      403,
+      'forbidden'
+    );
+    assert.equal(clerkFetches, 0);
+  });
+
+  await test('fast-path falls back to Clerk profile lookup for first-time signup and unbootstrapped founder', async () => {
+    const repository = seedFoundation();
+    const service = makeService(repository);
+    let clerkFetches = 0;
+
+    const provisioned = await service.resolvePrincipalFromSession('brand-new-clerk', async () => {
+      clerkFetches += 1;
+      return {
+        clerkUserId: 'brand-new-clerk',
+        email: 'brand-new@example.invalid',
+        displayName: 'Brand New Student',
+      };
+    });
+    assert.equal(clerkFetches, 1);
+    assert.equal(provisioned.kind, 'student');
+    if (provisioned.kind === 'student') {
+      assert.equal(provisioned.student.status, 'awaiting_activation');
+    }
+
+    await expectIdentityError(
+      () =>
+        service.resolvePrincipalFromSession('founder-new-clerk', async () => {
+          clerkFetches += 1;
+          return {
+            clerkUserId: 'founder-new-clerk',
+            email: FOUNDER_EMAIL,
+            displayName: 'Founder',
+          };
+        }),
+      403,
+      'owner_not_bootstrapped'
+    );
+    assert.equal(clerkFetches, 2);
+  });
 }
 
 run().then(
