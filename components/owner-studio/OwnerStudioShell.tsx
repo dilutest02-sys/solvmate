@@ -7,11 +7,12 @@ import { ThemedText } from '@/components/ui/ThemedText';
 import { OwnerLabAccess } from '@/components/lab/LabAccess';
 import { Colors, Radii, Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
+import { AgentApiTab } from './AgentApiTab';
 import { CourseEditorView } from './CourseEditorView';
 import { CourseListView } from './CourseListView';
 import { StudentsAccessTab } from './StudentsAccessTab';
 
-type StudioTab = 'courses' | 'students';
+type StudioTab = 'courses' | 'students' | 'agent';
 
 export function OwnerStudioShell() {
   const { principal, signOut } = useAuth();
@@ -103,6 +104,7 @@ export function OwnerStudioShell() {
           {([
             { id: 'courses', label: 'Courses', icon: 'library-outline' },
             { id: 'students', label: 'Students & Access', icon: 'people-outline' },
+            { id: 'agent', label: 'AI Agent API', icon: 'key-outline' },
           ] as const).map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -143,8 +145,10 @@ export function OwnerStudioShell() {
             onSelectCourse={(courseId) => setSelectedCourseId(courseId)}
           />
         )
-      ) : (
+      ) : activeTab === 'students' ? (
         <StudentsAccessTab key={refreshKey} />
+      ) : (
+        <AgentApiTab key={refreshKey} />
       )}
 
       <View style={styles.vaultFooter}>

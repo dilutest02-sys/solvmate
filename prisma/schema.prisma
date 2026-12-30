@@ -236,6 +236,7 @@ model Tenant {
   resetOperations ResetOperation[]
   aiCalls         AiCall[]
   labResources    LabResource[]
+  ownerApiKeys    OwnerApiKey[]
 }
 
 model Membership {
@@ -388,6 +389,25 @@ model PilotCourseAssignment {
 
   @@id([tenantId, studentId, trackId])
   @@index([tenantId, trackId])
+}
+
+/// Server-hashed API keys allowing the current Owner's local AI agent to publish courses.
+/// Only the SHA-256 digest is stored; raw secrets are returned once at creation.
+model OwnerApiKey {
+  tenantId        String
+  id              String    @default(cuid())
+  createdByUserId String
+  label           String
+  keyPrefix       String
+  keyHash         String    @unique
+  lastUsedAt      DateTime? @db.Timestamptz(3)
+  revokedAt       DateTime? @db.Timestamptz(3)
+  revokedByUserId String?
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, id])
+  @@index([tenantId, revokedAt])
 }
 
 enum CourseLessonKind {
