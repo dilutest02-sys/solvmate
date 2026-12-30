@@ -5,9 +5,7 @@ import path from 'node:path';
 import {
   AgentHttpError,
   buildVercelCurlInvocation,
-  CURL_STATUS_SENTINEL,
-  escapeCurlConfigValue,
-  parseCurlStatusAndBody,
+  parseHttpStatusFromHeaders,
   redactSecrets,
   requestAgentJson,
   splitOriginAndPath,
@@ -29,32 +27,45 @@ async function main(): Promise<void> {
 
     assert.throws(() => splitOriginAndPath('http://preview.example.com', '/api/health'));
     assert.throws(() => splitOriginAndPath('https://preview.example.com', 'https://evil.example/x'));
+    assert.throws(() => splitOriginAndPath('https://preview.example.com', '//evil.example/x'));
   });
 
-  await check('parseCurlStatusAndBody handles JSON, multiline text, 401, and malformed output', () => {
-    const ok = parseCurlStatusAndBody(`{"ok":true}\n${CURL_STATUS_SENTINEL}200`);
-    assert.deepEqual(ok, { status: 200, bodyText: '{"ok":true}' });
-
-    const multiline = parseCurlStatusAndBody(`line1\r\nline2\r\n${CURL_STATUS_SENTINEL}401`);
-    assert.deepEqual(multiline, { status: 401, bodyText: 'line1\r\nline2' });
-
-    assert.throws(() => parseCurlStatusAndBody('no marker here'));
-    assert.throws(() => parseCurlStatusAndBody(`body\n${CURL_STATUS_SENTINEL}abc`));
-    assert.throws(() => parseCurlStatusAndBody(`body\n${CURL_STATUS_SENTINEL}999`));
+  await check('parseHttpStatusFromHeaders handles single, chained, and malformed headers', () => {
+    assert.equal(
+      parseHttpStatusFromHeaders('HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n'),
+      200
+    );
+    assert.equal(
+      parseHttpStatusFromHeaders(
+        'HTTP/1.1 100 Continue\r\n\r\nHTTP/2 401\r\nContent-Type: application/json\r\n'
+      ),
+      401
+    );
+    assert.throws(() => parseHttpStatusFromHeaders('no headers here'));
+    assert.throws(() => parseHttpStatusFromHeaders('HTTP/1.1 bad'));
+    assert.throws(() => parseHttpStatusFromHeaders('HTTP/1.1 999 Invalid'));
   });
 
-  await check('buildVercelCurlInvocation builds GET and POST invocations without secrets in argv', () => {
+  await check('buildVercelCurlInvocation uses only supported vercel curl flags and keeps secrets out of argv', () => {
     const getInv = buildVercelCurlInvocation({
       origin: 'https://preview.example.com',
       path: '/api/agent/courses/how_to_learn_v1',
       method: 'GET',
-      configFile: '/tmp/test.curlrc',
+      requestHeaderFile: '/tmp/test.reqhdr',
+      responseHeaderFile: '/tmp/test.reshdr',
+      responseBodyFile: '/tmp/test.resbody',
       npmExecPath: '/path/to/npm-cli.js',
       nodeExecPath: '/usr/bin/node',
     });
     assert.equal(getInv.command, '/usr/bin/node');
-    assert.ok(getInv.args.includes('--config'));
-    assert.ok(getInv.args.includes('/tmp/test.curlrc'));
+    assert.ok(!getInv.args.includes('--config'), '--config is unsupported by vercel curl');
+    assert.ok(!getInv.args.includes('--write-out'), '--write-out is not reliable in vercel curl');
+    assert.ok(getInv.args.includes('--header'));
+    assert.ok(getInv.args.includes('@/tmp/test.reqhdr'));
+    assert.ok(getInv.args.includes('--dump-header'));
+    assert.ok(getInv.args.includes('/tmp/test.reshdr'));
+    assert.ok(getInv.args.includes('--output'));
+    assert.ok(getInv.args.includes('/tmp/test.resbody'));
     assert.ok(!getInv.args.includes('--data-binary'));
     assert.ok(getInv.args.includes('--deployment'));
     assert.ok(getInv.args.includes('https://preview.example.com'));
@@ -63,7 +74,9 @@ async function main(): Promise<void> {
       origin: 'https://preview.example.com',
       path: '/api/agent/courses/how_to_learn_v1/lessons',
       method: 'POST',
-      configFile: '/tmp/test.curlrc',
+      requestHeaderFile: '/tmp/test.reqhdr',
+      responseHeaderFile: '/tmp/test.reshdr',
+      responseBodyFile: '/tmp/test.resbody',
       bodyFile: '/tmp/body.json',
       npmExecPath: '',
     });
@@ -73,14 +86,13 @@ async function main(): Promise<void> {
     assert.ok(postInv.args.includes('POST'));
   });
 
-  await check('redactSecrets and escapeCurlConfigValue scrub secrets safely', () => {
+  await check('redactSecrets scrubs API keys and bypass secrets from error output', () => {
     const apiKey = 'sk_solv_super_secret_token_123';
     const bypass = 'bypass_secret_xyz_456';
     const redacted = redactSecrets(`fail ${apiKey} and ${bypass} again ${apiKey}`, [apiKey, bypass]);
     assert.ok(!redacted.includes(apiKey));
     assert.ok(!redacted.includes(bypass));
     assert.equal(redacted, 'fail [REDACTED] and [REDACTED] again [REDACTED]');
-    assert.equal(escapeCurlConfigValue('a\\"b\nc\rd'), 'a\\\\\\"bcd');
   });
 
   await check('requestAgentJson fetch mode handles 200 JSON, bypass header, and redacts non-2xx errors', async () => {

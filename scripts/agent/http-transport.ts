@@ -1,15 +1,14 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { unlink, writeFile } from 'node:fs/promises';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
 const execute = promisify(execFile);
 
-export const CURL_STATUS_SENTINEL = '__SOLVMATE_HTTP_STATUS__:';
 const DEFAULT_VERCEL_PACKAGE = 'vercel@65.16.0';
-const MAX_CURL_BUFFER_BYTES = 16 * 1024 * 1024;
+const MAX_CURL_BUFFER_BYTES = 2 * 1024 * 1024;
 const CURL_TIMEOUT_MS = 60_000;
 
 export type AgentHttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT';
@@ -38,7 +37,9 @@ export interface VercelCurlInvocationParams {
   origin: string;
   path: string;
   method: AgentHttpMethod;
-  configFile: string;
+  requestHeaderFile: string;
+  responseHeaderFile: string;
+  responseBodyFile: string;
   bodyFile?: string;
   npmExecPath?: string;
   nodeExecPath?: string;
@@ -71,12 +72,7 @@ export function redactSecrets(text: string, secrets: readonly string[]): string 
   return output;
 }
 
-/** Escapes a string value for a double-quoted curl `--config` directive. */
-export function escapeCurlConfigValue(value: string): string {
-  return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\r', '').replaceAll('\n', '');
-}
-
-/** Validates HTTPS origin and normalizes request path to start with `/`. */
+/** Validates HTTPS origin and normalizes same-origin relative path to start with `/`. */
 export function splitOriginAndPath(rawOrigin: string, rawPath: string): {
   origin: string;
   path: string;
@@ -108,8 +104,11 @@ export function splitOriginAndPath(rawOrigin: string, rawPath: string): {
 
 /**
  * Pure helper constructing the `vercel curl` argv matching `scripts/deployment/vercel-request.ts`.
- * Passes headers via `--config` temp file and JSON bodies via `--data-binary @<file>` so tokens
- * never enter process argv and large HTML5 lessons never hit Windows command-line limits.
+ * Verified against `vercel@65.16.0`:
+ * - Uses `--header @<file>` (mode `0o600` temp file) so Bearer tokens never enter OS argv.
+ * - Uses `--data-binary @<file>` so large HTML5 lessons never hit Windows argv limits.
+ * - Uses `--dump-header <file>` + `--output <file>` (avoids `--config` which Vercel CLI rejects
+ *   and `--write-out` which `vercel curl` does not reliably forward to stdout).
  */
 export function buildVercelCurlInvocation(
   params: VercelCurlInvocationParams
@@ -123,19 +122,17 @@ export function buildVercelCurlInvocation(
     '--show-error',
     '--max-time',
     '45',
-    '--config',
-    params.configFile,
     '--request',
     params.method,
     '--header',
-    'Accept: application/json',
+    `@${params.requestHeaderFile}`,
   ];
 
   if (params.bodyFile) {
-    curlArgs.push('--header', 'Content-Type: application/json', '--data-binary', `@${params.bodyFile}`);
+    curlArgs.push('--data-binary', `@${params.bodyFile}`);
   }
 
-  curlArgs.push('--write-out', `\n${CURL_STATUS_SENTINEL}%{http_code}`);
+  curlArgs.push('--dump-header', params.responseHeaderFile, '--output', params.responseBodyFile);
 
   const vercelArgs = [
     'vercel',
@@ -161,27 +158,23 @@ export function buildVercelCurlInvocation(
   };
 }
 
-/** Parses stdout produced with `--write-out "\n__SOLVMATE_HTTP_STATUS__:%{http_code}"`. */
-export function parseCurlStatusAndBody(stdout: string): { status: number; bodyText: string } {
-  const sentinelIndex = stdout.lastIndexOf(CURL_STATUS_SENTINEL);
-  if (sentinelIndex === -1) {
-    throw new Error('vercel curl output is missing HTTP status marker.');
+/** Parses the final HTTP status code from a curl `--dump-header` file. */
+export function parseHttpStatusFromHeaders(headerText: string): number {
+  const blocks = headerText
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .filter((block) => /^HTTP\//.test(block));
+  const lastBlock = blocks.at(-1);
+  if (!lastBlock) {
+    throw new Error('vercel curl response is missing HTTP status headers.');
   }
-  const statusRaw = stdout.slice(sentinelIndex + CURL_STATUS_SENTINEL.length).trim();
-  if (!/^\d{3}$/.test(statusRaw)) {
-    throw new Error(`Invalid HTTP status code from vercel curl: "${statusRaw}".`);
+  const statusLine = lastBlock.split(/\r?\n/, 1)[0] ?? '';
+  const match = statusLine.match(/^HTTP\/\S+\s+(\d{3})/);
+  const status = match ? Number(match[1]) : NaN;
+  if (!Number.isInteger(status) || status < 100 || status > 599) {
+    throw new Error(`Invalid HTTP status line from vercel curl: "${statusLine}".`);
   }
-  const status = Number(statusRaw);
-  if (status < 100 || status > 599) {
-    throw new Error(`Out-of-range HTTP status code from vercel curl: ${status}.`);
-  }
-  let bodyText = stdout.slice(0, sentinelIndex);
-  if (bodyText.endsWith('\r\n')) {
-    bodyText = bodyText.slice(0, -2);
-  } else if (bodyText.endsWith('\n')) {
-    bodyText = bodyText.slice(0, -1);
-  }
-  return { status, bodyText };
+  return status;
 }
 
 function extractSafeErrorMessage(
@@ -229,13 +222,19 @@ export async function requestAgentJsonResponse<T>(
 
   if (options.viaVercel) {
     const prefix = path.join(os.tmpdir(), `solvmate-agent-${randomUUID()}`);
-    const configFile = `${prefix}.curlrc`;
+    const requestHeaderFile = `${prefix}.reqhdr`;
+    const responseHeaderFile = `${prefix}.reshdr`;
+    const responseBodyFile = `${prefix}.resbody`;
     const bodyFile = req.body !== undefined ? `${prefix}.json` : undefined;
     try {
-      const configLines = [
-        `header = "Authorization: Bearer ${escapeCurlConfigValue(options.apiKey)}"`,
+      const headerLines = [
+        'Accept: application/json',
+        `Authorization: Bearer ${options.apiKey.replaceAll('\r', '').replaceAll('\n', '')}`,
       ];
-      await writeFile(configFile, `${configLines.join('\n')}\n`, { mode: 0o600 });
+      if (bodyFile) {
+        headerLines.push('Content-Type: application/json');
+      }
+      await writeFile(requestHeaderFile, `${headerLines.join('\n')}\n`, { mode: 0o600 });
       if (bodyFile) {
         await writeFile(bodyFile, JSON.stringify(req.body), { mode: 0o600 });
       }
@@ -244,17 +243,21 @@ export async function requestAgentJsonResponse<T>(
         origin: target.origin,
         path: target.path,
         method: req.method,
-        configFile,
+        requestHeaderFile,
+        responseHeaderFile,
+        responseBodyFile,
         bodyFile,
       });
 
-      const { stdout } = await execute(invocation.command, invocation.args, {
+      await execute(invocation.command, invocation.args, {
         timeout: CURL_TIMEOUT_MS,
         maxBuffer: MAX_CURL_BUFFER_BYTES,
         windowsHide: true,
       });
 
-      const { status, bodyText } = parseCurlStatusAndBody(stdout);
+      const headerText = await readFile(responseHeaderFile, 'utf8');
+      const status = parseHttpStatusFromHeaders(headerText);
+      const bodyText = await readFile(responseBodyFile, 'utf8');
       const data = tryParseJson<T>(bodyText);
       return {
         status,
@@ -268,7 +271,11 @@ export async function requestAgentJsonResponse<T>(
         `Protected Vercel request failed: ${redactSecrets(detail, secrets)}`
       );
     } finally {
-      const cleanup = [unlink(configFile)];
+      const cleanup = [
+        unlink(requestHeaderFile),
+        unlink(responseHeaderFile),
+        unlink(responseBodyFile),
+      ];
       if (bodyFile) cleanup.push(unlink(bodyFile));
       await Promise.allSettled(cleanup);
     }
