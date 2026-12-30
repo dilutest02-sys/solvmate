@@ -15,6 +15,11 @@ import {
   validateUpsertLessonInput,
   validateUpsertModuleInput,
 } from '../../lib/courses/validation';
+import {
+  AgentHttpError,
+  requestAgentJson,
+  type AgentHttpMethod,
+} from './http-transport';
 
 interface PackLesson {
   title: string;
@@ -56,21 +61,33 @@ interface ParsedArgs {
   origin: string;
   publish: boolean;
   dryRun: boolean;
+  viaVercel: boolean;
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
   const values = new Map<string, string>();
   let publish = false;
   let dryRun = false;
+  let viaVercel = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    if (arg === '--help' || arg === '-h') {
+      console.log(
+        'Usage: npm run agent:push-course -- --origin https://... [--pack path/to/course-pack.json] [--publish] [--dry-run] [--via-vercel]'
+      );
+      process.exit(0);
+    }
     if (arg === '--publish') {
       publish = true;
       continue;
     }
     if (arg === '--dry-run') {
       dryRun = true;
+      continue;
+    }
+    if (arg === '--via-vercel') {
+      viaVercel = true;
       continue;
     }
     if (arg.startsWith('--')) {
@@ -102,41 +119,26 @@ function parseArgs(argv: string[]): ParsedArgs {
     origin: parsedOrigin.value.replace(/\/+$/, ''),
     publish,
     dryRun,
+    viaVercel,
   };
 }
 
-class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
-async function apiJson<T>(
-  url: string,
+function apiJson<T>(
+  origin: string,
+  path: string,
   agentKey: string,
-  init: { method: 'GET' | 'POST' | 'PATCH'; body?: unknown }
+  viaVercel: boolean,
+  init: { method: AgentHttpMethod; body?: unknown }
 ): Promise<T> {
-  const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim() ?? '';
-  const response = await fetch(url, {
-    method: init.method,
-    headers: {
-      authorization: `Bearer ${agentKey}`,
-      ...(bypassSecret ? { 'x-vercel-protection-bypass': bypassSecret } : {}),
-      ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
+  return requestAgentJson<T>(
+    {
+      origin,
+      apiKey: agentKey,
+      viaVercel,
+      bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim() || undefined,
     },
-    ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
-  });
-  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!response.ok) {
-    const errObj =
-      payload && typeof payload.error === 'object' ? (payload.error as Record<string, unknown>) : null;
-    const message = typeof errObj?.message === 'string' ? errObj.message : `HTTP ${response.status}`;
-    throw new HttpError(response.status, `Request failed (${response.status}): ${message}`);
-  }
-  return payload as T;
+    { method: init.method, path, body: init.body }
+  );
 }
 
 interface PreparedLesson {
@@ -301,6 +303,7 @@ async function main(): Promise<void> {
           totalHtmlBytes: pack.totalHtmlBytes,
           questionCount: pack.totalQuestions,
           publish: args.publish,
+          viaVercel: args.viaVercel,
           plannedCalls,
         },
         null,
@@ -318,12 +321,14 @@ async function main(): Promise<void> {
   let detail: OwnerCourseDetail | null = null;
   try {
     detail = await apiJson<OwnerCourseDetail>(
-      `${args.origin}/api/agent/courses/${encodeURIComponent(courseId)}`,
+      args.origin,
+      `/api/agent/courses/${encodeURIComponent(courseId)}`,
       agentKey,
+      args.viaVercel,
       { method: 'GET' }
     );
   } catch (caught) {
-    if (caught instanceof HttpError && caught.status === 404) {
+    if (caught instanceof AgentHttpError && caught.status === 404) {
       detail = null;
     } else {
       throw caught;
@@ -331,7 +336,7 @@ async function main(): Promise<void> {
   }
 
   if (!detail) {
-    await apiJson(`${args.origin}/api/agent/courses`, agentKey, {
+    await apiJson(args.origin, '/api/agent/courses', agentKey, args.viaVercel, {
       method: 'POST',
       body: {
         id: courseId,
@@ -343,14 +348,18 @@ async function main(): Promise<void> {
       },
     });
     detail = await apiJson<OwnerCourseDetail>(
-      `${args.origin}/api/agent/courses/${encodeURIComponent(courseId)}`,
+      args.origin,
+      `/api/agent/courses/${encodeURIComponent(courseId)}`,
       agentKey,
+      args.viaVercel,
       { method: 'GET' }
     );
   } else {
     await apiJson(
-      `${args.origin}/api/agent/courses/${encodeURIComponent(courseId)}`,
+      args.origin,
+      `/api/agent/courses/${encodeURIComponent(courseId)}`,
       agentKey,
+      args.viaVercel,
       {
         method: 'PATCH',
         body: {
@@ -369,8 +378,10 @@ async function main(): Promise<void> {
       (item) => item.title.toLowerCase() === mod.title.toLowerCase()
     );
     const savedMod = await apiJson<{ module: { id: string } }>(
-      `${args.origin}/api/agent/courses/${encodeURIComponent(courseId)}/modules`,
+      args.origin,
+      `/api/agent/courses/${encodeURIComponent(courseId)}/modules`,
       agentKey,
+      args.viaVercel,
       {
         method: 'POST',
         body: {
@@ -389,8 +400,10 @@ async function main(): Promise<void> {
         (item) => item.title.toLowerCase() === lesson.title.toLowerCase()
       );
       await apiJson(
-        `${args.origin}/api/agent/courses/${encodeURIComponent(courseId)}/lessons`,
+        args.origin,
+        `/api/agent/courses/${encodeURIComponent(courseId)}/lessons`,
         agentKey,
+        args.viaVercel,
         {
           method: 'POST',
           body: {
@@ -418,8 +431,10 @@ async function main(): Promise<void> {
 
   if (args.publish) {
     await apiJson(
-      `${args.origin}/api/agent/courses/${encodeURIComponent(courseId)}`,
+      args.origin,
+      `/api/agent/courses/${encodeURIComponent(courseId)}`,
       agentKey,
+      args.viaVercel,
       { method: 'PATCH', body: { published: true } }
     );
   }
