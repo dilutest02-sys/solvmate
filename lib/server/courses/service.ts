@@ -176,16 +176,17 @@ async function loadOwnerCourseSummary(
       sortOrder: true,
       publishedAt: true,
       archivedAt: true,
+      pilotAssignments: { select: { studentId: true } },
       _count: {
         select: {
           courseModules: { where: { archivedAt: null } },
           courseLessons: { where: { archivedAt: null } },
-          pilotAssignments: true,
         },
       },
     },
   });
   if (!track) notFound('Course not found.');
+  const assignedStudentIds = track.pilotAssignments.map((row) => row.studentId);
   return {
     id: track.id,
     title: track.title,
@@ -197,7 +198,8 @@ async function loadOwnerCourseSummary(
     archivedAt: track.archivedAt?.toISOString() ?? null,
     moduleCount: track._count.courseModules,
     lessonCount: track._count.courseLessons,
-    assignedStudentCount: track._count.pilotAssignments,
+    assignedStudentCount: assignedStudentIds.length,
+    assignedStudentIds,
   };
 }
 
@@ -221,30 +223,34 @@ export async function listOwnerCourses(principal: SessionPrincipal): Promise<Own
       sortOrder: true,
       publishedAt: true,
       archivedAt: true,
+      pilotAssignments: { select: { studentId: true } },
       _count: {
         select: {
           courseModules: { where: { archivedAt: null } },
           courseLessons: { where: { archivedAt: null } },
-          pilotAssignments: true,
         },
       },
     },
     orderBy: [{ sortOrder: 'asc' }, { title: 'asc' }, { id: 'asc' }],
   });
 
-  return tracks.map((track) => ({
-    id: track.id,
-    title: track.title,
-    subtitle: track.subtitle,
-    description: track.description,
-    accentColor: asAccentColor(track.accentColor),
-    sortOrder: track.sortOrder,
-    publishedAt: track.publishedAt?.toISOString() ?? null,
-    archivedAt: track.archivedAt?.toISOString() ?? null,
-    moduleCount: track._count.courseModules,
-    lessonCount: track._count.courseLessons,
-    assignedStudentCount: track._count.pilotAssignments,
-  }));
+  return tracks.map((track) => {
+    const assignedStudentIds = track.pilotAssignments.map((row) => row.studentId);
+    return {
+      id: track.id,
+      title: track.title,
+      subtitle: track.subtitle,
+      description: track.description,
+      accentColor: asAccentColor(track.accentColor),
+      sortOrder: track.sortOrder,
+      publishedAt: track.publishedAt?.toISOString() ?? null,
+      archivedAt: track.archivedAt?.toISOString() ?? null,
+      moduleCount: track._count.courseModules,
+      lessonCount: track._count.courseLessons,
+      assignedStudentCount: assignedStudentIds.length,
+      assignedStudentIds,
+    };
+  });
 }
 
 export async function createOwnerCourse(

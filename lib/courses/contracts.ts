@@ -91,6 +91,7 @@ export interface OwnerCourseSummary {
   moduleCount: number;
   lessonCount: number;
   assignedStudentCount: number;
+  assignedStudentIds: string[];
 }
 
 export interface OwnerAssignedStudentSummary {
