@@ -1,0 +1,43 @@
+name: Migrate Solvmate production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type MIGRATE_PRODUCTION to apply Prisma migrations to Production Neon'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solvmate-production-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      github.event.inputs.confirm == 'MIGRATE_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run db:validate
+      - name: Apply Production Prisma migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: |
+          npm run db:migrate
+          npm run db:status

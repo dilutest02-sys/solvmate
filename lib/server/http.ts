@@ -40,6 +40,28 @@ function safePath(request: Request): string {
   }
 }
 
+function logServerError(
+  request: Request,
+  requestId: string,
+  status: number,
+  code: string,
+  error: unknown
+): void {
+  const errorName = error instanceof Error ? error.name : 'unknown';
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      event: 'api.unhandled_error',
+      requestId,
+      method: request.method,
+      path: safePath(request),
+      status,
+      code,
+      errorName,
+    })
+  );
+}
+
 export function withApiRoute(handler: ApiRouteHandler) {
   return async (request: Request, params: Record<string, string> = {}): Promise<Response> => {
     const requestId = randomUUID();
@@ -50,19 +72,11 @@ export function withApiRoute(handler: ApiRouteHandler) {
       let failure: ApiError;
       if (error instanceof ApiError) {
         failure = error;
+        if (failure.status >= 500) {
+          logServerError(request, requestId, failure.status, failure.code, error);
+        }
       } else {
-        // Only stable identifiers and a redacted hint are logged: driver codes
-        // such as P1001 name the failure without echoing secrets.
-        const cause =
-          typeof (error as { code?: unknown })?.code === 'string'
-            ? (error as { code: string }).code
-            : error instanceof Error
-              ? error.name
-              : 'unknown';
-        console.error(
-          `api.request.failed requestId=${requestId} code=internal_error cause=${cause}` +
-            ` path=${safePath(request)}`
-        );
+        logServerError(request, requestId, 500, 'internal_error', error);
         failure = new ApiError(500, 'internal_error', 'Something went wrong. Try again.');
       }
       const body: ApiErrorBody = {

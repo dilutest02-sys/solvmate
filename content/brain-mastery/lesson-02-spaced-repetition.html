@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beating the Forgetting Curve — Spaced Repetition Lab</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --sub: #475569;
+      --hint: #64748b;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .progress { display: flex; gap: 8px; align-items: center; }
+    .dot { flex: 1; height: 6px; border-radius: 999px; background: var(--border); transition: background 0.2s ease; }
+    .dot.active { background: var(--primary); }
+    .dot.done { background: var(--teal); }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    h1 { font-size: 20px; line-height: 1.3; margin: 0 0 6px; color: var(--text); }
+    h2 { font-size: 16px; line-height: 1.35; margin: 0 0 8px; color: var(--text); }
+    p { margin: 0 0 10px; color: var(--sub); font-size: 14px; }
+    p:last-child { margin-bottom: 0; }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .toggle-btn {
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active-cram {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .toggle-btn.active-spaced {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fcfdff;
+    }
+
+    svg { display: block; width: 100%; height: auto; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .day-btn {
+      aspect-ratio: 1 / 1;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .day-btn .tag {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--hint);
+      text-transform: uppercase;
+    }
+
+    .day-btn.picked {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .day-btn.picked .tag { color: #dbeafe; }
+
+    .day-btn.exam {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+      cursor: default;
+    }
+
+    .day-btn.exam .tag { color: var(--amber); }
+
+    .meter-wrap {
+      margin-top: 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--muted);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--teal);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .callout {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .callout.teal { background: var(--teal-soft); color: #0f766e; }
+    .callout.amber { background: var(--amber-soft); color: #92400e; }
+    .callout.red { background: var(--red-soft); color: #991b1b; }
+
+    .score-hero {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      margin: 12px 0;
+    }
+
+    .score-num {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 140px;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: var(--muted); color: var(--text); border-color: var(--border); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .hidden { display: none; }
+    .tiny { font-size: 12px; color: var(--hint); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--muted);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.good { background: var(--green-soft); color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card" style="padding: 12px 18px;">
+      <div class="progress" aria-label="Activity progress">
+        <div class="dot active" id="dot-1"></div>
+        <div class="dot" id="dot-2"></div>
+        <div class="dot" id="dot-3"></div>
+      </div>
+    </div>
+
+    <!-- Stage 1: Forgetting Curve Simulator -->
+    <section class="card" id="stage-1">
+      <div class="eyebrow">Stage 1 of 3 · Forgetting Curve Simulator</div>
+      <h1>Why cramming fades so fast</h1>
+      <p>Switch between the two study patterns below to watch what happens to memory retention over 28 days.</p>
+
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active-cram" id="mode-cram">Cram in 1 Night</button>
+        <button type="button" class="toggle-btn" id="mode-spaced">Space: Day 1, 3, 7, 21</button>
+      </div>
+
+      <div class="chart-box">
+        <svg viewBox="0 0 360 180" role="img" aria-label="Memory retention curve over 28 days">
+          <line x1="36" y1="20" x2="36" y2="148" stroke="#cbd5e1" stroke-width="1.5" />
+          <line x1="36" y1="148" x2="344" y2="148" stroke="#cbd5e1" stroke-width="1.5" />
+          <line x1="36" y1="84" x2="344" y2="84" stroke="#e2e8f0" stroke-dasharray="4 4" stroke-width="1" />
+          <text x="6" y="25" font-size="10" fill="#64748b">100%</text>
+          <text x="12" y="88" font-size="10" fill="#64748b">50%</text>
+          <text x="18" y="151" font-size="10" fill="#64748b">0%</text>
+          <text x="36" y="166" font-size="10" fill="#64748b">Day 0</text>
+          <text x="135" y="166" font-size="10" fill="#64748b">Day 10</text>
+          <text x="235" y="166" font-size="10" fill="#64748b">Day 20</text>
+          <text x="314" y="166" font-size="10" fill="#64748b">Day 28</text>
+          <path id="curve-cram" d="M36,24 Q70,110 140,132 T344,143" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" />
+          <g id="curve-spaced" class="hidden">
+            <path d="M36,24 Q42,60 47,68 L47,24 Q58,52 69,62 L69,24 Q90,46 113,56 L113,24 Q180,44 267,52 L267,24 Q305,36 344,44" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="47" cy="24" r="4" fill="#0d9488" />
+            <circle cx="69" cy="24" r="4" fill="#0d9488" />
+            <circle cx="113" cy="24" r="4" fill="#0d9488" />
+            <circle cx="267" cy="24" r="4" fill="#0d9488" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="callout red" id="sim-note">
+        Cramming spikes retention tonight, then drops below 20% within days because the brain never had to fight to retrieve it.
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="to-stage-2">Build My 14-Day Plan →</button>
+      </div>
+    </section>
+
+    <!-- Stage 2: 14-Day Schedule Builder -->
+    <section class="card hidden" id="stage-2">
+      <div class="eyebrow">Stage 2 of 3 · Schedule Builder</div>
+      <h1>Place 4 study sessions before Exam Day</h1>
+      <p>Your exam is on <strong>Day 14</strong>. Pick exactly <strong>4 days</strong> between Day 1 and Day 13 to maximize long-term retention.</p>
+
+      <div class="cal-grid" id="cal-grid" aria-label="14-day study calendar"></div>
+
+      <div class="pill-row">
+        <span class="pill" id="count-pill">0 / 4 sessions placed</span>
+        <span class="pill good hidden" id="optimal-pill">Ideal spacing window!</span>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span>Spacing Efficiency</span>
+          <span id="live-score">—</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+      </div>
+
+      <div class="callout hidden" id="plan-feedback"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="clear-days">Reset Days</button>
+        <button type="button" class="btn btn-primary" id="score-plan" disabled>Check My Schedule →</button>
+      </div>
+    </section>
+
+    <!-- Stage 3: Scorecard -->
+    <section class="card hidden" id="stage-3">
+      <div class="eyebrow">Stage 3 of 3 · Spacing Scorecard</div>
+      <h1>Your exam-day readiness</h1>
+      <div class="score-hero">
+        <div class="score-num" id="final-score">0%</div>
+        <div class="tiny" id="final-days-label">Selected days: —</div>
+      </div>
+      <div class="callout teal" id="final-takeaway"></div>
+      <p style="margin-top: 10px;"><strong>Key rule:</strong> Review just <em>before</em> you forget. Every successful stretch doubles the next gap (1 → 3 → 7 → 21 days) using less total study time than cramming.</p>
+      <div class="callout hidden" id="complete-note"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="replay-btn">Replay Lab</button>
+        <button type="button" class="btn btn-primary" id="complete-btn">Complete Activity</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var state = {
+        mode: "cram",
+        pickedDays: [],
+        efficiency: 0,
+        completedSent: false
+      };
+
+      function post(msg) {
+        try { window.parent.postMessage(msg, "*"); } catch (e) {}
+      }
+
+      function notifyResize() {
+        var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        post({ type: "solvmate:resize", height: h });
+      }
+
+      function setStage(stage) {
+        for (var i = 1; i <= 3; i++) {
+          document.getElementById("stage-" + i).classList.toggle("hidden", i !== stage);
+          var dot = document.getElementById("dot-" + i);
+          dot.className = "dot" + (i < stage ? " done" : i === stage ? " active" : "");
+        }
+        notifyResize();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        var isCram = mode === "cram";
+        document.getElementById("curve-cram").classList.toggle("hidden", !isCram);
+        document.getElementById("curve-spaced").classList.toggle("hidden", isCram);
+        document.getElementById("mode-cram").className = "toggle-btn" + (isCram ? " active-cram" : "");
+        document.getElementById("mode-spaced").className = "toggle-btn" + (!isCram ? " active-spaced" : "");
+        var note = document.getElementById("sim-note");
+        if (isCram) {
+          note.className = "callout red";
+          note.textContent = "Cramming spikes retention tonight, then drops below 20% within days because the brain never had to fight to retrieve it.";
+        } else {
+          note.className = "callout teal";
+          note.textContent = "Each spaced review flattens the forgetting curve! After 4 short sessions, retention stays above 80% past Day 28.";
+        }
+        notifyResize();
+      }
+
+      function computeSpacingScore(days) {
+        var sorted = days.slice().sort(function (a, b) { return a - b; });
+        if (sorted.length !== 4) return 0;
+        var gaps = [sorted[1] - sorted[0], sorted[2] - sorted[1], sorted[3] - sorted[2]];
+        var finalGap = 14 - sorted[3];
+        var minGap = Math.min(gaps[0], gaps[1], gaps[2]);
+        var span = sorted[3] - sorted[0];
+
+        var score = 20;
+        // Reward starting early (Day 1..3)
+        if (sorted[0] <= 2) score += 20;
+        else if (sorted[0] <= 4) score += 10;
+
+        // Reward avoiding back-to-back cramming
+        if (minGap >= 2) score += 25;
+        else if (gaps.filter(function (g) { return g === 1; }).length === 1) score += 12;
+
+        // Reward expanding intervals (like 1 -> 3 -> 7 -> 12)
+        if (gaps[1] >= gaps[0] && gaps[2] >= gaps[1] && span >= 9) score += 20;
+        else if (span >= 8) score += 14;
+        else if (span >= 6) score += 8;
+
+        // Reward final review 1-3 days before exam
+        if (finalGap >= 1 && finalGap <= 3) score += 15;
+        else if (finalGap <= 5) score += 8;
+
+        return Math.min(100, Math.max(25, score));
+      }
+
+      function renderCalendar() {
+        var grid = document.getElementById("cal-grid");
+        grid.innerHTML = "";
+        for (var d = 1; d <= 14; d++) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          if (d === 14) {
+            btn.className = "day-btn exam";
+            btn.disabled = true;
+            btn.innerHTML = "<span>14</span><span class='tag'>Exam</span>";
+          } else {
+            var picked = state.pickedDays.indexOf(d) !== -1;
+            btn.className = "day-btn" + (picked ? " picked" : "");
+            btn.innerHTML = "<span>" + d + "</span><span class='tag'>" + (picked ? "Study" : "Day") + "</span>";
+            (function (day) {
+              btn.addEventListener("click", function () { toggleDay(day); });
+            })(d);
+          }
+          grid.appendChild(btn);
+        }
+
+        var count = state.pickedDays.length;
+        document.getElementById("count-pill").textContent = count + " / 4 sessions placed";
+        var scoreBtn = document.getElementById("score-plan");
+        scoreBtn.disabled = count !== 4;
+
+        var liveScoreEl = document.getElementById("live-score");
+        var meter = document.getElementById("meter-fill");
+        var fb = document.getElementById("plan-feedback");
+        var optPill = document.getElementById("optimal-pill");
+
+        if (count === 4) {
+          var eff = computeSpacingScore(state.pickedDays);
+          state.efficiency = eff;
+          liveScoreEl.textContent = eff + "%";
+          meter.style.width = eff + "%";
+          meter.style.background = eff >= 85 ? "var(--teal)" : eff >= 60 ? "var(--amber)" : "var(--red)";
+          optPill.classList.toggle("hidden", eff < 85);
+          fb.classList.remove("hidden");
+          if (eff >= 85) {
+            fb.className = "callout teal";
+            fb.textContent = "Excellent expanding spacing! Each review lands just before the curve dips.";
+          } else if (eff >= 60) {
+            fb.className = "callout amber";
+            fb.textContent = "Pretty good, though widening your early gaps (e.g., Days 1, 3, 7, 12) boosts retention even more.";
+          } else {
+            fb.className = "callout red";
+            fb.textContent = "Those sessions are clustered together like cramming. Try spreading them from Day 1 toward Day 12.";
+          }
+        } else {
+          state.efficiency = 0;
+          liveScoreEl.textContent = "—";
+          meter.style.width = "0%";
+          optPill.classList.add("hidden");
+          fb.classList.add("hidden");
+        }
+        notifyResize();
+      }
+
+      function toggleDay(day) {
+        var idx = state.pickedDays.indexOf(day);
+        if (idx !== -1) {
+          state.pickedDays.splice(idx, 1);
+        } else if (state.pickedDays.length < 4) {
+          state.pickedDays.push(day);
+        } else {
+          return;
+        }
+        renderCalendar();
+      }
+
+      function openScorecard() {
+        var sorted = state.pickedDays.slice().sort(function (a, b) { return a - b; });
+        var eff = computeSpacingScore(sorted);
+        state.efficiency = eff;
+        document.getElementById("final-score").textContent = eff + "%";
+        document.getElementById("final-days-label").textContent = "Selected days: Day " + sorted.join(", Day ") + " (Exam: Day 14)";
+        var takeaway = document.getElementById("final-takeaway");
+        if (eff >= 85) {
+          takeaway.className = "callout teal";
+          takeaway.textContent = "Spaced Master! Your expanding schedule beats cramming by a wide margin with the exact same study count.";
+        } else if (eff >= 60) {
+          takeaway.className = "callout amber";
+          takeaway.textContent = "Solid start. A classic winning pattern is Day 1, Day 3, Day 7, Day 12 — try replaying to hit 90%+!";
+        } else {
+          takeaway.className = "callout red";
+          takeaway.textContent = "Watch the clustering trap: 4 crowded days behave almost like 1 cram night. Spread them across the full 2 weeks.";
+        }
+        document.getElementById("complete-btn").disabled = state.completedSent;
+        document.getElementById("complete-note").classList.toggle("hidden", !state.completedSent);
+        setStage(3);
+      }
+
+      document.getElementById("mode-cram").addEventListener("click", function () { setMode("cram"); });
+      document.getElementById("mode-spaced").addEventListener("click", function () { setMode("spaced"); });
+      document.getElementById("to-stage-2").addEventListener("click", function () {
+        renderCalendar();
+        setStage(2);
+      });
+      document.getElementById("clear-days").addEventListener("click", function () {
+        state.pickedDays = [];
+        renderCalendar();
+      });
+      document.getElementById("score-plan").addEventListener("click", openScorecard);
+      document.getElementById("replay-btn").addEventListener("click", function () {
+        state.pickedDays = [];
+        state.efficiency = 0;
+        state.completedSent = false;
+        setMode("cram");
+        setStage(1);
+      });
+      document.getElementById("complete-btn").addEventListener("click", function () {
+        var scorePct = Math.round(state.efficiency);
+        if (!state.completedSent) {
+          state.completedSent = true;
+          post({ type: "solvmate:complete", scorePct: scorePct });
+        }
+        var note = document.getElementById("complete-note");
+        note.className = "callout teal";
+        note.textContent = "Activity recorded (" + scorePct + "%). Great spacing!";
+        note.classList.remove("hidden");
+        document.getElementById("complete-btn").disabled = true;
+        notifyResize();
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(notifyResize).observe(document.body);
+      }
+
+      post({ type: "solvmate:ready" });
+      notifyResize();
+    })();
+  </script>
+</body>
+</html>
